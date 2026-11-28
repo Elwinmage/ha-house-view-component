@@ -31,6 +31,15 @@ const NEIGHBOURS = [
   [0, -1],
 ];
 const UPSTAND = 0.25; // a wall is carried up to the roof in steps of this length (m)
+const OVER_WALL = 1; // past this the edge of the roof is no longer the eaves over a wall but stands over nothing (m)
+const SKIRT = 4; // how far down a side of the roof is closed at most, when the wall it reaches is far below (m)
+const STRAIGHT = 0.6; // a turn of the limit between two roofs shallower than this is the grid of the model, not the roof (m)
+const SLIVER = 0.05; // the limit is set out by this much, so that two roofs read side by side meet without a slit (m)
+const OWN_STEP = 0.1; // the outline of one roof of a group is read on a grid of this (m)
+const OWN_STRAIGHT = 0.15; // and straightened at this (m)
+const SQUARE_MAX = 20; // a side this far from the square of the roof at most is turned onto it (degrees)
+const PIECE_MIN = 3; // a piece of a roof smaller than this comes from the grid, not from the house (m2)
+const COVERED = 0.5; // this much of a roof of the plan under the roofs read from the terrain, and it is left out
 const REACH_UP = 1.5; // when the roof comes this close to its top somewhere (m)...
 const LEVEL = 0.05; // ...or when it goes on from such a wall, their tops no further apart than this (m)
 
@@ -47,6 +56,8 @@ export function normalizeRoof(r) {
     at: Array.isArray(o.at) && o.at.length === 2 && o.at.every((v) => Number.isFinite(v)) ? [o.at[0], o.at[1]] : null,
     dy,
     c: typeof o.c === 'string' && /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '',
+    // sides left open where no wall of the plan stands under them: a carport, the front of a porch
+    open: !!o.open,
     name: typeof o.name === 'string' ? o.name : '',
     hidden: !!o.hidden,
   };
@@ -360,6 +371,82 @@ export function roofPlanes(t, poly, { at = null } = {}) {
   );
 }
 
+/** The points of a line that matter, those further than `tol` from the line through their neighbours (Douglas-Peucker). */
+function straighten(pts, tol) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const walk = (lo, hi) => {
+    const [ax, az] = pts[lo];
+    const [bx, bz] = pts[hi];
+    const dx = bx - ax;
+    const dz = bz - az;
+    const L = Math.hypot(dx, dz);
+    let at = -1;
+    let far = tol;
+    for (let k = lo + 1; k < hi; k++) {
+      const [x, z] = pts[k];
+      const d = L ? Math.abs(dx * (z - az) - dz * (x - ax)) / L : Math.hypot(x - ax, z - az);
+      if (d > far) {
+        far = d;
+        at = k;
+      }
+    }
+    if (at < 0) return;
+    keep[at] = 1;
+    walk(lo, at);
+    walk(at, hi);
+  };
+  walk(0, pts.length - 1);
+  return pts.filter((_, k) => keep[k]);
+}
+
+/**
+ * The limit of the cells a mask holds, as rings of the grid frame, each straightened at `tol`: a roof read cell by
+ * cell comes out with a limit in steps of the grid — battlements along the edge of the mesh — where the roof itself
+ * has a straight line, a gable or a hip. Every ring turns the same way, the mask on the left of each of its sides.
+ */
+function maskRings(stands, w, h, step, x0, z0, tol) {
+  const on = (i, j) => i >= 0 && j >= 0 && i < w && j < h && stands(i, j);
+  const P = (i, j) => [x0 + (i - 0.5) * step, z0 + (j - 0.5) * step];
+  const key = (p) => `${Math.round(p[0] * 1e3)}:${Math.round(p[1] * 1e3)}`;
+  const from = new Map(); // where a side of the limit starts -> where it ends
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      if (!on(i, j)) continue;
+      // (its four sides, each kept when nothing of the roof stands on the other side of it)
+      const sides = [
+        [!on(i, j - 1), P(i, j), P(i + 1, j)],
+        [!on(i + 1, j), P(i + 1, j), P(i + 1, j + 1)],
+        [!on(i, j + 1), P(i + 1, j + 1), P(i, j + 1)],
+        [!on(i - 1, j), P(i, j + 1), P(i, j)],
+      ];
+      for (const [out, a, b] of sides) if (out) from.set(key(a), [a, b]);
+    }
+  }
+  const rings = [];
+  while (from.size) {
+    const start = from.keys().next().value;
+    const ring = [];
+    let at = start;
+    while (from.has(at)) {
+      const [a, b] = from.get(at);
+      from.delete(at);
+      ring.push(a);
+      at = key(b);
+    }
+    if (ring.length < 4) continue;
+    // (closed: the first point is put at the end so that the last side is straightened too, then dropped again)
+    const line = straighten([...ring, ring[0]], tol);
+    line.pop();
+    if (line.length >= 3) rings.push(line);
+  }
+  return rings;
+}
+
+/** The limit of the cells a roof stands on, as straightened rings (see maskRings). */
+const regionRings = (near, w, h, step, x0, z0) => maskRings((i, j) => near[j * w + i] >= 0, w, h, step, x0, z0, STRAIGHT);
+
 /**
  * The model from the slopes that were grown: every cell of the window given the nearest slope, how the slopes meet,
  * and the limit between them drawn where their planes cross. `blocked` (one byte a cell) holds the roof back: the
@@ -478,6 +565,8 @@ function finishModel(ctx, planes, blocked, noStep = false) {
       };
     }),
     rel,
+    // the roof stands on part of the window only when another one was read beside it: the mesh stops on this limit
+    inside: blocked ? regionRings(near, w, h, step, x0, z0) : null,
     win: { x0, z0, step, w, h, near },
   };
 }
@@ -611,7 +700,23 @@ export function roofSurface(model) {
     const ci = Math.min(win.w - 1, Math.max(0, Math.round(u / win.step)));
     const cj = Math.min(win.h - 1, Math.max(0, Math.round(v / win.step)));
     let k = win.near[cj * win.w + ci];
-    if (k < 0) return null;
+    // (past the cells this roof stands on — its mesh is cut on a straight limit, a little off the grid of the model)
+    if (k < 0) {
+      let far = Infinity;
+      for (let b = -REACH; b <= REACH; b++) {
+        for (let a = -REACH; a <= REACH; a++) {
+          const i = ci + a;
+          const j = cj + b;
+          if (i < 0 || j < 0 || i >= win.w || j >= win.h || win.near[j * win.w + i] < 0) continue;
+          const d = a * a + b * b;
+          if (d < far) {
+            far = d;
+            k = win.near[j * win.w + i];
+          }
+        }
+      }
+      if (k < 0) return null;
+    }
     // the slopes standing around: the roof takes the lower of two planes that meet in a ridge, the higher of two that
     // meet in a valley
     const around = [];
@@ -656,6 +761,109 @@ const areaOf = (poly) => {
  * lines where two slopes meet. Returns { pos: [x, altitude, z, ...] (three points a triangle), slope: [the slope of
  * each triangle], edge: [[x, altitude, z], [x, altitude, z]] (the sides of the roof along the outline) }.
  */
+/** A point of the window this roof stands on inside `ring`, the nearest its middle; null when it stands nowhere. */
+function standsIn(model, ring) {
+  const { x0, z0, step, w, h, near } = model.win;
+  const cx = ring.reduce((a, p) => a + p[0], 0) / ring.length;
+  const cz = ring.reduce((a, p) => a + p[1], 0) / ring.length;
+  let at = null;
+  let far = Infinity;
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      if (near[j * w + i] < 0) continue;
+      const x = x0 + i * step;
+      const z = z0 + j * step;
+      const d = (x - cx) ** 2 + (z - cz) ** 2;
+      if (d >= far || !inPolygon(ring, x, z)) continue;
+      far = d;
+      at = [x, z];
+    }
+  }
+  return at;
+}
+
+/**
+ * The outlines of one of the roofs standing in `poly`: the parts of `poly` it covers, straightened, the largest
+ * first, each with a point it stands on. Several roofs read in one outline would otherwise share it, and moving a
+ * point of it would move all of them; with this each is drawn, moved and squared on its own. There is more than one
+ * when a storey cuts a roof in two, each side of it being a surface of its own. Empty when nothing can be read.
+ */
+export function roofOutlines(t, poly, at) {
+  const model = Array.isArray(at) && poly.length >= 3 ? roofPlanes(t, poly, { at }) : null;
+  const rings = model && model.inside;
+  if (!rings || !rings.length) return [];
+  const xs = poly.map((p) => p[0]);
+  const zs = poly.map((p) => p[1]);
+  const x0 = Math.min(...xs) - OWN_STEP;
+  const z0 = Math.min(...zs) - OWN_STEP;
+  const w = Math.ceil((Math.max(...xs) - x0) / OWN_STEP) + 2;
+  const h = Math.ceil((Math.max(...zs) - z0) / OWN_STEP) + 2;
+  const stands = (i, j) => {
+    const x = x0 + i * OWN_STEP;
+    const z = z0 + j * OWN_STEP;
+    return inPolygon(poly, x, z) && rings.some((ring) => inPolygon(ring, x, z));
+  };
+  return maskRings(stands, w, h, OWN_STEP, x0, z0, OWN_STRAIGHT)
+    .map((ring) => {
+      // (two points a few centimetres apart come from the grid the outline was read on, not from the roof)
+      const thin = ring.filter((q, i) => {
+        const [px, pz] = ring[(i + ring.length - 1) % ring.length];
+        return Math.hypot(q[0] - px, q[1] - pz) > OWN_STRAIGHT;
+      });
+      return thin.length >= 3 ? thin : ring;
+    })
+    .filter((ring) => ring.length >= 3 && Math.abs(areaOf(ring)) >= PIECE_MIN)
+    .sort((a, b) => Math.abs(areaOf(b)) - Math.abs(areaOf(a)))
+    .map((ring) => ({ pts: ring, at: standsIn(model, ring) }))
+    .filter((o) => o.at);
+}
+
+/**
+ * An outline brought square: the main direction of its sides is taken, every side within SQUARE_MAX of it or of a
+ * quarter turn from it is turned onto it about its middle, the others are left as they are (a hip, a cut corner),
+ * and the points come back where the sides now cross. An outline read from the model wanders by a few centimetres
+ * and its right angles are never quite right: this gives them back.
+ */
+export function squareOutline(pts) {
+  const n = Array.isArray(pts) ? pts.length : 0;
+  if (n < 3) return pts;
+  const sides = pts.map(([ax, az], i) => {
+    const [bx, bz] = pts[(i + 1) % n];
+    return { ax, az, dx: bx - ax, dz: bz - az, len: Math.hypot(bx - ax, bz - az) };
+  });
+  // the square of the roof: a direction that repeats every quarter turn, so the sides are weighed four times round
+  let ux = 0;
+  let uz = 0;
+  for (const e of sides) {
+    if (!e.len) continue;
+    const a = 4 * Math.atan2(e.dz, e.dx);
+    ux += e.len * Math.cos(a);
+    uz += e.len * Math.sin(a);
+  }
+  if (!ux && !uz) return pts;
+  const base = Math.atan2(uz, ux) / 4;
+  const QUARTER = Math.PI / 2;
+  const most = (SQUARE_MAX * Math.PI) / 180;
+  const lines = sides.map((e) => {
+    if (!e.len) return null;
+    const a = Math.atan2(e.dz, e.dx);
+    const to = base + Math.round((a - base) / QUARTER) * QUARTER;
+    if (Math.abs(a - to) > most) return { px: e.ax, pz: e.az, dx: e.dx / e.len, dz: e.dz / e.len };
+    return { px: e.ax + e.dx / 2, pz: e.az + e.dz / 2, dx: Math.cos(to), dz: Math.sin(to) };
+  });
+  return pts.map((was, i) => {
+    const u = lines[(i + n - 1) % n];
+    const v = lines[i];
+    const det = u && v ? u.dx * v.dz - u.dz * v.dx : 0;
+    if (!det) return was;
+    const k = ((v.px - u.px) * v.dz - (v.pz - u.pz) * v.dx) / det;
+    const at = [u.px + u.dx * k, u.pz + u.dz * k];
+    // (two sides that barely turn cross far away: the point is left where it was)
+    if (Math.hypot(at[0] - was[0], at[1] - was[1]) > 2) return was;
+    return at.map((q) => Math.round(q * 1e4) / 1e4);
+  });
+}
+
 export function roofMesh(model, poly, { cell = 0.25 } = {}) {
   const surface = roofSurface(model);
   const { planes, rel, win } = model;
@@ -669,12 +877,14 @@ export function roofMesh(model, poly, { cell = 0.25 } = {}) {
   const z0 = Math.floor(Math.min(...zs) / cell) * cell;
   const nu = Math.ceil((Math.max(...xs) - x0) / cell);
   const nv = Math.ceil((Math.max(...zs) - z0) / cell);
-  // the cells the outline goes through
+  // where this roof stops beside another one read next to it: its mesh is cut on these lines, the roof on their left
+  const limits = (model.inside || []).flatMap((ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]));
+  // the sides of the mesh: those of the outline and those limits
+  const lines = [...poly.map((p, i) => [p, poly[(i + 1) % poly.length]]), ...limits];
+  // the cells they go through
   const key = (u, v) => (v + 2) * (nu + 5) + u + 2;
   const onEdge = new Set();
-  for (let i = 0; i < poly.length; i++) {
-    const [ax, az] = poly[i];
-    const [bx, bz] = poly[(i + 1) % poly.length];
+  for (const [[ax, az], [bx, bz]] of lines) {
     const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / (cell / 4)));
     for (let k = 0; k <= n; k++) {
       const u = Math.floor((ax + ((bx - ax) * k) / n - x0) / cell);
@@ -682,10 +892,8 @@ export function roofMesh(model, poly, { cell = 0.25 } = {}) {
       for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) onEdge.add(key(u + a, v + b));
     }
   }
-  // (is a point on side i of the outline?)
-  const onSide = (p, i) => {
-    const [ax, az] = poly[i];
-    const [bx, bz] = poly[(i + 1) % poly.length];
+  // (is a point on a side of the mesh?)
+  const onSide = (p, [[ax, az], [bx, bz]]) => {
     const L = Math.hypot(bx - ax, bz - az);
     if (!L || Math.abs((p[0] - ax) * (bz - az) - (p[1] - az) * (bx - ax)) / L > 1e-6) return false;
     const s = ((p[0] - ax) * (bx - ax) + (p[1] - az) * (bz - az)) / L;
@@ -720,7 +928,7 @@ export function roofMesh(model, poly, { cell = 0.25 } = {}) {
       for (let e = 0; e < 3; e++) {
         const p = piece[tri[e]];
         const q = piece[tri[(e + 1) % 3]];
-        if (poly.some((_, i) => onSide(p, i) && onSide(q, i))) sides.push([base + e * 3, base + ((e + 1) % 3) * 3]);
+        if (lines.some((l) => onSide(p, l) && onSide(q, l))) sides.push([base + e * 3, base + ((e + 1) % 3) * 3]);
       }
     }
   };
@@ -758,6 +966,23 @@ export function roofMesh(model, poly, { cell = 0.25 } = {}) {
         piece = clip(piece, (x, z) => z - az, 1);
         piece = clip(piece, (x, z) => az + cell - z, 1);
       } else if (!inPolygon(poly, ax + cell / 2, az + cell / 2)) continue;
+      // (set out by SLIVER, so that the roof read beside this one overlaps it rather than leaving a slit)
+      for (const [[lax, laz], [lbx, lbz]] of limits) {
+        if (Math.min(lax, lbx) > ax + cell || Math.max(lax, lbx) < ax || Math.min(laz, lbz) > az + cell || Math.max(laz, lbz) < az)
+          continue;
+        const dx = lbx - lax;
+        const dz = lbz - laz;
+        const L = Math.hypot(dx, dz) || 1;
+        piece = clip(piece, (x, z) => (dx * (z - laz) - dz * (x - lax)) / L + SLIVER, 1);
+        if (piece.length < 3) break;
+      }
+      if (piece.length < 3) continue;
+      if (limits.length) {
+        // (what is left of the cell stands on this roof, or it belongs to the one read beside it)
+        const cx = piece.reduce((t, q) => t + q[0], 0) / piece.length;
+        const cz = piece.reduce((t, q) => t + q[1], 0) / piece.length;
+        if (!model.inside.some((ring) => inPolygon(ring, cx, cz) || nearPoly(ring, cx, cz, 2 * SLIVER))) continue;
+      }
       cut(piece, boundary, 0);
     }
   }
@@ -900,17 +1125,34 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
       let least = Infinity; // how close the roof comes over the wall
       let most = -Infinity;
       for (const side of [1, -1]) {
-        const face = [];
-        for (let k = 0; k <= n; k++) {
-          const d = from + ((to - from) * k) / n;
+        const at = (d) => {
           const x = w.a[0] + ux * d - uz * (w.thickness / 2) * side;
           const z = w.a[1] + uz * d + ux * (w.thickness / 2) * side;
-          const y = over(x, z);
+          return [x, z, over(x, z)];
+        };
+        const face = [];
+        let was = null; // [d, is the roof over it?] of the step before
+        for (let k = 0; k <= n; k++) {
+          const d = from + ((to - from) * k) / n;
+          const [x, z, y] = at(d);
+          // where the roof begins or ends along the wall, the wall is cut there and not on the next step: without
+          // this the edge of the roof is followed in steps of UPSTAND, which shows as battlements
+          if (was && was[1] !== (y !== null)) {
+            let [on, off] = y === null ? [was[0], d] : [d, was[0]];
+            for (let b = 0; b < 8; b++) {
+              const m = (on + off) / 2;
+              if (at(m)[2] === null) off = m;
+              else on = m;
+            }
+            const [bx, bz, by] = at(on);
+            if (by !== null) face.push([bx, bz, w.top, by]);
+          }
           if (y !== null) {
             least = Math.min(least, y - w.top);
             most = Math.max(most, w.top - y);
           }
           face.push(y === null ? null : [x, z, w.top, y]);
+          was = [d, y !== null];
         }
         both.push(face);
       }
@@ -956,14 +1198,37 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
     top.receiveShadow = true;
     top.name = `roof-read-${r.id}`;
     group.add(top);
-    // its sides: a fascia along the edge of the slopes
+    // How far down a side of the roof goes at a point of the plan: to the top of the nearest wall that carries the
+    // roof, when none stands under that point (the roof oversails it, or the wall below belongs to another storey).
+    // Null under a wall, which is carried up to the roof by itself: a fascia is enough there.
+    const carry = [...carrying];
+    const down = (x, z) => {
+      let best = null;
+      let far = Infinity;
+      for (const { w } of carry) {
+        const dx = w.b[0] - w.a[0];
+        const dz = w.b[1] - w.a[1];
+        const l2 = dx * dx + dz * dz;
+        const u = l2 ? Math.max(0, Math.min(1, ((x - w.a[0]) * dx + (z - w.a[1]) * dz) / l2)) : 0;
+        const d = Math.hypot(x - w.a[0] - dx * u, z - w.a[1] - dz * u) - w.thickness / 2;
+        if (d < far) {
+          far = d;
+          best = w;
+        }
+      }
+      return best && far > OVER_WALL ? best.top : null;
+    };
+    // its sides: a fascia along the edge of the slopes, carried down to the walls where the roof stands over nothing
     const E = [];
     for (const [p, q] of mesh.edge) {
       const [px, pz] = toPlan(p[0], p[2]);
       const [qx, qz] = toPlan(q[0], q[2]);
       const py = altToY(p[1]) + r.dy;
       const qy = altToY(q[1]) + r.dy;
-      E.push(px, py, pz, qx, qy, qz, qx, qy - FASCIA, qz, px, py, pz, qx, qy - FASCIA, qz, px, py - FASCIA, pz);
+      const foot = r.open ? null : down((px + qx) / 2, (pz + qz) / 2);
+      const pb = foot === null ? py - FASCIA : Math.min(py - FASCIA, Math.max(foot, py - SKIRT));
+      const qb = foot === null ? qy - FASCIA : Math.min(qy - FASCIA, Math.max(foot, qy - SKIRT));
+      E.push(px, py, pz, qx, qy, qz, qx, qb, qz, px, py, pz, qx, qb, qz, px, pb, pz);
     }
     // the walls of the plan carried up to it, where they stop short of it (their two faces; the roof closes the top)
     for (const face of faces) {
@@ -1015,17 +1280,33 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
 export function uncoveredRoof(spec, outlines) {
   if (!spec || !outlines || !outlines.length) return spec || null;
   const under = (x, z) => outlines.some((poly) => inPolygon(poly, x, z));
+  // (how much of it stands under them, which its middle alone does not tell: the middle of a roof of the plan can
+  // fall between two roofs read side by side, or outside a roof shaped like an L, and the slab would stay)
+  const covered = (poly) => {
+    const xs = poly.map((q) => q[0]);
+    const zs = poly.map((q) => q[1]);
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+    const [z0, z1] = [Math.min(...zs), Math.max(...zs)];
+    const step = Math.max((x1 - x0) / 24, (z1 - z0) / 24, 0.25);
+    let on = 0;
+    let all = 0;
+    for (let z = z0 + step / 2; z < z1; z += step) {
+      for (let x = x0 + step / 2; x < x1; x += step) {
+        if (!inPolygon(poly, x, z)) continue;
+        all++;
+        if (under(x, z)) on++;
+      }
+    }
+    return all ? on / all : 0;
+  };
   if (spec.type === 'flat') {
-    const keep = spec.polys
-      .map((p, i) => i)
-      .filter((i) => {
-        const p = spec.polys[i];
-        return !under(p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length);
-      });
+    const keep = spec.polys.map((p, i) => i).filter((i) => covered(spec.polys[i]) < COVERED);
     if (!keep.length) return null;
     const out = { ...spec, polys: keep.map((i) => spec.polys[i]) };
     if (spec.ys) out.ys = keep.map((i) => spec.ys[i]);
     return out;
   }
-  return spec.fp && under((spec.fp.x0 + spec.fp.x1) / 2, (spec.fp.z0 + spec.fp.z1) / 2) ? null : spec;
+  if (!spec.fp) return spec;
+  const { x0, z0, x1, z1 } = spec.fp;
+  return covered([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) >= COVERED ? null : spec; // prettier-ignore
 }

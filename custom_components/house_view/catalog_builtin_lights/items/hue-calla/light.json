@@ -1,0 +1,18 @@
+{
+  "name": {
+    "en": "Hue Calla"
+  },
+  "icon": "mdi:outdoor-lamp",
+  "keywords": [
+    "hue",
+    "calla",
+    "bollard",
+    "borne"
+  ],
+  "brand": "Philips Hue",
+  "kind": "bollard",
+  "height": 0.77,
+  "width": 0.11,
+  "mast": 0.82,
+  "beam": "down"
+}

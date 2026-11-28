@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Lamp post"
+  },
+  "icon": "mdi:lamp-outline",
+  "keywords": [
+    "lamp post",
+    "lampadaire",
+    "mat"
+  ],
+  "kind": "post",
+  "height": 3.0,
+  "width": 0.26,
+  "mast": 0.88,
+  "beam": "down"
+}

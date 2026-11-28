@@ -4,6 +4,7 @@ import { fenceType, normalizeFence, nearestSide, nearestPoint, splitSide, remove
 import { normalizeBed, polygonArea, BED_MAX } from './flowerbeds.js';
 import { normalizeGate, placeGate } from './gates.js';
 import { smoothPath, headDefaults, sprinklerModel, bearing } from './irrigation.js';
+import { LED_DEFAULT, fixtureModel, ledLength, normalizeLed, snapLed } from './leds.js';
 import { normalizePath } from './paths.js';
 import { flightSize } from './stairs.js';
 import { pathKind } from './path-art.js';
@@ -11,7 +12,7 @@ import { MIN_SIDE, dropPoint, insertPoint, normalizeTerrace, outlineAngle, rotat
 import { terraceLook } from './terrace-art.js';
 import { centroidOf, inPolygon, rectFromCorners, resizeRect } from './pools.js';
 import { movedPts } from './move.js';
-import { ROOF_DY, buildingOutline, normalizeRoof, roofAltitude, roofPlanes, roofParts } from './roofs.js';
+import { ROOF_DY, buildingOutline, normalizeRoof, roofAltitude, roofOutlines, roofPlanes, roofParts, squareOutline } from './roofs.js';
 import { planToGrid } from './engine/terrain.js';
 import { houseOutline, unionOutline } from './engine/footprint.js';
 
@@ -568,14 +569,19 @@ export class RoofTools {
   /**
    * One entry per roof standing in the outline: a storey over a wing is read apart from the wing, or the two would
    * be sewn into one torn surface. `over` (the walls of the plan, grid frame) holds back what is not a roof of the
-   * house — a carport the plan knows nothing about, a tree. One entry when nothing can be read: the outline is kept
-   * as it was drawn.
+   * house — a carport the plan knows nothing about, a tree. Each takes the outline of what it covers, so that it is
+   * then moved and squared on its own. One entry when nothing can be read: the outline is kept as it was drawn.
    */
   _add(pts, frame, { over = null } = {}) {
     const cfg = this.ed.cfg;
     const parts = frame === 'grid' && cfg && Array.isArray(cfg.data.s) ? roofParts(roofPlanes(cfg.data, pts), { over }) : [];
     const made = parts.length
-      ? parts.map((p) => normalizeRoof({ id: uid('r'), pts, frame, at: p.at }))
+      ? parts.flatMap((p) => {
+          const own = roofOutlines(cfg.data, pts, p.at);
+          return own.length
+            ? own.map((o) => normalizeRoof({ id: uid('r'), pts: o.pts, frame, at: o.at }))
+            : [normalizeRoof({ id: uid('r'), pts, frame, at: p.at })];
+        })
       : [normalizeRoof({ id: uid('r'), pts, frame })];
     this.roofs.push(...made);
     this.sel = this.roofs.length - made.length;
@@ -609,6 +615,16 @@ export class RoofTools {
   setOverhang(v) {
     this.overhang = Math.min(1.5, Math.max(0, r2(v)));
     this.ed.onChange(false);
+  }
+
+  /** Is the roof the card invents over the top storey, when the plan carries none, built at all? */
+  planRoof() {
+    return this.ed.edits.planRoof !== false;
+  }
+
+  setPlanRoof(on) {
+    this.ed.edits.planRoof = !!on;
+    this.ed.commit();
   }
 
   /**
@@ -667,6 +683,15 @@ export class RoofTools {
   handles() {
     const r = this.sel !== null && !this.draw ? this.roofs[this.sel] : null;
     return r && Array.isArray(r.pts) && r.pts.length > 2 ? freePointsSpec(this.ed, `roof-pts:${this.sel}`, r, { closed: true }) : null;
+  }
+
+  /** The outline of roof i brought square (roofs.js): its right angles given back. */
+  square(i) {
+    const r = this.roofs[i];
+    if (!r || !Array.isArray(r.pts) || r.pts.length < 3) return false;
+    r.pts = squareOutline(r.pts);
+    this.ed.commit();
+    return true;
   }
 
   /** Change the height, the colour or the name of roof i. */
@@ -1442,5 +1467,196 @@ export class VacuumTools {
     Object.assign(this.vac, patch);
     if (rebuild) this.ed.commit();
     else this.ed.onChange();
+  }
+}
+
+/**
+ * RGB LED strips (leds.js): a line drawn in the house or in the garden, lit by a light entity. While drawing, a
+ * point near the top of a wall or the edge of a terrace is caught by it, which also sets the height of the strip:
+ * the first point caught gives it, the whole strip stands at that height.
+ */
+export class LedTools {
+  constructor(ed) {
+    this.ed = ed;
+    this.sel = null; // index of the strip unfolded in the panel
+    this.draw = null; // { i (null: a new strip), pts, frame, y, base, level, room } of the line being drawn
+    this.snap = true;
+    this.test = null; // id of the strip the editor lights, whatever its entity says
+  }
+
+  get leds() {
+    return this.ed.edits.leds;
+  }
+
+  /** The walls of the plan and the edges of the terraces a point is caught by, in the plan frame. */
+  _near() {
+    const world = this.ed.engine && this.ed.engine.world;
+    const sd = world && world.sd;
+    if (!sd) return { walls: [], edges: [] };
+    const walls = [];
+    for (const lv of sd.levels)
+      for (const w of lv.walls || []) walls.push({ a: w.a, b: w.b, thickness: w.thickness, top: lv.elevation + w.height });
+    const walkAt = world.walkAt || world.groundAt;
+    const edges = [];
+    for (const raw of this.ed.edits.terraces || []) {
+      if (!Array.isArray(raw.pts) || raw.pts.length < 3) continue;
+      const toPlan = this.ed.toPlan(raw);
+      const pts = raw.pts.map(([x, z]) => toPlan(x, z));
+      edges.push({ pts, y: walkAt ? walkAt(...pts[0]) : 0 });
+    }
+    return { walls, edges };
+  }
+
+  /** Draw a new strip (i = null), draw strip i again, or extend it (keep = true). */
+  startDraw(i = null, keep = false) {
+    const old = i === null ? null : normalizeLed(this.leds[i]);
+    this.draw = {
+      i,
+      pts: old && keep ? old.pts.map((q) => [...q]) : [],
+      frame: old && keep ? old.frame : this.ed.frame,
+      y: old ? old.y : LED_DEFAULT.y,
+      base: old ? old.base : null,
+      level: old ? old.level : null,
+      room: old ? old.room : null,
+    };
+    this.ed.setClickTool({
+      key: 'led-draw',
+      click: (hit) => this._click(hit),
+      draft: (d) => this._draft(d),
+      undo: () => this.undoPoint(),
+    });
+  }
+
+  _click(hit) {
+    const D = this.draw;
+    let [x, z] = [hit.point.x, hit.point.z];
+    if (!D.pts.length) {
+      D.base = Number.isFinite(hit.floorY) ? r2(hit.floorY) : r2(hit.point.y);
+      D.level = hit.level || null;
+      D.room = hit.room || null;
+      D.y = Math.max(0, r2(hit.point.y - D.base));
+    }
+    if (this.snap) {
+      const caught = snapLed(x, z, this._near());
+      if (caught) {
+        [x, z] = caught.at;
+        if (D.pts.length < 1) D.y = Math.max(0, r2(caught.y - (D.base || 0)));
+      }
+    }
+    D.pts.push(D.frame === 'plan' ? [r2(x), r2(z)] : this.ed.toStore(x, z));
+    this.ed.drawDraft();
+    this.ed.onChange(false);
+  }
+
+  undoPoint() {
+    if (!this.draw || !this.draw.pts.length) return false;
+    this.draw.pts.pop();
+    this.ed.drawDraft();
+    this.ed.onChange(false);
+    return true;
+  }
+
+  finishDraw() {
+    const D = this.draw;
+    if (!D || D.pts.length < 2) return false;
+    const made = { pts: D.pts, frame: D.frame, y: D.y, base: D.base, level: D.level, room: D.room };
+    if (D.i === null) {
+      this.leds.push(normalizeLed({ id: uid('l'), ...made }));
+      this.sel = this.leds.length - 1;
+    } else this.leds[D.i] = normalizeLed({ ...this.leds[D.i], ...made });
+    this.draw = null;
+    this.ed.clickTool = null;
+    this.ed.commit();
+    return true;
+  }
+
+  setSnap(on) {
+    this.snap = !!on;
+    this.ed.onChange(false);
+  }
+
+  cancel() {
+    this.draw = null;
+    this.ed.setClickTool(null);
+  }
+
+  restored(lists) {
+    if (!lists.includes('leds')) return;
+    this.sel = null;
+    this.draw = null;
+    this.test = null;
+  }
+
+  select(i) {
+    this.sel = this.sel === i ? null : i;
+    this.ed.onChange(false);
+  }
+
+  /** The points of the strip unfolded in the panel, dragged right away in the view; null without one. */
+  handles() {
+    const l = this.sel !== null && !this.draw ? this.leds[this.sel] : null;
+    return l && Array.isArray(l.pts) && l.pts.length > 1 ? freePointsSpec(this.ed, `led-pts:${this.sel}`, l) : null;
+  }
+
+  /** Move the whole strip in the view. */
+  startMove(i) {
+    this.draw = null;
+    const l = (this.leds[i] = normalizeLed(this.leds[i]));
+    this.ed.setMoveTool(pointsSpec(this.ed, `led:${i}`, l));
+  }
+
+  /** Is strip i lit by the editor, whatever its entity says? */
+  testing(i) {
+    const l = this.leds[i];
+    return !!l && this.test === l.id;
+  }
+
+  /** Light strip i to see it, or put it out; the id being tested, or null. */
+  toggleTest(i) {
+    const l = this.leds[i];
+    this.test = !l || this.test === l.id ? null : l.id;
+    this.ed.onChange(false);
+    return this.test;
+  }
+
+  /** Set the fitting of a line of spots: its own height, head width and beam come with it. */
+  setModel(i, id) {
+    const f = fixtureModel(id);
+    this.edit(i, { model: f.id, h: f.h, w: f.w, beam: f.beam });
+  }
+
+  /** Change the entity, the height, the width, the colour, how far it lights, or the name of strip i. */
+  edit(i, patch) {
+    this.leds[i] = normalizeLed({ ...this.leds[i], ...patch });
+    this.ed.commit();
+  }
+
+  /** How long strip i is, in metres (the line as it is drawn, in the plan frame). */
+  length(i) {
+    const l = normalizeLed(this.leds[i]);
+    const toPlan = this.ed.toPlan(l);
+    return ledLength(l.pts.map(([x, z]) => toPlan(x, z)));
+  }
+
+  toggleHidden(i) {
+    this.leds[i].hidden = !this.leds[i].hidden;
+    this.ed.commit();
+  }
+
+  remove(i) {
+    this.leds.splice(i, 1);
+    this.sel = null;
+    if (this.draw) this.cancel();
+    this.ed.commit();
+  }
+
+  /** Overlay: the line being drawn, its points as dots. */
+  _draft(d) {
+    const D = this.draw;
+    if (!D || !D.pts.length) return;
+    const toPlan = this.ed.toPlan({ frame: D.frame });
+    const pts = D.pts.map(([x, z]) => toPlan(x, z));
+    if (pts.length > 1) d.ribbon(pts, '#ffd27f', 0.1);
+    for (const [x, z] of pts) d.dot(x, z, '#ffd27f');
   }
 }

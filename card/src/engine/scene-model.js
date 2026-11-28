@@ -70,6 +70,7 @@ function autoRoof(s) {
   const area = slabs.reduce((sum, o) => sum + Math.abs(polyArea(o.poly)), 0);
   if (slabs.length && area / (bw * bd) >= 0.82) {
     return {
+      auto: true,
       type: 'gable',
       fp: { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1 },
       eaveY,
@@ -79,8 +80,9 @@ function autoRoof(s) {
     };
   }
   // non-rectangular footprint: a flat roof over each room, each on the walls of that room
-  if (!slabs.length) return { type: 'flat', polys: [[[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]]], y: eaveY, thickness: 0.2 };
+  if (!slabs.length) return { auto: true, type: 'flat', polys: [[[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]]], y: eaveY, thickness: 0.2 }; // prettier-ignore
   return {
+    auto: true,
     type: 'flat',
     polys: slabs.map((o) => o.poly),
     ys: slabs.map((o) => top.elevation + o.h),

@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Spot"
+  },
+  "icon": "mdi:spotlight",
+  "keywords": [
+    "spot",
+    "projecteur",
+    "uplight"
+  ],
+  "kind": "spot",
+  "height": 0.1,
+  "width": 0.1,
+  "beam": "up"
+}

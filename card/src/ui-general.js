@@ -232,15 +232,17 @@ export function renderAlarmList(card) {
         ✕
       </button>
     </div>
-    ${raised.map((st) => row(st, false))}
-    ${
-      ignored.length
-        ? html`<details>
-            <summary>${t('alarms_ignored')} (${ignored.length})</summary>
-            ${ignored.map((st) => row(st, true))}
-          </details>`
-        : nothing
-    }
+    <div class="body">
+      ${raised.map((st) => row(st, false))}
+      ${
+        ignored.length
+          ? html`<details>
+              <summary>${t('alarms_ignored')} (${ignored.length})</summary>
+              ${ignored.map((st) => row(st, true))}
+            </details>`
+          : nothing
+      }
+    </div>
   </div>`;
 }
 

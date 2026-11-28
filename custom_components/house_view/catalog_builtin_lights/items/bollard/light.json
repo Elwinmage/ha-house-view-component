@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Bollard"
+  },
+  "icon": "mdi:outdoor-lamp",
+  "keywords": [
+    "bollard",
+    "borne",
+    "allee"
+  ],
+  "kind": "bollard",
+  "height": 0.7,
+  "width": 0.12,
+  "mast": 0.8,
+  "beam": "down"
+}

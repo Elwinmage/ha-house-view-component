@@ -9,9 +9,11 @@ import {
   roofGroups,
   roofInfo,
   roofMesh,
+  roofOutlines,
   roofParts,
   roofPlanes,
   roofSurface,
+  squareOutline,
   topWalls,
   uncoveredRoof,
 } from '../src/roofs.js';
@@ -72,6 +74,8 @@ const areaOf = (pos) => {
     a += Math.abs((pos[k + 3] - pos[k]) * (pos[k + 8] - pos[k + 2]) - (pos[k + 6] - pos[k]) * (pos[k + 5] - pos[k + 2])) / 2;
   return a;
 };
+const polyArea = (poly) =>
+  Math.abs(poly.reduce((a, [x, z], i) => a + (x * poly[(i + 1) % poly.length][1] - poly[(i + 1) % poly.length][0] * z) / 2, 0));
 /** The tallest triangle of a mesh: a roof torn over a step stands them on end. */
 const tallest = (pos) => {
   let worst = 0;
@@ -92,11 +96,12 @@ const steps = (pos) => {
 
 describe('a roof of the edits', () => {
   it('gets its defaults, its height correction kept within bounds', () => {
-    expect(normalizeRoof(null)).toEqual({ id: '', pts: [], frame: 'grid', at: null, dy: 0, c: '', name: '', hidden: false });
+    expect(normalizeRoof(null)).toEqual({ id: '', pts: [], frame: 'grid', at: null, dy: 0, c: '', open: false, name: '', hidden: false });
     const r = normalizeRoof({ id: 'r1', pts: [[0, 0], [1, 'a'], [2, 2], null], frame: 'plan', dy: 9, c: '#AABBCC', name: 'Main', hidden: 1 }); // prettier-ignore
     expect(r).toMatchObject({ id: 'r1', frame: 'plan', dy: ROOF_DY[1], c: '#AABBCC', name: 'Main', hidden: true });
     expect(r.pts).toEqual([[0, 0], [2, 2]]); // prettier-ignore
     expect(normalizeRoof({ dy: -9, c: 'red', name: 3, pts: 'x' })).toMatchObject({ dy: ROOF_DY[0], c: '', name: '', pts: [] });
+    expect(normalizeRoof({ open: 1 }).open).toBe(true);
   });
 });
 
@@ -298,6 +303,33 @@ describe('the roofs of the view', () => {
     expect(sides.min.y).toBeCloseTo(2.88, 2);
   });
 
+  it('close their sides down to the walls where they stand over nothing, unless they are left open', () => {
+    // walls well inside the outline: the roof oversails them by about 3 m on every side
+    const wall = (a, b, top = 2.6) => ({ a, b, thickness: 0.3, top, joinStart: true, joinEnd: true });
+    const walls = [wall([103, 2], [109, 2]), wall([109, 2], [109, 6]), wall([109, 6], [103, 6]), wall([103, 6], [103, 2])];
+    // the lowest point of the geometry at the very edge of the roof
+    const atEdge = (g) => {
+      const a = g.geometry.getAttribute('position').array;
+      let lo = Infinity;
+      for (let k = 0; k < a.length; k += 3) if (Math.abs(a[k] - 112) < 0.01) lo = Math.min(lo, a[k + 1]);
+      return lo;
+    };
+    const { group } = buildRoofs([{ id: 'a', pts: HIP }], t, opts({ walls }));
+    expect(atEdge(group.children[1])).toBeCloseTo(2.6, 2); // down to the top of the walls
+    const open = buildRoofs([{ id: 'a', pts: HIP, open: true }], t, opts({ walls }));
+    expect(atEdge(open.group.children[1])).toBeCloseTo(2.88, 2); // a fascia only: a carport, the front of a porch
+    // a wall that leaves the roof is cut at its edge, and not on the next step of 25 cm
+    const half = buildRoofs(
+      [{ id: 'a', pts: HIP, open: true }],
+      t,
+      opts({ walls: [{ ...wall([106.1, 4], [120, 4]), joinStart: false, joinEnd: false }] }),
+    );
+    const a = half.group.children[1].geometry.getAttribute('position').array;
+    let far = -Infinity;
+    for (let k = 0; k < a.length; k += 3) if (Math.abs(a[k + 2] - 4.15) < 0.01 && a[k + 1] < 2.87) far = Math.max(far, a[k]);
+    expect(far).toBeCloseTo(112, 2);
+  });
+
   it('take a height correction and a colour', () => {
     const { group } = buildRoofs([{ id: 'a', pts: HIP, dy: 0.5, c: '#112233' }], t, opts());
     expect(box(group.children[0]).min.y).toBeCloseTo(3.5, 2);
@@ -434,6 +466,42 @@ describe('the roofs of the view', () => {
     expect(uncoveredRoof(flat, [])).toBe(flat);
     expect(uncoveredRoof(null, outlines)).toBeNull();
   });
+
+  it('take its place by how much of it they cover, and not by where its middle falls', () => {
+    // two roofs read side by side, the middle of the slab of the plan falling in the gap between them
+    const apart = [rect(100, 0, 105.6, 8), rect(106.4, 0, 112, 8)];
+    const slab = { type: 'flat', y: 3, thickness: 0.2, polys: [rect(100, 0, 112, 8)] };
+    expect(uncoveredRoof(slab, apart)).toBeNull(); // 93% of it stands under them
+    const gable = { type: 'gable', fp: { x0: 100, z0: 0, x1: 112, z1: 8 }, eaveY: 3, ridgeH: 2, overhang: 0.5, axis: 'x' };
+    expect(uncoveredRoof(gable, apart)).toBeNull();
+    // a roof read over a corner of it only: the roof of the plan is what holds the storey up, it stays
+    const corner = [rect(100, 0, 104, 3)];
+    expect(uncoveredRoof(slab, corner)).toEqual(slab);
+    expect(uncoveredRoof(gable, corner)).toBe(gable);
+  });
+});
+
+describe('an outline brought square', () => {
+  const angles = (poly) =>
+    poly.map(([ax, az], i) => {
+      const [bx, bz] = poly[(i + 1) % poly.length];
+      return (Math.atan2(bz - az, bx - ax) * 180) / Math.PI;
+    });
+
+  it('turns the sides near the square of the roof onto it, and leaves the others', () => {
+    // a rectangle read from the model: its sides wander by a few centimetres
+    const square = squareOutline([[0, 0], [10.03, 0.08], [9.97, 6.02], [0.05, 5.98]]); // prettier-ignore
+    const a = angles(square);
+    for (let i = 0; i < 4; i++) expect(Math.abs(((a[(i + 1) % 4] - a[i] + 540) % 180) - 90)).toBeLessThan(0.05);
+    for (const [k, p] of square.entries()) expect(Math.hypot(p[0] - [0, 10.03, 9.97, 0.05][k], p[1] - [0, 0.08, 6.02, 5.98][k])).toBeLessThan(0.1); // prettier-ignore
+    // a cut corner is no mistake of the model: it is left as it was drawn
+    const cut = squareOutline([[0, 0], [10, 0.05], [10, 6], [5, 9], [0, 6]]); // prettier-ignore
+    expect(cut[3]).toEqual([5, 9]);
+    // nothing to square
+    expect(squareOutline([[0, 0], [1, 1]])).toEqual([[0, 0], [1, 1]]); // prettier-ignore
+    expect(squareOutline(null)).toBeNull();
+    expect(squareOutline([[0, 0], [0, 0], [0, 0]])).toEqual([[0, 0], [0, 0], [0, 0]]); // prettier-ignore
+  });
 });
 
 describe('where a roof stands on the surface model', () => {
@@ -497,6 +565,66 @@ describe('several roofs standing in one outline', () => {
     expect(roofSurface(flat)(6, 4)).toBeNull(); // but no further: the middle of the hipped roof is not its business
     // read as one, as before, the roof is torn over the step
     expect(tallest(roofMesh(roofPlanes(t, outline), outline).pos)).toBeGreaterThan(1);
+  });
+
+  it('each take the outline of what they cover, so that each is moved and squared on its own', () => {
+    const parts = roofParts(roofPlanes(t, outline));
+    const own = parts.map((p) => roofOutlines(t, outline, p.at));
+    expect(own.map((o) => o.length)).toEqual([1, 1]); // neither is cut in two
+    expect(own[0][0].pts).not.toEqual(own[1][0].pts);
+    for (const o of own) {
+      expect(o[0].pts.length).toBeGreaterThanOrEqual(4);
+      expect(inPolygon(o[0].pts, o[0].at[0], o[0].at[1])).toBe(true); // each comes with a point its roof stands on
+      expect(polyArea(o[0].pts)).toBeLessThan(128); // and covers a part only of the outline they were read in
+    }
+    expect(polyArea(own[0][0].pts)).toBeGreaterThan(90); // the hipped roof keeps its 12 m by 8 m
+    expect(polyArea(own[1][0].pts)).toBeGreaterThan(30); // the flat one its wing, carried a little under the eaves
+    expect(roofOutlines(t, outline, null)).toEqual([]); // nothing to read apart: the outline is kept as it is
+  });
+
+  it('are cut in as many surfaces as they really make: a storey across a roof leaves one each side of it', () => {
+    // a high block in the middle of a long flat roof: left and right of it, one and the same roof read in two
+    const high = (x, z) => (x >= 8 && x <= 14 && z >= 0 && z <= 10 ? 106 + 0.4 * Math.min(z, 10 - z) : null);
+    const flat = (x, z) => (x >= 0 && x <= 22 && z >= 0 && z <= 10 ? 102.5 : null);
+    const d = terrain((x, z) => high(x, z) ?? flat(x, z));
+    const out = rect(0, 0, 22, 10);
+    const parts = roofParts(roofPlanes(d, out));
+    expect(parts.map((p) => Math.round(p.alt))).toEqual([107, 103]);
+    const [over, under] = parts.map((p) => roofOutlines(d, out, p.at));
+    expect(over).toHaveLength(1);
+    expect(under).toHaveLength(2); // and not the largest of the two alone: half the roof would be missing
+    expect(under[0].at[0]).toBeLessThan(8); // one each side of the block
+    expect(under[1].at[0]).toBeGreaterThan(14);
+    for (const o of under) {
+      expect(polyArea(o.pts)).toBeGreaterThan(85);
+      const laid = roofMesh(roofPlanes(d, o.pts, { at: o.at }), o.pts);
+      expect(areaOf(laid.pos)).toBeCloseTo(polyArea(o.pts), 0); // each piece is covered whole
+      expect(tallest(laid.pos)).toBeLessThan(0.1);
+    }
+  });
+
+  it('meet on a straight limit, not on the grid of the model', () => {
+    // a flat roof against the hipped one along a diagonal: cell by cell that limit comes out as a staircase of
+    // half a metre, which shows on the edge of the mesh as battlements
+    const slice = (x, z) => (x + z >= 14 ? 101.8 : null);
+    const d = terrain((x, z) => (x < 0 || x > 20 || z < 0 || z > 12 ? null : (slice(x, z) ?? hip(0, 0, 12, 8)(x, z))));
+    const out = rect(0, 0, 20, 12);
+    const parts = roofParts(roofPlanes(d, out));
+    expect(parts).toHaveLength(2);
+    for (const p of parts) {
+      const m = roofPlanes(d, out, { at: p.at });
+      expect(m.inside.reduce((n, ring) => n + ring.length, 0)).toBeLessThan(12); // a staircase has dozens of corners
+      // the limit is one line across the roof, not forty of half a metre
+      const sides = m.inside.flatMap((ring) => ring.map((q, i) => [q, ring[(i + 1) % ring.length]]));
+      const diagonal = sides.filter(
+        ([q, r]) => Math.hypot(r[0] - q[0], r[1] - q[1]) > 6 && Math.abs(Math.abs(r[0] - q[0]) - Math.abs(r[1] - q[1])) < 1,
+      );
+      expect(diagonal).toHaveLength(1);
+      expect(tallest(roofMesh(m, out).pos)).toBeLessThan(0.2);
+    }
+    // between them they still cover the outline
+    const laid = parts.reduce((n, p) => n + areaOf(roofMesh(roofPlanes(d, out, { at: p.at }), out).pos), 0);
+    expect(laid).toBeGreaterThanOrEqual(240);
   });
 
   it('leaves out what is not a roof of the house: foliage over it, a shed away from it', () => {

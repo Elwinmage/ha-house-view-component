@@ -34,7 +34,20 @@ COPINGS = CatalogSpec(DOMAIN, "copings", "Copings", by_section=True)
 FENCES = CatalogSpec(DOMAIN, "fences", "Fences", by_section=True)
 # the models of sprinkler a watering circuit is made of
 SPRINKLERS = CatalogSpec(DOMAIN, "sprinklers", "Sprinklers", by_section=True)
-CATALOGS = (TREES, OBJECTS, FISH, PATHS, TERRACES, WALLS, COPINGS, FENCES, SPRINKLERS)
+# the fittings a line of spots is made of
+LIGHTS = CatalogSpec(DOMAIN, "lights", "Lights", by_section=True)
+CATALOGS = (
+    TREES,
+    OBJECTS,
+    FISH,
+    PATHS,
+    TERRACES,
+    WALLS,
+    COPINGS,
+    FENCES,
+    SPRINKLERS,
+    LIGHTS,
+)
 
 #: Platforms of the catalog entities: an update per section, the automatic update, "update now"
 PLATFORMS = ["button", "switch", "update"]

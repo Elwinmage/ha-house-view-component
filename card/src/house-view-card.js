@@ -6,7 +6,17 @@ import { sameStamps, stampsOf } from './scene-reserve.js';
 import { History, listSizes, resizedLists, syncInto, typingIn, undoKey } from './history.js';
 import { RELOAD_KEY, buildOf, isOtherBuild, shouldReload } from './card-update.js';
 import { WorldEditors, drawSection } from './editors.js';
-import { FenceTools, GateTools, BedTools, RoofTools, PathTools, TerraceTools, IrrigationTools, VacuumTools } from './garden-tools.js';
+import {
+  FenceTools,
+  GateTools,
+  BedTools,
+  RoofTools,
+  PathTools,
+  TerraceTools,
+  IrrigationTools,
+  LedTools,
+  VacuumTools,
+} from './garden-tools.js';
 import { VacuumController } from './vacuum-ctl.js';
 import { irrigationStates } from './irrigation.js';
 import {
@@ -15,6 +25,7 @@ import {
   renderBeds,
   renderRoofs,
   renderPaths,
+  renderLeds,
   renderRooms,
   renderVacuumSetup,
   renderIrrigation,
@@ -100,6 +111,7 @@ console.info(
 // of a home without a plan
 const PREVIEW_IMG = new URL('./preview.jpg', import.meta.url).href;
 const TICK_MS = 30000; // live clock refresh
+const LED_TEST_MS = 60000; // a strip lit by the editor goes out on its own after this
 const CATALOG_WAIT_MS = 250; // the sections of the catalog report one after the other: read once they all have
 const CONTEXT_WAIT_MS = 4000; // a lost graphics context is given this long to come back before a new scene is started
 // The build this bundle was loaded as (the loader of the integration puts it in its address): compared with the one
@@ -136,7 +148,7 @@ const SECTION_ICONS = {
 };
 const TOOLS = ['off', 'select', 'wall', 'terrace', 'brush-set', 'brush-add', 'brush-smooth', 'section'];
 /** Sections of the house catalog the card draws from (house-catalog). */
-const CATALOG_SECTIONS = ['trees', 'objects', 'pond_fish', 'paths', 'terraces', 'walls', 'copings', 'fences'];
+const CATALOG_SECTIONS = ['trees', 'objects', 'pond_fish', 'paths', 'terraces', 'walls', 'copings', 'fences', 'sprinklers', 'lights'];
 const OP_FIELDS = {
   wall: [
     ['hi', 'op_hi', 0.05],
@@ -431,6 +443,7 @@ class HouseViewCard extends LitElement {
     if (this._io) this._io.disconnect();
     this._unwatchCatalog();
     this._unwatchBuild();
+    clearTimeout(this._ledTimer);
     document.removeEventListener('visibilitychange', this._vis);
     window.removeEventListener('resize', this._fit);
     window.removeEventListener('keydown', this._onKey);
@@ -464,6 +477,8 @@ class HouseViewCard extends LitElement {
     switch (this._section) {
       case 'paths':
         return this._pathTools.handles();
+      case 'leds':
+        return this._ledTools.handles();
       case 'terraces':
         return this._terraceTools.handles();
       case 'fences':
@@ -545,7 +560,15 @@ class HouseViewCard extends LitElement {
     const lists = resizedLists(before, listSizes(edits));
     // an entry came back or went away: what was selected by its rank may be another one now
     ed.restored(lists);
-    for (const tool of [this._fenceTools, this._gateTools, this._bedTools, this._roofTools, this._pathTools, this._terraceTools])
+    for (const tool of [
+      this._fenceTools,
+      this._gateTools,
+      this._bedTools,
+      this._roofTools,
+      this._pathTools,
+      this._terraceTools,
+      this._ledTools,
+    ])
       tool.restored(lists);
     this._irrTools.restored();
     this._engine.commit();
@@ -1045,6 +1068,15 @@ class HouseViewCard extends LitElement {
    * Accelerated watering test (valves stay closed): the given lines / circuits, or all of them, run for 30 s.
    * Calling it again for the same target stops the test.
    */
+  /** Light a strip or a line of spots in the editor, whatever its entity says; it goes out on its own. */
+  _ledTest(i) {
+    const id = this._ledTools.toggleTest(i);
+    clearTimeout(this._ledTimer);
+    if (id) this._ledTimer = setTimeout(() => this._ledTest(i), LED_TEST_MS);
+    if (this._engine) this._engine.setLedTest(id ? [id] : []);
+    this.requestUpdate();
+  }
+
   _irrDemo(ids = null) {
     const it = this._irrTools;
     const same = it.demo && (ids ? !it.demo.all && ids.every((id) => it.demo.ids.has(id)) : it.demo.all);
@@ -1233,11 +1265,13 @@ class HouseViewCard extends LitElement {
     const h = this._hass;
     const cfg = this._config;
     const areas = mapRoomsToAreas(eng.rooms, h.areas, this._data.edits.room_areas || {});
-    const placed = new Set(
-      (this._data.edits.entities || [])
+    const placed = new Set([
+      ...(this._data.edits.entities || [])
         .filter((e) => e.at && e.entity && e.entity.startsWith('light.') && e.kind !== 'off')
         .map((e) => e.entity),
-    );
+      // the strips and the lines of spots are lit by their own entity too, a light or a switch (leds.js)
+      ...(this._data.edits.leds || []).filter((l) => l && l.entity && !l.hidden).map((l) => l.entity),
+    ]);
     const lights = roomLights(h, areas, cfg.light_entities || null, placed);
     const entLights = Object.fromEntries([...placed].map((id) => [id, entityLight(h.states[id])]));
     const temps = roomTemps(h, areas);
@@ -1947,6 +1981,7 @@ class HouseViewCard extends LitElement {
       this._bedTools = new BedTools(this._editors);
       this._roofTools = new RoofTools(this._editors);
       this._pathTools = new PathTools(this._editors);
+      this._ledTools = new LedTools(this._editors);
       this._terraceTools = new TerraceTools(this._editors);
       this._irrTools = new IrrigationTools(this._editors);
       this._vacTools = new VacuumTools(this._editors, () => this._vacCfg(this._vacuum, true));
@@ -3663,6 +3698,7 @@ class HouseViewCard extends LitElement {
     ${this._sec('irrigation', t('irrigation'), () => renderIrrigation(this))} ${this._sec('fences', t('fences'), () => renderFences(this))}
     ${this._sec('gates', `${t('gates')} (${this._data.edits.gates.length})`, () => renderGates(this))}
     ${this._sec('paths', `${t('paths')} (${this._data.edits.paths.length})`, () => renderPaths(this))}
+    ${this._sec('leds', `${t('leds')} (${this._data.edits.leds.length})`, () => renderLeds(this))}
     ${this._sec('terraces', `${t('terraces')} (${this._data.edits.terraces.length})`, () => renderTerraces(this))}
     ${this._sec('beds', `${t('beds')} (${this._data.edits.beds.length})`, () => renderBeds(this))}
     ${this._sec('outdoor', t('outdoor'), () => this._renderOutdoor())} ${this._sec('trees', t('trees'), () => this._renderTrees())}
@@ -4222,8 +4258,12 @@ class HouseViewCard extends LitElement {
       top: 48px;
       z-index: 3;
       width: min(340px, calc(100% - 16px));
+      /* the card may have no height of its own yet (aspect ratio, first render): the list is held by the viewport
+         too, or the percentage gives way, the list is never cut off and the alarms run over one another */
       max-height: calc(100% - 60px);
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: rgba(20, 26, 36, 0.94);
       color: #fff;
       border-radius: 10px;
@@ -4231,13 +4271,17 @@ class HouseViewCard extends LitElement {
       font-size: 13px;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
     }
+    .alarm-list .body {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      min-height: 0;
+      max-height: 60vh;
+    }
     .alarm-list .head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      position: sticky;
-      top: -8px;
-      z-index: 1;
+      flex: 0 0 auto;
       margin: -8px -10px 4px;
       padding: 8px 10px 4px;
       background: #141a24;

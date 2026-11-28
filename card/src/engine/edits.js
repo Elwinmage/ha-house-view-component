@@ -18,6 +18,8 @@ export function emptyEdits() {
     paths: [], // drives and paths: { id, pts (centre line), frame, w, surface, edge, hidden } (see paths.js)
     // terraces, patios and decks: { id, pts (outline), frame, shape, surface, c, alt, h, feather, rot, hidden } (see terraces.js)
     terraces: [],
+    // RGB LED strips: { id, pts (the line), frame, y, base, level, room, w, c, entity, glow, name, hidden } (leds.js)
+    leds: [],
     beds: [], // flower beds: { pts (closed polygon), frame, count, colors: [{ c, w }], h, seed, hidden } (see flowerbeds.js)
     // roofs read from the surface model of the terrain (LiDAR): { id, pts (outline), frame, dy, c, name, hidden } (see roofs.js)
     roofs: [],
@@ -44,6 +46,8 @@ export function emptyEdits() {
     zones: [],
     room_views: {}, // room id -> camera view used when the room is tapped ({ pos, target, zoom, levels, roof })
     pool: { dy: 0 }, // vertical offset of the pool (basin, water, coping) from the ground
+    // false: the roof the card invents over the top storey when the plan carries none is left out altogether
+    planRoof: true,
     trees: {
       removed: { dsm: [], sd: [] }, // dsm: [gx, gz] in the terrain grid frame ; sd: index in the plan vegetation
       added: [], // { species, at: [x, z] in plan frame, h }
@@ -57,6 +61,7 @@ export function normalizeEdits(raw) {
   if (raw.outdoor && typeof raw.outdoor === 'object') e.outdoor = raw.outdoor;
   if (raw.levels && typeof raw.levels === 'object') e.levels = raw.levels;
   if (raw.registration && typeof raw.registration === 'object') e.registration = raw.registration;
+  if (typeof raw.planRoof === 'boolean') e.planRoof = raw.planRoof;
   if (Array.isArray(raw.views)) e.views = raw.views;
   if (Array.isArray(raw.terrain)) e.terrain = raw.terrain;
   if (Array.isArray(raw.fences)) e.fences = raw.fences;
@@ -65,6 +70,7 @@ export function normalizeEdits(raw) {
   if (Array.isArray(raw.terraces)) e.terraces = raw.terraces.filter((t) => t && typeof t === 'object' && Array.isArray(t.pts));
   if (Array.isArray(raw.beds)) e.beds = raw.beds.filter((b) => b && typeof b === 'object' && Array.isArray(b.pts));
   if (Array.isArray(raw.roofs)) e.roofs = raw.roofs.filter((r) => r && typeof r === 'object' && Array.isArray(r.pts));
+  if (Array.isArray(raw.leds)) e.leds = raw.leds.filter((l) => l && typeof l === 'object' && Array.isArray(l.pts));
   if (Array.isArray(raw.entities)) e.entities = raw.entities;
   else if (Array.isArray(raw.sensors)) e.entities = raw.sensors; // first name of the list (0.2 previews)
   if (raw.room_areas && typeof raw.room_areas === 'object') e.room_areas = raw.room_areas;
@@ -77,13 +83,17 @@ export function normalizeEdits(raw) {
     e.irrigation = { soil: raw.irrigation.soil || 'loam', lines: raw.irrigation.lines || [], circuits: raw.irrigation.circuits || [] };
   }
   if (Array.isArray(raw.vacuums)) e.vacuums = raw.vacuums.filter((v) => v && typeof v === 'object');
-  else if (raw.vacuum && typeof raw.vacuum === 'object' && Object.keys(raw.vacuum).length)
-    e.vacuums = [{ entity: '', ...raw.vacuum }]; // one robot before: its settings, for the robot of the card
+  else if (raw.vacuum && typeof raw.vacuum === 'object' && Object.keys(raw.vacuum).length) e.vacuums = [{ entity: '', ...raw.vacuum }]; // one robot before: its settings, for the robot of the card
   if (Array.isArray(raw.panel)) e.panel = raw.panel;
   if (Array.isArray(raw.zones)) e.zones = raw.zones;
   if (raw.alarms && typeof raw.alarms === 'object') {
     const a = raw.alarms;
-    e.alarms = { auto: a.auto !== false, rooms: a.rooms !== false, extra: Array.isArray(a.extra) ? a.extra : [], ignored: Array.isArray(a.ignored) ? a.ignored : [] };
+    e.alarms = {
+      auto: a.auto !== false,
+      rooms: a.rooms !== false,
+      extra: Array.isArray(a.extra) ? a.extra : [],
+      ignored: Array.isArray(a.ignored) ? a.ignored : [],
+    };
   }
   if (raw.pool && Number.isFinite(raw.pool.dy)) e.pool.dy = raw.pool.dy;
   const t = raw.trees || {};

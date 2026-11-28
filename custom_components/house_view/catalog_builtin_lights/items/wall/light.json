@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Wall light"
+  },
+  "icon": "mdi:wall-sconce-flat",
+  "keywords": [
+    "wall light",
+    "applique",
+    "facade"
+  ],
+  "kind": "wall",
+  "height": 0.14,
+  "width": 0.12,
+  "beam": "up"
+}

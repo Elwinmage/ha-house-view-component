@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "Recessed spot"
+  },
+  "icon": "mdi:light-recessed",
+  "keywords": [
+    "recessed",
+    "encastre",
+    "sol"
+  ],
+  "kind": "recessed",
+  "height": 0.02,
+  "width": 0.12,
+  "beam": "up"
+}

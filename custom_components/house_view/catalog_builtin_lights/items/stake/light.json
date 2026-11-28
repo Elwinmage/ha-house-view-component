@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Spike spot"
+  },
+  "icon": "mdi:spotlight-beam",
+  "keywords": [
+    "spike",
+    "piquet",
+    "jardin"
+  ],
+  "kind": "stake",
+  "height": 0.35,
+  "width": 0.09,
+  "mast": 0.75,
+  "beam": "up"
+}

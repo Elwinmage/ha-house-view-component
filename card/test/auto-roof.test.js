@@ -77,6 +77,15 @@ describe('the roof a plan without one is given', () => {
     expect(s.roof).toMatchObject({ type: 'gable', eaveY: 2.5 });
   });
 
+  it('says it was invented, so that it can be turned off as a whole', () => {
+    const slabs = scene([{ id: 'up', name: 'Étage', elevation: 3, height: 2.5, rooms: [{ id: 'a', poly: box(0, 0, 6, 4) }], walls: walls(0, 0, 6, 4, 2.5), furniture: [] }]); // prettier-ignore
+    expect(slabs.roof.auto).toBe(true);
+    const two = scene([{ id: 'up', elevation: 0, height: 2.5, rooms: [{ id: 'a', poly: box(0, 0, 10, 8) }], walls: walls(0, 0, 10, 8, 2.5), furniture: [] }]); // prettier-ignore
+    expect(two.roof).toMatchObject({ type: 'gable', auto: true });
+    const bare = scene([{ id: 'up', elevation: 0, height: 2.5, rooms: [], walls: walls(0, 0, 10, 8, 2.5), furniture: [] }]);
+    expect(bare.roof.auto).toBe(true);
+  });
+
   it('covers the bounding box when the top level has no room drawn', () => {
     const s = scene([
       { id: 'g', name: 'RDC', elevation: 0, height: 2.5, rooms: [{ id: 'r', name: '', poly: box(0, 0, 8, 5) }] },

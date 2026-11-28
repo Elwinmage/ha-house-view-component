@@ -16,6 +16,7 @@ import { GATE_OPEN, GATE_FILL, GATE_TOP, GATE_DOMAINS, normalizeGate } from './g
 import { mapRoomsToAreas } from './ha-bridge.js';
 import { renderMove } from './ui-pools.js';
 import { ROOF_DY, normalizeRoof } from './roofs.js';
+import { FIXTURES, LED_BEAMS, LED_DEFAULT, LED_EVERY, LED_GLOW, LED_H, LED_KINDS, LED_W, fixtureModel, normalizeLed } from './leds.js';
 
 /** Name of a kind of fence: the one of the catalog, else the translation of the kinds the card knows, else its id. */
 const fenceLabel = (id, t) => kindLabel('fence', id, fenceKindName, t);
@@ -224,6 +225,11 @@ export function renderRoofs(card) {
   return html`
     <div class="hint">${t('roof_hint')}</div>
     <div class="row">
+      <label title=${t('roof_plan_hint')}
+        ><input type="checkbox" .checked=${rt.planRoof()} @change=${(e) => rt.setPlanRoof(e.target.checked)} />${t('roof_plan')}</label
+      >
+    </div>
+    <div class="row">
       <button class=${drawing ? 'on' : ''} @click=${() => (drawing ? rt.cancel() : rt.startDraw())}>${t('roof_draw')}</button>
     </div>
     <div class="row">
@@ -273,6 +279,14 @@ export function renderRoofs(card) {
                   <span>${t('color')}</span
                   ><input type="color" .value=${r.c || planColor} @change=${(e) => rt.edit(i, { c: e.target.value })} />
                   ${r.c ? html`<button @click=${() => rt.edit(i, { c: '' })}>${t('roof_color_plan')}</button>` : nothing}
+                </div>
+                <div class="row">
+                  <button @click=${() => rt.square(i)}>${t('roof_square')}</button>
+                  <label
+                    ><input type="checkbox" .checked=${r.open} @change=${(e) => rt.edit(i, { open: e.target.checked })} />${t(
+                      'roof_open',
+                    )}</label
+                  >
                 </div>
                 ${
                   info && Number.isFinite(info.seat)
@@ -1084,5 +1098,116 @@ export function renderIrrigation(card) {
     <div class="hint">${t('irr_sprinklers_hint')}</div>
     ${irr.circuits.map(circuit)}
     <button @click=${() => it.addCircuit()}>＋ ${t('irr_circuit')}</button>
+  `;
+}
+
+// ---------------------------------------------------------------------------- RGB LED strips
+
+export function renderLeds(card) {
+  const t = card._t;
+  const ed = card._editors;
+  const lt = card._ledTools;
+  const drawing = lt.draw && tool(ed, 'led-draw') ? lt.draw : null;
+  return html`
+    <div class="hint">${t('leds_hint')}</div>
+    <div class="row">
+      <button class=${drawing && drawing.i === null ? 'on' : ''} ?disabled=${!!drawing} @click=${() => lt.startDraw()}>
+        ${t('led_draw')}
+      </button>
+      <label class="chk"
+        ><input type="checkbox" .checked=${lt.snap} @change=${(e) => lt.setSnap(e.target.checked)} />${t('led_snap')}</label
+      >
+    </div>
+    ${
+      drawing
+        ? html`<div class="hint">${t('led_draw_hint')}</div>
+            <div class="row">
+              <button class="on" ?disabled=${drawing.pts.length < 2} @click=${() => lt.finishDraw()}>
+                ${t('finish')} (${drawing.pts.length})
+              </button>
+              <button ?disabled=${!drawing.pts.length} @click=${() => lt.undoPoint()}>${t('undo_point')}</button>
+              <button @click=${() => lt.cancel()}>${t('cancel')}</button>
+            </div>`
+        : nothing
+    }
+    ${lt.leds.map((raw, i) => {
+      const l = normalizeLed(raw);
+      const on = lt.sel === i;
+      return html`<div class=${`ent ${on ? 'open' : ''}`}>
+        <div @click=${() => lt.select(i)}>
+          <i class="sw" style=${`background:${l.c}`}></i>
+          <b>${l.name || `${t(`led_kind_${l.kind}`)} ${i + 1}`}</b>
+          <span class="hint">
+            ${t(`led_kind_${l.kind}`)} · ${Math.round(lt.length(i) * 10) / 10} m · ${l.entity || t('led_no_entity')}
+          </span>
+        </div>
+        ${
+          on
+            ? html`<div class="row">
+                  <span>${t('name')}</span
+                  ><input type="text" .value=${l.name || ''} @change=${(e) => lt.edit(i, { name: e.target.value.trim() })} />
+                </div>
+                <div class="row">
+                  <span>${t('led_entity')}</span>${card._entityInput(l.entity, (v) => lt.edit(i, { entity: v }), ['light', 'switch'], '')}
+                </div>
+                <div class="row">
+                  ${LED_KINDS.map(
+                    (k) =>
+                      html`<button class=${l.kind === k ? 'on' : ''} @click=${() => lt.edit(i, { kind: k })}>
+                        ${t(`led_kind_${k}`)}
+                      </button>`,
+                  )}
+                </div>
+                <div class="row">
+                  <span>${t('led_y')}</span>${num(l.y, (v) => lt.edit(i, { y: v }), 0.05, 0, 20)}
+                  <span>${t(l.kind === 'spots' ? 'led_size' : 'led_w')}</span
+                  >${num(l.w, (v) => lt.edit(i, { w: v }), 0.01, LED_W[0], LED_W[1])}
+                </div>
+                ${
+                  l.kind === 'spots'
+                    ? html`<div class="row">
+                          <span>${t('led_model')}</span>
+                          <select @change=${(e) => lt.setModel(i, e.target.value)}>
+                            ${FIXTURES.map(
+                              (f) =>
+                                html`<option value=${f.id} ?selected=${f.id === l.model}>
+                                  ${f.brand ? `${f.brand} ` : ''}${t(`led_fixture_${f.id}`) === `led_fixture_${f.id}` ? f.name : t(`led_fixture_${f.id}`)}
+                                </option>`,
+                            )}
+                          </select>
+                        </div>
+                        <div class="row">
+                          <span>${t('led_every')}</span>${num(l.every, (v) => lt.edit(i, { every: v }), 0.1, LED_EVERY[0], LED_EVERY[1])}
+                          <span>${t('led_h')}</span>${num(l.h, (v) => lt.edit(i, { h: v }), 0.05, LED_H[0], LED_H[1])}
+                        </div>
+                        <div class="row">
+                          <span>${t('led_beam')}</span>
+                          ${LED_BEAMS.map(
+                            (b) =>
+                              html`<button class=${l.beam === b ? 'on' : ''} @click=${() => lt.edit(i, { beam: b })}>
+                                ${t(`led_beam_${b}`)}
+                              </button>`,
+                          )}
+                        </div>`
+                    : nothing
+                }
+                <div class="row">
+                  <span>${t('led_glow')}</span>${num(l.glow, (v) => lt.edit(i, { glow: v }), 0.5, LED_GLOW[0], LED_GLOW[1])}
+                </div>
+                ${colorRow(t, l.c, LED_DEFAULT.c, (c) => lt.edit(i, { c }))}
+                <div class="row">
+                  <button class=${lt.testing(i) ? 'on' : ''} @click=${() => card._ledTest(i)}>${t('led_test')}</button>
+                  <button @click=${() => lt.startDraw(i, false)}>${t('led_redraw')}</button>
+                  <button @click=${() => lt.startDraw(i, true)}>${t('led_extend')}</button>
+                  <button @click=${() => lt.startMove(i)}>${t('move')}</button>
+                </div>
+                <div class="row">
+                  <button @click=${() => lt.toggleHidden(i)}>${t(l.hidden ? 'show' : 'hide')}</button>
+                  <button @click=${() => lt.remove(i)}>${t('delete')}</button>
+                </div>`
+            : nothing
+        }
+      </div>`;
+    })}
   `;
 }

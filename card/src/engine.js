@@ -25,6 +25,7 @@ import { buildIrrigation } from './irrigation.js';
 import { buildBeds } from './flowerbeds.js';
 import { buildRoofs, topWalls, uncoveredRoof } from './roofs.js';
 import { buildPaths } from './paths.js';
+import { buildLeds, ledColour } from './leds.js';
 import { buildTerraces, walkLevel } from './terraces.js';
 import { buildGates, gatesOf, cutFence } from './gates.js';
 import { buildRobot, buildDock } from './vacuum.js';
@@ -543,6 +544,26 @@ export class HouseEngine {
     });
     root.add(w.terraces.group);
     for (const material of w.terraces.materials) surfaces.push({ material, key: 'deck', snow: 0.95, wet: 0.35 });
+    // LED strips: a line of light in the house or in the garden, its colour and its brightness from a light
+    // entity. Each carries a few light sources of the scene, so that it lights what is around it.
+    w.leds = buildLeds(edits.leds || [], w.anchor, w.walkAt || w.groundAt, {
+      levelY: (id) => (w.levelsById[id] ? w.levelsById[id].elevation : 0),
+    });
+    root.add(w.leds.group);
+    for (const { led, pos } of w.leds.lamps)
+      w.lights.push({
+        id: `led:${led.id}:${pos.map((v) => Math.round(v * 100)).join(':')}`,
+        entity: led.entity,
+        name: led.name || led.entity,
+        room: led.room || 'outdoor',
+        level: led.level || null,
+        kind: 'led',
+        pos,
+        color: led.c,
+        brightness: 0.9,
+        radius: led.glow,
+        on: false,
+      });
     // roofs read from the surface model of the terrain (roofs.js): part of the roof, shown and hidden with it
     w.roofsRead = null;
     if (w.terrain && terr && Array.isArray(terr.data.s) && (edits.roofs || []).length) {
@@ -663,7 +684,7 @@ export class HouseEngine {
     }
 
     for (const l of w.lights) {
-      if (l.kind === 'pool') continue;
+      if (l.kind === 'pool' || l.kind === 'led') continue; // (a strip is its own fixture: the ribbon drawn for it)
       l.level ??= levelOfRoom[l.room] ?? null;
       const lvl = l.level ? w.levelsById[l.level] : null;
       const fx = buildFixture(l, lvl ? lvl.elevation : 0);
@@ -685,15 +706,36 @@ export class HouseEngine {
     for (const s of world.spills) s.mesh.visible = vis.levels[groundId] !== false && s.mesh.material.opacity > 0.002;
   }
 
+  /** Strips and lines of spots (leds.js) lit as if their entity were on, to be seen while they are drawn. */
+  setLedTest(ids) {
+    this._ledTest = new Set(ids || []);
+    if (this.world) this._refreshLights();
+  }
+
   _refreshLights() {
     const w = this.world;
     const env = this.env;
     const black = this.black;
+    // (a strip under test is lit before the volumes are computed: its light falls on the room like any other)
+    for (const s of w.leds.strips) {
+      if (!this._ledTest || !this._ledTest.has(s.led.id)) continue;
+      for (const l of w.lights)
+        if (l.kind === 'led' && l.id.startsWith(`led:${s.led.id}:`)) Object.assign(l, { on: true, color: s.led.c, brightness: 1 });
+    }
     const rs = w.lightSystem.setLights(w.lights);
     w.lightSystem.setGlow(env.glow);
     for (const f of w.fixtures) {
       f.material.emissive.copy(f.light.on ? new THREE.Color(f.light.color) : black);
       f.material.emissiveIntensity = f.light.on ? 0.6 + f.light.brightness * 1.4 : 0;
+    }
+    for (const s of w.leds.strips) {
+      const { colour, glow } = ledColour(
+        s,
+        w.lights.find((l) => l.kind === 'led' && l.id.startsWith(`led:${s.led.id}:`)),
+      );
+      s.material.color.copy(colour);
+      s.halo.color.copy(colour);
+      s.halo.opacity = glow;
     }
     for (const [roomId, gm] of w.glassByRoom) {
       const st = rs.get(roomId);
@@ -729,6 +771,8 @@ export class HouseEngine {
     this.edits = edits;
     // an annex of the plan put back on the terrain by hand (edits.levels) moves before anything is read from the plan
     const sd = normalizeScene(shiftLevels(structuredClone(data.scene), edits.levels));
+    // (the roof invented over the top storey is turned off as a whole: a roof the plan itself carries is kept)
+    if (sd.roof && sd.roof.auto && edits.planRoof === false) sd.roof = null;
     if (edits.registration && Number.isFinite(edits.registration.northOffsetDeg))
       sd.site.northOffsetDeg = edits.registration.northOffsetDeg;
     // light entities placed on the plan become light sources of their own (position chosen in the editor)

@@ -1,5 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
-import { IrrigationTools, VacuumTools, BedTools, RoofTools, FenceTools, GateTools, PathTools, TerraceTools } from '../src/garden-tools.js';
+import {
+  IrrigationTools,
+  VacuumTools,
+  BedTools,
+  RoofTools,
+  FenceTools,
+  GateTools,
+  LedTools,
+  PathTools,
+  TerraceTools,
+} from '../src/garden-tools.js';
 import { WHOLE } from '../src/move.js';
 
 // minimal stand-in for WorldEditors: keeps the click tool, counts the rebuilds
@@ -86,6 +96,13 @@ describe('robots', () => {
     expect(normalizeEdits({ vacuum: { rot: 12 }, vacuums: two }).vacuums).toEqual(two);
     expect(normalizeEdits({}).vacuums).toEqual([]);
   });
+
+  it('keeps whether the roof invented for the plan is wanted', async () => {
+    const { normalizeEdits } = await import('../src/engine/edits.js');
+    expect(normalizeEdits({}).planRoof).toBe(true);
+    expect(normalizeEdits({ planRoof: false }).planRoof).toBe(false);
+    expect(normalizeEdits({ planRoof: 'no' }).planRoof).toBe(true);
+  });
 });
 
 describe('roofs read from the surface model', () => {
@@ -110,6 +127,17 @@ describe('roofs read from the surface model', () => {
               },
       },
     });
+
+  it('turns off the roof the card invents when the plan carries none', () => {
+    const ed = editor({ roofs: [] });
+    const rt = new RoofTools(ed);
+    expect(rt.planRoof()).toBe(true); // on, as before: a plan without a roof is given one
+    rt.setPlanRoof(false);
+    expect(ed.edits.planRoof).toBe(false);
+    expect(rt.planRoof()).toBe(false);
+    rt.setPlanRoof(true);
+    expect(rt.planRoof()).toBe(true);
+  });
 
   it('draws the outline of a roof, then corrects its height, colour and name', () => {
     const ed = editor({ roofs: [] });
@@ -1156,5 +1184,129 @@ describe('undo and redo beside the tools', () => {
     it_.sel = 'c2'; // a circuit without heads yet
     it_.restored();
     expect(it_.sel).toBe('c2');
+  });
+});
+
+describe('RGB LED strips', () => {
+  const hit = (x, z, more = {}) => ({ point: { x, y: 0, z }, floorY: 0, level: 'ground', room: 'kitchen', ...more });
+  const editor = (leds = []) =>
+    Object.assign(
+      fakeEd({
+        leds,
+        terraces: [
+          {
+            pts: [
+              [0, 6],
+              [8, 6],
+              [8, 10],
+              [0, 10],
+            ],
+            frame: 'plan',
+          },
+        ],
+      }),
+      {
+        toPlan: () => (x, z) => [x, z],
+        toStore: (x, z) => [x, z],
+        engine: {
+          world: {
+            walkAt: () => 0.45,
+            sd: { levels: [{ id: 'ground', elevation: 0, walls: [{ a: [0, 0], b: [6, 0], thickness: 0.2, height: 2.5 }] }] },
+          },
+        },
+      },
+    );
+
+  it('draws a strip, catching the top of the wall it runs along', () => {
+    const ed = editor();
+    const lt = new LedTools(ed);
+    lt.startDraw();
+    expect(ed.clickTool.key).toBe('led-draw');
+    lt.startDraw(); // the first point is drawn 6 cm off the wall: it is caught by its face, and gives the height
+    ed.clickTool.click(hit(1, 0.04));
+    ed.clickTool.click(hit(5, 0.04));
+    expect(lt.finishDraw()).toBe(true);
+    const [l] = ed.edits.leds;
+    expect(l.pts).toEqual([[1, 0.1], [5, 0.1]]); // prettier-ignore
+    expect(l.y).toBe(2.5); // the top of the wall, over the floor the first point was clicked on
+    expect([l.level, l.room, l.base]).toEqual(['ground', 'kitchen', 0]);
+    expect(Math.round(lt.length(0))).toBe(4);
+  });
+
+  it('leaves the points where they were drawn when the magnet is off', () => {
+    const ed = editor();
+    const lt = new LedTools(ed);
+    lt.setSnap(false);
+    lt.startDraw();
+    ed.clickTool.click(hit(1, 0.04, { point: { x: 1, y: 1.8, z: 0.04 } }));
+    ed.clickTool.click(hit(5, 0.04));
+    lt.finishDraw();
+    expect(ed.edits.leds[0].pts).toEqual([[1, 0.04], [5, 0.04]]); // prettier-ignore
+    expect(ed.edits.leds[0].y).toBe(1.8); // the height it was clicked at
+  });
+
+  it('catches the edge of a terrace, and the height one walks on there', () => {
+    const ed = editor();
+    const lt = new LedTools(ed);
+    lt.startDraw();
+    ed.clickTool.click(hit(3, 6.2));
+    ed.clickTool.click(hit(7, 6.2));
+    lt.finishDraw();
+    expect(ed.edits.leds[0].pts[0]).toEqual([3, 6]);
+    expect(ed.edits.leds[0].y).toBe(0.45);
+  });
+
+  it('is drawn again, extended, edited, hidden and removed', () => {
+    const ed = editor([
+      {
+        id: 'a',
+        pts: [
+          [0, 0],
+          [2, 0],
+        ],
+        frame: 'plan',
+        entity: 'light.a',
+      },
+    ]);
+    const lt = new LedTools(ed);
+    expect(lt.finishDraw()).toBe(false); // nothing being drawn
+    lt.select(0);
+    expect(lt.handles().key).toBe('led-pts:0');
+    lt.startDraw(0, true); // extended: the points it has are kept
+    expect(lt.draw.pts).toEqual([[0, 0], [2, 0]]); // prettier-ignore
+    ed.clickTool.click(hit(2, 3));
+    expect(lt.undoPoint()).toBe(true);
+    ed.clickTool.click(hit(2, 4));
+    lt.finishDraw();
+    expect(ed.edits.leds[0].pts).toHaveLength(3);
+    expect(ed.edits.leds[0].entity).toBe('light.a'); // the strip kept everything else
+    lt.edit(0, { entity: 'light.b', glow: 3, name: 'Cuisine' });
+    expect(ed.edits.leds[0]).toMatchObject({ entity: 'light.b', glow: 3, name: 'Cuisine' });
+    lt.startMove(0);
+    expect(ed.moving('led:0')).toBe(true);
+    lt.toggleHidden(0);
+    expect(ed.edits.leds[0].hidden).toBe(true);
+    lt.restored(['leds']);
+    expect(lt.sel).toBeNull();
+    lt.remove(0);
+    expect(ed.edits.leds).toEqual([]);
+  });
+});
+
+describe('lighting a strip from the editor', () => {
+  it('lights one at a time, and puts it out when it is pressed again', () => {
+    const ed = Object.assign(fakeEd({ leds: [{ id: 'a', pts: [[0, 0], [2, 0]] }, { id: 'b', pts: [[0, 2], [2, 2]] }] }), { toPlan: () => (x, z) => [x, z] }); // prettier-ignore
+    const lt = new LedTools(ed);
+    expect(lt.testing(0)).toBe(false);
+    expect(lt.toggleTest(0)).toBe('a');
+    expect([lt.testing(0), lt.testing(1)]).toEqual([true, false]);
+    expect(lt.toggleTest(1)).toBe('b'); // the other one: only one at a time
+    expect([lt.testing(0), lt.testing(1)]).toEqual([false, true]);
+    expect(lt.toggleTest(1)).toBeNull();
+    expect(lt.testing(1)).toBe(false);
+    lt.toggleTest(0);
+    lt.restored(['leds']); // an undo puts it out
+    expect(lt.test).toBeNull();
+    expect(lt.toggleTest(9)).toBeNull(); // no such strip
   });
 });
