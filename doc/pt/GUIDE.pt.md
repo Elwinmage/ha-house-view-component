@@ -147,7 +147,7 @@ Também pode carregar um ficheiro de terreno (*Load a terrain .json*) ou retocar
 ### 5.1 Deslocar-se
 
 - **Arrastar** para rodar, **roda ou beliscar** para fazer zoom, **clique direito / dois dedos** para deslocar.
-- As **vistas** em baixo (General view, Without roof, Ground floor (cut), First floor (cut), Top) reposicionam a câmara. Pode gravar as suas no editor ([6.11](#611-árvores-objetos-exteriores-e-correções-do-chão)).
+- As **vistas** em baixo (Vista geral, Sem telhado, um corte por piso, De cima) reposicionam a câmara. Pode gravar as suas no editor ([6.11](#611-árvores-objetos-exteriores-e-correções-do-chão)).
 - Os **níveis** no canto superior esquerdo (Roof, Ground floor, First floor) mostram ou escondem o telhado e cada piso; 🌡 colore as divisões segundo a sua temperatura.
 
 ![Os botões dos níveis e das vistas](../images/34-vues-niveaux.jpg)
@@ -214,13 +214,15 @@ Os sensores de fumo, gás, monóxido de carbono, fuga de água, problema, calor,
 
 As luzes de cada divisão iluminam a divisão e as suas janelas. Os **estores** descem até à sua posição real, as **janelas** abrem-se, as **portas de correr** deslizam, as **portas** rodam.
 
+Um **clique numa janela ou numa porta** abre ou fecha o seu estore — na sua falta, o motor de abertura ou a porta da garagem — e uma **pressão longa** (meio segundo) abre a ficha dessa entidade, ou a do sensor de aberto / fechado quando não há nada para mover. Se nada de móvel estiver associado, o clique passa para a divisão por trás, que amplia como de costume.
+
 ![À noite: estores fechados e luzes acesas](../images/14-soiree-volets-lumieres.jpg)
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Luzes" width="290"> <img src="../images/anim-volets.webp" alt="Estores" width="290"> <img src="../images/anim-fenetres.webp" alt="Janelas" width="290"></p>
 
 ### 5.8 O robô aspirador
 
-Um toque no botão do robô abre a seleção das divisões: escolha-as na planta e depois *Clean* (também *Start*, *Pause*, *Dock*). Durante a limpeza, um robô 3D desloca-se, a divisão em curso é colorida com a sua percentagem, as divisões por fazer ficam tingidas, uma divisão terminada cintila e um anel à volta do botão dá o progresso global. Em caso de erro, a divisão e o robô piscam a vermelho.
+Um toque no botão do robô abre a seleção das divisões: escolha-as na planta e depois *Clean* (também *Start*, *Pause*, *Dock*). Durante a limpeza, um robô 3D desloca-se, a divisão em curso é colorida com a sua percentagem, as divisões por fazer ficam tingidas, uma divisão terminada cintila e um anel à volta do botão dá o progresso global. Em caso de erro, a divisão e o robô piscam a vermelho. Nas definições do robô, *View the rooms are picked from* leva o mapa a uma vista à escolha — de cima, por exemplo — enquanto as escolhe, e depois traz-lo de volta.
 
 ![O robô em plena limpeza](../images/15-aspirateur.jpg)
 
@@ -253,7 +255,7 @@ Para colocar uma entidade na vista (temperatura, luz, interruptor, estore…):
 As entidades estão arrumadas em **camadas**:
 
 - **Vista geral**: mostradas na vista geral (ou só na vista do seu piso). A caixa *Shown over the roof* permite ler ao longe, por exemplo, a temperatura de uma divisão.
-- **Divisão**: mostradas só com o zoom na sua divisão.
+- **Divisão**: mostradas só com o zoom na sua divisão, exceto se a caixa *Shown in the general view too* estiver marcada, e então continuam também na vista geral (com *Shown over the roof* se o telhado as tapar).
 
 ![As entidades da vista geral](../images/19-entites-vue-generale.jpg)
 
@@ -338,7 +340,7 @@ Para cada robô (lista *Robot*):
 ### 6.9 Rega
 
 - **Drip lines** (gota-a-gota): uma linha por válvula (`switch`, `valve`, `input_boolean`), traçada ponto a ponto, com a cor do tubo, o caudal e o espaçamento dos gotejadores.
-- **Sprinklers** (aspersores): um circuito por válvula, com um ou vários aspersores do catálogo (Hunter PSU, SRM, PGJ, PGP, MP Rotator ou genérico), o seu alcance, direção e ângulo (*Aim* com um toque).
+- **Sprinklers** (aspersores): um circuito por válvula, com um ou vários aspersores do catálogo (Hunter PSU, SRM, PGJ, PGP, MP Rotator ou genérico), o seu alcance, direção e ângulo (*Aim* com um toque). Os modelos vêm do catálogo da casa (secção `sprinklers`): um novo acrescenta-se lá, sem um cartão novo.
 - Uma mesma válvula pode comandar **várias linhas ou circuitos**: escolha a mesma entidade para cada um; acendem-se juntos.
 - **Test the animation**: 30 s de rega acelerada sem abrir nenhuma válvula.
 
@@ -356,11 +358,12 @@ Para cada robô (lista *Robot*):
 
 - **Árvores**: apagar as detetadas por engano, plantar outras (espécie do catálogo e altura), anular, repor todas.
 - **Objetos exteriores** (arrecadação, portão…): esconder, altura, deslocamento, rotação.
+- **Níveis da planta**: um anexo desenhado com as suas próprias paredes (abrigo, casa das máquinas) é reposicionado no terreno — altura, posição leste-oeste e norte-sul — sem que o resto da planta se mova. O solo sob o anexo e a altura do seu piso são indicados para os pôr de acordo. O que foi colocado na vista (entidades, zonas, traçados) não a acompanha.
 - **Terraços** (*Terraces*): desenhe um retângulo ou uma forma livre e escolha o revestimento pelas pré-visualizações (madeira, ladrilhos, pedra, betão, cor lisa), uma cor sua, a altitude e a espessura. O solo é nivelado por baixo, uma piscina no seu interior fica recortada e os seus pontos continuam editáveis (mover, acrescentar, remover).
 - **Escadas exteriores** (*Drives and paths* → *As a flight of steps*): um caminho traçado entre um ponto baixo e um ponto alto torna-se uma escada no revestimento do caminho; o terreno é aberto por baixo e um muro de suporte atravessado é cortado.
-- **Telhados a partir do LiDAR**: um telhado demasiado complicado para a planta é lido no modelo de superfície do terreno. Indique o seu contorno (traçado ponto a ponto, tirado das paredes da planta com o seu beirado, ou do edifício do mapa) e as águas são encontradas no interior, cortadas ao longo das cumeeiras, rincões e larós; mova, acrescente ou retire pontos do contorno para cobrir apenas uma parte da casa: o telhado da planta mantém-se em todo o resto.
+- **Telhados a partir do LiDAR**: um telhado demasiado complicado para a planta é lido no modelo de superfície do terreno. Indique o seu contorno (traçado ponto a ponto, tirado das paredes da planta com o seu beirado, ou do edifício do mapa) e as águas são encontradas no interior, cortadas ao longo das cumeeiras, rincões e larós; mova, acrescente ou retire pontos do contorno para cobrir apenas uma parte da casa: o telhado da planta mantém-se em todo o resto. Vários telhados a alturas diferentes dentro de um mesmo contorno — um piso sobre uma ala, um alpendre — são lidos em separado, um por nível: cada um passa a ser uma entrada da lista, com a sua cor e a sua correção de altura, e o mais baixo prolonga-se sob o beirado do mais alto. O que não é um telhado da casa não é lido: a copa de uma árvore por cima dele, um alpendre para o carro que a planta ignora. Uma planta que não traz telhado recebe um: uma laje por cada divisão do seu último nível, cada uma à altura das suas próprias paredes, e nenhuma sobre uma divisão rodeada de platibandas — um terraço fica a céu aberto.
 - **Correções do chão**: cada correção existente aparece contornada e com o seu nome na vista, e um toque seleciona-a na lista. Muro de suporte — com um paramento escolhido pelas pré-visualizações (reboco, pedra, tijolo…), uma cor, e um topo e um pé que podem diferir nas duas extremidades —, plataforma nua, pincéis (subir, escavar, alisar) cujo efeito aparece antes do clique, corte do terreno. Uma ferramenta que traça um tipo só mostra esse tipo (*Shown on the view* faz voltar os outros). Aplicam-se pela ordem em que foram traçadas; um muro não atua atrás de outro muro, e uma plataforma traçada ao longo de um muro fica do seu lado. Um muro leva o capeamento que escolher (lajes de pedra, tijolos ao cutelo, telhas, chapa quinada…) na sua cor, e *＋ Add a point* / *− Remove a point*, no topo de uma secção, retocam uma linha ou um contorno livre.
-- **Vistas**: gravar a câmara atual como vista, mudar o nome, apagar.
+- **Vistas**: a lista das vistas gerais e depois a das divisões. 📷 ao lado de um nome torna a câmara atual a sua vista predefinida e ↺ repõe a original; uma vista geral acrescenta-se com um nome novo e apaga-se. Para uma divisão, amplie-a primeiro: aparece então o seu 📷. ✎ muda o nome de uma vista geral; sem nome próprio, as vistas da planta seguem a língua da interface e um corte leva o nome que o seu piso tem na planta.
 
 ![Árvores](../images/28-arbres.jpg)
 
@@ -423,7 +426,7 @@ Ajustam-se no editor visual do cartão (painel em modo de edição → *Editar* 
 | `weather_entity` | Entidade meteorológica | — |
 | `rain_entity` | Detetor de chuva ou sensor de intensidade de chuva (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Sensores de vento próprios | — |
-| `view` | Vista inicial (o seu nome) | — |
+| `view` | Vista inicial (o seu identificador ou o seu nome) | — |
 | `show_views`, `show_levels` | Botões das vistas, dos níveis | sim |
 | `show_entities` | Entidades colocadas | sim |
 | `show_alarms` | Distintivo de alarme | sim |

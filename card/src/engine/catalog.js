@@ -8,6 +8,7 @@ import { setTerraceCatalog } from '../terrace-art.js';
 import { setWallCatalog } from '../wall-art.js';
 import { setCopingCatalog } from '../coping-art.js';
 import { setFenceCatalog } from '../fence-art.js';
+import { setSprinklerCatalog } from '../irrigation.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   BLOSSOM_DENSITY,
@@ -187,9 +188,13 @@ const CATALOG = { trees: {}, objects: {}, fish: {} };
  */
 // the sections of house-catalog: `pond_fish` holds the fish of the ponds, `paths` what a path is made of,
 // `terraces` and `walls` what a terrace and a low wall are covered and faced with, `copings` what caps a wall,
-// `fences` the kinds of fences
-export function setCatalog({ trees = {}, objects = {}, pond_fish: fish = {}, paths = {}, terraces = {}, walls = {}, copings = {}, fences = {} } = {}, lang = 'en') {
+// `fences` the kinds of fences, `sprinklers` the models a watering head can be
+export function setCatalog(
+  { trees = {}, objects = {}, pond_fish: fish = {}, paths = {}, terraces = {}, walls = {}, copings = {}, fences = {}, sprinklers = {} } = {},
+  lang = 'en',
+) {
   setPathCatalog(paths, lang);
+  setSprinklerCatalog(sprinklers, lang);
   setTerraceCatalog(terraces, lang);
   setWallCatalog(walls, lang);
   setCopingCatalog(copings, lang);

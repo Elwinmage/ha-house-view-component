@@ -52,15 +52,23 @@ function bboxOf(levels) {
 
 function autoRoof(s) {
   const top = s.levels[s.levels.length - 1];
-  const topWalls = top.walls.length ? top.walls : [];
-  const wallH = topWalls.length ? Math.max(...topWalls.map((w) => w.height)) : top.height;
-  const eaveY = top.elevation + wallH;
-  const polys = top.rooms.filter((r) => !r.noFloor).map((r) => r.poly);
   const b = bboxOf([top]);
   const bw = b.x1 - b.x0;
   const bd = b.z1 - b.z0;
-  const area = polys.reduce((sum, p) => sum + Math.abs(polyArea(p)), 0);
-  if (polys.length && area / (bw * bd) >= 0.82) {
+  // every room of the top level with the walls that run along it: one walled by a parapet is a terrace, it holds
+  // nothing up and stays open to the sky
+  const rooms = top.rooms.filter((r) => !r.noFloor);
+  const slabs = rooms.map((r) => ({ poly: r.poly, h: roomWallH(top, r) })).filter((o) => o.h >= PARAPET);
+  if (rooms.length && !slabs.length) return null;
+  const topWalls = top.walls.length ? top.walls : [];
+  const wallH = slabs.length
+    ? Math.max(...slabs.map((o) => o.h))
+    : topWalls.length
+      ? Math.max(...topWalls.map((w) => w.height))
+      : top.height;
+  const eaveY = top.elevation + wallH;
+  const area = slabs.reduce((sum, o) => sum + Math.abs(polyArea(o.poly)), 0);
+  if (slabs.length && area / (bw * bd) >= 0.82) {
     return {
       type: 'gable',
       fp: { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1 },
@@ -70,9 +78,65 @@ function autoRoof(s) {
       axis: bw >= bd ? 'x' : 'z',
     };
   }
-  // non-rectangular footprint: flat roof over the rooms of the top level
-  const flat = polys.length ? polys : [[[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]]];
-  return { type: 'flat', polys: flat, y: eaveY, thickness: 0.2 };
+  // non-rectangular footprint: a flat roof over each room, each on the walls of that room
+  if (!slabs.length) return { type: 'flat', polys: [[[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]]], y: eaveY, thickness: 0.2 };
+  return {
+    type: 'flat',
+    polys: slabs.map((o) => o.poly),
+    ys: slabs.map((o) => top.elevation + o.h),
+    y: eaveY,
+    thickness: 0.2,
+  };
+}
+
+const PARAPET = 1.2; // m: walls lower than this hold nothing up — a terrace, a balcony, a light well
+
+/**
+ * How high the walls that run along a room stand (m): the height that holds the most of its outline, so that a
+ * terrace reads as its parapet even where it leans against a wall of the storey. The height of its own level when
+ * no wall is found along it at all.
+ */
+function roomWallH(level, room) {
+  const runs = []; // [length of outline, height of the wall running along it]
+  for (let i = 0; i < room.poly.length; i++) {
+    const [ax, az] = room.poly[i];
+    const [bx, bz] = room.poly[(i + 1) % room.poly.length];
+    const len = Math.hypot(bx - ax, bz - az);
+    const n = Math.max(1, Math.round(len / 0.5));
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) / n;
+      const x = ax + (bx - ax) * u;
+      const z = az + (bz - az) * u;
+      let best = null;
+      let bd = Infinity;
+      for (const w of level.walls || []) {
+        const d = distToSeg(w.a, w.b, x, z);
+        if (d < bd && d <= (w.thickness || 0.2) / 2 + 0.3) {
+          bd = d;
+          best = w;
+        }
+      }
+      if (best) runs.push([len / n, best.height]);
+    }
+  }
+  if (!runs.length) return level.height;
+  runs.sort((a, b) => a[1] - b[1]);
+  const half = runs.reduce((s, r) => s + r[0], 0) / 2;
+  let acc = 0;
+  for (const [len, h] of runs) {
+    acc += len;
+    if (acc >= half) return h;
+  }
+  return runs[runs.length - 1][1];
+}
+
+/** How far (x, z) stands from a segment. */
+function distToSeg(a, b, x, z) {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const L = dx * dx + dz * dz;
+  const u = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)) : 0;
+  return Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u);
 }
 
 function polyArea(p) {
@@ -99,16 +163,90 @@ function autoViews(s) {
   const pos = (ty = target[1]) => [cx + dir[0] * dist, ty + dir[1] * dist, cz + dir[2] * dist];
   const all = Object.fromEntries(s.levels.map((l) => [l.id, true]));
   const views = [
-    { name: 'Vue générale', pos: pos(), target, zoom, levels: all, roof: true },
-    { name: 'Sans toit', pos: pos(), target, zoom: zoom * 1.15, levels: all, roof: false },
+    { id: 'general', pos: pos(), target, zoom, levels: all, roof: true },
+    { id: 'no_roof', pos: pos(), target, zoom: zoom * 1.15, levels: all, roof: false },
   ];
   s.levels.forEach((lv, i) => {
     const vis = Object.fromEntries(s.levels.map((l, j) => [l.id, j <= i]));
     const ty = lv.elevation + 0.5;
-    views.push({ name: `${lv.name} (coupe)`, pos: pos(ty), target: [cx, ty, cz], zoom: zoom * 1.35, levels: vis, roof: false });
+    views.push({ id: `${CUT}${lv.id}`, pos: pos(ty), target: [cx, ty, cz], zoom: zoom * 1.35, levels: vis, roof: false });
   });
-  views.push({ name: 'Dessus', pos: [cx, 70 + size, cz + 0.01], target: [cx, 0, cz], zoom: zoom * 1.25, levels: all, roof: false });
+  views.push({ id: 'top', pos: [cx, 70 + size, cz + 0.01], target: [cx, 0, cz], zoom: zoom * 1.25, levels: all, roof: false });
   return views;
+}
+
+const CUT = 'cut:'; // a view that cuts the house at one level: its id carries the id of that level
+
+/** Level a cutaway view cuts at, from a list of levels; null for the other views. */
+function cutLevel(id, levels) {
+  return (String(id).startsWith(CUT) && levels.find((l) => l.id === String(id).slice(CUT.length))) || null;
+}
+
+/**
+ * Name shown for a view: the one its owner gave it, and failing that the name of a view of the plan in the language
+ * of the interface (a cutaway carries the name of its level, which comes from the plan and belongs to its owner too).
+ * `i` is its place in the list, to name a view saved without one.
+ */
+export function viewLabel(v, t, levels = [], i = 0) {
+  if (!v) return '';
+  if (v.label) return v.label;
+  const lv = cutLevel(v.id, levels);
+  if (lv) return `${lv.name} (${t('view_cut')})`;
+  if (v.id === 'general' || v.id === 'no_roof' || v.id === 'top') return t(`view_${v.id}`);
+  return v.name || t('view_nth').replace('{n}', String(i + 1));
+}
+
+/**
+ * Name a view of the plan went by before the views had ids. Views and card options written back then name a view
+ * that way, so it is still how they are recognized.
+ */
+export function legacyViewName(v, levels = []) {
+  const lv = v && cutLevel(v.id, levels);
+  if (lv) return `${lv.name} (coupe)`;
+  return { general: 'Vue générale', no_roof: 'Sans toit', top: 'Dessus' }[v && v.id] || null;
+}
+
+/**
+ * Views of the edits saved before the ids: each is given back the id of the view of the plan it was taken from,
+ * recognized by the name it had then; one that no longer matches (renamed, or made by hand) becomes a view of its
+ * owner, keeping its name as its label. Returns the list unchanged once every view has an id.
+ */
+export function migrateViews(views, auto = [], levels = []) {
+  if (!views.some((v) => !v.id)) return views;
+  const taken = new Set(views.map((v) => v.id).filter(Boolean));
+  return views.map((v) => {
+    if (v.id) return v;
+    const { name, ...rest } = v;
+    const twin = auto.find((a) => !taken.has(a.id) && legacyViewName(a, levels) === name);
+    if (twin) {
+      taken.add(twin.id);
+      return { id: twin.id, ...rest };
+    }
+    const id = newViewId(taken);
+    taken.add(id);
+    return { id, label: name || '', ...rest };
+  });
+}
+
+/** Id for a view its owner saves: short, and taken by no other view of the list. */
+export function newViewId(taken = new Set()) {
+  for (let n = 1; ; n++) {
+    const id = `v-${n}`;
+    if (!taken.has(id)) return id;
+  }
+}
+
+/**
+ * Do two views put the camera, the visible levels and the roof in the same place? Used to tell a view that has been
+ * moved by hand from one still where the plan puts it (and so whether there is anything to put back).
+ */
+export function sameView(a, b, levelIds = []) {
+  if (!a || !b) return false;
+  const near = (p, q) => Array.isArray(p) && Array.isArray(q) && p.length === q.length && p.every((n, i) => Math.abs(n - q[i]) < 0.01);
+  if (!near(a.pos, b.pos) || !near(a.target, b.target) || Math.abs(a.zoom - b.zoom) >= 0.01) return false;
+  if (!a.roof !== !b.roof) return false;
+  const on = (v, id) => !v.levels || v.levels[id] !== false;
+  return levelIds.every((id) => on(a, id) === on(b, id));
 }
 
 /** Fill defaults and derived data. Mutates and returns the scene. */

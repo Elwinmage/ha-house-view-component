@@ -9,6 +9,9 @@ export function emptyEdits() {
     registration: {}, // plan <-> terrain registration: { base, rot, dx, dz, northOffsetDeg, showMns, showVec, showTrees }
     views: [], // optional user-defined camera views (replace the automatic ones when not empty)
     outdoor: {}, // id -> { dx, dz, dy, rot, hidden }   (detached objects: shed, gate, ...)
+    // level id -> { dx, dz, dy } : a level of the plan drawn as an annex (shed, plant room) put back where the
+    // terrain wants it, the rest of the plan left alone
+    levels: {},
     terrain: [], // ground corrections: walls / terraces / brushes, see terrain-edit.js
     fences: [], // { pts (grid frame, closed), h, color, style: mesh|wood|wall, open: [segment index], parcel }
     gates: [], // gates set on the fences: { id, f (fence index), at: [x, z], w, open, fill, top, entity, ... } (see gates.js)
@@ -52,6 +55,7 @@ export function normalizeEdits(raw) {
   const e = emptyEdits();
   if (!raw || typeof raw !== 'object') return e;
   if (raw.outdoor && typeof raw.outdoor === 'object') e.outdoor = raw.outdoor;
+  if (raw.levels && typeof raw.levels === 'object') e.levels = raw.levels;
   if (raw.registration && typeof raw.registration === 'object') e.registration = raw.registration;
   if (Array.isArray(raw.views)) e.views = raw.views;
   if (Array.isArray(raw.terrain)) e.terrain = raw.terrain;
@@ -94,6 +98,50 @@ export function normalizeEdits(raw) {
 /** Effective edit of one outdoor object (defaults filled in). */
 export function outdoorEdit(edits, id) {
   return { dx: 0, dz: 0, dy: 0, rot: 0, hidden: false, ...(edits.outdoor[id] || {}) };
+}
+
+/** Effective shift of one level of the plan (defaults filled in). */
+export function levelEdit(edits, id) {
+  return { dx: 0, dz: 0, dy: 0, ...((edits.levels && edits.levels[id]) || {}) };
+}
+
+/**
+ * Levels moved by hand (`levels` of the edits): an annex drawn in the plan — a shed, a plant room — seldom sits
+ * where the terrain wants it, so the geometry of that level alone is moved before the world is built: its walls,
+ * rooms, doors and windows, furniture and lights, and its elevation. Mutates and returns the scene, before
+ * normalizeScene, so that everything read from the plan (bounding box, plot, views, walls of the openings) is read
+ * where the level now stands. Entities, zones and the other things placed by hand on the view do not follow: they
+ * were dropped on the world, not on the plan.
+ */
+export function shiftLevels(scene, levels) {
+  if (!scene || !levels) return scene;
+  for (const lv of scene.levels || []) {
+    const e = levels[lv.id];
+    if (!e) continue;
+    const dx = Number(e.dx) || 0;
+    const dz = Number(e.dz) || 0;
+    const dy = Number(e.dy) || 0;
+    if (!dx && !dz && !dy) continue;
+    lv.elevation += dy;
+    const move = (p) => {
+      p[0] += dx;
+      p[1] += dz;
+    };
+    for (const w of lv.walls || []) {
+      move(w.a);
+      move(w.b);
+    }
+    for (const r of lv.rooms || []) for (const p of r.poly || []) move(p);
+    for (const o of scene.openings || []) if (o.level === lv.id) move(o.at);
+    for (const f of scene.furniture || []) if (f.level === lv.id) move(f.at);
+    for (const l of scene.lights || [])
+      if (l.level === lv.id) {
+        l.pos[0] += dx;
+        l.pos[1] += dy;
+        l.pos[2] += dz;
+      }
+  }
+  return scene;
 }
 
 /** True when a DSM tree at grid position (gx, gz) was removed (2 m tolerance: peaks move a little between fetches). */

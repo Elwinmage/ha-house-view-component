@@ -73,6 +73,7 @@ def test_the_specs_read_the_house_catalog():
         "walls",
         "copings",
         "fences",
+        "sprinklers",
     ]
     # every section house-catalog publishes is read, in the order it lists them
     assert [spec.section for spec in catalog.CATALOGS] == list(house_catalog_sections.SECTIONS)
@@ -91,6 +92,10 @@ def test_the_specs_read_the_house_catalog():
     assert catalog_pack.SECTION_KINDS["walls"] == frozenset({"wall"})
     assert (catalog.COPINGS.suffix, catalog_pack.SECTION_KINDS["copings"]) == ("_copings", frozenset({"coping"}))
     assert catalog_pack.SECTION_KINDS["fences"] == frozenset({"fence"})
+    assert (catalog.SPRINKLERS.suffix, catalog_pack.SECTION_KINDS["sprinklers"]) == (
+        "_sprinklers",
+        frozenset({"sprinkler"}),
+    )
     # the built-in snapshots are where the client looks for them
     assert (BUILTIN / "catalog_builtin/items/oak/tree.json").is_file()
     assert (BUILTIN / "catalog_builtin_objects/items/chair/object.json").is_file()
@@ -100,6 +105,7 @@ def test_the_specs_read_the_house_catalog():
     assert (BUILTIN / "catalog_builtin_walls/items/dry-stone/wall.json").is_file()
     assert (BUILTIN / "catalog_builtin_copings/items/brick/coping.json").is_file()
     assert (BUILTIN / "catalog_builtin_fences/items/mesh/fence.json").is_file()
+    assert (BUILTIN / "catalog_builtin_sprinklers/items/hunter-mp2000/sprinkler.json").is_file()
 
 
 async def test_offline_the_builtin_catalog_is_served(hass, hass_ws_client, hass_client):
@@ -171,7 +177,7 @@ async def test_a_release_and_the_entries_of_the_user_are_merged(hass, hass_ws_cl
     _release(aioclient_mock, "trees", "tree", "2026.12.0", {"birch": birch})
     _release(aioclient_mock, "objects", "object", "2026.12.0", {"table": {"name": {"en": "Table"}, "parts": []}})
     aioclient_mock.get(f"{HOUSE_RELEASES}/pond_fish-latest/manifest.json", status=404)
-    for section in ("paths", "terraces", "walls", "copings", "fences"):
+    for section in ("paths", "terraces", "walls", "copings", "fences", "sprinklers"):
         aioclient_mock.get(f"{HOUSE_RELEASES}/{section}-latest/manifest.json", status=404)
     # an entry saved with the catalog editor: the shared user layer
     mine = Path(hass.config.path("reeftech_catalog/user/trees/items/my-fig/tree.json"))

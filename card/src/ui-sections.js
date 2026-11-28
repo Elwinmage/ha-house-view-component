@@ -255,7 +255,9 @@ export function renderRoofs(card) {
                 ? t('roof_info')
                     .replace('{n}', String(info.planes))
                     .replace('{slope}', String(Math.round(info.slope)))
-                    .replace('{rise}', info.rise.toFixed(1))
+                    .replace('{rise}', info.rise.toFixed(1)) +
+                  // several roofs read in one outline: the altitude of the eaves is what tells them apart
+                  (r.at ? ` · ${info.eaves.toFixed(1)} m` : '')
                 : t('roof_unread')
             }</span
           >
@@ -855,6 +857,14 @@ export function renderVacuumSetup(card) {
     <label class="chk"
       ><input type="checkbox" .checked=${v.trail !== false} @change=${(e) => save({ trail: e.target.checked })} /> ${t('vac_trail')}</label
     >
+    <div class="grid">
+      <span>${t('vac_pick_view')}</span>
+      <select @change=${(e) => save({ view: e.target.value })}>
+        <option value="" ?selected=${!v.view}>${t('vac_pick_view_none')}</option>
+        ${eng.views.map((w, i) => html`<option value=${w.id} ?selected=${w.id === v.view}>${card._views[i]}</option>`)}
+      </select>
+    </div>
+    <div class="hint">${t('vac_pick_view_hint')}</div>
     <div class="row">
       <button class=${ctl.demo ? 'on' : ''} @click=${() => (ctl.demo ? ctl.stopDemo() : ctl.startDemo(false))}>${t('vac_demo')}</button>
       <button ?disabled=${!!ctl.demo} @click=${() => ctl.startDemo(true)}>${t('vac_demo_err')}</button>

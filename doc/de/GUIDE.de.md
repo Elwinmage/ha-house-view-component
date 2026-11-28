@@ -147,7 +147,7 @@ Rund um das Haus endet das Gelände an der Außenseite der Wände und bleibt unt
 ### 5.1 Sich bewegen
 
 - **Ziehen** zum Drehen, **Mausrad oder Zwei-Finger-Zoom** zum Zoomen, **Rechtsklick / zwei Finger** zum Verschieben.
-- Die **Ansichten** unten (General view, Without roof, Ground floor (cut), First floor (cut), Top) setzen die Kamera neu. Eigene speichern Sie im Editor ([6.11](#611-bäume-außenobjekte-und-bodenkorrekturen)).
+- Die **Ansichten** unten (Gesamtansicht, Ohne Dach, ein Schnitt je Geschoss, Von oben) setzen die Kamera neu. Eigene speichern Sie im Editor ([6.11](#611-bäume-außenobjekte-und-bodenkorrekturen)).
 - Die **Ebenen** oben links (Roof, Ground floor, First floor) blenden das Dach und jedes Geschoss ein oder aus; 🌡 färbt die Räume nach ihrer Temperatur.
 
 ![Die Schaltflächen der Ebenen und Ansichten](../images/34-vues-niveaux.jpg)
@@ -214,13 +214,15 @@ Rauch-, Gas-, Kohlenmonoxid-, Wasserleck-, Problem-, Hitze-, Kälte- und Sabotag
 
 Die Lichter jedes Raums beleuchten den Raum und seine Fenster. **Rollläden** fahren bis zu ihrer echten Position herunter, **Fenster** öffnen sich, **Schiebetüren** gleiten, **Türen** schwenken.
 
+Ein **Klick auf ein Fenster oder eine Tür** öffnet oder schließt deren Rollladen – sonst den motorisierten Fensterantrieb oder das Garagentor – und ein **langer Druck** (eine halbe Sekunde) öffnet den Dialog dieser Entität oder den des Öffnungssensors, wenn sich nichts bewegt. Ist nichts Bewegliches verknüpft, geht der Klick an den Raum hinter der Öffnung, der wie gewohnt heranzoomt.
+
 ![Am Abend: Rollläden zu, Lichter an](../images/14-soiree-volets-lumieres.jpg)
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Lichter" width="290"> <img src="../images/anim-volets.webp" alt="Rollläden" width="290"> <img src="../images/anim-fenetres.webp" alt="Fenster" width="290"></p>
 
 ### 5.8 Der Saugroboter
 
-Ein Tippen auf die Schaltfläche des Roboters öffnet die Raumauswahl: Räume auf dem Plan wählen, dann *Clean* (außerdem *Start*, *Pause*, *Dock*). Während der Reinigung fährt ein 3D-Roboter, der aktuelle Raum wird mit seinem Prozentsatz eingefärbt, die noch anstehenden Räume werden getönt, ein fertiger Raum funkelt, und ein Ring um die Schaltfläche zeigt den Gesamtfortschritt. Bei einem Fehler blinken Raum und Roboter rot.
+Ein Tippen auf die Schaltfläche des Roboters öffnet die Raumauswahl: Räume auf dem Plan wählen, dann *Clean* (außerdem *Start*, *Pause*, *Dock*). Während der Reinigung fährt ein 3D-Roboter, der aktuelle Raum wird mit seinem Prozentsatz eingefärbt, die noch anstehenden Räume werden getönt, ein fertiger Raum funkelt, und ein Ring um die Schaltfläche zeigt den Gesamtfortschritt. Bei einem Fehler blinken Raum und Roboter rot. In den Einstellungen des Roboters bringt *View the rooms are picked from* die Karte für die Auswahl in eine gewählte Ansicht – etwa von oben – und danach wieder zurück.
 
 ![Der Roboter bei der Reinigung](../images/15-aspirateur.jpg)
 
@@ -253,7 +255,7 @@ Um eine Entität in der Ansicht zu platzieren (Temperatur, Licht, Schalter, Roll
 Die Entitäten sind in **Ebenen** geordnet:
 
 - **Gesamtansicht**: in der Gesamtansicht gezeigt (oder nur in der Ansicht ihres Geschosses). Mit dem Kästchen *Shown over the roof* lässt sich zum Beispiel die Temperatur eines Raums von Weitem ablesen.
-- **Raum**: nur im Zoom auf ihren Raum gezeigt.
+- **Raum**: nur im Zoom auf ihren Raum gezeigt – außer wenn das Kästchen *Shown in the general view too* angekreuzt ist, dann bleiben sie auch in der Gesamtansicht (mit *Shown over the roof*, falls das Dach sie verdeckt).
 
 ![Die Entitäten der Gesamtansicht](../images/19-entites-vue-generale.jpg)
 
@@ -338,7 +340,7 @@ Für jeden Roboter (Liste *Robot*):
 ### 6.9 Bewässerung
 
 - **Drip lines** (Tropfleitungen): eine Leitung pro Ventil (`switch`, `valve`, `input_boolean`), Punkt für Punkt gezeichnet, mit Schlauchfarbe, Durchfluss und Tropferabstand.
-- **Sprinklers** (Regner): ein Kreis pro Ventil, mit einem oder mehreren Regnern aus dem Katalog (Hunter PSU, SRM, PGJ, PGP, MP Rotator oder generisch), ihrer Reichweite, Richtung und ihrem Winkel (*Aim* mit einem Tippen).
+- **Sprinklers** (Regner): ein Kreis pro Ventil, mit einem oder mehreren Regnern aus dem Katalog (Hunter PSU, SRM, PGJ, PGP, MP Rotator oder generisch), ihrer Reichweite, Richtung und ihrem Winkel (*Aim* mit einem Tippen). Die Modelle stammen aus dem Hauskatalog (Abschnitt `sprinklers`): ein neues kommt dort hinzu, ohne neue Karte.
 - Ein Ventil kann **mehrere Leitungen oder Kreise** steuern: wählen Sie für jede dieselbe Entität, sie schalten gemeinsam ein.
 - **Test the animation**: 30 s beschleunigte Bewässerung, ohne ein Ventil zu öffnen.
 
@@ -356,11 +358,12 @@ Für jeden Roboter (Liste *Robot*):
 
 - **Bäume**: fälschlich erkannte löschen, neue pflanzen (Art aus dem Katalog und Höhe), rückgängig machen, alle wiederherstellen.
 - **Außenobjekte** (Gartenhaus, Tor…): ausblenden, Höhe, Versatz, Drehung.
+- **Ebenen des Plans**: ein mit eigenen Wänden gezeichneter Anbau (Gartenhaus, Technikraum) wird im Gelände neu gesetzt – Höhe, Lage in Ost-West- und Nord-Süd-Richtung –, während der übrige Plan stehen bleibt. Der Boden unter dem Anbau und die Höhe seines Fußbodens werden angezeigt, um beide in Übereinstimmung zu bringen. Was auf der Ansicht platziert wurde (Entitäten, Zonen, Linien), folgt nicht.
 - **Terrassen** (*Terraces*): ein Rechteck oder eine freie Form zeichnen, dann den Belag anhand von Vorschaubildern wählen (Holz, Fliesen, Stein, Beton, einfarbig), eine eigene Farbe, die Höhe und die Dicke. Der Boden wird darunter eingeebnet, ein Pool darin wird ausgespart, und die Punkte bleiben änderbar (verschieben, hinzufügen, entfernen).
 - **Außentreppen** (*Drives and paths* → *As a flight of steps*): Ein zwischen einem tiefen und einem hohen Punkt gezeichneter Weg wird zur Treppe im Belag des Wegs; der Boden wird darunter geöffnet und eine durchquerte Stützmauer unterbrochen.
-- **Dächer aus dem LiDAR**: Ein für den Plan zu aufwendiges Dach wird aus dem Oberflächenmodell des Geländes gelesen. Geben Sie seinen Umriss an (Punkt für Punkt gezeichnet, von den Wänden des Plans mit Dachüberstand oder vom Gebäude der Karte übernommen), und die Dachflächen werden darin gefunden, entlang ihrer Firste, Grate und Kehlen geschnitten; verschieben, ergänzen oder entfernen Sie Punkte des Umrisses, um nur einen Teil des Hauses zu decken – das Dach des Plans bleibt überall sonst.
+- **Dächer aus dem LiDAR**: Ein für den Plan zu aufwendiges Dach wird aus dem Oberflächenmodell des Geländes gelesen. Geben Sie seinen Umriss an (Punkt für Punkt gezeichnet, von den Wänden des Plans mit Dachüberstand oder vom Gebäude der Karte übernommen), und die Dachflächen werden darin gefunden, entlang ihrer Firste, Grate und Kehlen geschnitten; verschieben, ergänzen oder entfernen Sie Punkte des Umrisses, um nur einen Teil des Hauses zu decken – das Dach des Plans bleibt überall sonst. Mehrere Dächer auf verschiedenen Höhen in einem Umriss – ein Geschoss über einem Flügel, ein Anbau – werden getrennt gelesen, eines je Ebene: Jedes wird ein Eintrag der Liste, mit eigener Farbe und eigener Höhenkorrektur, und das untere wird unter den Dachüberstand des oberen geführt. Was kein Dach des Hauses ist, wird nicht gelesen: die Krone eines Baums darüber, ein Carport, von dem der Plan nichts weiß. Ein Plan ohne Dach bekommt eines: eine Platte je Raum seiner obersten Ebene, jede auf der Höhe ihrer eigenen Wände, und keine über einem Raum, den nur eine Brüstung umgibt – eine Terrasse bleibt offen.
 - **Bodenkorrekturen**: Jede vorhandene Korrektur ist in der Ansicht umrandet und benannt, und ein Tippen wählt sie in der Liste aus. Stützmauer — mit einer anhand von Vorschaubildern gewählten Verkleidung (Putz, Stein, Ziegel…), einer Farbe sowie Krone und Fuß, die an beiden Enden verschieden sein können —, unbedecktes Plateau, Pinsel (anheben, ausheben, glätten), deren Wirkung vor dem Klick sichtbar ist, Geländeschnitt. Ein Werkzeug, das eine Art zeichnet, zeigt nur diese Art (*Shown on the view* holt die anderen zurück). Sie gelten in der Reihenfolge, in der sie gezeichnet wurden; eine Mauer hat keinen Einfluss hinter einer anderen Mauer, und ein entlang einer Mauer gezeichnetes Plateau bleibt auf seiner Seite. Eine Mauer erhält die Abdeckung Ihrer Wahl (Steinplatten, Ziegel-Rollschicht, Ziegel, gekantetes Blech…) in Ihrer Farbe, und *＋ Add a point* / *− Remove a point* oben in einem Abschnitt formen eine freie Linie oder einen freien Umriss um.
-- **Ansichten**: die aktuelle Kamera als Ansicht speichern, umbenennen, löschen.
+- **Ansichten**: die Liste der allgemeinen Ansichten und dann die der Räume. 📷 neben einem Namen macht die aktuelle Kamera zu seiner Standardansicht, ↺ stellt die ursprüngliche wieder her; eine allgemeine Ansicht lässt sich unter einem neuen Namen hinzufügen und löschen. Bei einem Raum zuerst darauf zoomen: Dann erscheint sein 📷. ✎ benennt eine allgemeine Ansicht um; ohne eigenen Namen folgen die Ansichten des Plans der Sprache der Oberfläche, und ein Schnitt trägt den Namen, den sein Geschoss im Plan hat.
 
 ![Bäume](../images/28-arbres.jpg)
 
@@ -423,7 +426,7 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `weather_entity` | Wetter-Entität | — |
 | `rain_entity` | Regendetektor oder Sensor der Regenintensität (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Eigene Windsensoren | — |
-| `view` | Startansicht (ihr Name) | — |
+| `view` | Startansicht (ihre Kennung oder ihr Name) | — |
 | `show_views`, `show_levels` | Schaltflächen der Ansichten, der Ebenen | ja |
 | `show_entities` | Platzierte Entitäten | ja |
 | `show_alarms` | Alarm-Abzeichen | ja |

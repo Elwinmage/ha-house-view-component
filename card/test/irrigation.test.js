@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import {
   wetWidth,
   SOILS,
   SPRINKLERS,
+  setSprinklerCatalog,
+  drawableSprinkler,
   sprinklerModel,
   headDefaults,
   dirVec,
@@ -285,5 +287,51 @@ describe('buildIrrigation', () => {
     expect(outlines.every((o) => o.visible)).toBe(true);
     w.update({ c1: { on: false, since: 0 } }, 5000, {});
     expect(outlines.some((o) => o.visible)).toBe(false);
+  });
+});
+
+describe('the models of sprinkler the catalog publishes', () => {
+  const entry = (over = {}) => ({
+    name: { en: 'Pro-Spray PSU-04-15A', fr: 'Pro-Spray 15A' },
+    brand: 'Hunter',
+    kind: 'spray',
+    radius: { default: 4.6, min: 3.4, max: 4.6 },
+    arc: { min: 1, max: 360 },
+    ...over,
+  });
+  afterEach(() => setSprinklerCatalog({}));
+
+  it('takes the place of the model of the card with the same id, name and all', () => {
+    setSprinklerCatalog({ 'hunter-psu-04-15a': entry({ radius: { default: 5, min: 3, max: 5 } }) }, 'fr');
+    const m = sprinklerModel('hunter-psu-04-15a');
+    expect(m).toMatchObject({ brand: 'Hunter', name: 'Pro-Spray 15A', kind: 'spray', r: 5, rRange: [3, 5], arc: [1, 360] });
+    // and it stays where the card had it, the two plain heads last
+    expect(SPRINKLERS[3].id).toBe('hunter-psu-04-15a');
+    expect(SPRINKLERS.slice(-2).map((s) => s.id)).toEqual(['generic-spray', 'generic-rotor']);
+  });
+
+  it('adds a model the card never knew, before the plain heads', () => {
+    setSprinklerCatalog({ 'rainbird-5004': entry({ brand: 'Rain Bird', name: { en: 'Rain Bird 5004' }, kind: 'rotor' }) });
+    expect(SPRINKLERS.at(-3)).toMatchObject({ id: 'rainbird-5004', name: 'Rain Bird 5004', kind: 'rotor' });
+    expect(sprinklerModel('rainbird-5004').rRange).toEqual([3.4, 4.6]);
+  });
+
+  it('leaves out an entry it cannot read, and forgets the catalog when it is taken away', () => {
+    const was = SPRINKLERS.length;
+    setSprinklerCatalog({
+      'bad-kind': entry({ kind: 'mist' }),
+      'bad-radius': entry({ radius: { default: 1, min: 3, max: 5 } }),
+      'bad-arc': entry({ arc: { min: 200, max: 90 } }),
+      'no-radius': entry({ radius: undefined }),
+      'not-an-entry': null,
+    });
+    expect(SPRINKLERS).toHaveLength(was);
+    expect(drawableSprinkler(entry())).toBe(true);
+    expect(drawableSprinkler(entry({ kind: 'mist' }))).toBe(false);
+    setSprinklerCatalog({ 'rainbird-5004': entry() });
+    expect(SPRINKLERS).toHaveLength(was + 1);
+    setSprinklerCatalog({});
+    expect(SPRINKLERS).toHaveLength(was);
+    expect(sprinklerModel('rainbird-5004').id).toBe('generic-rotor'); // unknown: the last of the list
   });
 });

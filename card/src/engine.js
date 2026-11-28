@@ -2,7 +2,7 @@
 // Pure rendering: it receives { scene, terrain, edits } plus live data (time, weather, lights) and knows nothing of HA.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { normalizeScene } from './engine/scene-model.js';
+import { normalizeScene, sameView, migrateViews, newViewId } from './engine/scene-model.js';
 import { buildLevelWalls, buildFloor, buildRoof, buildSite } from './engine/geometry.js';
 import {
   buildFurniture,
@@ -16,7 +16,7 @@ import {
   catalogFish,
   SPECIES,
 } from './engine/catalog.js';
-import { normalizeEdits, outdoorEdit, isDsmRemoved } from './engine/edits.js';
+import { normalizeEdits, outdoorEdit, shiftLevels, isDsmRemoved } from './engine/edits.js';
 import { LightSystem } from './engine/lighting.js';
 import { Environment, WEATHER_PRESETS } from './engine/environment.js';
 import { buildTerrain, correctedTerrain, terrainSign, treesFromDsm, gridToPlan, planToGrid } from './engine/terrain.js';
@@ -42,6 +42,9 @@ import { QUALITY, MotionScale, castersSign, qualityOf } from './engine/pace.js';
 const VIEW_H = 30; // world height visible at zoom 1
 const SHADOW_EVERY = 1000; // ms: the shadows are drawn again at least this often (safety net of _watchShadows)
 const SHADOW_MIN = 100; // ms: and at most this often while something keeps moving (a robot at work, a gate, the sun)
+const HOLD_MS = 500; // ms a press is held still before it counts as a long press (as the Lovelace cards do)
+const HOLD_SLOP = 6; // px a press may wander and still be held (a finger never stands perfectly still)
+const HOT_EVERY = 100; // ms between two hit tests of the doors and windows under the pointer (hover cursor)
 
 function radialTexture() {
   const c = document.createElement('canvas');
@@ -166,6 +169,10 @@ export class HouseEngine {
     this._ro = new ResizeObserver(() => this.resize());
     this._ro.observe(container);
     this._down = null;
+    this._holdT = null; // timer of the long press (see _pointerDown)
+    this._held = false; // a long press was taken: the camera waits for the pointer to be let go
+    this._hotAt = 0; // when the door or window under the pointer was last looked for, and what was found
+    this._hotWas = false;
     const el = this.renderer.domElement;
     // zones dragged on their surface in the editor: before the orbit controls (capture), which then stay still
     el.addEventListener('pointerdown', (ev) => this._zoneDown(ev), true);
@@ -175,10 +182,20 @@ export class HouseEngine {
     el.addEventListener('pointerdown', (ev) => this._grabDown(ev), true);
     el.addEventListener('pointermove', (ev) => this._grabMove(ev), true);
     el.addEventListener('pointerup', (ev) => this._grabUp(ev), true);
-    el.addEventListener('pointerdown', (ev) => (this._down = [ev.clientX, ev.clientY]));
-    el.addEventListener('pointerup', (ev) => this._click(ev));
-    el.addEventListener('pointermove', (ev) => this._hover(ev));
-    el.addEventListener('pointerleave', (ev) => this._hover(ev, true));
+    el.addEventListener('pointerdown', (ev) => this._pointerDown(ev));
+    el.addEventListener('pointerup', (ev) => {
+      this._holdDone();
+      this._click(ev);
+    });
+    el.addEventListener('pointercancel', () => this._holdDone());
+    el.addEventListener('pointermove', (ev) => {
+      this._holdWatch(ev);
+      this._hover(ev);
+    });
+    el.addEventListener('pointerleave', (ev) => {
+      this._holdDone();
+      this._hover(ev, true);
+    });
     // The graphics context may be taken back by the browser (memory of the graphics processor, driver restarted).
     // three.js sets its own state up again when the context comes back; the drawing stops meanwhile, and whoever
     // shows the view is told (the card starts a new scene when the context does not come back).
@@ -710,7 +727,8 @@ export class HouseEngine {
     // commit() passes the edits object back: keep it (the card and the editors hold a reference to it)
     const edits = data.edits && data.edits === this.edits ? this.edits : normalizeEdits(data.edits);
     this.edits = edits;
-    const sd = normalizeScene(structuredClone(data.scene));
+    // an annex of the plan put back on the terrain by hand (edits.levels) moves before anything is read from the plan
+    const sd = normalizeScene(shiftLevels(structuredClone(data.scene), edits.levels));
     if (edits.registration && Number.isFinite(edits.registration.northOffsetDeg))
       sd.site.northOffsetDeg = edits.registration.northOffsetDeg;
     // light entities placed on the plan become light sources of their own (position chosen in the editor)
@@ -755,6 +773,8 @@ export class HouseEngine {
     this.visibility.roof = true;
     this.visibility.levels = Object.fromEntries(sd.levels.map((l) => [l.id, true]));
     if (keptVis) Object.assign(this.visibility, keptVis);
+    // views saved before they had ids are given theirs back, so that each can be told from the plan's own
+    if (edits.views && edits.views.length) edits.views = migrateViews(edits.views, sd.views, sd.levels);
     this.views = edits.views && edits.views.length ? edits.views : sd.views;
     if (!keptVis) this.layer = 'none';
     this._refreshLights();
@@ -884,7 +904,7 @@ export class HouseEngine {
   // ------------------------------------------------------------ views
 
   goToView(ref, instant = false) {
-    const i = typeof ref === 'number' ? ref : this.views.findIndex((v) => v.name === ref);
+    const i = typeof ref === 'number' ? ref : this.views.findIndex((v) => v.id === ref);
     const v = this.views[i];
     if (!v) return;
     this.focus = null;
@@ -910,23 +930,74 @@ export class HouseEngine {
     };
   }
 
-  saveView(name) {
+  /** Camera, visible levels and roof as they stand: what a view, general or of a room, is made of. */
+  _cameraView() {
     const r = (n) => Math.round(n * 100) / 100;
-    if (!this.edits.views.length) this.edits.views = this.views.map((v) => ({ ...v, levels: { ...v.levels } }));
-    this.edits.views.push({
-      name: name || `Vue ${this.edits.views.length + 1}`,
+    return {
       pos: this.camera.position.toArray().map(r),
       target: this.controls.target.toArray().map(r),
       zoom: r(this.camera.zoom),
       levels: { ...this.visibility.levels },
       roof: this.visibility.roof,
-    });
+    };
+  }
+
+  /** The list of views becomes the one of the edits (a copy of the plan's own), so that it can be written to. */
+  _ownViews() {
+    if (!this.edits.views.length) this.edits.views = this.views.map((v) => ({ ...v, levels: { ...v.levels } }));
     this.views = this.edits.views;
+  }
+
+  saveView(label) {
+    this._ownViews();
+    const id = newViewId(new Set(this.edits.views.map((v) => v.id)));
+    this.edits.views.push({ id, label: label || '', ...this._cameraView() });
     return this.views.length - 1;
   }
 
+  /** Name its owner gives a view, or none at all, which brings back the name the plan gives it. */
+  setViewLabel(i, label) {
+    this._ownViews();
+    const v = this.edits.views[i];
+    if (!v) return false;
+    v.label = String(label || '').trim();
+    return true;
+  }
+
+  /** View of the list set to what the camera shows now; its name stays. */
+  setView(i) {
+    this._ownViews();
+    const v = this.edits.views[i];
+    if (!v) return false;
+    Object.assign(v, this._cameraView());
+    return true;
+  }
+
+  /** The view the plan gives under the same id, which a general view of the plan can always be brought back to. */
+  originalView(i) {
+    const v = this.views[i];
+    const own = (this.world && this.world.sd.views) || [];
+    return (v && own.find((o) => o.id === v.id)) || null;
+  }
+
+  /** Does this view of the list stand somewhere else than the plan puts it? (nothing to put back if not) */
+  viewChanged(i) {
+    const o = this.originalView(i);
+    const ids = this.world.sd.levels.map((l) => l.id);
+    return !!o && !sameView(this.views[i], o, ids);
+  }
+
+  /** View of the list put back where the plan puts it, its own name kept; false when the plan knows nothing of it. */
+  restoreView(i) {
+    const o = this.originalView(i);
+    if (!o) return false;
+    this._ownViews();
+    this.edits.views[i] = { ...o, levels: { ...o.levels }, label: this.edits.views[i].label || '' };
+    return true;
+  }
+
   deleteView(i) {
-    if (!this.edits.views.length) this.edits.views = this.views.map((v) => ({ ...v, levels: { ...v.levels } }));
+    this._ownViews();
     this.edits.views.splice(i, 1);
     this.views = this.edits.views.length ? this.edits.views : this.world.sd.views;
   }
@@ -980,14 +1051,7 @@ export class HouseEngine {
 
   /** Store the current camera + visible levels as the view of a room (used by focusRoom). */
   saveRoomView(roomId) {
-    const r = (n) => Math.round(n * 100) / 100;
-    this.edits.room_views[roomId] = {
-      pos: this.camera.position.toArray().map(r),
-      target: this.controls.target.toArray().map(r),
-      zoom: r(this.camera.zoom),
-      levels: { ...this.visibility.levels },
-      roof: this.visibility.roof,
-    };
+    this.edits.room_views[roomId] = this._cameraView();
   }
 
   deleteRoomView(roomId) {
@@ -1885,6 +1949,65 @@ export class HouseEngine {
     return hit ? this._roomOfMesh(hit.object) : null;
   }
 
+  /**
+   * Press on the view: where it started (a move of more than a few pixels makes it a drag, not a click), and the
+   * timer of the long press. Only the main button, and never while a tool of the editor has the clicks.
+   */
+  _pointerDown(ev) {
+    this._down = [ev.clientX, ev.clientY];
+    this._holdCancel();
+    if (ev.button !== 0 || ev.isPrimary === false || this.picker || !this.world || !this.opts.onOpeningHold) return;
+    const at = { clientX: ev.clientX, clientY: ev.clientY }; // all the hit test needs, and the event is not kept
+    this._holdT = setTimeout(() => this._holdFire(at), HOLD_MS);
+  }
+
+  /** A press that wanders is a drag: the long press is dropped (the camera is being moved). */
+  _holdWatch(ev) {
+    if (!this._holdT || !this._down) return;
+    if (Math.hypot(ev.clientX - this._down[0], ev.clientY - this._down[1]) > HOLD_SLOP) this._holdCancel();
+  }
+
+  _holdCancel() {
+    if (this._holdT) clearTimeout(this._holdT);
+    this._holdT = null;
+  }
+
+  /** The pointer is let go (or lost): the long press is over and the camera answers again. */
+  _holdDone() {
+    this._holdCancel();
+    if (!this._held) return;
+    this._held = false;
+    this._updateControls();
+  }
+
+  /**
+   * Press held still long enough: the door or window under it is handed over (its dialog opens). Taken, the press
+   * is no longer a click, so letting go changes nothing more; refused, the click goes on as usual.
+   */
+  _holdFire(at) {
+    this._holdT = null;
+    if (this.disposed || !this.world || this.picker) return;
+    const key = this.pickOpening(at);
+    if (!key || !this.opts.onOpeningHold(key, at)) return;
+    this._down = null; // taken: letting go is no longer a click
+    this._held = true;
+    this.controls.enabled = false; // and the camera stands still under the dialog that just opened
+  }
+
+  /**
+   * Is the door or window under the pointer one a tap works? Looked for ten times a second at most: the hit test
+   * goes through every wall of the visible levels, and the pointer moves far more often than that.
+   */
+  _openingHot(ev) {
+    if (!this.opts.openingActive) return false;
+    const now = performance.now();
+    if (now - this._hotAt < HOT_EVERY) return this._hotWas;
+    this._hotAt = now;
+    const key = this.pickOpening(ev);
+    this._hotWas = !!key && !!this.opts.openingActive(key);
+    return this._hotWas;
+  }
+
   _hover(ev, leave = false) {
     if (!this.world) return;
     if (this.picker && this.pickerMove) this.pickerMove(leave ? null : ev); // the tool of the editor shows its target
@@ -1894,7 +2017,8 @@ export class HouseEngine {
         !ev.buttons &&
         (this.pickZone(ev) ||
           (this.opts.onPoolLampClick && this.pickPoolLamp(ev)) ||
-          (this.opts.onPoolCoverClick && this.pickPoolCover(ev)))
+          (this.opts.onPoolCoverClick && this.pickPoolCover(ev)) ||
+          this._openingHot(ev))
           ? 'pointer'
           : '';
     const f = leave || ev.buttons || this.picker ? null : this._pickRoom(ev);
@@ -1917,6 +2041,9 @@ export class HouseEngine {
     if (lamp) return this.opts.onPoolLampClick(lamp.pool, lamp.lamp, ev);
     const covered = this.opts.onPoolCoverClick ? this.pickPoolCover(ev) : null;
     if (covered) return this.opts.onPoolCoverClick(covered, ev);
+    // a door or a window linked to a cover: clicked, it opens or closes; anything else is left to the room behind it
+    const opening = this.opts.onOpeningClick ? this.pickOpening(ev) : null;
+    if (opening && this.opts.onOpeningClick(opening, ev)) return;
     if (!this.opts.onRoomClick) return;
     const f = this._pickRoom(ev);
     if (f) this.opts.onRoomClick(f.room.id, ev);
@@ -2034,6 +2161,8 @@ export class HouseEngine {
    */
   dispose() {
     if (this.disposed) return;
+    this._holdCancel();
+    this._held = false;
     if (this.seaSound) this.seaSound.dispose();
     this.disposed = true;
     this.running = false;

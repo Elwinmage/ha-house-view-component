@@ -6,8 +6,10 @@ import {
   buildRoofs,
   buildingOutline,
   normalizeRoof,
+  roofGroups,
   roofInfo,
   roofMesh,
+  roofParts,
   roofPlanes,
   roofSurface,
   topWalls,
@@ -70,6 +72,13 @@ const areaOf = (pos) => {
     a += Math.abs((pos[k + 3] - pos[k]) * (pos[k + 8] - pos[k + 2]) - (pos[k + 6] - pos[k]) * (pos[k + 5] - pos[k + 2])) / 2;
   return a;
 };
+/** The tallest triangle of a mesh: a roof torn over a step stands them on end. */
+const tallest = (pos) => {
+  let worst = 0;
+  for (let k = 0; k < pos.length; k += 9)
+    worst = Math.max(worst, Math.max(pos[k + 1], pos[k + 4], pos[k + 7]) - Math.min(pos[k + 1], pos[k + 4], pos[k + 7]));
+  return worst;
+};
 const steps = (pos) => {
   const seen = new Map();
   let worst = 0;
@@ -83,7 +92,7 @@ const steps = (pos) => {
 
 describe('a roof of the edits', () => {
   it('gets its defaults, its height correction kept within bounds', () => {
-    expect(normalizeRoof(null)).toEqual({ id: '', pts: [], frame: 'grid', dy: 0, c: '', name: '', hidden: false });
+    expect(normalizeRoof(null)).toEqual({ id: '', pts: [], frame: 'grid', at: null, dy: 0, c: '', name: '', hidden: false });
     const r = normalizeRoof({ id: 'r1', pts: [[0, 0], [1, 'a'], [2, 2], null], frame: 'plan', dy: 9, c: '#AABBCC', name: 'Main', hidden: 1 }); // prettier-ignore
     expect(r).toMatchObject({ id: 'r1', frame: 'plan', dy: ROOF_DY[1], c: '#AABBCC', name: 'Main', hidden: true });
     expect(r.pts).toEqual([[0, 0], [2, 2]]); // prettier-ignore
@@ -276,7 +285,7 @@ describe('the roofs of the view', () => {
 
   it('are set on the plan at the height of the model, their edges closed', () => {
     const { group, info } = buildRoofs([{ id: 'a', pts: HIP }], t, opts());
-    expect(info).toEqual([{ planes: 4, slope: expect.closeTo(26.57, 1), rise: expect.closeTo(2, 2), seat: null }]);
+    expect(info).toEqual([{ planes: 4, slope: expect.closeTo(26.57, 1), rise: expect.closeTo(2, 2), eaves: 103, seat: null }]);
     expect(group.children.map((c) => c.name)).toEqual(['roof-read-a', 'roof-read-sides-a']);
     const top = box(group.children[0]);
     expect(top.min.x).toBeCloseTo(100, 4);
@@ -443,5 +452,75 @@ describe('where a roof stands on the surface model', () => {
     expect(at(10, 22)).toBeNull();
     expect(roofAltitude({ ...t, s: null })(10, 20)).toBeNull();
     expect(roofAltitude(null)(10, 20)).toBeNull();
+  });
+});
+
+describe('several roofs standing in one outline', () => {
+  // a flat roof 1.2 m under the eaves of the hipped one, against its long side
+  const low = (x, z) => (x >= 2 && x <= 10 && z > 8 && z <= 12 ? 101.8 : null);
+  const both = (x, z) => hip(0, 0, 12, 8)(x, z) ?? low(x, z);
+  const outline = [[0, 0], [12, 0], [12, 8], [10, 8], [10, 12], [2, 12], [2, 8], [0, 8]]; // prettier-ignore
+  const t = terrain(both);
+
+  it('tells them apart at the steps, the highest first, each held by a point of its own', () => {
+    const groups = roofGroups(roofPlanes(t, outline));
+    expect(groups).toHaveLength(2);
+    expect(groups[0].planes).toHaveLength(4); // the four slopes of the hipped roof, which meet in ridges and hips
+    expect(groups[1].planes).toHaveLength(1); // the flat one, stepped from all of them
+    expect(groups[0].alt).toBeGreaterThan(groups[1].alt);
+    expect(groups[1].alt).toBeCloseTo(101.8, 1);
+    expect(groups[1].slope).toBeLessThan(1);
+    expect(inPolygon(outline, groups[0].at[0], groups[0].at[1])).toBe(true);
+    expect(low(groups[1].at[0], groups[1].at[1])).not.toBeNull(); // its point stands on the flat roof
+  });
+
+  it('reads one at a time, each a surface of its own, with nothing standing on the step', () => {
+    const parts = roofParts(roofPlanes(t, outline));
+    expect(parts.map((p) => Math.round(p.alt))).toEqual([103, 102]); // the middle of each: eaves at 103, ridge at 105
+    const area = [];
+    for (const p of parts) {
+      const m = roofPlanes(t, outline, { at: p.at });
+      const mesh = roofMesh(m, outline);
+      expect(tallest(mesh.pos)).toBeLessThan(0.2);
+      area.push(areaOf(mesh.pos));
+    }
+    // between them they cover the whole outline (128 m2), overlapping only by the band the lower one is carried
+    // under the eaves of the higher one
+    expect(area[0] + area[1]).toBeGreaterThanOrEqual(128);
+    expect(area[0] + area[1]).toBeLessThan(148);
+    expect(area[0]).toBeGreaterThan(95); // the hipped roof keeps its own 12 m by 8 m, give or take the edge cells
+    expect(area[0]).toBeLessThan(100);
+    const flat = roofPlanes(t, outline, { at: parts[1].at });
+    expect(flat.planes).toHaveLength(1);
+    expect(roofSurface(flat)(6, 10).y).toBeCloseTo(101.8, 2);
+    expect(roofSurface(flat)(6, 7)).not.toBeNull(); // it is carried a little under the eaves of the hipped roof
+    expect(roofSurface(flat)(6, 4)).toBeNull(); // but no further: the middle of the hipped roof is not its business
+    // read as one, as before, the roof is torn over the step
+    expect(tallest(roofMesh(roofPlanes(t, outline), outline).pos)).toBeGreaterThan(1);
+  });
+
+  it('leaves out what is not a roof of the house: foliage over it, a shed away from it', () => {
+    const crown = (x, z) => (x >= 16 && x <= 24 && z >= 2 && z <= 10 ? 112 + 0.3 * (x - 16) : null);
+    const shed = (x, z) => (x >= 16 && x <= 22 && z >= 14 && z <= 20 ? 102.5 : null);
+    const all = (x, z) => both(x, z) ?? crown(x, z) ?? shed(x, z);
+    const wide = rect(-2, -2, 26, 22);
+    const model = roofPlanes(terrain(all), wide);
+    expect(roofGroups(model).length).toBeGreaterThanOrEqual(4);
+    // the crown stands far over the main roof: never a roof. The shed is one, but not of this house.
+    expect(
+      roofParts(model)
+        .map((p) => Math.round(p.alt))
+        .sort((a, b) => a - b),
+    ).toEqual([102, 103, 103]); // the flat roof, the shed and the hipped one
+    expect(roofParts(model, { over: [outline] }).map((p) => Math.round(p.alt))).toEqual([103, 102]);
+  });
+
+  it('keeps the only roof it finds when nothing is stepped, with or without a point', () => {
+    const one = terrain(hip(0, 0, 12, 8));
+    const model = roofPlanes(one, HIP);
+    expect(roofGroups(model)).toHaveLength(1);
+    expect(roofParts(model)).toHaveLength(1);
+    expect(roofPlanes(one, HIP, { at: [6, 4] }).planes).toHaveLength(4);
+    expect(roofParts(null)).toEqual([]);
   });
 });

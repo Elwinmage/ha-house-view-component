@@ -6,6 +6,8 @@ import {
   openingLinks,
   openingState,
   openingStates,
+  openingTapEntity,
+  openingHoldEntity,
   isGlazed,
   isGarage,
   garageKind,
@@ -369,5 +371,23 @@ describe('the openings a room holds, in the editor of the rooms', () => {
     expect(renderRoomOpenings(card(ops), 'r2')).toBe(nothing); // another room
     expect(renderRoomOpenings(card([op(null, 9)]), 'r1')).toBe(nothing); // only openings outside
     expect(renderRoomOpenings({ _engine: null }, 'r1')).toBe(nothing); // before the view is built
+  });
+});
+
+describe('what a tap and a long press on an opening reach', () => {
+  it('works the shutter first, then the opener', () => {
+    expect(openingTapEntity({ shutter: 'cover.s', opener: 'cover.o', contact: 'binary_sensor.c' })).toBe('cover.s');
+    expect(openingTapEntity({ opener: 'cover.o', contact: 'binary_sensor.c' })).toBe('cover.o');
+    expect(openingTapEntity({ contact: 'binary_sensor.c' })).toBe(null); // nothing to move: the tap is not ours
+    expect(openingTapEntity({})).toBe(null);
+    expect(openingTapEntity(null)).toBe(null);
+  });
+
+  it('opens the dialog of that cover, and of the contact alone when nothing moves', () => {
+    expect(openingHoldEntity({ shutter: 'cover.s', contact: 'binary_sensor.c' })).toBe('cover.s');
+    expect(openingHoldEntity({ opener: 'cover.o', contact: 'binary_sensor.c' })).toBe('cover.o');
+    expect(openingHoldEntity({ contact: 'binary_sensor.c' })).toBe('binary_sensor.c');
+    expect(openingHoldEntity({})).toBe(null);
+    expect(openingHoldEntity(null)).toBe(null);
   });
 });

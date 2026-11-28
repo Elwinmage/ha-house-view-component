@@ -15,6 +15,7 @@ export const VAC_DEFAULTS = {
   source: 'auto', // auto | roborock | entity | none
   pos_entity: '',
   trail: true,
+  view: '', // id of the view the map goes to while its rooms are being picked (none: the view does not move)
 };
 
 const inPoly = (x, z, poly) => {

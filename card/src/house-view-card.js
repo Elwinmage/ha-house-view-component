@@ -52,9 +52,9 @@ import {
 } from './ha-bridge.js';
 import { loadHaForm } from './card-editor.js';
 import { importSh3d } from './engine/sh3d-import.js';
-import { normalizeScene } from './engine/scene-model.js';
+import { normalizeScene, viewLabel, legacyViewName } from './engine/scene-model.js';
 import { autoCalibrate, parseTerrain } from './engine/terrain.js';
-import { normalizeEdits, emptyEdits } from './engine/edits.js';
+import { normalizeEdits, emptyEdits, levelEdit } from './engine/edits.js';
 import { WEATHER_PRESETS } from './engine/environment.js';
 import { SPECIES } from './engine/catalog.js';
 import { climateFor, seasonsOf, seasonKey, seasonDay, doyToDate, dateToDoy } from './climate.js';
@@ -63,7 +63,7 @@ import { compassIndex } from './wind.js';
 import { makeT } from './i18n.js';
 import './pickers.js';
 import pkg from '../package.json';
-import { autoOpeningLinks, openingStates } from './openings.js';
+import { autoOpeningLinks, openingStates, openingLinks, openingTapEntity, openingHoldEntity } from './openings.js';
 import { gatesOf, gateOpenness } from './gates.js';
 import { normalizeFence } from './fences.js';
 import { renderOpenings, renderRoomOpenings, renderRoomOpeningWindow } from './ui-openings.js';
@@ -214,6 +214,9 @@ class HouseViewCard extends LitElement {
     this._lastLive = '';
     this._rev = 0;
     this._outSel = '';
+    this._lvSel = ''; // level of the plan whose shift is being set (outdoor section)
+    this._vacBack = null; // view the map stood at before the rooms of a robot were picked
+    this._viewEdit = null; // view whose name is being typed in the editor
     this._opDemo = new Set(); // openings the editor holds open to show how they move
     this._opRoomSel = null; // the opening opened from the editor of the rooms
     this._focus = null;
@@ -614,6 +617,9 @@ class HouseViewCard extends LitElement {
       onZoneClick: (id) => openZone(this, id),
       onPoolCoverClick: (id) => this._poolCoverClick(id),
       onPoolLampClick: (pool, lamp) => this._poolLampClick(pool, lamp),
+      onOpeningClick: (key) => this._openingClick(key),
+      onOpeningHold: (key) => this._openingHold(key),
+      openingActive: (key) => this._openingActive(key),
       poolName: (kind) => this._t(`pool_${kind}`),
       onHover: (info, ev) => this._hover(info, ev),
     });
@@ -791,11 +797,11 @@ class HouseViewCard extends LitElement {
     this._data.edits = this._engine.edits; // the engine owns the normalized edits; the editors mutate them in place
     // documents read again, imported, or changed by the setup: nothing of before to go back to in the editor
     this._history.reset(this._data.edits);
-    this._views = this._engine.views.map((v) => v.name);
+    this._views = this._viewNames();
     this._focus = this._engine.focus;
     this._lastLive = '';
     if (!keep && this._config.view) {
-      const i = this._views.indexOf(this._config.view);
+      const i = this._viewByRef(this._config.view);
       if (i >= 0) {
         this._view = i;
         this._engine.goToView(i, true);
@@ -954,6 +960,42 @@ class HouseViewCard extends LitElement {
     this._poolPart = part;
     this._poolSide = null;
     this.requestUpdate();
+  }
+
+  /** Links of a door or a window of the plan: the ones found on their own, then the ones set by hand. */
+  _openingLinks(key) {
+    const eng = this._engine;
+    if (!eng || !eng.world || !this._data || !this._hass) return null;
+    const manual = this._data.edits.openings;
+    return openingLinks(this._openingAuto()[key], manual && manual[key]);
+  }
+
+  /** Does a tap on this door or window command anything? (the view then shows a pointing hand over it) */
+  _openingActive(key) {
+    if (this._editing || this._vacMode) return false;
+    return !!openingTapEntity(this._openingLinks(key));
+  }
+
+  /**
+   * A tap on a door or a window opens or closes its roller shutter, or the motor of the window or of the garage
+   * door. With nothing to move, in the editor, or while the rooms to clean are being chosen, the tap is left to the
+   * room behind it (which keeps zooming on it).
+   */
+  _openingClick(key) {
+    if (!this._hass || this._editing || this._vacMode) return false;
+    const entity = openingTapEntity(this._openingLinks(key));
+    if (!entity) return false;
+    this._toggleEntity(entity);
+    return true;
+  }
+
+  /** The same press held: the dialog of that cover opens, or of the open/closed contact when nothing moves. */
+  _openingHold(key) {
+    if (!this._hass || this._editing || this._vacMode) return false;
+    const entity = openingHoldEntity(this._openingLinks(key));
+    if (!entity) return false;
+    this._moreInfo(entity);
+    return true;
   }
 
   /** Doors, windows and shutters follow their entities. */
@@ -1225,12 +1267,7 @@ class HouseViewCard extends LitElement {
     // in the editor a tap on a room opens the editing of its layer of entities (zoom), whatever the tap action
     const act = this._editing ? 'zoom' : this._config.tap_action;
     if (this._editing && this._engine.focus === roomId) return;
-    if (act === 'zoom' && this._engine.focus !== roomId) {
-      this._engine.focusRoom(roomId);
-      this._focus = roomId;
-      this._tip = null;
-      return;
-    }
+    if (act === 'zoom' && this._engine.focus !== roomId) return this._focusRoom(roomId);
     // toggle_lights, or a second tap on the room already zoomed on
     if (act === 'none') return;
     this._toggleRoomLights(roomId);
@@ -1243,15 +1280,64 @@ class HouseViewCard extends LitElement {
     if (ids.length) this._hass.callService('light', 'toggle', { entity_id: ids });
   }
 
-  _saveRoomView() {
-    this._engine.saveRoomView(this._focus);
-    this._msg = this._t('room_view_saved');
+  /** Zoom on a room, as a tap on it in the view does. */
+  _focusRoom(roomId) {
+    if (this._engine.focus === roomId) return;
+    this._engine.focusRoom(roomId);
+    this._focus = roomId;
+    this._tip = null;
+  }
+
+  _saveRoomView(roomId = this._focus) {
+    this._engine.saveRoomView(roomId);
+    this._msg = this._t('view_saved');
     this._edited(true);
   }
 
-  _deleteRoomView() {
-    this._engine.deleteRoomView(this._focus);
+  _deleteRoomView(roomId = this._focus) {
+    this._engine.deleteRoomView(roomId);
     this._edited(true);
+  }
+
+  /**
+   * Names shown for the views, in order: the one its owner gave each, and failing that the name the plan gives it in
+   * the language of the interface.
+   */
+  _viewNames() {
+    const levels = this._engine.world ? this._engine.world.sd.levels : [];
+    return this._engine.views.map((v, i) => viewLabel(v, this._t, levels, i));
+  }
+
+  /**
+   * The view an option of the card asks for: its id, failing that the name it goes by now, failing that the name it
+   * went by before the views had ids — so that a card set up back then still opens on the right view.
+   */
+  _viewByRef(ref) {
+    const views = this._engine.views;
+    const levels = this._engine.world ? this._engine.world.sd.levels : [];
+    let i = views.findIndex((v) => v.id === ref);
+    if (i < 0) i = this._views.indexOf(ref);
+    if (i < 0) i = views.findIndex((v) => legacyViewName(v, levels) === ref);
+    return i;
+  }
+
+  _setViewLabel(i, label) {
+    this._engine.setViewLabel(i, label);
+    this._viewEdit = null;
+    this._edited(true);
+  }
+
+  /** What is on screen becomes the default placement of a general view (its name stays). */
+  _setView(i) {
+    this._engine.setView(i);
+    this._msg = this._t('view_saved');
+    this._edited(true);
+  }
+
+  _restoreView(i) {
+    if (!this._engine.restoreView(i)) return;
+    this._edited(true);
+    this._goView(i); // shown right away, so that what was put back can be seen
   }
 
   _unfocus() {
@@ -1456,8 +1542,9 @@ class HouseViewCard extends LitElement {
     else this._floorWhy.delete(reason);
     const dock = (this._vacCfg(this._vacuum) || {}).dock;
     const lv = dock && eng.world.levelsById[dock.level];
-    if (this._floorWhy.size && lv && !this._vacVis) {
-      this._vacVis = { roof: eng.visibility.roof, levels: { ...eng.visibility.levels } };
+    if (this._floorWhy.size && lv) {
+      // (what the view showed before, kept once: moving to the view of the robot calls this again)
+      if (!this._vacVis) this._vacVis = { roof: eng.visibility.roof, levels: { ...eng.visibility.levels } };
       for (const l of eng.world.sd.levels) eng.setLevel(l.id, l.elevation <= lv.elevation + 0.01);
       eng.setRoof(false);
     } else if (!this._floorWhy.size && this._vacVis) {
@@ -1470,11 +1557,40 @@ class HouseViewCard extends LitElement {
 
   _toggleVacMode() {
     this._vacMode = !this._vacMode;
-    this._robotFloor('pick', this._vacMode); // the rooms are chosen on the robot's floor, seen from above
+    // the rooms are chosen on the robot's floor (and from the view its owner chose); on the way back the view comes
+    // first, so that the levels and the roof are left exactly as they stood
+    if (this._vacMode) {
+      this._robotFloor('pick', true);
+      this._vacPickView();
+    } else {
+      this._vacPickView();
+      this._robotFloor('pick', false);
+    }
     this._vacSel = new Set();
     this._vacMsg = '';
     this._tip = null;
     this._vacuumSync();
+  }
+
+  /**
+   * The view its owner set this robot to pick its rooms from (from above, usually): the map goes there while they
+   * are being chosen, and back where it stood — a room it was zoomed on included — once that is over.
+   */
+  _vacPickView() {
+    if (this._vacMode) {
+      const want = (this._vacCfg(this._vacuum) || {}).view;
+      const i = want ? this._viewByRef(want) : -1;
+      if (i < 0) return;
+      this._vacBack = { view: this._view || 0, focus: this._focus };
+      this._goView(i);
+      this._robotFloor('pick', true); // the view shows every level: the robot's floor has the last word
+      return;
+    }
+    const back = this._vacBack;
+    this._vacBack = null;
+    if (!back) return;
+    if (back.focus) this._focusRoom(back.focus);
+    else this._goView(Math.min(back.view, this._views.length - 1));
   }
 
   _vacToggleRoom(roomId) {
@@ -1520,13 +1636,14 @@ class HouseViewCard extends LitElement {
 
   /**
    * Layers of the placed entities: zoomed on a room, only the entities of that room show (those placed while zoomed
-   * on it); in the other views, every entity but those of the rooms.
+   * on it); in the other views, every entity but those of the rooms — except a room entity its owner asked to see
+   * in the general view too (`inGeneral`), which shows there like a general one.
    */
   _entityVisible(s) {
     const eng = this._engine;
     if (!s.at) return false;
     if (eng.focus) return s.scope === 'room' && entityRoom(s) === eng.focus;
-    if (s.scope === 'room') return false;
+    if (s.scope === 'room' && !s.inGeneral) return false;
     if (s.scope === 'level') return eng.visibility.levels[s.level] !== false && eng.topVisibleLevel === s.level && !eng.visibility.roof;
     return !s.level || eng.visibility.levels[s.level] !== false;
   }
@@ -1874,7 +1991,7 @@ class HouseViewCard extends LitElement {
    */
   _edited(persist, note = true) {
     this._rev++;
-    this._views = this._engine.views.map((v) => v.name);
+    this._views = this._viewNames();
     this._pushIrrigation();
     this._syncVacs(); // a robot hidden or shown again in the settings
     for (const v of (this._vacs || new Map()).values()) if (!v.demo) v.refresh();
@@ -3079,7 +3196,12 @@ class HouseViewCard extends LitElement {
                       <span>${t('entity_display')}</span>${select(s, 'display', ['badge', 'icon'], 'badge')}
                       ${
                         layer
-                          ? nothing
+                          ? html`<span>${t('entity_also_general')}</span
+                              ><input
+                                type="checkbox"
+                                .checked=${!!s.inGeneral}
+                                @change=${(e) => ed.editEntity(s.id, { inGeneral: e.target.checked })}
+                              />`
                           : html`<span>${t('entity_scope')}</span>
                               <select
                                 @change=${(e) =>
@@ -3102,7 +3224,7 @@ class HouseViewCard extends LitElement {
                               </select>`
                       }
                       ${
-                        layer
+                        layer && !s.inGeneral
                           ? nothing
                           : html`<span>${t('entity_over_roof')}</span
                               ><input
@@ -3157,42 +3279,89 @@ class HouseViewCard extends LitElement {
     const set = (patch) => ed.outdoorEdit(it.id, patch);
     const m = (v) => `${Number(v).toFixed(2)} m`;
     return html` ${
-      list.length
-        ? html`<select
-              @change=${(e) => {
-                this._outSel = e.target.value;
-                this._rev++;
-              }}
-            >
-              ${list.map((x) => html`<option value=${x.id} ?selected=${x.id === this._outSel}>${x.id.replace('#1', '')}</option>`)}
-            </select>
-            ${
-              it
-                ? html`<label class="chk"
-                      ><input type="checkbox" .checked=${it.hidden} @change=${(e) => set({ hidden: e.target.checked })} />
-                      ${t('hide')}</label
-                    >
-                    ${this._range(t('out_dy'), it.dy, -3, 3, 0.05, (v) => set({ dy: v }), m)}
-                    ${this._range(t('dx'), it.dx, -10, 10, 0.1, (v) => set({ dx: v }), m)}
-                    ${this._range(t('dz'), it.dz, -10, 10, 0.1, (v) => set({ dz: v }), m)}
-                    ${this._range(
-                      t('rotation'),
-                      it.rot,
-                      -180,
-                      180,
-                      1,
-                      (v) => set({ rot: v }),
-                      (v) => `${Number(v).toFixed(0)}°`,
-                    )}
-                    <div class="hint">
-                      ${t('out_ground')} : ${Number.isFinite(it.ground) ? it.ground.toFixed(2) : '0'} m · SH3D : ${it.sh3dLevel || '?'}
-                    </div>
-                    <button @click=${() => set({ dx: 0, dz: 0, dy: 0, rot: 0, hidden: false })}>${t('reset')}</button>`
-                : nothing
-            }`
-        : html`<div class="hint">${t('no_outdoor')}</div>`
-    }
-    ${this._range(t('pool_dy'), this._data.edits.pool.dy, -1.5, 1.5, 0.02, (v) => ed.poolDy(v), m)}`;
+        list.length
+          ? html`<select
+                @change=${(e) => {
+                  this._outSel = e.target.value;
+                  this._rev++;
+                }}
+              >
+                ${list.map((x) => html`<option value=${x.id} ?selected=${x.id === this._outSel}>${x.id.replace('#1', '')}</option>`)}
+              </select>
+              ${
+                it
+                  ? html`<label class="chk"
+                        ><input type="checkbox" .checked=${it.hidden} @change=${(e) => set({ hidden: e.target.checked })} />
+                        ${t('hide')}</label
+                      >
+                      ${this._range(t('out_dy'), it.dy, -3, 3, 0.05, (v) => set({ dy: v }), m)}
+                      ${this._range(t('dx'), it.dx, -10, 10, 0.1, (v) => set({ dx: v }), m)}
+                      ${this._range(t('dz'), it.dz, -10, 10, 0.1, (v) => set({ dz: v }), m)}
+                      ${this._range(
+                        t('rotation'),
+                        it.rot,
+                        -180,
+                        180,
+                        1,
+                        (v) => set({ rot: v }),
+                        (v) => `${Number(v).toFixed(0)}°`,
+                      )}
+                      <div class="hint">
+                        ${t('out_ground')} : ${Number.isFinite(it.ground) ? it.ground.toFixed(2) : '0'} m · SH3D : ${it.sh3dLevel || '?'}
+                      </div>
+                      <button @click=${() => set({ dx: 0, dz: 0, dy: 0, rot: 0, hidden: false })}>${t('reset')}</button>`
+                  : nothing
+              }`
+          : html`<div class="hint">${t('no_outdoor')}</div>`
+      }
+      ${this._range(t('pool_dy'), this._data.edits.pool.dy, -1.5, 1.5, 0.02, (v) => ed.poolDy(v), m)}
+      <div class="sub">${t('levels_shift')}</div>
+      <div class="hint">${t('levels_shift_hint')}</div>
+      ${this._renderLevelShift()}`;
+  }
+
+  /**
+   * Levels of the plan put back on the terrain one by one: an annex drawn with its own walls (a shed, a plant room)
+   * rarely sits at the height and the place the terrain gives it. The ground under it and its floor are read out, so
+   * that the two can be brought together.
+   */
+  _renderLevelShift() {
+    const t = this._t;
+    const ed = this._editors;
+    const levels = (this._engine.world && this._engine.world.sd.levels) || [];
+    if (!levels.length) return nothing;
+    if (!levels.some((l) => l.id === this._lvSel)) this._lvSel = levels[0].id;
+    const lv = levels.find((l) => l.id === this._lvSel);
+    const e = levelEdit(this._data.edits, lv.id);
+    const set = (patch) => ed.levelShift(lv.id, patch);
+    const m = (v) => `${Number(v).toFixed(2)} m`;
+    const ground = this._levelGround(lv);
+    return html`<select
+        @change=${(e2) => {
+          this._lvSel = e2.target.value;
+          this._rev++;
+        }}
+      >
+        ${levels.map((l) => html`<option value=${l.id} ?selected=${l.id === this._lvSel}>${l.name || l.id}</option>`)}
+      </select>
+      ${this._range(t('lv_dy'), e.dy, -8, 8, 0.05, (v) => set({ dy: v }), m)}
+      ${this._range(t('dx'), e.dx, -20, 20, 0.1, (v) => set({ dx: v }), m)}
+      ${this._range(t('dz'), e.dz, -20, 20, 0.1, (v) => set({ dz: v }), m)}
+      <div class="hint">
+        ${Number.isFinite(ground) ? html`${t('lv_ground')} : ${ground.toFixed(2)} m · ` : nothing}${t('lv_floor')} :
+        ${lv.elevation.toFixed(2)} m
+      </div>
+      <button @click=${() => set({ dx: 0, dz: 0, dy: 0 })}>${t('reset')}</button>`;
+  }
+
+  /** Lowest ground under the footprint of a level (its rooms and walls), or null without a terrain. */
+  _levelGround(lv) {
+    const w = this._engine.world;
+    if (!w || !w.terrain) return null;
+    const pts = [...(lv.rooms || []).flatMap((r) => r.poly || []), ...(lv.walls || []).flatMap((x) => [x.a, x.b])];
+    let g = Infinity;
+    for (const [x, z] of pts) g = Math.min(g, w.groundAt(x, z));
+    return Number.isFinite(g) ? g : null;
   }
 
   _renderTrees() {
@@ -3402,17 +3571,47 @@ class HouseViewCard extends LitElement {
       }`;
   }
 
+  /**
+   * Views, general ones and those of the rooms alike: each is a row with its name to go there, a camera to make what
+   * is on screen its default, and an arrow back to the view it started from. The camera of a room shows up once the
+   * view is zoomed on it, since that is the only moment what is on screen is that room's view.
+   */
   _renderViewsEditor() {
     const t = this._t;
+    const eng = this._engine;
+    const rv = this._data.edits.room_views;
+    const icons = (set, restore) =>
+      html`${set ? html`<button title=${t('view_set')} @click=${set}>📷</button>` : nothing}
+      ${restore ? html`<button title=${t('view_restore')} @click=${restore}>↺</button>` : nothing}`;
     return html` <div class="hint">${t('views_hint')}</div>
       ${this._views.map(
         (n, i) =>
           html`<div class="row">
-            <button class="grow" @click=${() => this._goView(i)}>${n}</button>
+            ${
+              this._viewEdit === eng.views[i].id
+                ? html`<input
+                    type="text"
+                    .value=${eng.views[i].label || ''}
+                    placeholder=${n}
+                    @keydown=${(e) => e.key === 'Enter' && this._setViewLabel(i, e.target.value)}
+                    @blur=${(e) => this._setViewLabel(i, e.target.value)}
+                  />`
+                : html`<button class="grow ${i === this._view && !this._focus ? 'on' : ''}" @click=${() => this._goView(i)}>${n}</button>
+                    <button
+                      title=${t('view_label')}
+                      @click=${() => {
+                        this._viewEdit = eng.views[i].id;
+                        this._rev++;
+                      }}
+                    >
+                      ✎
+                    </button>`
+            }
+            ${icons(() => this._setView(i), eng.viewChanged(i) ? () => this._restoreView(i) : null)}
             <button
               title=${t('delete')}
               @click=${() => {
-                this._engine.deleteView(i);
+                eng.deleteView(i);
                 this._edited(true);
               }}
             >
@@ -3432,7 +3631,16 @@ class HouseViewCard extends LitElement {
         >
           ${t('save_view')}
         </button>
-      </div>`;
+      </div>
+      <div class="sub">${t('views_rooms')}</div>
+      <div class="hint">${t('room_view_hint')}</div>
+      ${eng.rooms.map(
+        (r) =>
+          html`<div class="row">
+            <button class="grow ${this._focus === r.id ? 'on' : ''}" @click=${() => this._focusRoom(r.id)}>${r.name || r.id}</button>
+            ${icons(this._focus === r.id ? () => this._saveRoomView(r.id) : null, rv[r.id] ? () => this._deleteRoomView(r.id) : null)}
+          </div>`,
+      )}`;
   }
 
   _renderEdit() {
@@ -3797,18 +4005,6 @@ class HouseViewCard extends LitElement {
                 <button class="back" @click=${() => this._unfocus()}>
                   ← ${(this._engine.rooms.find((r) => r.id === this._focus) || {}).name || ''}
                 </button>
-                ${
-                  this._editing
-                    ? html`<button class="back" title=${t('room_view_hint')} @click=${() => this._saveRoomView()}>
-                          📷 ${t('room_view_save')}
-                        </button>
-                        ${
-                          this._data.edits.room_views[this._focus]
-                            ? html`<button class="back" @click=${() => this._deleteRoomView()}>${t('room_view_reset')}</button>`
-                            : nothing
-                        }`
-                    : nothing
-                }
               </div>`
             : nothing
         }

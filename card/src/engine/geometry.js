@@ -364,15 +364,16 @@ function buildGableRoof(spec, roofMat, gableMat) {
 /** Flat roof: the footprint polygons extruded upward from y. */
 function buildFlatRoof(spec, roofMat) {
   const group = new THREE.Group();
-  for (const poly of spec.polys) {
+  spec.polys.forEach((poly, i) => {
     const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
     const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: spec.thickness ?? 0.2, bevelEnabled: false }), roofMat);
     mesh.rotation.x = -Math.PI / 2;
-    mesh.position.y = spec.y;
+    // each slab stands on its own walls (`ys`), or all of them at the same height as before
+    mesh.position.y = spec.ys && Number.isFinite(spec.ys[i]) ? spec.ys[i] : spec.y;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
-  }
+  });
   return group;
 }
 

@@ -11,7 +11,7 @@ import { MIN_SIDE, dropPoint, insertPoint, normalizeTerrace, outlineAngle, rotat
 import { terraceLook } from './terrace-art.js';
 import { centroidOf, inPolygon, rectFromCorners, resizeRect } from './pools.js';
 import { movedPts } from './move.js';
-import { ROOF_DY, buildingOutline, normalizeRoof, roofAltitude } from './roofs.js';
+import { ROOF_DY, buildingOutline, normalizeRoof, roofAltitude, roofPlanes, roofParts } from './roofs.js';
 import { planToGrid } from './engine/terrain.js';
 import { houseOutline, unionOutline } from './engine/footprint.js';
 
@@ -565,9 +565,20 @@ export class RoofTools {
     return true;
   }
 
-  _add(pts, frame) {
-    this.roofs.push(normalizeRoof({ id: uid('r'), pts, frame }));
-    this.sel = this.roofs.length - 1;
+  /**
+   * One entry per roof standing in the outline: a storey over a wing is read apart from the wing, or the two would
+   * be sewn into one torn surface. `over` (the walls of the plan, grid frame) holds back what is not a roof of the
+   * house — a carport the plan knows nothing about, a tree. One entry when nothing can be read: the outline is kept
+   * as it was drawn.
+   */
+  _add(pts, frame, { over = null } = {}) {
+    const cfg = this.ed.cfg;
+    const parts = frame === 'grid' && cfg && Array.isArray(cfg.data.s) ? roofParts(roofPlanes(cfg.data, pts), { over }) : [];
+    const made = parts.length
+      ? parts.map((p) => normalizeRoof({ id: uid('r'), pts, frame, at: p.at }))
+      : [normalizeRoof({ id: uid('r'), pts, frame })];
+    this.roofs.push(...made);
+    this.sel = this.roofs.length - made.length;
     this.draw = null;
     this.ed.clickTool = null;
     this.ed._syncPicker();
@@ -591,7 +602,8 @@ export class RoofTools {
     if (!pts) return false;
     const house = this._houseOutline();
     const toGrid = house ? planToGrid(this.ed.cfg.data, this.ed.cfg) : null;
-    return this._add((house && unionOutline([pts, house.map(([x, z]) => toGrid(x, z))])) || pts, 'grid');
+    const walls = house && house.map(([x, z]) => toGrid(x, z));
+    return this._add((walls && unionOutline([pts, walls])) || pts, 'grid', { over: walls && [walls] });
   }
 
   setOverhang(v) {

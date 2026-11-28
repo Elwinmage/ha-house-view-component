@@ -2,6 +2,7 @@
 // wet strip grows) and sprinklers grouped in circuits (estimated watered sector + animated jets). Positions are stored
 // in the frame of each object ('grid' = terrain grid, 'plan' without terrain), like the fences.
 import * as THREE from 'three';
+import { localName } from './catalog-lib.js';
 
 // Saturated hydraulic conductivity Ks (m/s), typical order of magnitude per soil texture.
 export const SOILS = { sand: 5e-5, loam: 5e-6, clay: 5e-7 };
@@ -52,9 +53,11 @@ export function wetWidth(minutes, flowLh = 2, soil = 'loam') {
   return Math.min(1.82 * v ** 0.22 * (ks / q) ** -0.17, 2);
 }
 
-// Built-in sprinkler catalog (to move to the shared catalog). r = usual radius (m), rRange = adjustable range,
-// arc = [min, max] degrees. kind: spray = fixed fan, rotor = one rotating jet, rotator = several rotating streams.
-export const SPRINKLERS = [
+// The models the card knows on its own. The house catalog publishes the same ones (section `sprinklers`): an entry
+// of the catalog takes the place of the one here with the same id, and a model it adds needs no new card.
+// r = usual radius (m), rRange = adjustable range, arc = [min, max] degrees.
+// kind: spray = fixed fan, rotor = one rotating jet, rotator = several rotating streams.
+const BUILTIN_SPRINKLERS = [
   { id: 'hunter-psu-04-8a', brand: 'Hunter', name: 'Pro-Spray PSU-04-8A', kind: 'spray', r: 2.4, rRange: [1.8, 2.4], arc: [1, 360] },
   { id: 'hunter-psu-04-10a', brand: 'Hunter', name: 'Pro-Spray PSU-04-10A', kind: 'spray', r: 3.0, rRange: [2.3, 3.0], arc: [1, 360] },
   { id: 'hunter-psu-04-12a', brand: 'Hunter', name: 'Pro-Spray PSU-04-12A', kind: 'spray', r: 3.7, rRange: [2.8, 3.7], arc: [1, 360] },
@@ -66,9 +69,56 @@ export const SPRINKLERS = [
   { id: 'hunter-mp1000', brand: 'Hunter', name: 'MP Rotator MP1000', kind: 'rotator', r: 4.0, rRange: [2.5, 4.5], arc: [90, 360] },
   { id: 'hunter-mp2000', brand: 'Hunter', name: 'MP Rotator MP2000', kind: 'rotator', r: 5.5, rRange: [4.0, 6.4], arc: [90, 360] },
   { id: 'hunter-mp3000', brand: 'Hunter', name: 'MP Rotator MP3000', kind: 'rotator', r: 8.5, rRange: [6.7, 9.1], arc: [90, 360] },
+];
+
+// ...and the two plain heads, which stay last: a head whose model no catalog knows falls back on the last of the list
+const GENERIC_SPRINKLERS = [
   { id: 'generic-spray', brand: '', name: 'Spray', kind: 'spray', r: 3.5, rRange: [1, 6], arc: [1, 360] },
   { id: 'generic-rotor', brand: '', name: 'Rotor', kind: 'rotor', r: 8, rRange: [3, 15], arc: [20, 360] },
 ];
+
+/** Every model a head can be given: the ones the card knows and the ones the catalog adds (see setSprinklerCatalog). */
+export const SPRINKLERS = [...BUILTIN_SPRINKLERS, ...GENERIC_SPRINKLERS];
+
+/** Can an entry of the catalog be used as a model? (one of a newer format is left out) */
+export function drawableSprinkler(e) {
+  if (!e || !['spray', 'rotor', 'rotator'].includes(e.kind)) return false;
+  const r = e.radius;
+  const arc = e.arc;
+  if (!r || !(r.default > 0) || !(r.min > 0) || !(r.max >= r.min) || r.default < r.min || r.default > r.max) return false;
+  return !!arc && arc.min >= 1 && arc.max <= 360 && arc.min <= arc.max;
+}
+
+/** One entry of the catalog as the card holds a model. */
+function catalogSprinkler(id, e, lang) {
+  if (!drawableSprinkler(e)) return null;
+  return {
+    id,
+    brand: typeof e.brand === 'string' ? e.brand : '',
+    name: localName(e.name, lang, id),
+    kind: e.kind,
+    r: e.radius.default,
+    rRange: [e.radius.min, e.radius.max],
+    arc: [e.arc.min, e.arc.max],
+  };
+}
+
+/**
+ * Take the `sprinklers` section of the house catalog: an entry replaces the model of the same id the card knows, a
+ * new one joins the list before the two plain heads. `lang`: language of the names.
+ */
+export function setSprinklerCatalog(items = {}, lang = 'en') {
+  const models = BUILTIN_SPRINKLERS.slice();
+  for (const id of Object.keys(items).sort()) {
+    const m = catalogSprinkler(id, items[id], lang);
+    if (!m) continue;
+    const at = models.findIndex((s) => s.id === id);
+    if (at >= 0) models[at] = m;
+    else models.push(m);
+  }
+  SPRINKLERS.length = 0;
+  SPRINKLERS.push(...models, ...GENERIC_SPRINKLERS);
+}
 
 export const sprinklerModel = (id) => SPRINKLERS.find((m) => m.id === id) || SPRINKLERS[SPRINKLERS.length - 1];
 

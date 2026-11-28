@@ -147,7 +147,7 @@ Around the house, the ground stops at the outer face of the walls and stays unde
 ### 5.1 Moving around
 
 - **Drag** to rotate, **wheel or pinch** to zoom, **right click / two fingers** to pan.
-- The **views** at the bottom (General view, Without roof, Ground floor (cut), First floor (cut), Top) move the camera. You can save your own in the editor ([6.11](#611-trees-outdoor-objects-and-ground-corrections)).
+- The **views** at the bottom (General view, No roof, one section per level, From above) move the camera. You can save your own in the editor ([6.11](#611-trees-outdoor-objects-and-ground-corrections)).
 - The **levels** at the top left (Roof, Ground floor, First floor) show or hide the roof and each floor; 🌡 colours the rooms by their temperature.
 
 ![The level and view buttons](../images/34-vues-niveaux.jpg)
@@ -214,13 +214,15 @@ Smoke, gas, carbon monoxide, water leak, problem, heat, cold and tamper sensors,
 
 The lights of each room light the room and its windows. **Roller shutters** go down to their real position, **windows** open, **patio doors** slide, **doors** swing.
 
+A **tap on a window or a door** opens or closes its roller shutter — failing that the motorised opener or the garage door — and a **long press** (half a second) opens the more-info dialog of that entity, or of the open / closed sensor when nothing moves. With nothing linked to move, the tap goes to the room behind the opening, which zooms as usual.
+
 ![In the evening: shutters closed and lights on](../images/14-soiree-volets-lumieres.jpg)
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Lights" width="290"> <img src="../images/anim-volets.webp" alt="Roller shutters" width="290"> <img src="../images/anim-fenetres.webp" alt="Windows" width="290"></p>
 
 ### 5.8 Robot vacuum
 
-A tap on the button of the robot opens the room selection: choose the rooms on the plan, then *Clean* (also *Start*, *Pause*, *Dock*). While it cleans, a 3D robot moves, the room being cleaned is coloured with its percentage, the rooms still to do are tinted, a finished room sparkles, and a ring around the button gives the overall progress. On an error, the room and the robot blink in red.
+A tap on the button of the robot opens the room selection: choose the rooms on the plan, then *Clean* (also *Start*, *Pause*, *Dock*). While it cleans, a 3D robot moves, the room being cleaned is coloured with its percentage, the rooms still to do are tinted, a finished room sparkles, and a ring around the button gives the overall progress. On an error, the room and the robot blink in red. In the settings of the robot, *View the rooms are picked from* takes the map to a view of your choice — from above, say — while they are being chosen, and brings it back afterwards.
 
 ![The robot cleaning](../images/15-aspirateur.jpg)
 
@@ -253,7 +255,7 @@ To place an entity in the view (temperature, light, switch, shutter…):
 The entities are sorted into **layers**:
 
 - **General view**: shown in the general view (or only in the view of their floor). The *Shown over the roof* box lets you read, for example, the temperature of a room from afar.
-- **Room**: shown only when zoomed on their room.
+- **Room**: shown only when zoomed on their room — unless the *Shown in the general view too* box is ticked, which keeps them in the general view as well (with *Shown over the roof* if the roof hides them).
 
 ![The entities of the general view](../images/19-entites-vue-generale.jpg)
 
@@ -338,7 +340,7 @@ For each robot (*Robot* list):
 ### 6.9 Watering
 
 - **Drip lines**: one line per valve (`switch`, `valve`, `input_boolean`), drawn point by point, with the colour of the pipe, the flow and the spacing of the drippers.
-- **Sprinklers**: one circuit per valve, with one or more sprinklers of the catalog (Hunter PSU, SRM, PGJ, PGP, MP Rotator or generic), their range, direction and angle (*Aim* with a tap).
+- **Sprinklers**: one circuit per valve, with one or more sprinklers of the catalog (Hunter PSU, SRM, PGJ, PGP, MP Rotator or generic), their range, direction and angle (*Aim* with a tap). The models come from the house catalog (section `sprinklers`): a new one is added there, without a new card.
 - One valve can drive **several lines or circuits**: choose the same entity for each, they come on together.
 - **Test the animation**: 30 s of sped-up watering without opening any valve.
 
@@ -356,11 +358,12 @@ For each robot (*Robot* list):
 
 - **Trees**: delete those found by mistake, plant some (species of the catalog and height), undo, restore all.
 - **Outdoor objects** (shed, gate…): hide, height, offset, rotation.
+- **Levels of the plan**: an annex drawn with its own walls (a shed, a plant room) is put back on the terrain — height, east-west and north-south place — while the rest of the plan stays put. The ground under the annex and the height of its floor are read out, to bring the two together. What was placed on the view (entities, zones, outlines) does not follow.
 - **Terraces** (*Terraces*): draw a rectangle or a free shape, then choose its covering from pictures (wood, tiles, stone, concrete, a plain colour), a colour of your own, its altitude and its thickness. The ground is levelled under it, a pool inside it is cut out, and its points stay editable (move, add, remove).
 - **Outdoor steps** (*Drives and paths* → *As a flight of steps*): a path drawn between a low point and a high one becomes a flight of steps in the surface of the path; the ground is opened under it and a retaining wall it goes through is cut.
-- **Roofs from the LiDAR**: a roof too intricate for the plan is read from the surface model of the terrain. Give its outline (drawn point by point, taken from the walls of the plan with its eaves, or from the building of the map), and the slopes are found inside it, cut along their ridges, hips and valleys; move, add or remove the points of the outline to cover only a part of the house, the roof of the plan staying everywhere else.
+- **Roofs from the LiDAR**: a roof too intricate for the plan is read from the surface model of the terrain. Give its outline (drawn point by point, taken from the walls of the plan with its eaves, or from the building of the map), and the slopes are found inside it, cut along their ridges, hips and valleys; move, add or remove the points of the outline to cover only a part of the house, the roof of the plan staying everywhere else. Several roofs at different heights in one outline — a storey over a wing, a lean-to — are read apart, one per level: each becomes an entry of the list, with its own colour and height correction, and the lower one is carried under the eaves of the higher. What is not a roof of the house is not read at all: the crown of a tree standing over it, a carport the plan knows nothing about. A plan that brings no roof is given one: a slab over each room of its top level, each at the height of its own walls, and none over a room walled by a parapet — a terrace stays open to the sky.
 - **Ground corrections**: every correction in place is outlined and named on the view, and a tap selects it in the list. Retaining wall — with a facing chosen from pictures (render, stone, brick…), a colour, and a top and a foot that can differ between its two ends —, bare platform, brushes (raise, dig, smooth) whose effect shows before the click, cross-section of the terrain. A tool that draws one kind shows that kind alone (*Shown on the view* brings the others back). They apply in the order they were drawn; a wall has no hold behind another wall, and a platform drawn along a wall keeps to its side. A wall takes the coping you choose (stone slabs, bricks on edge, tiles, a folded metal sheet…) in your own colour, and *＋ Add a point* / *− Remove a point*, at the top of a section, reshape a free line or outline.
-- **Views**: save the current camera as a view, rename, delete.
+- **Views**: the list of the general views, then the one of the rooms. 📷 next to a name makes the current camera its default view, ↺ puts the original one back; a general view can be added under a new name and deleted. For a room, zoom on it first: its 📷 then shows up. ✎ renames a general view; the views of the plan, left unnamed, follow the language of the interface, and a section carries the name its level has in the plan.
 
 ![Trees](../images/28-arbres.jpg)
 
@@ -437,7 +440,7 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `weather_entity` | Weather entity | — |
 | `rain_entity` | Rain detector or rain rate sensor (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Wind sensors of your own | — |
-| `view` | Starting view (its name) | — |
+| `view` | Starting view (its id, or its name) | — |
 | `show_views`, `show_levels` | View buttons, level buttons | yes |
 | `show_entities` | Placed entities | yes |
 | `show_alarms` | Alarm badge | yes |

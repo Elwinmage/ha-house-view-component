@@ -425,6 +425,12 @@ export class WorldEditors {
     this._commit();
   }
 
+  /** Shift of a whole level of the plan ({ dx, dz, dy }): an annex put back where the terrain wants it. */
+  levelShift(id, patch) {
+    this.edits.levels[id] = { ...(this.edits.levels[id] || {}), ...patch };
+    this._commit();
+  }
+
   poolDy(v) {
     this.edits.pool.dy = v;
     this._commit();

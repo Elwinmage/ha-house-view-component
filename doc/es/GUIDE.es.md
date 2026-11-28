@@ -147,7 +147,7 @@ Alrededor de la casa, el terreno se detiene en la cara exterior de los muros y q
 ### 5.1 Moverse
 
 - **Arrastrar** para girar, **rueda o pellizco** para hacer zoom, **clic derecho / dos dedos** para desplazar.
-- Las **vistas** de abajo (General view, Without roof, Ground floor (cut), First floor (cut), Top) recolocan la cámara. Puede guardar las suyas en el editor ([6.11](#611-árboles-objetos-exteriores-y-correcciones-del-suelo)).
+- Las **vistas** de abajo (Vista general, Sin tejado, una sección por planta, Desde arriba) recolocan la cámara. Puede guardar las suyas en el editor ([6.11](#611-árboles-objetos-exteriores-y-correcciones-del-suelo)).
 - Los **niveles** arriba a la izquierda (Roof, Ground floor, First floor) muestran u ocultan el tejado y cada planta; 🌡 colorea las habitaciones según su temperatura.
 
 ![Los botones de niveles y de vistas](../images/34-vues-niveaux.jpg)
@@ -214,13 +214,15 @@ Los sensores de humo, gas, monóxido de carbono, fuga de agua, problema, calor, 
 
 Las luces de cada habitación iluminan la habitación y sus ventanas. Las **persianas enrollables** bajan hasta su posición real, las **ventanas** se abren, los **ventanales** se deslizan, las **puertas** giran.
 
+Un **clic en una ventana o una puerta** abre o cierra su persiana enrollable —en su defecto, el motor de apertura o la puerta de garaje— y una **pulsación larga** (medio segundo) abre la ficha de esa entidad, o la del sensor de abierto / cerrado cuando no hay nada que mover. Si no hay nada móvil vinculado, el clic pasa a la habitación que hay detrás, que hace zoom como de costumbre.
+
 ![Por la noche: persianas cerradas y luces encendidas](../images/14-soiree-volets-lumieres.jpg)
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Luces" width="290"> <img src="../images/anim-volets.webp" alt="Persianas" width="290"> <img src="../images/anim-fenetres.webp" alt="Ventanas" width="290"></p>
 
 ### 5.8 El robot aspirador
 
-Un toque en el botón del robot abre la selección de habitaciones: elíjalas en el plano y luego *Clean* (también *Start*, *Pause*, *Dock*). Durante la limpieza, un robot 3D se desplaza, la habitación en curso se colorea con su porcentaje, las habitaciones pendientes se tiñen, una habitación terminada destella y un anillo alrededor del botón da el avance global. En caso de error, la habitación y el robot parpadean en rojo.
+Un toque en el botón del robot abre la selección de habitaciones: elíjalas en el plano y luego *Clean* (también *Start*, *Pause*, *Dock*). Durante la limpieza, un robot 3D se desplaza, la habitación en curso se colorea con su porcentaje, las habitaciones pendientes se tiñen, una habitación terminada destella y un anillo alrededor del botón da el avance global. En caso de error, la habitación y el robot parpadean en rojo. En los ajustes del robot, *View the rooms are picked from* lleva el mapa a una vista elegida —desde arriba, por ejemplo— mientras se eligen, y luego lo devuelve donde estaba.
 
 ![El robot en plena limpieza](../images/15-aspirateur.jpg)
 
@@ -253,7 +255,7 @@ Para colocar una entidad en la vista (temperatura, luz, interruptor, persiana…
 Las entidades se ordenan en **capas**:
 
 - **Vista general**: se muestran en la vista general (o solo en la vista de su planta). La casilla *Shown over the roof* permite leer de lejos, por ejemplo, la temperatura de una habitación.
-- **Habitación**: se muestran solo con el zoom sobre su habitación.
+- **Habitación**: se muestran solo con el zoom sobre su habitación, salvo si se marca la casilla *Shown in the general view too*, y entonces siguen también en la vista general (con *Shown over the roof* si el tejado las tapa).
 
 ![Las entidades de la vista general](../images/19-entites-vue-generale.jpg)
 
@@ -338,7 +340,7 @@ Para cada robot (lista *Robot*):
 ### 6.9 Riego
 
 - **Drip lines** (goteo): una línea por válvula (`switch`, `valve`, `input_boolean`), trazada punto a punto, con el color del tubo, el caudal y la separación de los goteros.
-- **Sprinklers** (aspersores): un circuito por válvula, con uno o varios aspersores del catálogo (Hunter PSU, SRM, PGJ, PGP, MP Rotator o genérico), su alcance, su dirección y su ángulo (*Aim* con un toque).
+- **Sprinklers** (aspersores): un circuito por válvula, con uno o varios aspersores del catálogo (Hunter PSU, SRM, PGJ, PGP, MP Rotator o genérico), su alcance, su dirección y su ángulo (*Aim* con un toque). Los modelos vienen del catálogo de la casa (sección `sprinklers`): uno nuevo se añade allí, sin una carta nueva.
 - Una misma válvula puede mandar **varias líneas o circuitos**: elija la misma entidad para cada uno; se encienden juntos.
 - **Test the animation**: 30 s de riego acelerado sin abrir ninguna válvula.
 
@@ -356,11 +358,12 @@ Para cada robot (lista *Robot*):
 
 - **Árboles**: borrar los detectados por error, plantar otros (especie del catálogo y altura), deshacer, restablecer todos.
 - **Objetos exteriores** (caseta, portón…): ocultar, altura, desplazamiento, rotación.
+- **Niveles del plano**: un anexo dibujado con sus propias paredes (cobertizo, cuarto técnico) se recoloca en el terreno —altura, posición este-oeste y norte-sur—, sin que el resto del plano se mueva. El suelo bajo el anexo y la altura de su piso se indican para ponerlos de acuerdo. Lo que se ha colocado en la vista (entidades, zonas, trazados) no lo sigue.
 - **Terrazas** (*Terraces*): dibuje un rectángulo o una forma libre y elija su revestimiento con vista previa (madera, baldosas, piedra, hormigón, color liso), un color propio, su altitud y su grosor. El suelo se nivela debajo, una piscina en su interior queda recortada y sus puntos siguen siendo modificables (mover, añadir, quitar).
 - **Escaleras exteriores** (*Drives and paths* → *As a flight of steps*): un camino trazado entre un punto bajo y uno alto se convierte en una escalera con el revestimiento del camino; el terreno se abre debajo y un muro de contención atravesado se corta.
-- **Tejados según el LiDAR**: un tejado demasiado complicado para el plano se lee en el modelo de superficie del terreno. Indique su contorno (trazado punto a punto, tomado de los muros del plano con su alero, o del edificio del mapa) y los faldones se encuentran dentro, cortados a lo largo de sus cumbreras, limatesas y limahoyas; mueva, añada o quite puntos del contorno para cubrir solo una parte de la casa: el tejado del plano se mantiene en el resto.
+- **Tejados según el LiDAR**: un tejado demasiado complicado para el plano se lee en el modelo de superficie del terreno. Indique su contorno (trazado punto a punto, tomado de los muros del plano con su alero, o del edificio del mapa) y los faldones se encuentran dentro, cortados a lo largo de sus cumbreras, limatesas y limahoyas; mueva, añada o quite puntos del contorno para cubrir solo una parte de la casa: el tejado del plano se mantiene en el resto. Varios tejados a alturas distintas dentro de un mismo contorno —una planta sobre un ala, un cobertizo adosado— se leen por separado, uno por nivel: cada uno pasa a ser una entrada de la lista, con su color y su corrección de altura, y el más bajo se prolonga bajo el alero del más alto. Lo que no es un tejado de la casa no se lee: la copa de un árbol que está por encima, un carport que el plano ignora. Un plano que no trae tejado recibe uno: una losa por cada habitación de su último nivel, cada una a la altura de sus propios muros, y ninguna sobre una habitación rodeada de pretiles: una terraza se queda al aire libre.
 - **Correcciones del suelo**: cada corrección colocada aparece contorneada y con su nombre en la vista, y una pulsación la selecciona en la lista. Muro de contención — con un paramento elegido con vista previa (enlucido, piedra, ladrillo…), un color, y una coronación y un pie que pueden ser distintos en sus dos extremos —, plataforma sin revestir, pinceles (subir, excavar, alisar) cuyo efecto se muestra antes de pulsar, corte del terreno. Una herramienta que traza un tipo solo muestra ese tipo (*Shown on the view* hace volver los demás). Se aplican en el orden en que se trazaron; un muro no actúa detrás de otro muro, y una plataforma trazada a lo largo de un muro se queda en su lado. Un muro lleva la albardilla que elija (losas de piedra, ladrillos a sardinel, tejas, chapa plegada…) en su color, y *＋ Add a point* / *− Remove a point*, en la parte superior de una sección, retocan una línea o un contorno libre.
-- **Vistas**: guardar la cámara actual como vista, renombrar, borrar.
+- **Vistas**: la lista de las vistas generales y después la de las habitaciones. 📷 junto a un nombre convierte la cámara actual en su vista predeterminada y ↺ restablece la original; una vista general se añade con un nombre nuevo y se borra. Para una habitación, haga zoom en ella primero: entonces aparece su 📷. ✎ renombra una vista general; sin nombre propio, las vistas del plano siguen el idioma de la interfaz, y una sección lleva el nombre que su planta tiene en el plano.
 
 ![Árboles](../images/28-arbres.jpg)
 
@@ -423,7 +426,7 @@ Se ajustan en el editor visual de la tarjeta (panel en modo edición → *Editar
 | `weather_entity` | Entidad meteorológica | — |
 | `rain_entity` | Detector de lluvia o sensor de intensidad de lluvia (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Sensores de viento propios | — |
-| `view` | Vista inicial (su nombre) | — |
+| `view` | Vista inicial (su identificador o su nombre) | — |
 | `show_views`, `show_levels` | Botones de vistas, de niveles | sí |
 | `show_entities` | Entidades colocadas | sí |
 | `show_alarms` | Insignia de alarma | sí |

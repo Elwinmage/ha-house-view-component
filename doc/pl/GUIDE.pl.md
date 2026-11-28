@@ -147,7 +147,7 @@ Wokół domu teren kończy się na zewnętrznym licu ścian i pozostaje pod pod�
 ### 5.1 Poruszanie się
 
 - **Przeciągnij**, aby obrócić, **kółko lub uszczypnięcie**, aby powiększyć, **prawy przycisk / dwa palce**, aby przesunąć.
-- **Widoki** na dole (General view, Without roof, Ground floor (cut), First floor (cut), Top) ustawiają kamerę. Własne zapisujesz w edytorze ([6.11](#611-drzewa-obiekty-zewnętrzne-i-poprawki-gruntu)).
+- **Widoki** na dole (Widok ogólny, Bez dachu, jeden przekrój na kondygnację, Z góry) ustawiają kamerę. Własne zapisujesz w edytorze ([6.11](#611-drzewa-obiekty-zewnętrzne-i-poprawki-gruntu)).
 - **Poziomy** w lewym górnym rogu (Roof, Ground floor, First floor) pokazują lub ukrywają dach i każdą kondygnację; 🌡 koloruje pomieszczenia według temperatury.
 
 ![Przyciski poziomów i widoków](../images/34-vues-niveaux.jpg)
@@ -214,13 +214,15 @@ Czujniki dymu, gazu, tlenku węgla, wycieku wody, problemu, ciepła, zimna i sab
 
 Światła każdego pomieszczenia oświetlają je i jego okna. **Rolety** opuszczają się do swojego rzeczywistego położenia, **okna** się otwierają, **drzwi przesuwne** się przesuwają, **drzwi** obracają się na zawiasach.
 
+**Kliknięcie okna lub drzwi** otwiera lub zamyka ich roletę — w przeciwnym razie silnik otwierający okno albo bramę garażową — a **długie przytrzymanie** (pół sekundy) otwiera okno informacyjne tej encji lub czujnika otwarcia / zamknięcia, gdy nic się nie porusza. Jeśli nie powiązano niczego ruchomego, kliknięcie trafia do pomieszczenia za otworem, które przybliża się jak zwykle.
+
 ![Wieczorem: rolety zamknięte, światła włączone](../images/14-soiree-volets-lumieres.jpg)
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Światła" width="290"> <img src="../images/anim-volets.webp" alt="Rolety" width="290"> <img src="../images/anim-fenetres.webp" alt="Okna" width="290"></p>
 
 ### 5.8 Robot sprzątający
 
-Dotknięcie przycisku robota otwiera wybór pomieszczeń: wybierz je na planie, potem *Clean* (także *Start*, *Pause*, *Dock*). Podczas sprzątania porusza się robot 3D, bieżące pomieszczenie jest kolorowane wraz z procentem, pomieszczenia oczekujące są lekko zabarwione, skończone pomieszczenie migocze, a pierścień wokół przycisku pokazuje ogólny postęp. Przy błędzie pomieszczenie i robot migają na czerwono.
+Dotknięcie przycisku robota otwiera wybór pomieszczeń: wybierz je na planie, potem *Clean* (także *Start*, *Pause*, *Dock*). Podczas sprzątania porusza się robot 3D, bieżące pomieszczenie jest kolorowane wraz z procentem, pomieszczenia oczekujące są lekko zabarwione, skończone pomieszczenie migocze, a pierścień wokół przycisku pokazuje ogólny postęp. Przy błędzie pomieszczenie i robot migają na czerwono. W ustawieniach robota *View the rooms are picked from* przenosi mapę na wybrany widok — na przykład z góry — na czas wyboru, a potem wraca tam, gdzie była.
 
 ![Robot w trakcie sprzątania](../images/15-aspirateur.jpg)
 
@@ -253,7 +255,7 @@ Aby umieścić encję w widoku (temperatura, światło, przełącznik, roleta…
 Encje są ułożone w **warstwy**:
 
 - **Widok ogólny**: pokazywane w widoku ogólnym (lub tylko w widoku swojej kondygnacji). Pole *Shown over the roof* pozwala na przykład odczytać z daleka temperaturę pomieszczenia.
-- **Pomieszczenie**: pokazywane tylko po przybliżeniu ich pomieszczenia.
+- **Pomieszczenie**: pokazywane tylko po przybliżeniu ich pomieszczenia — chyba że zaznaczono pole *Shown in the general view too*, wtedy pozostają także w widoku ogólnym (z *Shown over the roof*, jeśli zasłania je dach).
 
 ![Encje widoku ogólnego](../images/19-entites-vue-generale.jpg)
 
@@ -338,7 +340,7 @@ Dla każdego robota (lista *Robot*):
 ### 6.9 Nawadnianie
 
 - **Drip lines** (linie kroplujące): jedna linia na zawór (`switch`, `valve`, `input_boolean`), rysowana punkt po punkcie, z kolorem rury, przepływem i rozstawem emiterów.
-- **Sprinklers** (zraszacze): jeden obwód na zawór, z jednym lub kilkoma zraszaczami z katalogu (Hunter PSU, SRM, PGJ, PGP, MP Rotator lub ogólny), ich zasięgiem, kierunkiem i kątem (*Aim* dotknięciem).
+- **Sprinklers** (zraszacze): jeden obwód na zawór, z jednym lub kilkoma zraszaczami z katalogu (Hunter PSU, SRM, PGJ, PGP, MP Rotator lub ogólny), ich zasięgiem, kierunkiem i kątem (*Aim* dotknięciem). Modele pochodzą z katalogu domu (sekcja `sprinklers`): nowy dodaje się tam, bez nowej karty.
 - Jeden zawór może sterować **kilkoma liniami lub obwodami**: wybierz dla każdego tę samą encję, włączają się razem.
 - **Test the animation**: 30 s przyspieszonego nawadniania bez otwierania żadnego zaworu.
 
@@ -356,11 +358,12 @@ Dla każdego robota (lista *Robot*):
 
 - **Drzewa**: usuń błędnie wykryte, posadź nowe (gatunek z katalogu i wysokość), cofnij, przywróć wszystkie.
 - **Obiekty zewnętrzne** (szopa, brama…): ukrycie, wysokość, przesunięcie, obrót.
+- **Poziomy planu**: przybudówka narysowana z własnymi ścianami (szopa, pomieszczenie techniczne) zostaje ustawiona na terenie — wysokość, położenie wschód-zachód i północ-południe — podczas gdy reszta planu się nie rusza. Podawany jest grunt pod przybudówką i wysokość jej podłogi, aby je ze sobą uzgodnić. To, co umieszczono na widoku (encje, strefy, obrysy), nie podąża za nią.
 - **Tarasy** (*Terraces*): narysuj prostokąt lub dowolny kształt, a następnie wybierz nawierzchnię na podstawie podglądów (drewno, płytki, kamień, beton, jednolity kolor), własny kolor, wysokość i grubość. Grunt pod tarasem jest wyrównywany, basen w jego wnętrzu zostaje wycięty, a punkty pozostają edytowalne (przesuwanie, dodawanie, usuwanie).
 - **Schody zewnętrzne** (*Drives and paths* → *As a flight of steps*): ścieżka narysowana między punktem niskim a wysokim staje się schodami w nawierzchni ścieżki; grunt pod nimi jest otwierany, a mur oporowy, przez który przechodzą, zostaje przerwany.
-- **Dachy z LiDAR-u**: dach zbyt złożony dla planu jest odczytywany z modelu powierzchni terenu. Podaj jego obrys (narysowany punkt po punkcie, wzięty ze ścian planu z okapem albo z budynku na mapie), a połacie zostaną w nim znalezione i przycięte wzdłuż kalenic, naroży i koszy; przesuwaj, dodawaj lub usuwaj punkty obrysu, aby przykryć tylko część domu — dach z planu zostaje wszędzie indziej.
+- **Dachy z LiDAR-u**: dach zbyt złożony dla planu jest odczytywany z modelu powierzchni terenu. Podaj jego obrys (narysowany punkt po punkcie, wzięty ze ścian planu z okapem albo z budynku na mapie), a połacie zostaną w nim znalezione i przycięte wzdłuż kalenic, naroży i koszy; przesuwaj, dodawaj lub usuwaj punkty obrysu, aby przykryć tylko część domu — dach z planu zostaje wszędzie indziej. Kilka dachów na różnych wysokościach w jednym obrysie — piętro nad skrzydłem, przybudówka — odczytuje się osobno, po jednym na poziom: każdy staje się pozycją listy, z własnym kolorem i własną poprawką wysokości, a niższy wchodzi pod okap wyższego. To, co nie jest dachem domu, nie jest odczytywane: korona drzewa nad nim, wiata na samochód, o której plan nic nie wie. Plan bez dachu dostaje go: po jednej płycie na każde pomieszczenie najwyższego poziomu, każda na wysokości własnych ścian, i żadnej nad pomieszczeniem otoczonym attyką — taras zostaje pod gołym niebem.
 - **Poprawki gruntu**: każda istniejąca poprawka jest obrysowana i podpisana w widoku, a dotknięcie zaznacza ją na liście. Mur oporowy — z okładziną wybieraną na podstawie podglądów (tynk, kamień, cegła…), kolorem oraz koroną i podstawą, które mogą się różnić na obu końcach —, niepokryta platforma, pędzle (podnieś, wykop, wygładź), których efekt widać przed kliknięciem, przekrój terenu. Narzędzie rysujące jeden rodzaj pokazuje tylko ten rodzaj (*Shown on the view* przywraca pozostałe). Obowiązują w kolejności, w jakiej zostały narysowane; mur nie działa za innym murem, a platforma narysowana wzdłuż muru zostaje po swojej stronie. Mur dostaje wybrane zwieńczenie (płyty kamienne, cegły na rąb, dachówki, gięta blacha…) w Twoim kolorze, a *＋ Add a point* / *− Remove a point* u góry sekcji zmieniają kształt dowolnej linii lub obrysu.
-- **Widoki**: zapisz bieżącą kamerę jako widok, zmień nazwę, usuń.
+- **Widoki**: lista widoków ogólnych, a następnie lista pomieszczeń. 📷 obok nazwy czyni z obecnej kamery jej widok domyślny, a ↺ przywraca pierwotny; widok ogólny dodaje się pod nową nazwą i usuwa. W przypadku pomieszczenia najpierw je przybliż: wtedy pojawia się jego 📷. ✎ zmienia nazwę widoku ogólnego; bez własnej nazwy widoki planu podążają za językiem interfejsu, a przekrój nosi nazwę, jaką jego kondygnacja ma w planie.
 
 ![Drzewa](../images/28-arbres.jpg)
 
@@ -423,7 +426,7 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `weather_entity` | Encja pogody | — |
 | `rain_entity` | Czujnik deszczu lub natężenia opadu (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Własne czujniki wiatru | — |
-| `view` | Widok początkowy (jego nazwa) | — |
+| `view` | Widok początkowy (jego identyfikator lub nazwa) | — |
 | `show_views`, `show_levels` | Przyciski widoków, poziomów | tak |
 | `show_entities` | Umieszczone encje | tak |
 | `show_alarms` | Plakietka alarmu | tak |

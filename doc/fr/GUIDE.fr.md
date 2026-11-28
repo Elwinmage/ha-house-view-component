@@ -147,7 +147,7 @@ Autour de la maison, le terrain s'arrête au nu extérieur des murs et reste sou
 ### 5.1 Se déplacer
 
 - **Glisser** pour tourner, **molette ou pincement** pour zoomer, **clic droit / deux doigts** pour déplacer.
-- Les **vues** en bas (Vue générale, Sans toit, Rez-de-chaussée (coupe), Étage (coupe), Dessus) replacent la caméra. Vous pouvez enregistrer les vôtres dans l'éditeur ([6.11](#611-arbres-objets-extérieurs-et-corrections-du-sol)).
+- Les **vues** en bas (Vue générale, Sans toit, une coupe par niveau, Dessus) replacent la caméra. Vous pouvez enregistrer les vôtres dans l'éditeur ([6.11](#611-arbres-objets-extérieurs-et-corrections-du-sol)).
 - Les **niveaux** en haut à gauche (Toit, Rez-de-chaussée, Étage) affichent ou masquent le toit et chaque étage ; 🌡 colore les pièces selon leur température.
 
 ![Les boutons des niveaux et des vues](../images/34-vues-niveaux.jpg)
@@ -214,13 +214,15 @@ Les capteurs de fumée, gaz, monoxyde de carbone, fuite d'eau, problème, chaleu
 
 Les lumières de chaque pièce éclairent la pièce et ses fenêtres. Les **volets roulants** descendent jusqu'à leur position réelle, les **fenêtres** s'ouvrent, les **baies** coulissent, les **portes** pivotent.
 
+Un **clic sur une fenêtre ou une porte** ouvre ou ferme son volet roulant — à défaut son ouvrant motorisé ou sa porte de garage — et un **appui long** (une demi-seconde) ouvre la fiche de cette entité, ou celle du capteur ouvert / fermé quand rien ne bouge. Quand rien de mobile n'y est lié, le clic revient à la pièce derrière l'ouverture, qui zoome comme d'habitude.
+
 ![En soirée : volets fermés et lumières allumées](../images/14-soiree-volets-lumieres.jpg)
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Lumières" width="290"> <img src="../images/anim-volets.webp" alt="Volets roulants" width="290"> <img src="../images/anim-fenetres.webp" alt="Fenêtres" width="290"></p>
 
 ### 5.8 Le robot aspirateur
 
-Un clic sur le bouton du robot ouvre la sélection des pièces : choisissez-les sur le plan puis *Nettoyer* (ainsi que *Démarrer*, *Pause*, *Base*). Pendant le nettoyage, un robot 3D se déplace, la pièce en cours est colorée avec son pourcentage, les pièces à venir sont teintées, une pièce terminée scintille, et une jauge autour du bouton donne l'avancement global. En cas d'erreur, la pièce et le robot clignotent en rouge.
+Un clic sur le bouton du robot ouvre la sélection des pièces : choisissez-les sur le plan puis *Nettoyer* (ainsi que *Démarrer*, *Pause*, *Base*). Pendant le nettoyage, un robot 3D se déplace, la pièce en cours est colorée avec son pourcentage, les pièces à venir sont teintées, une pièce terminée scintille, et une jauge autour du bouton donne l'avancement global. En cas d'erreur, la pièce et le robot clignotent en rouge. Dans les réglages du robot, *Vue pour choisir les pièces* amène la carte à une vue donnée — de dessus, par exemple — le temps de la sélection, puis la ramène d'où elle venait.
 
 ![Le robot en plein nettoyage](../images/15-aspirateur.jpg)
 
@@ -253,7 +255,7 @@ Pour poser une entité dans la vue (température, lumière, interrupteur, volet�
 Les entités sont rangées en **couches** :
 
 - **Vue générale** : affichées dans la vue générale (ou seulement sur la vue de leur étage). La case *Visible par-dessus le toit* permet de lire de loin, par exemple, la température d'une pièce.
-- **Pièce** : affichées seulement en zoom sur leur pièce.
+- **Pièce** : affichées seulement en zoom sur leur pièce — sauf si la case *Visible aussi dans la vue générale* est cochée, et alors elles restent aussi dans la vue générale (avec *Visible par-dessus le toit* si le toit les cache).
 
 ![Les entités de la vue générale](../images/19-entites-vue-generale.jpg)
 
@@ -338,7 +340,7 @@ Pour chaque robot (liste *Robot*) :
 ### 6.9 Arrosage
 
 - **Goutte-à-goutte** : une ligne par vanne (`switch`, `valve`, `input_boolean`), tracée point par point, avec la couleur du tuyau, le débit et l'espacement des goutteurs.
-- **Arroseurs** : un circuit par vanne, avec un ou plusieurs arroseurs du catalogue (Hunter PSU, SRM, PGJ, PGP, MP Rotator ou générique), leur portée, leur direction et leur angle (*Viser* d'un clic).
+- **Arroseurs** : un circuit par vanne, avec un ou plusieurs arroseurs du catalogue (Hunter PSU, SRM, PGJ, PGP, MP Rotator ou générique), leur portée, leur direction et leur angle (*Viser* d'un clic). Les modèles viennent du catalogue de la maison (section `sprinklers`) : un nouveau s'y ajoute, sans nouvelle carte.
 - Une même vanne peut commander **plusieurs lignes ou circuits** : choisissez la même entité pour chacun, ils s'allument ensemble.
 - **Tester l'animation** : 30 s d'arrosage accéléré sans ouvrir de vanne.
 
@@ -356,11 +358,12 @@ Pour chaque robot (liste *Robot*) :
 
 - **Arbres** : supprimer ceux détectés à tort, en planter (espèce du catalogue et hauteur), annuler, tout rétablir.
 - **Objets extérieurs** (abri, portail…) : masquer, hauteur, décalage, rotation.
+- **Niveaux du plan** : une annexe dessinée avec ses propres murs (cabanon, local technique) se recale sur le terrain — altitude, position est-ouest et nord-sud —, le reste du plan ne bougeant pas. Le sol sous l'annexe et la hauteur de son plancher sont affichés pour les mettre d'accord. Ce qui a été posé sur la vue (entités, zones, tracés) ne suit pas.
 - **Terrasses** (*Terrasses*) : dessinez un rectangle ou une forme libre, puis choisissez son revêtement sur aperçu (bois, carrelage, pierre, béton, couleur unie), une couleur à vous, son altitude et son épaisseur. Le sol est aplani dessous, une piscine à l'intérieur y est découpée, et ses points restent modifiables (déplacer, ajouter, supprimer).
 - **Escaliers extérieurs** (*Allées et chemins* → *En escalier*) : un chemin tracé entre un point bas et un point haut devient un escalier dans le revêtement du chemin ; le terrain est ouvert dessous et un muret de soutènement traversé est coupé.
-- **Toits d'après le LiDAR** : un toit trop compliqué pour le plan est lu dans le modèle de surface du terrain. Donnez son contour (tracé point par point, repris des murs du plan avec son débord, ou du bâtiment de la carte), et les pans sont trouvés à l'intérieur, coupés le long de leurs faîtages, arêtiers et noues ; déplacez, ajoutez ou retirez les points du contour pour ne couvrir qu'une partie de la maison, le toit du plan restant partout ailleurs.
+- **Toits d'après le LiDAR** : un toit trop compliqué pour le plan est lu dans le modèle de surface du terrain. Donnez son contour (tracé point par point, repris des murs du plan avec son débord, ou du bâtiment de la carte), et les pans sont trouvés à l'intérieur, coupés le long de leurs faîtages, arêtiers et noues ; déplacez, ajoutez ou retirez les points du contour pour ne couvrir qu'une partie de la maison, le toit du plan restant partout ailleurs. Plusieurs toits à des hauteurs différentes dans un même contour — un étage posé sur une aile, un appentis — sont lus séparément, un par niveau : chacun devient une entrée de la liste, avec sa couleur et sa correction de hauteur, et le plus bas passe sous le débord du plus haut. Ce qui n'est pas un toit de la maison n'est pas lu : le houppier d'un arbre au-dessus de lui, un carport que le plan ignore. Un plan qui n'apporte aucun toit en reçoit un : une dalle par pièce de son dernier niveau, chacune à la hauteur de ses propres murs, et aucune au-dessus d'une pièce entourée de murets — une terrasse reste à ciel ouvert.
 - **Corrections du sol** : chaque correction en place est détourée et nommée sur la vue, et un clic la sélectionne dans la liste. Muret de soutènement — avec un parement choisi sur aperçu (enduit, pierre, brique…), une couleur, et un haut et un pied qui peuvent différer entre ses deux extrémités —, plateau nu, pinceaux (monter, creuser, lisser) dont l'effet s'affiche avant le clic, coupe du terrain. Un outil qui trace un type n'affiche que ce type (*Affichées sur la vue* fait revenir les autres). Elles s'appliquent dans l'ordre où elles ont été tracées ; un muret n'a pas de prise derrière un autre muret, et un plateau tracé le long d'un muret reste de son côté. Un muret prend la couvertine de votre choix (dalles de pierre, briques posées de chant, tuiles, tôle pliée…) dans votre couleur, et *＋ Ajouter un point* / *− Supprimer un point*, en haut d'une section, retouchent une ligne ou un contour libre.
-- **Vues** : enregistrer la caméra courante comme une vue, renommer, supprimer.
+- **Vues** : la liste des vues générales, puis celle des pièces. 📷 à côté d'un nom fait de la caméra actuelle sa vue par défaut, ↺ rétablit la vue d'origine ; une vue générale s'ajoute sous un nouveau nom et se supprime. Pour une pièce, zoomez dessus d'abord : son 📷 apparaît alors. ✎ renomme une vue générale ; laissées sans nom, les vues du plan suivent la langue de l'interface, et une coupe porte le nom que son niveau a dans le plan.
 
 ![Arbres](../images/28-arbres.jpg)
 
@@ -437,7 +440,7 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `weather_entity` | Entité météo | — |
 | `rain_entity` | Détecteur de pluie ou capteur de pluviométrie (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Capteurs de vent personnels | — |
-| `view` | Vue de départ (son nom) | — |
+| `view` | Vue de départ (son identifiant, ou son nom) | — |
 | `show_views`, `show_levels` | Boutons des vues, des niveaux | oui |
 | `show_entities` | Entités placées | oui |
 | `show_alarms` | Badge d'alarme | oui |

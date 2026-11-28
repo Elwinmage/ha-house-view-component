@@ -108,10 +108,21 @@ def test_ortho_and_new_edit_lists():
             "alarms": {},
             "room_entities": {},
             "openings": {},
+            "levels": {},
             "sea": {"on": True},
         }
     )
-    for key in ("irrigation", "vacuum", "room_areas", "room_views", "alarms", "room_entities", "openings", "sea"):
+    for key in (
+        "irrigation",
+        "vacuum",
+        "room_areas",
+        "room_views",
+        "alarms",
+        "room_entities",
+        "openings",
+        "levels",
+        "sea",
+    ):
         with pytest.raises(ValueError):
             validate.validate_edits({key: []})
     # no sea yet (as saved by the card)

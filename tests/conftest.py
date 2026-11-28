@@ -1,9 +1,10 @@
 import pytest
 
-from custom_components.house_view import card_bundle
+from custom_components.house_view import card_bundle, house_catalog_sections
 
 HOUSE_RELEASES = "https://github.com/Elwinmage/house-catalog/releases/download"
-SECTIONS = ("trees", "objects", "pond_fish", "paths", "terraces", "walls", "copings", "fences")
+# every section the catalog client declares: a new one is answered here without touching this file
+SECTIONS = tuple(house_catalog_sections.SECTIONS)
 
 
 @pytest.fixture(autouse=True)

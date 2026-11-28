@@ -147,7 +147,7 @@ Attorno alla casa, il terreno si ferma alla faccia esterna dei muri e resta sott
 ### 5.1 Muoversi
 
 - **Trascinare** per ruotare, **rotella o pizzico** per lo zoom, **clic destro / due dita** per spostare.
-- Le **viste** in basso (General view, Without roof, Ground floor (cut), First floor (cut), Top) riposizionano la telecamera. Le vostre si salvano nell'editor ([6.11](#611-alberi-oggetti-esterni-e-correzioni-del-terreno)).
+- Le **viste** in basso (Vista generale, Senza tetto, una sezione per piano, Dall’alto) riposizionano la telecamera. Le vostre si salvano nell'editor ([6.11](#611-alberi-oggetti-esterni-e-correzioni-del-terreno)).
 - I **livelli** in alto a sinistra (Roof, Ground floor, First floor) mostrano o nascondono il tetto e ogni piano; 🌡 colora le stanze secondo la loro temperatura.
 
 ![I pulsanti dei livelli e delle viste](../images/34-vues-niveaux.jpg)
@@ -214,13 +214,15 @@ I sensori di fumo, gas, monossido di carbonio, perdita d'acqua, problema, calore
 
 Le luci di ogni stanza illuminano la stanza e le sue finestre. Le **tapparelle** scendono fino alla loro posizione reale, le **finestre** si aprono, le **porte scorrevoli** scorrono, le **porte** ruotano.
 
+Un **clic su una finestra o una porta** apre o chiude la sua tapparella — altrimenti il motore di apertura o la porta del garage — e una **pressione prolungata** (mezzo secondo) apre la scheda di quell'entità, o quella del sensore aperto / chiuso quando non c'è nulla da muovere. Se non è collegato nulla di mobile, il clic passa alla stanza dietro l'apertura, che si ingrandisce come al solito.
+
 ![La sera: tapparelle chiuse e luci accese](../images/14-soiree-volets-lumieres.jpg)
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Luci" width="290"> <img src="../images/anim-volets.webp" alt="Tapparelle" width="290"> <img src="../images/anim-fenetres.webp" alt="Finestre" width="290"></p>
 
 ### 5.8 Il robot aspirapolvere
 
-Un tocco sul pulsante del robot apre la selezione delle stanze: sceglietele sulla pianta, poi *Clean* (anche *Start*, *Pause*, *Dock*). Durante la pulizia, un robot 3D si sposta, la stanza in corso è colorata con la sua percentuale, le stanze ancora da fare sono tinte, una stanza finita scintilla e un anello intorno al pulsante dà l'avanzamento globale. In caso di errore, la stanza e il robot lampeggiano in rosso.
+Un tocco sul pulsante del robot apre la selezione delle stanze: sceglietele sulla pianta, poi *Clean* (anche *Start*, *Pause*, *Dock*). Durante la pulizia, un robot 3D si sposta, la stanza in corso è colorata con la sua percentuale, le stanze ancora da fare sono tinte, una stanza finita scintilla e un anello intorno al pulsante dà l'avanzamento globale. In caso di errore, la stanza e il robot lampeggiano in rosso. Nelle impostazioni del robot, *View the rooms are picked from* porta la mappa a una vista scelta — dall'alto, per esempio — durante la scelta, e poi la riporta dov'era.
 
 ![Il robot in piena pulizia](../images/15-aspirateur.jpg)
 
@@ -253,7 +255,7 @@ Per posizionare un'entità nella vista (temperatura, luce, interruttore, tappare
 Le entità sono ordinate in **livelli di visualizzazione**:
 
 - **Vista generale**: mostrate nella vista generale (o solo nella vista del loro piano). La casella *Shown over the roof* permette di leggere da lontano, per esempio, la temperatura di una stanza.
-- **Stanza**: mostrate solo con lo zoom sulla loro stanza.
+- **Stanza**: mostrate solo con lo zoom sulla loro stanza, a meno che non sia spuntata la casella *Shown in the general view too*, e allora restano anche nella vista generale (con *Shown over the roof* se il tetto le copre).
 
 ![Le entità della vista generale](../images/19-entites-vue-generale.jpg)
 
@@ -338,7 +340,7 @@ Per ogni robot (elenco *Robot*):
 ### 6.9 Irrigazione
 
 - **Drip lines** (linee a goccia): una linea per valvola (`switch`, `valve`, `input_boolean`), tracciata punto per punto, con il colore del tubo, la portata e la distanza tra i gocciolatori.
-- **Sprinklers** (irrigatori): un circuito per valvola, con uno o più irrigatori del catalogo (Hunter PSU, SRM, PGJ, PGP, MP Rotator o generico), la loro gittata, direzione e angolo (*Aim* con un tocco).
+- **Sprinklers** (irrigatori): un circuito per valvola, con uno o più irrigatori del catalogo (Hunter PSU, SRM, PGJ, PGP, MP Rotator o generico), la loro gittata, direzione e angolo (*Aim* con un tocco). I modelli vengono dal catalogo della casa (sezione `sprinklers`): uno nuovo si aggiunge lì, senza una nuova scheda.
 - Una stessa valvola può comandare **più linee o circuiti**: scegliete la stessa entità per ciascuno, si accendono insieme.
 - **Test the animation**: 30 s di irrigazione accelerata senza aprire nessuna valvola.
 
@@ -356,11 +358,12 @@ Per ogni robot (elenco *Robot*):
 
 - **Alberi**: eliminare quelli rilevati per errore, piantarne altri (specie del catalogo e altezza), annullare, ripristinare tutti.
 - **Oggetti esterni** (casetta, cancello…): nascondere, altezza, spostamento, rotazione.
+- **Livelli della pianta**: un annesso disegnato con i suoi muri (casotto, locale tecnico) viene rimesso sul terreno — quota, posizione est-ovest e nord-sud — senza che il resto della pianta si muova. Il terreno sotto l'annesso e la quota del suo pavimento sono indicati per metterli d'accordo. Ciò che è stato posato sulla vista (entità, zone, tracciati) non la segue.
 - **Terrazze** (*Terraces*): disegnate un rettangolo o una forma libera, poi scegliete il rivestimento dalle anteprime (legno, piastrelle, pietra, calcestruzzo, tinta unita), un colore vostro, l'altitudine e lo spessore. Il terreno viene livellato sotto, una piscina al suo interno viene ritagliata e i suoi punti restano modificabili (spostare, aggiungere, rimuovere).
 - **Scale esterne** (*Drives and paths* → *As a flight of steps*): un viale tracciato tra un punto basso e uno alto diventa una scala nel rivestimento del viale; il terreno viene aperto sotto e un muro di sostegno attraversato viene tagliato.
-- **Tetti dal LiDAR**: un tetto troppo complicato per la pianta viene letto dal modello di superficie del terreno. Indicate il suo contorno (tracciato punto per punto, ripreso dai muri della pianta con il suo sporto, o dall'edificio della mappa) e le falde vengono trovate all'interno, tagliate lungo colmi, displuvi e compluvi; spostate, aggiungete o togliete i punti del contorno per coprire solo una parte della casa: il tetto della pianta resta ovunque altrove.
+- **Tetti dal LiDAR**: un tetto troppo complicato per la pianta viene letto dal modello di superficie del terreno. Indicate il suo contorno (tracciato punto per punto, ripreso dai muri della pianta con il suo sporto, o dall'edificio della mappa) e le falde vengono trovate all'interno, tagliate lungo colmi, displuvi e compluvi; spostate, aggiungete o togliete i punti del contorno per coprire solo una parte della casa: il tetto della pianta resta ovunque altrove. Più tetti a quote diverse in uno stesso contorno — un piano sopra un'ala, una tettoia — vengono letti separatamente, uno per livello: ognuno diventa una voce dell'elenco, con il suo colore e la sua correzione di quota, e quello più basso prosegue sotto lo sporto di quello più alto. Ciò che non è un tetto della casa non viene letto: la chioma di un albero che gli sta sopra, un posto auto coperto che la pianta ignora. Una pianta che non porta alcun tetto ne riceve uno: una soletta per ogni stanza del suo ultimo livello, ciascuna all'altezza dei propri muri, e nessuna sopra una stanza circondata da parapetti — una terrazza resta a cielo aperto.
 - **Correzioni del terreno**: ogni correzione presente è contornata e nominata nella vista, e un tocco la seleziona nell'elenco. Muro di sostegno — con un paramento scelto dalle anteprime (intonaco, pietra, mattone…), un colore, e una sommità e un piede che possono differire alle due estremità —, piano nudo, pennelli (alzare, scavare, levigare) il cui effetto appare prima del clic, sezione del terreno. Uno strumento che traccia un tipo mostra solo quel tipo (*Shown on the view* fa tornare gli altri). Si applicano nell'ordine in cui sono state tracciate; un muro non agisce dietro un altro muro, e un piano tracciato lungo un muro resta dal suo lato. Un muro prende la copertina che scegliete (lastre di pietra, mattoni di coltello, tegole, lamiera piegata…) nel vostro colore, e *＋ Add a point* / *− Remove a point*, in cima a una sezione, ritoccano una linea o un contorno libero.
-- **Viste**: salvare la telecamera corrente come vista, rinominare, eliminare.
+- **Viste**: l'elenco delle viste generali e poi quello delle stanze. 📷 accanto a un nome rende la telecamera attuale la sua vista predefinita e ↺ ripristina quella originale; una vista generale si aggiunge con un nuovo nome e si elimina. Per una stanza, faccia prima lo zoom su di essa: appare allora il suo 📷. ✎ rinomina una vista generale; senza un nome proprio, le viste della pianta seguono la lingua dell’interfaccia e una sezione porta il nome che il suo piano ha nella pianta.
 
 ![Alberi](../images/28-arbres.jpg)
 
@@ -423,7 +426,7 @@ Si regolano nell'editor visuale della scheda (plancia in modalità modifica → 
 | `weather_entity` | Entità meteo | — |
 | `rain_entity` | Rilevatore di pioggia o sensore di intensità di pioggia (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Sensori di vento propri | — |
-| `view` | Vista iniziale (il suo nome) | — |
+| `view` | Vista iniziale (il suo identificatore o il suo nome) | — |
 | `show_views`, `show_levels` | Pulsanti delle viste, dei livelli | sì |
 | `show_entities` | Entità posizionate | sì |
 | `show_alarms` | Distintivo d'allarme | sì |

@@ -23,6 +23,13 @@ const PARALLEL = 0.02; // two planes whose slopes differ by less than this do no
 const DEPTH = 3; // slopes told apart inside one cell of the mesh
 const WELD = 0.25; // triangles this close in height at one place are joined (m)
 const STEEP = 2.2; // a plane steeper than this (65 degrees) is a wall or the edge of a roof, not a slope
+const UNDER = 3; // cells a roof is carried past what was read of it: enough to reach its eaves and pass under the one above
+const NEIGHBOURS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
 const UPSTAND = 0.25; // a wall is carried up to the roof in steps of this length (m)
 const REACH_UP = 1.5; // when the roof comes this close to its top somewhere (m)...
 const LEVEL = 0.05; // ...or when it goes on from such a wall, their tops no further apart than this (m)
@@ -36,6 +43,8 @@ export function normalizeRoof(r) {
     id: o.id || '',
     pts: Array.isArray(o.pts) ? o.pts.filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : [],
     frame: o.frame === 'plan' ? 'plan' : 'grid',
+    // the point this roof stands at, when several were read in the same outline (a storey over a wing)
+    at: Array.isArray(o.at) && o.at.length === 2 && o.at.every((v) => Number.isFinite(v)) ? [o.at[0], o.at[1]] : null,
     dy,
     c: typeof o.c === 'string' && /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '',
     name: typeof o.name === 'string' ? o.name : '',
@@ -134,7 +143,7 @@ function choose(around, first, z, rel) {
  * where a plane gives the altitude a * x + b * z + c at a grid point counted from the corner of the window (metres),
  * and `near` the plane of the nearest cell that lies on one, for every cell of the window.
  */
-export function roofPlanes(t, poly) {
+export function roofPlanes(t, poly, { at = null } = {}) {
   if (!t || !Array.isArray(t.s) || !Array.isArray(poly) || poly.length < 3) return null;
   const step = t.step;
   const [ox, oz] = t.origin;
@@ -162,7 +171,7 @@ export function roofPlanes(t, poly) {
   const least = Math.max(6, Math.round(2.5 / (step * step))); // cells of the smallest slope kept (2.5 m2)
   const along = Math.max(2, Math.round(2 / step)); // cells two slopes share, on each side, when they meet in a line
   const X = (i) => i * step;
-  const at = (p, i, j) => p[0] * X(i) + p[1] * X(j) + p[2];
+  const planeAt = (p, i, j) => p[0] * X(i) + p[1] * X(j) + p[2];
   // how flat the roof is around each cell: the worst distance to the plane through its 3 x 3 neighbours
   const seeds = [];
   for (let j = 1; j < h - 1; j++) {
@@ -178,7 +187,7 @@ export function roofPlanes(t, poly) {
       let worst = 0;
       for (let b = -1; b <= 1; b++)
         for (let a = -1; a <= 1; a++)
-          if (zone[(j + b) * w + i + a]) worst = Math.max(worst, Math.abs(at(p, i + a, j + b) - S(i + a, j + b)));
+          if (zone[(j + b) * w + i + a]) worst = Math.max(worst, Math.abs(planeAt(p, i + a, j + b) - S(i + a, j + b)));
       if (worst <= seedTol) seeds.push([worst, i, j, p]);
     }
   }
@@ -213,7 +222,7 @@ export function roofPlanes(t, poly) {
           const v = j + b;
           if (u < 0 || v < 0 || u >= w || v >= h) continue;
           const n = v * w + u;
-          if (!zone[n] || label[n] >= 0 || Math.abs(at(p, u, v) - S(u, v)) > tol) continue;
+          if (!zone[n] || label[n] >= 0 || Math.abs(planeAt(p, u, v) - S(u, v)) > tol) continue;
           label[n] = id;
           cells.push(n);
           next.push(n);
@@ -250,7 +259,7 @@ export function roofPlanes(t, poly) {
           const u = i + a;
           const v = j + b;
           if (u < 0 || v < 0 || u >= w || v >= h || label[v * w + u] < 0) continue;
-          const d = Math.abs(at(planes[label[v * w + u]].p, i, j) - S(i, j));
+          const d = Math.abs(planeAt(planes[label[v * w + u]].p, i, j) - S(i, j));
           if (d < bd) {
             bd = d;
             best = label[v * w + u];
@@ -266,8 +275,8 @@ export function roofPlanes(t, poly) {
   // two slopes on the same plane are one, side by side or not (a slope that another roof crosses is in two parts)
   const apart = (A, B) => {
     let d = 0;
-    for (const k of A.cells) d += Math.abs(at(A.p, k % w, Math.floor(k / w)) - at(B.p, k % w, Math.floor(k / w)));
-    for (const k of B.cells) d += Math.abs(at(A.p, k % w, Math.floor(k / w)) - at(B.p, k % w, Math.floor(k / w)));
+    for (const k of A.cells) d += Math.abs(planeAt(A.p, k % w, Math.floor(k / w)) - planeAt(B.p, k % w, Math.floor(k / w)));
+    for (const k of B.cells) d += Math.abs(planeAt(A.p, k % w, Math.floor(k / w)) - planeAt(B.p, k % w, Math.floor(k / w)));
     return d / (A.cells.length + B.cells.length);
   };
   for (let merged = true; merged;) {
@@ -284,8 +293,84 @@ export function roofPlanes(t, poly) {
       }
     }
   }
+  const ctx = { w, h, step, zone, S, tol, along, x0: ox + i0 * step, z0: oz + j0 * step };
+  const model = finishModel(ctx, planes, null);
+  if (!Array.isArray(at)) return model;
+  // one roof only is wanted: the group of slopes standing at that point. The ones standing lower hold it back where
+  // they are, the ones standing higher do not — a roof goes on under the eaves of the one above it.
+  const groups = roofGroups(model);
+  if (groups.length < 2) return model;
+  const g = groups.reduce((a, b) => (Math.hypot(b.at[0] - at[0], b.at[1] - at[1]) < Math.hypot(a.at[0] - at[0], a.at[1] - at[1]) ? b : a));
+  const keep = new Set(g.planes);
+  // each roof takes the cells it was read on and those nearer to it than to any other roof, so that together they
+  // cover the whole outline without ever overlapping, and it is carried a little way under the one standing over it
+  const owner = new Int16Array(w * h).fill(-1);
+  let front = [];
+  groups.forEach((o, id) => {
+    for (const k of o.planes)
+      for (const c of planes[k].cells)
+        if (owner[c] < 0) {
+          owner[c] = id;
+          front.push(c);
+        }
+  });
+  while (front.length) {
+    const next = [];
+    for (const k of front) {
+      const i = k % w;
+      const j = (k - i) / w;
+      for (const [a2, b2] of NEIGHBOURS) {
+        const u = i + a2;
+        const v = j + b2;
+        const n = v * w + u;
+        if (u < 0 || v < 0 || u >= w || v >= h || owner[n] >= 0) continue;
+        owner[n] = owner[k];
+        next.push(n);
+      }
+    }
+    front = next;
+  }
+  const me = groups.indexOf(g);
+  const blocked = Uint8Array.from(owner, (o) => (o === me ? 0 : 1));
+  // the band slipped under the eaves of the roofs standing higher
+  front = [];
+  for (let k = 0; k < w * h; k++) if (!blocked[k]) front.push(k);
+  for (let d = 0; d < UNDER && front.length; d++) {
+    const next = [];
+    for (const k of front) {
+      const i = k % w;
+      const j = (k - i) / w;
+      for (const [a2, b2] of NEIGHBOURS) {
+        const u = i + a2;
+        const v = j + b2;
+        const n = v * w + u;
+        if (u < 0 || v < 0 || u >= w || v >= h || !blocked[n]) continue;
+        if (owner[n] < 0 || groups[owner[n]].alt <= g.alt) continue;
+        blocked[n] = 0;
+        next.push(n);
+      }
+    }
+    front = next;
+  }
+  return finishModel(
+    ctx,
+    planes.filter((_, k) => keep.has(k)),
+    blocked,
+    true,
+  );
+}
+
+/**
+ * The model from the slopes that were grown: every cell of the window given the nearest slope, how the slopes meet,
+ * and the limit between them drawn where their planes cross. `blocked` (one byte a cell) holds the roof back: the
+ * cells of a roof standing lower, which this one must not cover.
+ */
+function finishModel(ctx, planes, blocked, noStep = false) {
+  const { w, h, step, zone, S, tol, along, x0, z0 } = ctx;
+  const X = (i) => i * step;
+  const planeAt = (p, i, j) => p[0] * X(i) + p[1] * X(j) + p[2];
   planes.sort((a, b) => b.cells.length - a.cells.length);
-  label.fill(-1);
+  const label = new Int16Array(w * h).fill(-1);
   planes.forEach((pl, id) => pl.cells.forEach((k) => (label[k] = id)));
   // the slope of the nearest such cell, for every cell of the window: the roof goes on to the outline with the plane
   // of the slope standing next to it, whatever the model shows on its very edge
@@ -302,6 +387,7 @@ export function roofPlanes(t, poly) {
           const u = i + a;
           const v = j + b;
           if (u < 0 || v < 0 || u >= w || v >= h || near[v * w + u] >= 0) continue;
+          if (blocked && blocked[v * w + u]) continue;
           near[v * w + u] = near[k];
           next.push(v * w + u);
         }
@@ -329,12 +415,16 @@ export function roofPlanes(t, poly) {
         }
       }
       for (const B of seen) {
-        diff[A][B][0] += at(planes[A].p, i, j) - at(planes[B].p, i, j);
+        diff[A][B][0] += planeAt(planes[A].p, i, j) - planeAt(planes[B].p, i, j);
         diff[A][B][1]++;
       }
     }
   }
   const rel = (k, l) => {
+    const r = relRead(k, l);
+    return noStep && r === 'step' ? 'min' : r;
+  };
+  const relRead = (k, l) => {
     // (two slopes that only touch around a point, where others meet, do not meet in a line)
     if (k === l || !diff[k] || !diff[k][l] || Math.min(diff[k][l][1], diff[l][k][1]) < along) return 'step';
     if (Math.hypot(planes[k].p[0] - planes[l].p[0], planes[k].p[1] - planes[l].p[1]) < PARALLEL) return 'step';
@@ -364,11 +454,11 @@ export function roofPlanes(t, poly) {
               around.push(near[v * w + u]);
           }
         }
-        const to = choose(around, near[k], (l) => at(planes[l].p, i, j), rel);
+        const to = choose(around, near[k], (l) => planeAt(planes[l].p, i, j), rel);
         if (to === near[k]) continue;
         // (a measured cell stays with its slope when the plane of that slope goes better with what was measured)
-        const was = zone[k] ? Math.abs(at(planes[near[k]].p, i, j) - S(i, j)) : Infinity;
-        if (was <= 2 * tol && Math.abs(at(planes[to].p, i, j) - S(i, j)) > was + 0.03) continue;
+        const was = zone[k] ? Math.abs(planeAt(planes[near[k]].p, i, j) - S(i, j)) : Infinity;
+        if (was <= 2 * tol && Math.abs(planeAt(planes[to].p, i, j) - S(i, j)) > was + 0.03) continue;
         near[k] = to;
         moved++;
       }
@@ -377,7 +467,7 @@ export function roofPlanes(t, poly) {
   return {
     planes: planes.map(({ p, cells }) => {
       let e = 0;
-      for (const k of cells) e += (at(p, k % w, Math.floor(k / w)) - S(k % w, Math.floor(k / w))) ** 2;
+      for (const k of cells) e += (planeAt(p, k % w, Math.floor(k / w)) - S(k % w, Math.floor(k / w))) ** 2;
       return {
         a: p[0],
         b: p[1],
@@ -388,8 +478,125 @@ export function roofPlanes(t, poly) {
       };
     }),
     rel,
-    win: { x0: ox + i0 * step, z0: oz + j0 * step, step, w, h, near },
+    win: { x0, z0, step, w, h, near },
   };
+}
+
+/**
+ * The roofs standing in one outline: slopes that meet in a ridge or a valley belong to the same roof, a step starts
+ * another one — a storey over a wing, a carport against a gable. Each comes with what tells a roof of the house from
+ * a tree or a shed: { planes (their places in the model), alt (the altitude it stands at, median of its cells), m2,
+ * slope, rms }, highest first.
+ */
+export function roofGroups(model) {
+  const { planes, rel, win } = model;
+  const of = planes.map(() => -1);
+  const groups = [];
+  for (let a = 0; a < planes.length; a++) {
+    if (of[a] >= 0) continue;
+    const id = groups.length;
+    const mine = [a];
+    of[a] = id;
+    for (let n = 0; n < mine.length; n++)
+      for (let b = 0; b < planes.length; b++)
+        if (of[b] < 0 && rel(mine[n], b) !== 'step') {
+          of[b] = id;
+          mine.push(b);
+        }
+    groups.push(mine);
+  }
+  const out = groups.map((mine, id) => {
+    const alts = [];
+    for (let j = 0; j < win.h; j++)
+      for (let i = 0; i < win.w; i++) {
+        const k = win.near[j * win.w + i];
+        if (k < 0 || of[k] !== id) continue;
+        const p = planes[k];
+        alts.push(p.a * i * win.step + p.b * j * win.step + p.c);
+      }
+    alts.sort((x, y) => x - y);
+    const cells = mine.reduce((n, k) => n + planes[k].cells, 0);
+    return {
+      planes: mine,
+      at: hold(model, of, id),
+      alt: alts.length ? alts[alts.length >> 1] : 0,
+      m2: cells * win.step * win.step,
+      slope: mine.reduce((v, k) => v + planes[k].slope * planes[k].cells, 0) / cells,
+      rms: mine.reduce((v, k) => v + planes[k].rms * planes[k].cells, 0) / cells,
+    };
+  });
+  return out.sort((a, b) => b.alt - a.alt);
+}
+
+/** A point standing on this group of slopes (grid frame): one of its own cells, the nearest its centre of mass. */
+function hold(model, of, id) {
+  const { win } = model;
+  const mine = [];
+  let sx = 0;
+  let sz = 0;
+  for (let j = 0; j < win.h; j++)
+    for (let i = 0; i < win.w; i++) {
+      const k = win.near[j * win.w + i];
+      if (k < 0 || of[k] !== id) continue;
+      mine.push([i, j]);
+      sx += i;
+      sz += j;
+    }
+  if (!mine.length) return [win.x0, win.z0];
+  const cx = sx / mine.length;
+  const cz = sz / mine.length;
+  const [i, j] = mine.reduce((a, b) => (Math.hypot(b[0] - cx, b[1] - cz) < Math.hypot(a[0] - cx, a[1] - cz) ? b : a));
+  return [Math.round((win.x0 + i * win.step) * 100) / 100, Math.round((win.z0 + j * win.step) * 100) / 100];
+}
+
+const PART_MIN = 4; // m2 of model a roof must cover to be worth reading
+const PART_OVER = 5; // m a roof may stand over the largest one before it is taken for a tree over the house (m)
+const PART_RMS = 0.25; // m: a plane fitted to foliage wanders far more than a roof
+const PART_STEEP = 55; // degrees: steeper than any roof
+
+/**
+ * The roofs to read in one outline, as { alt, m2 }: the groups of slopes that are roofs of the building. What stands
+ * well over the main roof (the crown of a tree), what no plane really fits (foliage), what is too small or too steep
+ * is left out, and so is, when `over` is given (the walls of the plan, grid frame), whatever stands away from the
+ * house — a carport the plan knows nothing about is not a roof of the house. Highest first.
+ */
+export function roofParts(model, { over = null, reach = 1.5 } = {}) {
+  if (!model) return [];
+  const { planes, win } = model;
+  const groups = roofGroups(model).filter((g) => g.m2 >= PART_MIN && g.rms <= PART_RMS && g.slope <= PART_STEEP);
+  if (!groups.length) return [];
+  const main = groups.reduce((a, b) => (b.m2 > a.m2 ? b : a));
+  // a roof of the house stands over the house: enough of what was read of it falls on the walls of the plan
+  const touches = (g) => {
+    if (!over || !over.length) return true;
+    let on = 0;
+    for (const k of g.planes)
+      for (let j = 0; j < win.h; j++)
+        for (let i = 0; i < win.w; i++) {
+          if (win.near[j * win.w + i] !== k) continue;
+          const x = win.x0 + i * win.step;
+          const z = win.z0 + j * win.step;
+          if (over.some((poly) => inPolygon(poly, x, z) || nearPoly(poly, x, z, reach))) on++;
+        }
+    return on * win.step * win.step >= PART_MIN;
+  };
+  return groups
+    .filter((g) => g.alt <= main.alt + PART_OVER && touches(g))
+    .map(({ at, alt, m2, slope, rms }) => ({ at, alt, m2, slope, rms }));
+}
+
+/** Is (x, z) within `d` of the outline (its sides, not its inside)? */
+function nearPoly(poly, x, z, d) {
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, az] = poly[i];
+    const [bx, bz] = poly[(i + 1) % poly.length];
+    const dx = bx - ax;
+    const dz = bz - az;
+    const L = dx * dx + dz * dz;
+    const u = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)) : 0;
+    if (Math.hypot(x - ax - dx * u, z - az - dz * u) <= d) return true;
+  }
+  return false;
 }
 
 /**
@@ -592,6 +799,7 @@ export function roofInfo(model, mesh) {
     planes: used.size,
     slope: [...used].reduce((s, k) => s + model.planes[k].slope * model.planes[k].cells, 0) / cells,
     rise: hi - lo,
+    eaves: lo, // altitude of its lowest edge: what tells two roofs of one outline apart
   };
 }
 
@@ -664,7 +872,7 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
     const r = normalizeRoof(raw);
     const conv = toGrid(r);
     const poly = r.pts.map(([x, z]) => conv(x, z));
-    const model = r.pts.length >= 3 ? roofPlanes(t, poly) : null;
+    const model = r.pts.length >= 3 ? roofPlanes(t, poly, { at: r.at && conv(r.at[0], r.at[1]) }) : null;
     const mesh = model ? roofMesh(model, poly) : null;
     const about = roofInfo(model, mesh);
     info.push(about);
@@ -808,8 +1016,16 @@ export function uncoveredRoof(spec, outlines) {
   if (!spec || !outlines || !outlines.length) return spec || null;
   const under = (x, z) => outlines.some((poly) => inPolygon(poly, x, z));
   if (spec.type === 'flat') {
-    const polys = spec.polys.filter((p) => !under(p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length));
-    return polys.length ? { ...spec, polys } : null;
+    const keep = spec.polys
+      .map((p, i) => i)
+      .filter((i) => {
+        const p = spec.polys[i];
+        return !under(p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length);
+      });
+    if (!keep.length) return null;
+    const out = { ...spec, polys: keep.map((i) => spec.polys[i]) };
+    if (spec.ys) out.ys = keep.map((i) => spec.ys[i]);
+    return out;
   }
   return spec.fp && under((spec.fp.x0 + spec.fp.x1) / 2, (spec.fp.z0 + spec.fp.z1) / 2) ? null : spec;
 }

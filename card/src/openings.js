@@ -120,6 +120,24 @@ export function openingLinks(auto, manual) {
 }
 
 /**
+ * Entity a tap on a door or a window works: its roller shutter when it has one, otherwise the motor that opens the
+ * window itself or the garage door. Null when nothing linked to it can be moved (only an open/closed contact).
+ */
+export function openingTapEntity(links) {
+  const l = links || {};
+  return l.shutter || l.opener || null;
+}
+
+/**
+ * Entity whose dialog a long press on a door or a window opens: the one the tap works, and failing that its
+ * open/closed contact (a window that only tells whether it is open is still worth a press).
+ */
+export function openingHoldEntity(links) {
+  const l = links || {};
+  return openingTapEntity(l) || l.contact || null;
+}
+
+/**
  * State of an opening for the 3D view: { open: 0..1 (leaf opening), shutter: closed fraction 0..1 or null without
  * shutter, moving: the shutter is moving }.
  */
