@@ -8,9 +8,10 @@ import { localName } from './catalog-lib.js';
 
 export const LED_KINDS = ['strip', 'spots']; // an unbroken ribbon, or fittings set at even steps along the line
 export const LED_BEAMS = ['up', 'down']; // which way a fitting throws its light: up a facade, down on the ground
-export const LED_DEFAULT = { kind: 'strip', model: 'spot', beam: 'up', w: 0.03, y: 0, glow: 2, c: '#ffb86b', every: 2 };
+export const LED_DEFAULT = { kind: 'strip', model: 'spot', beam: 'up', w: 0.03, y: 0, glow: 2, c: '#ffb86b', every: 2, angle: 35 };
 export const LED_EVERY = [0.3, 20]; // from a close row of lenses .. to a spot here and there (m)
 export const LED_H = [0, 12]; // how tall a fitting stands: a recessed lens .. a lamp post of a car park (m)
+export const LED_ANGLE = [5, 90]; // how wide the beam opens: a narrow pencil .. a wide wash (degrees)
 const SPOTS_MAX = 60; // a line of fittings never holds more than this
 
 /**
@@ -81,6 +82,8 @@ export function normalizeLed(o) {
     model: typeof raw.model === 'string' && raw.model ? raw.model : LED_DEFAULT.model,
     beam: LED_BEAMS.includes(raw.beam) ? raw.beam : fixtureModel(raw.model).beam,
     h: num(raw.h, fixtureModel(raw.model).h, LED_H),
+    angle: num(raw.angle, LED_DEFAULT.angle, LED_ANGLE),
+    cone: !!raw.cone,
     every: num(raw.every, LED_DEFAULT.every, LED_EVERY),
     y: num(raw.y, LED_DEFAULT.y, [0, 20]),
     base: Number.isFinite(+raw.base) ? +raw.base : null,
@@ -244,6 +247,32 @@ export function ledFixtureMesh(points, fix, { h = fix.h, w = fix.w, beam = fix.b
 }
 
 /**
+ * The beams of the fittings of a line: a cone from each lens, as long as the light reaches, open by `angle`. It
+ * is drawn to be added to what is behind it, and fades out along its length — white at the lens, black at its
+ * end, which adds nothing. Null when nothing would be seen.
+ */
+export function ledConeMesh(points, { beam = 'up', angle = LED_DEFAULT.angle, reach = 2, w = 0.1 } = {}) {
+  const len = Math.max(0.1, reach);
+  const far = Math.max(0.05, len * Math.tan((Math.min(89, angle) * Math.PI) / 180));
+  const near = Math.max(0.02, w / 2);
+  const up = beam === 'up';
+  const made = points.map((p) => {
+    const g = new THREE.CylinderGeometry(up ? far : near, up ? near : far, len, 16, 1, true);
+    // (white where it leaves the lens, black where it dies out: added to the view, black is nothing at all)
+    const pos = g.getAttribute('position');
+    const col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const lit = (up ? -pos.getY(i) : pos.getY(i)) / len + 0.5;
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = Math.max(0, lit) ** 1.5;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.translate(p[0], p[1] + (up ? len / 2 : -len / 2), p[2]);
+    return g;
+  });
+  return made.length ? mergeGeometries(made) : null;
+}
+
+/**
  * The strips of the view: { group, strips: [{ led, material, halo, mesh, around }], lamps: [{ led, pos }] }. `anchor(raw)` maps
  * the points of a strip to the plan frame, `heightAt(x, z)` gives what it is drawn on (the ground, a terrace), and
  * a strip of the plan stands on its own level instead. The colours are set afterwards, from the entities.
@@ -285,7 +314,19 @@ export function buildLeds(leds, anchor, heightAt, { levelY = () => 0 } = {}) {
       body.name = `led-body:${led.id}`;
       group.add(body);
     }
-    strips.push({ led, material, halo, mesh, around, body });
+    // what the light draws in the air: shown while the strip is tested in the editor, and kept on when asked for
+    let cone = null;
+    let beam = null;
+    if (made && led.glow > 0) {
+      const g = ledConeMesh(made.at, { beam: led.beam, angle: led.angle, reach: led.glow, w: led.w });
+      beam = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); // prettier-ignore
+      cone = new THREE.Mesh(g, beam);
+      cone.name = `led-beam:${led.id}`;
+      cone.renderOrder = 1;
+      cone.visible = false;
+      group.add(cone);
+    }
+    strips.push({ led, material, halo, mesh, around, body, cone, beam });
     // the light each throws: over the lens of a fitting that looks up, under it when it looks down
     const thrown = made ? made.at.map((p) => [p[0], p[1] + (led.beam === 'up' ? 0.1 : -0.1), p[2]]) : ledLamps(line, led.glow);
     const step = Math.max(1, Math.ceil(thrown.length / 4));

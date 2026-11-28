@@ -212,6 +212,8 @@ export default {
   led_redraw: 'Opnieuw tekenen',
   led_extend: 'Verlengen',
   led_test: 'Testen',
+  led_angle: 'Stralingshoek (°)',
+  led_cone: 'Bundel tonen',
   led_model: 'Model',
   led_h: 'Hoogte van de armatuur (m)',
   led_size: 'Diameter (m)',

@@ -216,6 +216,8 @@ export default {
   led_redraw: 'Neu zeichnen',
   led_extend: 'Verlängern',
   led_test: 'Testen',
+  led_angle: 'Öffnungswinkel (°)',
+  led_cone: 'Lichtkegel zeigen',
   led_model: 'Modell',
   led_h: 'Höhe der Leuchte (m)',
   led_size: 'Durchmesser (m)',

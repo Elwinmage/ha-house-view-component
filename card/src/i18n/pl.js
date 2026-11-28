@@ -210,6 +210,8 @@ export default {
   led_redraw: 'Narysuj ponownie',
   led_extend: 'Przedłuż',
   led_test: 'Testuj',
+  led_angle: 'Kąt wiązki (°)',
+  led_cone: 'Pokaż wiązkę',
   led_model: 'Model',
   led_h: 'Wysokość oprawy (m)',
   led_size: 'Średnica (m)',

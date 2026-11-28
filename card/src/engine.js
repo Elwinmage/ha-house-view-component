@@ -736,6 +736,12 @@ export class HouseEngine {
       s.material.color.copy(colour);
       s.halo.color.copy(colour);
       s.halo.opacity = glow;
+      if (!s.cone) continue;
+      // the beam in the air: while the strip is tested in the editor, and in the view when it was asked for
+      const show = (this._ledTest && this._ledTest.has(s.led.id)) || (s.led.cone && glow > 0);
+      s.cone.visible = !!show;
+      s.beam.color.copy(colour);
+      s.beam.opacity = show ? 0.14 : 0;
     }
     for (const [roomId, gm] of w.glassByRoom) {
       const st = rs.get(roomId);

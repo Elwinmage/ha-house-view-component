@@ -16,7 +16,19 @@ import { GATE_OPEN, GATE_FILL, GATE_TOP, GATE_DOMAINS, normalizeGate } from './g
 import { mapRoomsToAreas } from './ha-bridge.js';
 import { renderMove } from './ui-pools.js';
 import { ROOF_DY, normalizeRoof } from './roofs.js';
-import { FIXTURES, LED_BEAMS, LED_DEFAULT, LED_EVERY, LED_GLOW, LED_H, LED_KINDS, LED_W, fixtureModel, normalizeLed } from './leds.js';
+import {
+  FIXTURES,
+  LED_ANGLE,
+  LED_BEAMS,
+  LED_DEFAULT,
+  LED_EVERY,
+  LED_GLOW,
+  LED_H,
+  LED_KINDS,
+  LED_W,
+  fixtureModel,
+  normalizeLed,
+} from './leds.js';
 
 /** Name of a kind of fence: the one of the catalog, else the translation of the kinds the card knows, else its id. */
 const fenceLabel = (id, t) => kindLabel('fence', id, fenceKindName, t);
@@ -1179,6 +1191,14 @@ export function renderLeds(card) {
                         <div class="row">
                           <span>${t('led_every')}</span>${num(l.every, (v) => lt.edit(i, { every: v }), 0.1, LED_EVERY[0], LED_EVERY[1])}
                           <span>${t('led_h')}</span>${num(l.h, (v) => lt.edit(i, { h: v }), 0.05, LED_H[0], LED_H[1])}
+                        </div>
+                        <div class="row">
+                          <span>${t('led_angle')}</span>${num(l.angle, (v) => lt.edit(i, { angle: v }), 5, LED_ANGLE[0], LED_ANGLE[1])}
+                          <label class="chk"
+                            ><input type="checkbox" .checked=${l.cone} @change=${(e) => lt.edit(i, { cone: e.target.checked })} />${t(
+                              'led_cone',
+                            )}</label
+                          >
                         </div>
                         <div class="row">
                           <span>${t('led_beam')}</span>

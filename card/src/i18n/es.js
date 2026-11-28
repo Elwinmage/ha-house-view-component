@@ -212,6 +212,8 @@ export default {
   led_redraw: 'Volver a trazar',
   led_extend: 'Prolongar',
   led_test: 'Probar',
+  led_angle: 'Apertura (°)',
+  led_cone: 'Ver el haz',
   led_model: 'Modelo',
   led_h: 'Altura de la luminaria (m)',
   led_size: 'Diámetro (m)',

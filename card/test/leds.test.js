@@ -6,6 +6,7 @@ import {
   buildLeds,
   fixtureModel,
   ledColour,
+  ledConeMesh,
   ledFixtureMesh,
   ledLamps,
   ledLength,
@@ -29,6 +30,8 @@ describe('what a strip keeps', () => {
       model: 'spot',
       beam: 'up',
       h: 0.1,
+      angle: 35,
+      cone: false,
       every: 2,
       y: 0,
       base: null,
@@ -238,5 +241,40 @@ describe('a line of fittings', () => {
     expect(FIXTURES.map((f) => f.id)).toEqual(was);
     expect(fixtureModel('lamppost').h).toBe(3);
     expect(fixtureModel('nothing-of-the-sort').id).toBe('spot'); // an id that is gone falls back on the first
+  });
+});
+
+describe('the beam drawn in the air', () => {
+  const at = (pts) => pts.map(([x, y, z]) => [x, y, z]);
+
+  it('opens from the lens, the way the fitting looks, and dies out at its reach', () => {
+    const up = ledConeMesh(at([[0, 2, 0]]), { beam: 'up', angle: 45, reach: 3, w: 0.1 });
+    const pos = up.getAttribute('position');
+    const ys = [...pos.array].filter((_, i) => i % 3 === 1);
+    expect(Math.min(...ys)).toBeCloseTo(2, 6); // it starts at the lens
+    expect(Math.max(...ys)).toBeCloseTo(5, 6); // and stops where the light no longer reaches
+    const wide = [...pos.array].filter((_, i) => i % 3 === 0);
+    expect(Math.max(...wide)).toBeCloseTo(3 * Math.tan(Math.PI / 4), 2); // 45 degrees: as wide as it is long
+    // white where it leaves the lens, black where it dies out: added to the view, black adds nothing
+    const col = up.getAttribute('color');
+    const lit = [...Array(col.count).keys()].map((i) => [pos.getY(i), col.getX(i)]);
+    expect(Math.max(...lit.filter(([y]) => y < 2.5).map(([, c]) => c))).toBeCloseTo(1, 2);
+    expect(Math.max(...lit.filter(([y]) => y > 4.5).map(([, c]) => c))).toBeCloseTo(0, 2);
+    const down = ledConeMesh(at([[0, 3, 0]]), { beam: 'down', angle: 30, reach: 2 });
+    const dys = [...down.getAttribute('position').array].filter((_, i) => i % 3 === 1);
+    expect([Math.min(...dys), Math.max(...dys)]).toEqual([1, 3]);
+    expect(ledConeMesh([], {})).toBeNull();
+  });
+
+  it('is built for a line of fittings that lights something, and hidden until it is asked for', () => {
+    const line = (glow) =>
+      buildLeds([{ id: 'a', pts: [[0, 0], [6, 0]], frame: 'grid', kind: 'spots', model: 'bollard', every: 3, glow }], () => (x, z) => [x, z], () => 0).strips[0]; // prettier-ignore
+    const lit = line(3);
+    expect(lit.cone).toBeTruthy();
+    expect(lit.cone.visible).toBe(false); // the editor and the view decide when it shows
+    expect(lit.beam.opacity).toBe(0);
+    expect(line(0).cone).toBeNull(); // a line that lights nothing has no beam to draw
+    const strip = buildLeds([{ id: 'b', pts: [[0, 0], [6, 0]], frame: 'grid', glow: 3 }], () => (x, z) => [x, z], () => 0).strips[0]; // prettier-ignore
+    expect(strip.cone).toBeNull(); // a ribbon has no cone: it is a line of light, not a fitting
   });
 });

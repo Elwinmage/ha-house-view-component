@@ -211,6 +211,8 @@ export default {
   led_redraw: 'Ritracciare',
   led_extend: 'Prolungare',
   led_test: 'Prova',
+  led_angle: 'Apertura (°)',
+  led_cone: 'Mostra il fascio',
   led_model: 'Modello',
   led_h: "Altezza dell'apparecchio (m)",
   led_size: 'Diametro (m)',
