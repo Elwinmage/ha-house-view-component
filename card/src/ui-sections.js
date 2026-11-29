@@ -135,14 +135,11 @@ export function renderGates(card) {
                     />${t('gate_flip')}</label
                   >
                   ${
+                    // a single leaf: which end of the opening it is hinged on, or slides toward
                     g.open === 'swing1' || g.open === 'slide1'
-                      ? html`<label
-                          ><input
-                            type="checkbox"
-                            .checked=${g.mirror}
-                            @change=${(e) => gt.edit(i, { mirror: e.target.checked })}
-                          />${t('gate_mirror')}</label
-                        >`
+                      ? html`<button class=${g.mirror ? 'on' : ''} @click=${() => gt.edit(i, { mirror: !g.mirror })}>
+                          ${t(g.open === 'slide1' ? 'gate_mirror_slide' : 'gate_mirror_swing')}
+                        </button>`
                       : nothing
                   }
                 </div>
