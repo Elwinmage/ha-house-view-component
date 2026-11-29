@@ -64,10 +64,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = store
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     if not hass.data.get(_VIEWS_REGISTERED):  # routes cannot be removed: register once per run
-        for view in all_views():
-            hass.http.register_view(view)
-        await _async_register_card(hass)
+        # claimed before anything is awaited: several homes are set up at the same time, and both would otherwise
+        # walk into this while the other is loading, the second one failing on a route already registered
         hass.data[_VIEWS_REGISTERED] = True
+        try:
+            for view in all_views():
+                hass.http.register_view(view)
+            await _async_register_card(hass)
+        except Exception:
+            hass.data[_VIEWS_REGISTERED] = False  # (the next home tries again)
+            raise
     # trees and objects: downloaded in the background, the built-in snapshot serves meanwhile
     for spec in CATALOGS:
         await async_setup_catalog(hass, entry, spec)

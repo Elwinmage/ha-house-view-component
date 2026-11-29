@@ -336,3 +336,37 @@ async def test_demo_home(hass, hass_client, hass_admin_user, hass_read_only_acce
     await hass.config_entries.async_unload(home)
     await hass.async_block_till_done()
     assert (await client.post("/api/house_view/demo")).status == 409
+
+
+async def test_the_routes_are_claimed_before_anything_is_awaited(hass):
+    """At start-up the homes are set up at the same time: the second one must not add the routes again.
+
+    The flag has to be taken before the first await, or both homes walk past it while the other is loading
+    and the second fails on `Added route will never be executed, method GET is already registered`.
+    """
+    assert await async_setup_component(hass, "http", {})
+    claimed = []
+
+    async def spy(hass_):
+        claimed.append(hass_.data.get(house_view._VIEWS_REGISTERED))
+
+    entry = MockConfigEntry(domain=DOMAIN, data={})
+    entry.add_to_hass(hass)
+    with patch.object(house_view, "_async_register_card", spy):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert claimed == [True]
+
+
+async def test_a_home_that_fails_to_register_leaves_the_routes_to_the_next_one(hass):
+    """The flag goes back: the next home tries again instead of starting without the card."""
+    assert await async_setup_component(hass, "http", {})
+
+    async def boom(hass_):
+        raise RuntimeError("no card today")
+
+    entry = MockConfigEntry(domain=DOMAIN, data={})
+    entry.add_to_hass(hass)
+    with patch.object(house_view, "_async_register_card", boom):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert not hass.data.get(house_view._VIEWS_REGISTERED)
