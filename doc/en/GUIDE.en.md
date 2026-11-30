@@ -220,6 +220,10 @@ A **tap on a window or a door** opens or closes its roller shutter — failing t
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Lights" width="290"> <img src="../images/anim-volets.webp" alt="Roller shutters" width="290"> <img src="../images/anim-fenetres.webp" alt="Windows" width="290"></p>
 
+With the [Window Airing](https://github.com/Elwinmage/ha-window-airing) integration, a **window to close** flashes red under a red open-window pictogram, and a window open in the rain under a rain pictogram; a tap on the pictogram opens the room sensor of the integration. These alerts stay out of the alarm badge.
+
+<p align="center"><img src="../images/anim-aeration.webp" alt="A window to close" width="290"></p>
+
 ### 5.8 Robot vacuum
 
 A tap on the button of the robot opens the room selection: choose the rooms on the plan, then *Clean* (also *Start*, *Pause*, *Dock*). While it cleans, a 3D robot moves, the room being cleaned is coloured with its percentage, the rooms still to do are tinted, a finished room sparkles, and a ring around the button gives the overall progress. On an error, the room and the robot blink in red. In the settings of the robot, *View the rooms are picked from* takes the map to a view of your choice — from above, say — while they are being chosen, and brings it back afterwards.
@@ -423,7 +427,7 @@ The demo is **hidden by default**. Switch it on first: *Settings → Devices & s
 
 The entities of the demo are **simulated by the card**: nothing is created in Home Assistant and nothing of your house shows. A **scenario of the day** (1 h every 2 s) brings the house to life: shutters open in the morning, watering at dawn, vacuum in the morning, pool robot in the afternoon, windows opened to air the rooms, water leak before dinner, lights on and shutters closed in the evening.
 
-The **🎬 Demo** button (⋮ menu) pauses the scenario, sets the time and triggers an event by hand (shutters, lights, vacuum, watering, pool robot, leak, smoke). A tap on a simulated entity toggles it; that change stays until the scenario moves it again.
+The **🎬 Demo** button (⋮ menu) pauses the scenario, sets the time and triggers an event by hand (shutters, lights, vacuum, watering, pool robot, leak, smoke, forgotten window). A tap on a simulated entity toggles it; that change stays until the scenario moves it again.
 
 ![The demo panel](../images/31-demo-panneau.jpg)
 
@@ -444,6 +448,7 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `show_views`, `show_levels` | View buttons, level buttons | yes |
 | `show_entities` | Placed entities | yes |
 | `show_alarms` | Alarm badge | yes |
+| `show_airing` | Airing alerts on the windows (Window Airing) | yes |
 | `tap_action` | Tap on a room: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Movable camera | yes |
 | `height`, `min_height` | Height of the card (`fill`, `aspect`, in px or `vh`) | `fill`, 320 |

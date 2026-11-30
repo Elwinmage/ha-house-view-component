@@ -9,6 +9,9 @@ const SHUTTER_SPEED = 0.22; // shutter travel per second: about 4.5 s from open 
 const BEND = 0.45; // meters a sectional panel takes to turn the corner under the ceiling
 const PANEL_T = 0.05; // thickness of a panel of a garage door
 const GARAGE_COLOR = '#cfccc4';
+const ALERT_COLOR = '#e53935';
+const ALERT_PERIOD = 1.2; // seconds of one flash of an opening in alert
+const ALERT_RIM = 0.12; // meters the red frame stands out around the opening
 
 let slatImage = null;
 /** Canvas of the slats of a roller shutter (shared by every shutter). */
@@ -32,6 +35,12 @@ export class OpeningsFx {
   constructor() {
     this.items = new Map();
     this.busy = false;
+    // openings in alert flash together: one frame material and one fill material for all of them, and one level
+    // (`flash`, 0 = off .. 1 = full) that the pictograms laid over the view follow, so that both stay in step
+    this.alerting = false;
+    this.flash = 0;
+    this._alertT = 0;
+    this._alertMats = null;
   }
 
   /** An opening of the plan (geometry meta) and the level group it lives in. */
@@ -43,6 +52,8 @@ export class OpeningsFx {
       leaves: [],
       shutter: null,
       garage: null,
+      alert: null,
+      alertFx: null,
       open: 0,
       shut: 0,
       to: { open: 0, shut: 0 },
@@ -233,10 +244,85 @@ export class OpeningsFx {
     it.shutter = { g, curtain, tex, h };
   }
 
-  /** New states { key: { open, shutter } } (missing: closed, no shutter). */
+  /**
+   * What an opening in alert wears: a red frame around it and a red veil over it, on both faces of the wall (one is
+   * seen from outside, the other in a cut view). Unlit, so that it reads the same at night; it casts no shadow, so
+   * flashing never asks for the shadows to be drawn again.
+   */
+  _makeAlert(it) {
+    if (!this._alertMats) {
+      const mat = (opacity) =>
+        new THREE.MeshBasicMaterial({
+          color: ALERT_COLOR,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          toneMapped: false,
+        });
+      this._alertMats = { frame: mat(1), fill: mat(0.5) };
+    }
+    const { width: w, height: h, thickness: T } = it.meta;
+    const rim = new THREE.Shape();
+    const ow = w / 2 + ALERT_RIM;
+    const oh = h / 2 + ALERT_RIM;
+    rim.moveTo(-ow, -oh).lineTo(ow, -oh).lineTo(ow, oh).lineTo(-ow, oh).closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-w / 2, -h / 2).lineTo(-w / 2, h / 2).lineTo(w / 2, h / 2).lineTo(w / 2, -h / 2).closePath();
+    rim.holes.push(hole);
+    const frameGeo = new THREE.ShapeGeometry(rim);
+    const fillGeo = new THREE.PlaneGeometry(w, h);
+    const g = new THREE.Group();
+    g.name = `opening-alert-${it.meta.key}`;
+    for (const face of [1, -1]) {
+      const z = face * (T / 2 + 0.03);
+      const frame = new THREE.Mesh(frameGeo, this._alertMats.frame);
+      const fill = new THREE.Mesh(fillGeo, this._alertMats.fill);
+      for (const m of [frame, fill]) {
+        m.position.z = z;
+        m.renderOrder = 6; // over the glass
+        g.add(m);
+      }
+    }
+    this._root(it).add(g);
+    it.alertFx = g;
+  }
+
+  /** Flash of the openings in alert at time `t` (seconds): it starts off, is full half a period later. */
+  _flash(t) {
+    const k = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / ALERT_PERIOD);
+    this.flash = k;
+    if (this._alertMats) {
+      this._alertMats.frame.opacity = 0.3 + 0.7 * k;
+      this._alertMats.fill.opacity = 0.1 + 0.45 * k;
+    }
+  }
+
+  /**
+   * Openings in alert, for the pictograms the card lays over the view: [{ key, kind, level, pos }], `pos` being a
+   * point just above the opening, in the frame of the scene.
+   */
+  alerts() {
+    const out = [];
+    const v = new THREE.Vector3();
+    for (const it of this.items.values()) {
+      if (!it.alert || !it.root) continue;
+      it.root.updateWorldMatrix(true, false);
+      v.set(0, it.meta.height / 2 + 0.28, 0).applyMatrix4(it.root.matrixWorld);
+      out.push({ key: it.meta.key, kind: it.alert, level: it.meta.level, pos: [v.x, v.y, v.z] });
+    }
+    return out;
+  }
+
+  /** New states { key: { open, shutter, alert } } (missing: closed, no shutter, no alert). */
   set(map) {
+    let alerting = false;
     for (const [key, it] of this.items) {
       const s = map && map[key];
+      it.alert = (s && s.alert) || null;
+      if (it.alert && !it.alertFx) this._makeAlert(it);
+      if (it.alertFx) it.alertFx.visible = !!it.alert;
+      alerting = alerting || !!it.alert;
       it.to.open = s ? s.open || 0 : 0;
       const hasShutter =
         !!s && s.shutter !== null && s.shutter !== undefined && it.meta.exterior && (it.meta.type === 'window' || it.meta.type === 'patio');
@@ -246,6 +332,9 @@ export class OpeningsFx {
       if (hasShutter && !it.shutter) this._makeShutter(it);
       if (it.shutter) it.shutter.g.visible = hasShutter;
     }
+    if (alerting && !this.alerting) this._alertT = 0; // a new alert starts from a dark frame
+    if (!alerting) this.flash = 0;
+    this.alerting = alerting;
     this.busy = true;
   }
 
@@ -267,7 +356,12 @@ export class OpeningsFx {
         it.dirty = false;
       }
     }
-    this.busy = moving;
+    if (this.alerting) {
+      this._alertT += dt;
+      this._flash(this._alertT);
+    }
+    // an alert keeps the openings ticking for as long as it lasts
+    this.busy = moving || this.alerting;
   }
 
   _apply(it) {

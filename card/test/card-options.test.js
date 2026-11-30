@@ -22,6 +22,7 @@ describe('card option editor', () => {
         'show_levels',
         'show_entities',
         'show_alarms',
+        'show_airing',
         'tap_action',
         'movable_camera',
         'height',

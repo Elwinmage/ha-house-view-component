@@ -220,6 +220,10 @@ Un **clic sur une fenêtre ou une porte** ouvre ou ferme son volet roulant — �
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Lumières" width="290"> <img src="../images/anim-volets.webp" alt="Volets roulants" width="290"> <img src="../images/anim-fenetres.webp" alt="Fenêtres" width="290"></p>
 
+Avec l'intégration [Window Airing](https://github.com/Elwinmage/ha-window-airing), une **fenêtre à refermer** clignote en rouge sous un pictogramme de fenêtre ouverte rouge, et une fenêtre ouverte sous la pluie sous un pictogramme de pluie ; un clic sur le pictogramme ouvre le capteur de la pièce de l'intégration. Ces alertes restent hors de la pastille des alarmes.
+
+<p align="center"><img src="../images/anim-aeration.webp" alt="Une fenêtre à refermer" width="290"></p>
+
 ### 5.8 Le robot aspirateur
 
 Un clic sur le bouton du robot ouvre la sélection des pièces : choisissez-les sur le plan puis *Nettoyer* (ainsi que *Démarrer*, *Pause*, *Base*). Pendant le nettoyage, un robot 3D se déplace, la pièce en cours est colorée avec son pourcentage, les pièces à venir sont teintées, une pièce terminée scintille, et une jauge autour du bouton donne l'avancement global. En cas d'erreur, la pièce et le robot clignotent en rouge. Dans les réglages du robot, *Vue pour choisir les pièces* amène la carte à une vue donnée — de dessus, par exemple — le temps de la sélection, puis la ramène d'où elle venait.
@@ -423,7 +427,7 @@ La démo est **masquée par défaut**. Activez-la d'abord : *Paramètres → App
 
 Les entités de la démo sont **simulées par la carte** : rien n'est créé dans Home Assistant et rien de votre maison n'apparaît. Un **scénario de la journée** (1 h toutes les 2 s) fait vivre la maison : volets ouverts le matin, arrosage à l'aube, aspirateur dans la matinée, robot de piscine l'après-midi, fenêtres aérées, fuite d'eau avant le dîner, lumières et volets fermés le soir.
 
-Le bouton **🎬 Démo** (menu ⋮) met le scénario en pause, règle l'heure et déclenche un événement à la main (volets, lumières, aspirateur, arrosage, robot de piscine, fuite, fumée). Un clic sur une entité simulée la bascule ; ce changement tient jusqu'au prochain mouvement du scénario.
+Le bouton **🎬 Démo** (menu ⋮) met le scénario en pause, règle l'heure et déclenche un événement à la main (volets, lumières, aspirateur, arrosage, robot de piscine, fuite, fumée, fenêtre oubliée). Un clic sur une entité simulée la bascule ; ce changement tient jusqu'au prochain mouvement du scénario.
 
 ![Le panneau de la démo](../images/31-demo-panneau.jpg)
 
@@ -444,6 +448,7 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `show_views`, `show_levels` | Boutons des vues, des niveaux | oui |
 | `show_entities` | Entités placées | oui |
 | `show_alarms` | Badge d'alarme | oui |
+| `show_airing` | Alertes d'aération sur les fenêtres (Window Airing) | oui |
 | `tap_action` | Clic sur une pièce : `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Caméra mobile | oui |
 | `height`, `min_height` | Hauteur de la carte (`fill`, `aspect`, en px ou en `vh`) | `fill`, 320 |

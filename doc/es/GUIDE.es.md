@@ -220,6 +220,10 @@ Un **clic en una ventana o una puerta** abre o cierra su persiana enrollable —
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Luces" width="290"> <img src="../images/anim-volets.webp" alt="Persianas" width="290"> <img src="../images/anim-fenetres.webp" alt="Ventanas" width="290"></p>
 
+Con la integración [Window Airing](https://github.com/Elwinmage/ha-window-airing), una **ventana que hay que cerrar** parpadea en rojo bajo un pictograma rojo de ventana abierta, y una ventana abierta bajo la lluvia bajo un pictograma de lluvia; un toque en el pictograma abre el sensor de la habitación de la integración. Estas alertas quedan fuera de la insignia de alarmas.
+
+<p align="center"><img src="../images/anim-aeration.webp" alt="Una ventana que hay que cerrar" width="290"></p>
+
 ### 5.8 El robot aspirador
 
 Un toque en el botón del robot abre la selección de habitaciones: elíjalas en el plano y luego *Clean* (también *Start*, *Pause*, *Dock*). Durante la limpieza, un robot 3D se desplaza, la habitación en curso se colorea con su porcentaje, las habitaciones pendientes se tiñen, una habitación terminada destella y un anillo alrededor del botón da el avance global. En caso de error, la habitación y el robot parpadean en rojo. En los ajustes del robot, *View the rooms are picked from* lleva el mapa a una vista elegida —desde arriba, por ejemplo— mientras se eligen, y luego lo devuelve donde estaba.
@@ -409,7 +413,7 @@ La demo está **oculta por defecto**. Actívela primero: *Ajustes → Dispositiv
 
 Las entidades de la demo están **simuladas por la tarjeta**: no se crea nada en Home Assistant y no aparece nada de su casa. Un **escenario del día** (1 h cada 2 s) da vida a la casa: persianas abiertas por la mañana, riego al amanecer, aspirador por la mañana, robot de piscina por la tarde, ventanas abiertas para ventilar, fuga de agua antes de la cena, luces encendidas y persianas cerradas por la noche.
 
-El botón **🎬 Demo** (menú ⋮) pone el escenario en pausa, ajusta la hora y dispara un evento a mano (persianas, luces, aspirador, riego, robot de piscina, fuga, humo). Un toque en una entidad simulada la conmuta; ese cambio dura hasta el siguiente movimiento del escenario.
+El botón **🎬 Demo** (menú ⋮) pone el escenario en pausa, ajusta la hora y dispara un evento a mano (persianas, luces, aspirador, riego, robot de piscina, fuga, humo, ventana olvidada). Un toque en una entidad simulada la conmuta; ese cambio dura hasta el siguiente movimiento del escenario.
 
 ![El panel de la demo](../images/31-demo-panneau.jpg)
 
@@ -430,6 +434,7 @@ Se ajustan en el editor visual de la tarjeta (panel en modo edición → *Editar
 | `show_views`, `show_levels` | Botones de vistas, de niveles | sí |
 | `show_entities` | Entidades colocadas | sí |
 | `show_alarms` | Insignia de alarma | sí |
+| `show_airing` | Alertas de ventilación en las ventanas (Window Airing) | sí |
 | `tap_action` | Toque en una habitación: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Cámara móvil | sí |
 | `height`, `min_height` | Altura de la tarjeta (`fill`, `aspect`, en px o en `vh`) | `fill`, 320 |

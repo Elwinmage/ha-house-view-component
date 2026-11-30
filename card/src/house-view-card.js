@@ -38,6 +38,7 @@ import {
   renderAlarmBadge,
   renderAlarmList,
   renderRoomAlarms,
+  renderWindowAlerts,
   renderAlarmsEditor,
   alarmsOf,
   loadAquariums,
@@ -74,7 +75,8 @@ import { compassIndex } from './wind.js';
 import { makeT } from './i18n.js';
 import './pickers.js';
 import pkg from '../package.json';
-import { autoOpeningLinks, openingStates, openingLinks, openingTapEntity, openingHoldEntity } from './openings.js';
+import { autoOpeningLinks, openingContacts, openingStates, openingLinks, openingTapEntity, openingHoldEntity } from './openings.js';
+import { airingAlerts } from './airing.js';
 import { gatesOf, gateOpenness } from './gates.js';
 import { normalizeFence } from './fences.js';
 import { renderOpenings, renderRoomOpenings, renderRoomOpeningWindow } from './ui-openings.js';
@@ -1021,11 +1023,23 @@ class HouseViewCard extends LitElement {
     return true;
   }
 
-  /** Doors, windows and shutters follow their entities. */
+  /**
+   * Windows the Window Airing integration says to close, by contact (airing.js): { contactId: { kind, source } }.
+   * None when the option is off, and none of its own for a home without that integration.
+   */
+  _airingAlerts() {
+    const hass = this._hass;
+    if (this._config.show_airing === false) return {};
+    const contacts = openingContacts(this._engine.world.sd.openings, this._openingAuto(), this._data.edits.openings);
+    return airingAlerts(hass.states, contacts, (id) => areaOfEntity(hass, id));
+  }
+
+  /** Doors, windows and shutters follow their entities; a window in alert flashes, under its pictogram. */
   _pushOpenings() {
     const eng = this._engine;
     if (!eng || !eng.world || !this._data || !this._hass) return;
-    const map = openingStates(eng.world.sd.openings, this._openingAuto(), this._data.edits.openings, this._hass.states);
+    const alerts = this._airingAlerts();
+    const map = openingStates(eng.world.sd.openings, this._openingAuto(), this._data.edits.openings, this._hass.states, alerts);
     // the editor may hold one open to watch it move, whatever its entity says
     if (this._panel === 'edit') for (const key of this._opDemo) if (map[key]) map[key] = { ...map[key], open: 1 };
     const sig = JSON.stringify(map);
@@ -1033,6 +1047,19 @@ class HouseViewCard extends LitElement {
     this._opSig = sig;
     this._opWorld = eng.world;
     eng.setOpenings(map);
+    // the pictograms laid over the view (ui-general.js), drawn again only when the alerts change
+    const list = [];
+    for (const [key, s] of Object.entries(map)) {
+      if (!s.alert) continue;
+      const { contact } = this._openingLinks(key);
+      list.push({ key, kind: s.alert, contact, source: alerts[contact].source });
+    }
+    const asig = JSON.stringify(list);
+    if (asig !== this._winAlertSig) {
+      this._winAlertSig = asig;
+      this._winAlerts = list;
+      this.requestUpdate();
+    }
   }
 
   /** Gates of the fences follow their entity (cover or contact); the editor can show one open to try it. */
@@ -3958,7 +3985,8 @@ class HouseViewCard extends LitElement {
       <div class="wrap">
         <div id="view"></div>
         ${this._status === 'empty' || this._status === 'error' ? html`<img class="picture back" src=${PREVIEW_IMG} alt="" />` : nothing}
-        ${this._renderAnchors()} ${renderZoneThumbs(this)} ${this._renderTags()} ${renderRoomAlarms(this)} ${this._renderLeft()}
+        ${this._renderAnchors()} ${renderZoneThumbs(this)} ${this._renderTags()} ${renderRoomAlarms(this)} ${renderWindowAlerts(this)}
+        ${this._renderLeft()}
         ${
           ready && this._config.show_views && this._views.length > 1
             ? html`<div class="views">
@@ -4244,6 +4272,41 @@ class HouseViewCard extends LitElement {
     }
     .ralarm ha-icon {
       --mdc-icon-size: 16px;
+      display: flex;
+    }
+    /* a window in alert (Window Airing): a red pictogram over it, lit when the window itself is (ui-general.js) */
+    .walert {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      background: #fff;
+      color: #c62828;
+      border: 2px solid #c62828;
+      border-radius: 50%;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      transition:
+        background 0.3s ease-in-out,
+        color 0.3s ease-in-out,
+        box-shadow 0.3s ease-in-out;
+    }
+    .walert.lit {
+      background: #c62828;
+      color: #fff;
+      box-shadow: 0 0 0 5px rgba(198, 40, 40, 0.35);
+    }
+    .walert[style*='translate'] {
+      display: inline-flex;
+    }
+    .walert ha-icon {
+      --mdc-icon-size: 20px;
       display: flex;
     }
     .alarm-list .all {

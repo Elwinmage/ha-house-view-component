@@ -176,6 +176,14 @@ describe('alarms', () => {
     ]);
   });
 
+  it('never finds on its own what the view already shows another way, unless the user adds it', () => {
+    // the "open in rain" sensor of Window Airing is a `problem`: shown on the window, not counted with the leaks
+    const skip = new Set(['binary_sensor.ph_low', 'binary_sensor.elsewhere']);
+    expect(alarmList(states, {}, skip).raised.map((s) => s.entity_id)).toEqual(['binary_sensor.leak', 'alarm_control_panel.shed']);
+    expect(alarmList(states, { extra: ['binary_sensor.ph_low'] }, skip).raised.map((s) => s.entity_id)).toContain('binary_sensor.ph_low');
+    expect(alarmList(states, {}, null)).toEqual(alarmList(states, {}));
+  });
+
   it('toggles what can be toggled', () => {
     expect(tapAction('switch.alarm_siren')).toBe('toggle');
     expect(tapAction('sensor.outside_temperature', 'auto')).toBe('more-info');

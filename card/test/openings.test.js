@@ -6,6 +6,7 @@ import {
   openingLinks,
   openingState,
   openingStates,
+  openingContacts,
   openingTapEntity,
   openingHoldEntity,
   isGlazed,
@@ -101,6 +102,23 @@ describe('openings links', () => {
     expect(Object.keys(map)).toEqual([openingKey(ops[0])]);
     expect(map[openingKey(ops[0])].open).toBe(1);
   });
+
+  it('marks the opening whose contact is in alert, and no other', () => {
+    const ops = [win('kitchen', 1), win('hall', 5), win('bed', 9)];
+    const [k, h, b] = ops.map(openingKey);
+    const auto = { [k]: { contact: 'binary_sensor.kitchen_window' }, [h]: { contact: 'binary_sensor.hall_door' } };
+    const manual = { [b]: { shutter: 'cover.bed_a' } };
+    expect(openingContacts(ops, auto, manual).sort()).toEqual(['binary_sensor.hall_door', 'binary_sensor.kitchen_window']);
+    const alerts = { 'binary_sensor.kitchen_window': { kind: 'rain', source: 'sensor.kitchen_delta' } };
+    const map = openingStates(ops, auto, manual, states, alerts);
+    expect(map[k].alert).toBe('rain');
+    expect('alert' in map[h]).toBe(false);
+    expect('alert' in map[b]).toBe(false); // a shutter alone: no contact, nothing to be in alert
+    // an alert on a contact no opening is linked to changes nothing
+    expect(openingStates(ops, auto, manual, states, { 'binary_sensor.diag': { kind: 'airing' } })).toEqual(
+      openingStates(ops, auto, manual, states),
+    );
+  });
 });
 
 describe('openings 3D', () => {
@@ -159,6 +177,64 @@ describe('openings 3D', () => {
     expect(w.shutter.g.visible).toBe(false);
     fx.tick(0.1);
     expect(fx.busy).toBe(true);
+  });
+
+  it('makes an opening in alert flash, on both faces of its wall, for as long as the alert lasts', () => {
+    const fx = new OpeningsFx();
+    const level = new THREE.Group();
+    level.position.y = 3; // an upper floor
+    fx.register({ ...meta('w', 'window'), center: [2, 1.6, 1], level: 'up' }, level);
+    fx.register(meta('q', 'window'), level);
+    fx.glass('w', new THREE.MeshBasicMaterial());
+    fx.glass('q', new THREE.MeshBasicMaterial());
+    fx.set({ w: { open: 1 }, q: { open: 0 } });
+    expect(fx.alerting).toBe(false);
+    expect(fx.alerts()).toEqual([]);
+    expect(fx.items.get('w').alertFx).toBe(null); // nothing is built for a home without alerts
+
+    fx.set({ w: { open: 1, alert: 'airing' }, q: { open: 0 } });
+    const w = fx.items.get('w');
+    expect(fx.alerting).toBe(true);
+    expect(w.alertFx.visible).toBe(true);
+    expect(fx.items.get('q').alertFx).toBe(null);
+    // a frame and a veil on each face, none of them casting a shadow
+    expect(w.alertFx.children).toHaveLength(4);
+    expect(new Set(w.alertFx.children.map((m) => Math.sign(m.position.z)))).toEqual(new Set([1, -1]));
+    expect(w.alertFx.children.every((m) => !m.castShadow && Math.abs(m.position.z) > w.meta.thickness / 2)).toBe(true);
+
+    // it starts dark, is full half a period later, and never stops the openings ticking
+    const { frame, fill } = fx._alertMats;
+    fx.tick(0);
+    const dark = [frame.opacity, fill.opacity];
+    expect(fx.flash).toBe(0);
+    for (let i = 0; i < 6; i++) fx.tick(0.1);
+    expect(fx.flash).toBeCloseTo(1); // the beat the pictograms follow
+    expect(frame.opacity).toBeCloseTo(1);
+    expect(frame.opacity).toBeGreaterThan(dark[0]);
+    expect(fill.opacity).toBeGreaterThan(dark[1]);
+    for (let i = 0; i < 200; i++) fx.tick(0.1);
+    expect(w.open).toBe(1);
+    expect(fx.busy).toBe(true);
+
+    // the pictogram stands over the window, in the frame of the scene (its floor is 3 m up)
+    expect(fx.alerts()).toEqual([{ key: 'w', kind: 'airing', level: 'up', pos: [2, 3 + 1.6 + 0.6 + 0.28, 1] }]);
+
+    // a second window joins in with the same materials: they flash together
+    fx.set({ w: { open: 1, alert: 'airing' }, q: { open: 1, alert: 'rain' } });
+    expect(fx.items.get('q').alertFx.children[0].material).toBe(w.alertFx.children[0].material);
+    expect(fx.alerts().map((a) => [a.key, a.kind])).toEqual([
+      ['w', 'airing'],
+      ['q', 'rain'],
+    ]);
+
+    // closed: the red goes away and the openings come to rest
+    fx.set({ w: { open: 0 }, q: { open: 0 } });
+    expect(fx.alerting).toBe(false);
+    expect(fx.flash).toBe(0);
+    expect(w.alertFx.visible).toBe(false);
+    expect(fx.alerts()).toEqual([]);
+    for (let i = 0; i < 50; i++) fx.tick(0.1);
+    expect(fx.busy).toBe(false);
   });
 
   it('picks the opening crossed by a ray', () => {

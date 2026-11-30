@@ -2,7 +2,7 @@
 // the day drives them from the hour of the simulation (shutters, lights, watering, robots, a water leak...), and
 // the services the card calls act on them, a manual change staying until the scenario moves that entity again.
 // Pure logic (no lit / three): the card wraps its hass object with `hassFor`.
-import { DEMO_AREAS, DEMO_ENTITIES } from './demo-data.js';
+import { DEMO_AIRING, DEMO_AREAS, DEMO_ENTITIES } from './demo-data.js';
 
 const COVER_SPEED = 25; // % per second of real time
 const pretty = (id) => {
@@ -12,6 +12,16 @@ const pretty = (id) => {
 const inRange = (h, a, b) => (a <= b ? h >= a && h < b : h >= a || h < b);
 const TOGGLE = ['light', 'switch', 'binary_sensor', 'media_player'];
 const POOL_COVER = 'cover.volet_piscine'; // its own hours: it is not a shutter of a window
+const FORGOTTEN = 'binary_sensor.cuisine_fenetre'; // the window the "forgotten window" event opens
+const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Windows the day leaves open for too long at hour `h`: the one of the living room, opened at 10 and still open an
+ * hour and a quarter later, until it is closed at noon.
+ */
+export function overdueAt(h) {
+  return inRange(h, 11.25, 12) ? ['binary_sensor.sejour_fenetre'] : [];
+}
 
 /** States the scenario wants at hour `h` (0..24): { entity_id: { state, attributes? } } for the entities it drives. */
 export function scenarioAt(h) {
@@ -72,6 +82,7 @@ export class DemoSim {
     this.manual = new Map(); // entity id -> scenario value when it was changed by hand
     this.auto = true; // the scenario drives the entities
     this.covers = {}; // cover id -> target position
+    this.forgotten = new Set(); // windows opened by the "forgotten window" event, until they are closed
     this._v = 0; // version: bumped on each change
     const now = new Date().toISOString();
     for (const [id, area, state, attributes] of DEMO_ENTITIES) {
@@ -106,7 +117,7 @@ export class DemoSim {
   _set(id, state, attrs = null) {
     const old = this.states[id];
     const attributes = attrs ? { ...old.attributes, ...attrs } : old.attributes;
-    if (old.state === state && (!attrs || Object.entries(attrs).every(([k, v]) => old.attributes[k] === v))) return false;
+    if (old.state === state && (!attrs || Object.entries(attrs).every(([k, v]) => same(old.attributes[k], v)))) return false;
     const now = new Date().toISOString();
     this.states[id] = { ...old, state, attributes, last_updated: now, last_changed: old.state === state ? old.last_changed : now };
     this._v++;
@@ -141,7 +152,22 @@ export class DemoSim {
       const next = Math.round((pos + step) * 10) / 10;
       this._set(id, next === target ? (target > 0 ? 'open' : 'closed') : step > 0 ? 'opening' : 'closing', { current_position: next });
     }
+    this._airing(h);
     return this._v !== v0;
+  }
+
+  /**
+   * The simulated Window Airing: each room sensor counts its open windows and names the ones to close — those the
+   * day left open for too long, and the one forgotten on purpose. Closing a window ends its alert.
+   */
+  _airing(h) {
+    const overdue = this.auto ? overdueAt(h) : [];
+    for (const [sensor, , contacts] of DEMO_AIRING) {
+      const open = contacts.filter((id) => this.states[id].state === 'on');
+      for (const id of contacts) if (!open.includes(id)) this.forgotten.delete(id);
+      const late = open.filter((id) => this.forgotten.has(id) || overdue.includes(id));
+      this._set(sensor, this.states[sensor].state, { windows_open: open.length, airing: late.length > 0, airing_windows: late });
+    }
   }
 
   /** A service called by the card on a demo entity. */
@@ -214,6 +240,12 @@ export class DemoSim {
       const ids = Object.keys(this.states).filter((id) => id.startsWith('light.'));
       const off = ids.some((id) => this.states[id].state === 'on');
       this.call('light', off ? 'turn_off' : 'turn_on', { entity_id: ids });
+    } else if (event === 'airing') {
+      // a window left open: Window Airing says to close it, and it flashes; played again, it is closed
+      const closing = this.forgotten.has(FORGOTTEN);
+      set(FORGOTTEN, closing ? 'off' : 'on');
+      if (!closing) this.forgotten.add(FORGOTTEN);
+      this._airing(this.hour ?? 12);
     }
   }
 
@@ -234,4 +266,4 @@ export class DemoSim {
   }
 }
 
-export const DEMO_EVENTS = ['shutters', 'lights', 'vacuum', 'watering', 'pool', 'leak', 'smoke'];
+export const DEMO_EVENTS = ['shutters', 'lights', 'vacuum', 'watering', 'pool', 'leak', 'smoke', 'airing'];

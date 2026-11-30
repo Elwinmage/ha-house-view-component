@@ -220,6 +220,10 @@ Czujniki dymu, gazu, tlenku węgla, wycieku wody, problemu, ciepła, zimna i sab
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Światła" width="290"> <img src="../images/anim-volets.webp" alt="Rolety" width="290"> <img src="../images/anim-fenetres.webp" alt="Okna" width="290"></p>
 
+Z integracją [Window Airing](https://github.com/Elwinmage/ha-window-airing) **okno do zamknięcia** miga na czerwono pod czerwonym piktogramem otwartego okna, a okno otwarte podczas deszczu pod piktogramem deszczu; dotknięcie piktogramu otwiera czujnik pomieszczenia tej integracji. Te alerty pozostają poza znacznikiem alarmów.
+
+<p align="center"><img src="../images/anim-aeration.webp" alt="Okno do zamknięcia" width="290"></p>
+
 ### 5.8 Robot sprzątający
 
 Dotknięcie przycisku robota otwiera wybór pomieszczeń: wybierz je na planie, potem *Clean* (także *Start*, *Pause*, *Dock*). Podczas sprzątania porusza się robot 3D, bieżące pomieszczenie jest kolorowane wraz z procentem, pomieszczenia oczekujące są lekko zabarwione, skończone pomieszczenie migocze, a pierścień wokół przycisku pokazuje ogólny postęp. Przy błędzie pomieszczenie i robot migają na czerwono. W ustawieniach robota *View the rooms are picked from* przenosi mapę na wybrany widok — na przykład z góry — na czas wyboru, a potem wraca tam, gdzie była.
@@ -409,7 +413,7 @@ Demo jest **domyślnie ukryte**. Najpierw je włącz: *Ustawienia → Urządzeni
 
 Encje demo są **symulowane przez kartę**: w Home Assistant nic nie powstaje i nic z Twojego domu się nie pojawia. **Scenariusz dnia** (1 h co 2 s) ożywia dom: rano rolety w górę, nawadnianie o świcie, odkurzacz przed południem, robot basenowy po południu, okna otwarte do wietrzenia, wyciek wody przed kolacją, wieczorem światła włączone i rolety zamknięte.
 
-Przycisk **🎬 Demo** (menu ⋮) wstrzymuje scenariusz, ustawia godzinę i ręcznie wywołuje zdarzenie (rolety, światła, odkurzacz, nawadnianie, robot basenowy, wyciek, dym). Dotknięcie symulowanej encji ją przełącza; zmiana trwa do następnego ruchu scenariusza.
+Przycisk **🎬 Demo** (menu ⋮) wstrzymuje scenariusz, ustawia godzinę i ręcznie wywołuje zdarzenie (rolety, światła, odkurzacz, nawadnianie, robot basenowy, wyciek, dym, zapomniane okno). Dotknięcie symulowanej encji ją przełącza; zmiana trwa do następnego ruchu scenariusza.
 
 ![Panel demo](../images/31-demo-panneau.jpg)
 
@@ -430,6 +434,7 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `show_views`, `show_levels` | Przyciski widoków, poziomów | tak |
 | `show_entities` | Umieszczone encje | tak |
 | `show_alarms` | Plakietka alarmu | tak |
+| `show_airing` | Alerty wietrzenia na oknach (Window Airing) | tak |
 | `tap_action` | Dotknięcie pomieszczenia: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Ruchoma kamera | tak |
 | `height`, `min_height` | Wysokość karty (`fill`, `aspect`, w px lub `vh`) | `fill`, 320 |

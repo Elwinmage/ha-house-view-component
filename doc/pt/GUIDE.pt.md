@@ -220,6 +220,10 @@ Um **clique numa janela ou numa porta** abre ou fecha o seu estore — na sua fa
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Luzes" width="290"> <img src="../images/anim-volets.webp" alt="Estores" width="290"> <img src="../images/anim-fenetres.webp" alt="Janelas" width="290"></p>
 
+Com a integração [Window Airing](https://github.com/Elwinmage/ha-window-airing), uma **janela a fechar** pisca a vermelho sob um pictograma vermelho de janela aberta, e uma janela aberta à chuva sob um pictograma de chuva; um toque no pictograma abre o sensor da divisão da integração. Estes alertas ficam fora do emblema de alarmes.
+
+<p align="center"><img src="../images/anim-aeration.webp" alt="Uma janela a fechar" width="290"></p>
+
 ### 5.8 O robô aspirador
 
 Um toque no botão do robô abre a seleção das divisões: escolha-as na planta e depois *Clean* (também *Start*, *Pause*, *Dock*). Durante a limpeza, um robô 3D desloca-se, a divisão em curso é colorida com a sua percentagem, as divisões por fazer ficam tingidas, uma divisão terminada cintila e um anel à volta do botão dá o progresso global. Em caso de erro, a divisão e o robô piscam a vermelho. Nas definições do robô, *View the rooms are picked from* leva o mapa a uma vista à escolha — de cima, por exemplo — enquanto as escolhe, e depois traz-lo de volta.
@@ -409,7 +413,7 @@ A demo está **oculta por predefinição**. Ative-a primeiro: *Definições → 
 
 As entidades da demo são **simuladas pelo cartão**: nada é criado no Home Assistant e nada da sua casa aparece. Um **cenário do dia** (1 h a cada 2 s) dá vida à casa: estores abertos de manhã, rega ao amanhecer, aspirador de manhã, robô da piscina à tarde, janelas abertas para arejar, fuga de água antes do jantar, luzes acesas e estores fechados à noite.
 
-O botão **🎬 Demo** (menu ⋮) pausa o cenário, ajusta a hora e dispara um evento à mão (estores, luzes, aspirador, rega, robô da piscina, fuga, fumo). Um toque numa entidade simulada alterna-a; essa alteração dura até ao próximo movimento do cenário.
+O botão **🎬 Demo** (menu ⋮) pausa o cenário, ajusta a hora e dispara um evento à mão (estores, luzes, aspirador, rega, robô da piscina, fuga, fumo, janela esquecida). Um toque numa entidade simulada alterna-a; essa alteração dura até ao próximo movimento do cenário.
 
 ![O painel da demo](../images/31-demo-panneau.jpg)
 
@@ -430,6 +434,7 @@ Ajustam-se no editor visual do cartão (painel em modo de edição → *Editar* 
 | `show_views`, `show_levels` | Botões das vistas, dos níveis | sim |
 | `show_entities` | Entidades colocadas | sim |
 | `show_alarms` | Distintivo de alarme | sim |
+| `show_airing` | Alertas de arejamento nas janelas (Window Airing) | sim |
 | `tap_action` | Toque numa divisão: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Câmara móvel | sim |
 | `height`, `min_height` | Altura do cartão (`fill`, `aspect`, em px ou `vh`) | `fill`, 320 |

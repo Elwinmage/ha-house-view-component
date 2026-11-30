@@ -25,13 +25,14 @@ export function isRaised(st) {
 /**
  * Alarms of `states` (hass.states) for the settings `cfg` ({ auto, extra, ignored }):
  * { raised: [state], ignored: [state] } — raised alarms counted on the badge, and those raised but left out.
- * Newest first.
+ * Newest first. `skip` (a Set of entity ids): entities never found on their own, because the view already shows
+ * them another way (the alerts of Window Airing, on the windows); one added by hand still counts.
  */
-export function alarmList(states, cfg) {
+export function alarmList(states, cfg, skip = null) {
   const c = { auto: true, extra: [], ignored: [], ...(cfg || {}) };
   const ignored = new Set(c.ignored);
   const ids = new Set(c.extra.filter((id) => states[id]));
-  if (c.auto) for (const [id, st] of Object.entries(states)) if (isAlarmKind(st)) ids.add(id);
+  if (c.auto) for (const [id, st] of Object.entries(states)) if (isAlarmKind(st) && !(skip && skip.has(id))) ids.add(id);
   const raised = [];
   const left = [];
   for (const id of ids) {

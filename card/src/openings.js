@@ -162,11 +162,23 @@ export function openingState(links, states) {
   return { open, shutter, moving };
 }
 
+/** Open/closed contacts linked to the openings of the plan: the only entities an alert can be shown on. */
+export function openingContacts(openings, auto, manual) {
+  const ids = new Set();
+  for (const o of openings) {
+    const key = openingKey(o);
+    const { contact } = openingLinks(auto[key], manual && manual[key]);
+    if (contact) ids.add(contact);
+  }
+  return [...ids];
+}
+
 /**
  * States of every linked opening: { key: openingState }. A garage door is there even when nothing is linked to it,
- * with the way it opens, because its panel is drawn whether it moves or not.
+ * with the way it opens, because its panel is drawn whether it moves or not. `alerts` ({ contactId: { kind } },
+ * airing.js): an opening whose contact is in alert carries `alert: kind`, and the view makes it flash.
  */
-export function openingStates(openings, auto, manual, states) {
+export function openingStates(openings, auto, manual, states, alerts = null) {
   const res = {};
   for (const o of openings) {
     const key = openingKey(o);
@@ -176,6 +188,8 @@ export function openingStates(openings, auto, manual, states) {
     if (!garage && !Object.keys(links).length) continue;
     res[key] = openingState(links, states);
     if (garage) res[key].garage = garageKind(mine);
+    const alert = alerts && links.contact && alerts[links.contact];
+    if (alert) res[key].alert = alert.kind;
   }
   return res;
 }

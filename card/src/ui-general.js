@@ -3,6 +3,7 @@
 // rendering on the view and their editor sections. Plain functions of the card instance, like ui-sections.js.
 import { html, nothing } from 'lit';
 import { alarmList, tapAction, roomAlarms } from './alarms.js';
+import { airingEntities, AIRING_ICON } from './airing.js';
 import { areaOfEntity } from './ha-bridge.js';
 import { parseCardConfig, linkUrl, rectAt, aquariumSize, onFloor, boxOf, rectCorners, quadMatrix, keepRatio, fitRatio } from './zones.js';
 
@@ -140,7 +141,14 @@ export function renderGeneralEditor(card) {
 }
 
 export function alarmsOf(card) {
-  return alarmList(card._hass.states, card._data ? card._data.edits.alarms : null);
+  // the alerts of Window Airing are shown on the windows themselves: not counted with the smoke and the leaks
+  let skip = null;
+  if (card._config.show_airing !== false) {
+    const registry = card._hass.entities;
+    if (!card._airingIds || card._airingIds.registry !== registry) card._airingIds = { registry, ids: airingEntities(registry) };
+    skip = card._airingIds.ids;
+  }
+  return alarmList(card._hass.states, card._data ? card._data.edits.alarms : null, skip);
 }
 
 /** Badge of the toolbar: a green tick when all is well, a red bell and the count of raised alarms otherwise. */
@@ -583,12 +591,63 @@ function placeRoomAlarms(card, root, eng) {
   }
 }
 
+// ---------------------------------------------------------------- windows in alert (Window Airing)
+
+/**
+ * Pictograms of the windows in alert: a red open window over the one to close, rain over the one open in the rain.
+ * A tap opens the room sensor of Window Airing (its reasons, its temperatures); in the demo it closes the window, as
+ * a tap on any simulated entity switches it.
+ */
+export function renderWindowAlerts(card) {
+  const list = card._winAlerts || [];
+  if (!list.length || card._status !== 'ready' || !card._hass) return nothing;
+  const t = card._t;
+  const name = (id) => {
+    const st = card._hass.states[id];
+    return (st && st.attributes && st.attributes.friendly_name) || id;
+  };
+  return html`<div class="anchors">
+    ${list.map(
+      (a) =>
+        html`<button
+          class=${`walert ${a.kind}`}
+          data-key=${a.key}
+          title=${`${t(`airing_${a.kind}`)} : ${name(a.contact)}`}
+          @click=${() => card._moreInfo(card._demo ? a.contact : a.source)}
+        >
+          <ha-icon icon=${AIRING_ICON[a.kind]}></ha-icon>
+        </button>`,
+    )}
+  </div>`;
+}
+
+/**
+ * Each pictogram stands just over its window, and flashes in step with it (the view gives the beat). It is not
+ * hidden behind the walls: an alert is worth seeing from any side of the house, as a pin on a map; it only goes away
+ * with its level.
+ */
+function placeWindowAlerts(root, eng) {
+  const els = root.querySelectorAll('.walert');
+  if (!els.length) return;
+  const fx = eng.world.openings;
+  const at = new Map(fx.alerts().map((a) => [a.key, a]));
+  const lit = fx.flash >= 0.5;
+  for (const el of els) {
+    const a = at.get(el.dataset.key);
+    const p = a && eng.visibility.levels[a.level] !== false ? eng.project(...a.pos) : null;
+    el.classList.toggle('lit', lit);
+    el.style.display = p ? '' : 'none';
+    if (p) el.style.transform = `translate(${Math.round(p[0])}px, ${Math.round(p[1])}px) translate(-50%, -100%)`;
+  }
+}
+
 /** On every frame: each picture follows its rectangle, hidden with its level or behind a wall. */
 export function placeZones(card) {
   const root = card.renderRoot;
   const eng = card._engine;
   if (!root || !eng || !eng.world || !card._data) return;
   placeRoomAlarms(card, root, eng);
+  placeWindowAlerts(root, eng);
   for (const el of root.querySelectorAll('.zthumb')) {
     const z = card._data.edits.zones.find((x) => x.id === el.dataset.zone);
     let m = null;

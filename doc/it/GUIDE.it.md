@@ -220,6 +220,10 @@ Un **clic su una finestra o una porta** apre o chiude la sua tapparella — altr
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Luci" width="290"> <img src="../images/anim-volets.webp" alt="Tapparelle" width="290"> <img src="../images/anim-fenetres.webp" alt="Finestre" width="290"></p>
 
+Con l'integrazione [Window Airing](https://github.com/Elwinmage/ha-window-airing), una **finestra da chiudere** lampeggia in rosso sotto un pittogramma rosso di finestra aperta, e una finestra aperta sotto la pioggia sotto un pittogramma di pioggia; un tocco sul pittogramma apre il sensore della stanza dell'integrazione. Questi avvisi restano fuori dal badge degli allarmi.
+
+<p align="center"><img src="../images/anim-aeration.webp" alt="Una finestra da chiudere" width="290"></p>
+
 ### 5.8 Il robot aspirapolvere
 
 Un tocco sul pulsante del robot apre la selezione delle stanze: sceglietele sulla pianta, poi *Clean* (anche *Start*, *Pause*, *Dock*). Durante la pulizia, un robot 3D si sposta, la stanza in corso è colorata con la sua percentuale, le stanze ancora da fare sono tinte, una stanza finita scintilla e un anello intorno al pulsante dà l'avanzamento globale. In caso di errore, la stanza e il robot lampeggiano in rosso. Nelle impostazioni del robot, *View the rooms are picked from* porta la mappa a una vista scelta — dall'alto, per esempio — durante la scelta, e poi la riporta dov'era.
@@ -409,7 +413,7 @@ La demo è **nascosta per impostazione predefinita**. Attivatela prima: *Imposta
 
 Le entità della demo sono **simulate dalla scheda**: niente viene creato in Home Assistant e niente della vostra casa compare. Uno **scenario della giornata** (1 h ogni 2 s) anima la casa: tapparelle aperte al mattino, irrigazione all'alba, aspirapolvere in mattinata, robot della piscina nel pomeriggio, finestre aperte per arieggiare, perdita d'acqua prima di cena, luci accese e tapparelle chiuse la sera.
 
-Il pulsante **🎬 Demo** (menu ⋮) mette in pausa lo scenario, regola l'ora e fa scattare un evento a mano (tapparelle, luci, aspirapolvere, irrigazione, robot della piscina, perdita, fumo). Un tocco su un'entità simulata la commuta; il cambiamento dura fino al movimento successivo dello scenario.
+Il pulsante **🎬 Demo** (menu ⋮) mette in pausa lo scenario, regola l'ora e fa scattare un evento a mano (tapparelle, luci, aspirapolvere, irrigazione, robot della piscina, perdita, fumo, finestra dimenticata). Un tocco su un'entità simulata la commuta; il cambiamento dura fino al movimento successivo dello scenario.
 
 ![Il pannello della demo](../images/31-demo-panneau.jpg)
 
@@ -430,6 +434,7 @@ Si regolano nell'editor visuale della scheda (plancia in modalità modifica → 
 | `show_views`, `show_levels` | Pulsanti delle viste, dei livelli | sì |
 | `show_entities` | Entità posizionate | sì |
 | `show_alarms` | Distintivo d'allarme | sì |
+| `show_airing` | Avvisi di aerazione sulle finestre (Window Airing) | sì |
 | `tap_action` | Tocco su una stanza: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Telecamera mobile | sì |
 | `height`, `min_height` | Altezza della scheda (`fill`, `aspect`, in px o `vh`) | `fill`, 320 |

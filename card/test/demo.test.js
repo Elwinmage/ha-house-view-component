@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { DemoSim, scenarioAt, DEMO_EVENTS } from '../src/demo.js';
-import { DEMO_ENTITIES, DEMO_AREAS } from '../src/demo-data.js';
+import { DemoSim, scenarioAt, overdueAt, DEMO_EVENTS } from '../src/demo.js';
+import { DEMO_ENTITIES, DEMO_AREAS, DEMO_AIRING } from '../src/demo-data.js';
+import { airingAlerts } from '../src/airing.js';
 
 const run = (sim, h, seconds = 6) => {
   for (let i = 0; i < seconds * 5; i++) sim.tick(h, 0.2);
@@ -92,13 +93,51 @@ describe('demo simulator', () => {
     expect(sim.states['switch.arrosage_pelouse'].state).toBe('on');
     expect(sim.states['binary_sensor.robot_piscine'].state).toBe('on');
     expect(sim.states['light.sejour'].state).toBe('on');
+    expect(sim.states['binary_sensor.cuisine_fenetre'].state).toBe('on');
+    expect(sim.states['sensor.cuisine_aeration'].attributes.airing_windows).toEqual(['binary_sensor.cuisine_fenetre']);
     for (const ev of DEMO_EVENTS) sim.play(ev);
     run(sim, 12, 6);
+    expect(sim.states['binary_sensor.cuisine_fenetre'].state).toBe('off');
+    expect(sim.states['sensor.cuisine_aeration'].attributes.airing).toBe(false);
     expect(sim.states['binary_sensor.buanderie_fuite'].state).toBe('off');
     expect(sim.states['cover.cuisine_volet'].attributes.current_position).toBe(100);
     expect(sim.states['vacuum.robot'].state).toBe('returning');
     expect(sim.states['light.sejour'].state).toBe('off');
     sim.play('nothing');
+  });
+
+  it('simulates Window Airing: a window open for too long is to be closed, until it is', () => {
+    const ids = new Set(DEMO_ENTITIES.map((e) => e[0]));
+    for (const [sensor, , contacts] of DEMO_AIRING) for (const id of [sensor, ...contacts]) expect(ids.has(id)).toBe(true);
+    for (const h of [0, 11.5, 12]) for (const id of overdueAt(h)) expect(ids.has(id)).toBe(true);
+    const areaOf = (id) => sim.registry[id].area_id;
+    const alerts = () => airingAlerts(sim.states, ['binary_sensor.sejour_fenetre', 'binary_sensor.cuisine_fenetre'], areaOf);
+
+    const sim = new DemoSim();
+    run(sim, 10.5, 1); // the window of the living room has just been opened: nothing to say yet
+    expect(sim.states['sensor.sejour_aeration'].attributes).toMatchObject({ windows_open: 1, airing: false, airing_windows: [] });
+    expect(alerts()).toEqual({});
+    run(sim, 11.5, 1); // an hour and a half later it is still open
+    expect(sim.states['sensor.sejour_aeration'].attributes).toMatchObject({
+      airing: true,
+      airing_windows: ['binary_sensor.sejour_fenetre'],
+    });
+    expect(alerts()).toEqual({ 'binary_sensor.sejour_fenetre': { kind: 'airing', source: 'sensor.sejour_aeration' } });
+    expect(sim.tick(11.5, 0.2)).toBe(false); // the same lists again are not a change: the card is not drawn for nothing
+    // closing it by hand ends the alert at once
+    sim.call('homeassistant', 'toggle', { entity_id: 'binary_sensor.sejour_fenetre' });
+    sim.tick(11.5, 0.2);
+    expect(sim.states['sensor.sejour_aeration'].attributes).toMatchObject({ windows_open: 0, airing: false, airing_windows: [] });
+    expect(alerts()).toEqual({});
+    // a forgotten window stays in alert whatever the hour, and without the scenario too
+    sim.auto = false;
+    sim.play('airing');
+    run(sim, 3, 1);
+    expect(alerts()).toEqual({ 'binary_sensor.cuisine_fenetre': { kind: 'airing', source: 'sensor.cuisine_aeration' } });
+    sim.call('homeassistant', 'toggle', { entity_id: 'binary_sensor.cuisine_fenetre' });
+    sim.tick(3, 0.2);
+    expect(sim.forgotten.size).toBe(0);
+    expect(alerts()).toEqual({});
   });
 
   it('stops following the scenario when asked', () => {

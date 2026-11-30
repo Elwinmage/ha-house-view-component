@@ -41,6 +41,33 @@ const SHUT = (area, name = 'volet') => [
 ];
 const WIN = (area, name = 'fenetre') => [`binary_sensor.${area}_${name}`, area, 'off', { device_class: 'window' }];
 
+/**
+ * Rooms watched by a simulated Window Airing (https://github.com/Elwinmage/ha-window-airing): its room sensor and the
+ * window contacts of the room. The simulator fills the sensor from the contacts, as the integration does.
+ */
+export const DEMO_AIRING = [
+  ['sensor.sejour_aeration', 'sejour', ['binary_sensor.sejour_baie', 'binary_sensor.sejour_fenetre']],
+  ['sensor.cuisine_aeration', 'cuisine', ['binary_sensor.cuisine_fenetre']],
+  ['sensor.chambre_1_aeration', 'chambre_1', ['binary_sensor.chambre_1_fenetre']],
+  ['sensor.bureau_aeration', 'bureau', ['binary_sensor.bureau_fenetre']],
+];
+const AIRING = ([id, area, contacts]) => [
+  id,
+  area,
+  '6.5',
+  {
+    wa_room: true,
+    area_id: area,
+    unit_of_measurement: '°C',
+    windows_open: 0,
+    windows_total: contacts.length,
+    airing: false,
+    raining: false,
+    airing_windows: [],
+    rain_windows: [],
+  },
+];
+
 /** [entity_id, area, state, attributes] of every simulated entity; friendly names are added by the simulator. */
 export const DEMO_ENTITIES = [
   ...[
@@ -91,6 +118,8 @@ export const DEMO_ENTITIES = [
   WIN('sejour', 'fenetre'),
   SHUT('chambre_parentale', 'volet_sud'),
   SHUT('chambre_parentale', 'volet_est'),
+  // Window Airing: one room sensor per room it watches, telling which windows are to be closed
+  ...DEMO_AIRING.map(AIRING),
   ['binary_sensor.entree_porte', 'entree', 'off', { device_class: 'door' }],
   ['binary_sensor.garage_porte', 'garage', 'off', { device_class: 'garage_door' }],
   // alarms

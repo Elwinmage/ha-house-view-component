@@ -220,6 +220,10 @@ Ein **Klick auf ein Fenster oder eine Tür** öffnet oder schließt deren Rollla
 
 <p align="center"><img src="../images/anim-lumieres.webp" alt="Lichter" width="290"> <img src="../images/anim-volets.webp" alt="Rollläden" width="290"> <img src="../images/anim-fenetres.webp" alt="Fenster" width="290"></p>
 
+Mit der Integration [Window Airing](https://github.com/Elwinmage/ha-window-airing) blinkt ein **zu schließendes Fenster** rot unter einem roten Piktogramm eines offenen Fensters, und ein bei Regen offenes Fenster unter einem Regen-Piktogramm; ein Tippen auf das Piktogramm öffnet den Raumsensor der Integration. Diese Warnungen bleiben außerhalb des Alarm-Abzeichens.
+
+<p align="center"><img src="../images/anim-aeration.webp" alt="Ein zu schließendes Fenster" width="290"></p>
+
 ### 5.8 Der Saugroboter
 
 Ein Tippen auf die Schaltfläche des Roboters öffnet die Raumauswahl: Räume auf dem Plan wählen, dann *Clean* (außerdem *Start*, *Pause*, *Dock*). Während der Reinigung fährt ein 3D-Roboter, der aktuelle Raum wird mit seinem Prozentsatz eingefärbt, die noch anstehenden Räume werden getönt, ein fertiger Raum funkelt, und ein Ring um die Schaltfläche zeigt den Gesamtfortschritt. Bei einem Fehler blinken Raum und Roboter rot. In den Einstellungen des Roboters bringt *View the rooms are picked from* die Karte für die Auswahl in eine gewählte Ansicht – etwa von oben – und danach wieder zurück.
@@ -409,7 +413,7 @@ Die Demo ist **standardmäßig ausgeblendet**. Schalten Sie sie zuerst ein: *Ein
 
 Die Entitäten der Demo werden **von der Karte simuliert**: in Home Assistant wird nichts angelegt und nichts von Ihrem Haus erscheint. Ein **Tagesszenario** (1 h alle 2 s) belebt das Haus: Rollläden morgens auf, Bewässerung im Morgengrauen, Sauger am Vormittag, Poolroboter am Nachmittag, Fenster zum Lüften geöffnet, Wasserleck vor dem Abendessen, abends Lichter an und Rollläden zu.
 
-Die Schaltfläche **🎬 Demo** (Menü ⋮) pausiert das Szenario, stellt die Uhrzeit ein und löst ein Ereignis von Hand aus (Rollläden, Lichter, Sauger, Bewässerung, Poolroboter, Leck, Rauch). Ein Tippen auf eine simulierte Entität schaltet sie um; diese Änderung hält bis zur nächsten Bewegung des Szenarios.
+Die Schaltfläche **🎬 Demo** (Menü ⋮) pausiert das Szenario, stellt die Uhrzeit ein und löst ein Ereignis von Hand aus (Rollläden, Lichter, Sauger, Bewässerung, Poolroboter, Leck, Rauch, vergessenes Fenster). Ein Tippen auf eine simulierte Entität schaltet sie um; diese Änderung hält bis zur nächsten Bewegung des Szenarios.
 
 ![Das Panel der Demo](../images/31-demo-panneau.jpg)
 
@@ -430,6 +434,7 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `show_views`, `show_levels` | Schaltflächen der Ansichten, der Ebenen | ja |
 | `show_entities` | Platzierte Entitäten | ja |
 | `show_alarms` | Alarm-Abzeichen | ja |
+| `show_airing` | Lüftungswarnungen an den Fenstern (Window Airing) | ja |
 | `tap_action` | Tippen auf einen Raum: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Bewegliche Kamera | ja |
 | `height`, `min_height` | Höhe der Karte (`fill`, `aspect`, in px oder `vh`) | `fill`, 320 |
