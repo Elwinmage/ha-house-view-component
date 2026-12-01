@@ -24,6 +24,7 @@
         "title": "House View-opties",
         "menu_options": {
           "github": "GitHub-back-up",
+          "enphase": "Enphase-paneelindeling",
           "lock": "Bewerkingsbeveiliging",
           "demo": "Demo"
         }
@@ -39,6 +40,19 @@
         },
         "data_description": {
           "token": "Laat leeg om het huidige token te behouden."
+        }
+      },
+      "enphase": {
+        "title": "Enphase-paneelindeling",
+        "description": "Enlighten-account (eigenaarsaccount) waaruit de indeling van de zonnepanelen wordt gelezen wanneer je die in de editor van een paneelveld importeert: de gateway zelf bewaart geen indeling. Er wordt niets uit zichzelf gelezen. Huidige stand: {status}. Laat het e-mailadres leeg om het account te vergeten en het wachtwoord leeg om het huidige te houden.",
+        "data": {
+          "enphase_email": "Enlighten-e-mailadres",
+          "enphase_password": "Enlighten-wachtwoord",
+          "enphase_system": "Systeem-id (optioneel)"
+        },
+        "data_description": {
+          "enphase_password": "Laat leeg om het huidige wachtwoord te houden.",
+          "enphase_system": "Alleen voor een account met meerdere systemen: het nummer in het adres van het systeem in Enlighten."
         }
       },
       "lock": {
@@ -62,7 +76,9 @@
       "token_required": "Een token is vereist.",
       "repo_public": "Deze repository is openbaar: gebruik een privérepository (ze bevat de plattegrond van je huis).",
       "cannot_connect": "Repository niet bereikbaar met dit token.",
-      "too_short": "Minstens 4 tekens."
+      "too_short": "Minstens 4 tekens.",
+      "enphase_auth": "Enlighten heeft dit e-mailadres of wachtwoord geweigerd (een account met tweefactorauthenticatie kan niet worden gebruikt).",
+      "password_required": "Een wachtwoord is verplicht."
     }
   },
   "exceptions": {

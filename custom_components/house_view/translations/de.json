@@ -24,6 +24,7 @@
         "title": "House View-Optionen",
         "menu_options": {
           "github": "GitHub-Sicherung",
+          "enphase": "Enphase-Panel-Anordnung",
           "lock": "Bearbeitungsschutz",
           "demo": "Demo"
         }
@@ -39,6 +40,19 @@
         },
         "data_description": {
           "token": "Leer lassen, um das aktuelle Token zu behalten."
+        }
+      },
+      "enphase": {
+        "title": "Enphase-Panel-Anordnung",
+        "description": "Enlighten-Konto (Eigentümerkonto), aus dem die Anordnung der Solarmodule gelesen wird, wenn Sie sie im Editor eines Panelfelds importieren: das Gateway selbst speichert keine Anordnung. Es wird nichts von selbst gelesen. Aktueller Stand: {status}. Lassen Sie die E-Mail leer, um das Konto zu vergessen, und das Passwort leer, um das aktuelle zu behalten.",
+        "data": {
+          "enphase_email": "Enlighten-E-Mail",
+          "enphase_password": "Enlighten-Passwort",
+          "enphase_system": "System-ID (optional)"
+        },
+        "data_description": {
+          "enphase_password": "Leer lassen, um das aktuelle Passwort zu behalten.",
+          "enphase_system": "Nur für ein Konto mit mehreren Systemen: die Nummer in der Adresse des Systems in Enlighten."
         }
       },
       "lock": {
@@ -62,7 +76,9 @@
       "token_required": "Ein Token ist erforderlich.",
       "repo_public": "Dieses Repository ist öffentlich: bitte ein privates verwenden (es enthält den Grundriss Ihres Hauses).",
       "cannot_connect": "Repository mit diesem Token nicht erreichbar.",
-      "too_short": "Mindestens 4 Zeichen."
+      "too_short": "Mindestens 4 Zeichen.",
+      "enphase_auth": "Enlighten hat diese E-Mail oder dieses Passwort abgelehnt (ein Konto mit Zwei-Faktor-Authentifizierung kann nicht verwendet werden).",
+      "password_required": "Ein Passwort ist erforderlich."
     }
   },
   "exceptions": {

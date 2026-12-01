@@ -1,4 +1,4 @@
-"""HTTP API used by the card: /api/house_view/{info,scene,terrain,edits,ortho,fetch,github,unlock}.
+"""HTTP API used by the card: /api/house_view/{info,scene,terrain,edits,ortho,fetch,github,enphase,unlock}.
 
 Documents are big (a terrain grid is several MB), so they go through plain HTTP rather than the websocket API,
 whose messages are limited to a few MB.
@@ -19,10 +19,13 @@ from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from . import ign, sources
+from . import enphase, ign, sources
 from .const import (
     CONF_BRANCH,
     CONF_DEMO,
+    CONF_ENPHASE_EMAIL,
+    CONF_ENPHASE_PASSWORD,
+    CONF_ENPHASE_SYSTEM,
     CONF_HIDE_DEMO,
     CONF_PATH,
     CONF_REPO,
@@ -441,6 +444,41 @@ async def _gh_restore(
     return {"ok": True, "restored": list(docs), "kept": kept, "ref": ref, "message": msg}
 
 
+class HouseViewEnphaseView(HomeAssistantView):
+    """POST (admin, unlocked): the panel layout read from Enlighten, when the user imports it in the editor.
+
+    The layout is never fetched on its own and never stored: it only fills the grid of a field of panels.
+    """
+
+    url = f"/api/{DOMAIN}/enphase"
+    name = f"api:{DOMAIN}:enphase"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        store = _store(request)
+        if store is None:
+            return self.json_message("House View is not set up", HTTPStatus.NOT_FOUND)
+        if refusal := _refusal(self, request, store):
+            return refusal
+        email = store.options.get(CONF_ENPHASE_EMAIL)
+        password = store.options.get(CONF_ENPHASE_PASSWORD)
+        if not (email and password):
+            return self.json_message("No Enlighten account is configured", HTTPStatus.BAD_REQUEST)
+        hass = request.app[KEY_HASS]
+        try:
+            layout = await enphase.fetch_layout(
+                async_get_clientsession(hass),
+                email,
+                password,
+                store.options.get(CONF_ENPHASE_SYSTEM) or None,
+            )
+        except enphase.EnphaseAuthError as err:
+            return self.json_message(str(err), HTTPStatus.UNAUTHORIZED)
+        except enphase.EnphaseError as err:
+            return self.json_message(str(err), HTTPStatus.BAD_GATEWAY)
+        return self.json(layout)
+
+
 class HouseViewUnlockView(HomeAssistantView):
     """Edit lock. GET: state for this card. POST (admin) {"password"}: unlock token. DELETE: lock again."""
 
@@ -542,6 +580,7 @@ def all_views() -> list[HomeAssistantView]:
         HouseViewInfoView(),
         HouseViewFetchView(),
         HouseViewGitHubView(),
+        HouseViewEnphaseView(),
         HouseViewUnlockView(),
         *(HouseViewDataView(k) for k in KEYS),
     ]

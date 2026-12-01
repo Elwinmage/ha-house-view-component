@@ -75,6 +75,7 @@ def test_the_specs_read_the_house_catalog():
         "fences",
         "sprinklers",
         "lights",
+        "solar",
     ]
     # every section house-catalog publishes is read, in the order it lists them
     assert [spec.section for spec in catalog.CATALOGS] == list(house_catalog_sections.SECTIONS)
@@ -183,7 +184,7 @@ async def test_a_release_and_the_entries_of_the_user_are_merged(hass, hass_ws_cl
     _release(aioclient_mock, "trees", "tree", "2026.12.0", {"birch": birch})
     _release(aioclient_mock, "objects", "object", "2026.12.0", {"table": {"name": {"en": "Table"}, "parts": []}})
     aioclient_mock.get(f"{HOUSE_RELEASES}/pond_fish-latest/manifest.json", status=404)
-    for section in ("paths", "terraces", "walls", "copings", "fences", "sprinklers", "lights"):
+    for section in ("paths", "terraces", "walls", "copings", "fences", "sprinklers", "lights", "solar"):
         aioclient_mock.get(f"{HOUSE_RELEASES}/{section}-latest/manifest.json", status=404)
     # an entry saved with the catalog editor: the shared user layer
     mine = Path(hass.config.path("reeftech_catalog/user/trees/items/my-fig/tree.json"))

@@ -271,6 +271,8 @@ Pour éditer **les entités d'une pièce**, cliquez la pièce dans la vue, édit
 
 Une **lumière** placée devient une vraie source de lumière à cet endroit (spot, suspension, lampe, ruban ou invisible ; hauteur et portée réglables ; sur un mur : une applique).
 
+La fixation peut aussi être **sur le toit** : l'étiquette est collée à la pente, la suit et se cache avec le toit dans une vue en coupe. Une **pastille de lien** (*Ajouter un lien*) ne porte aucune entité : posée et dessinée comme les autres, son clic ouvre un tableau de bord — dans une fenêtre par-dessus la vue ou en plein écran — ou n'importe quelle carte Lovelace ; son libellé et son icône sont facultatifs (sans libellé, l'icône seule, par exemple `mdi:lightning-bolt` sur `/energy` pour atteindre le tableau de bord de l'énergie depuis la vue). Une entité posée peut faire de même avec clic = *Ouvrir le lien* : la pastille montre alors sa valeur et le clic va au tableau de bord.
+
 ### 6.2 Panneau général
 
 Les capteurs et commandes de la colonne de gauche, dans l'ordre voulu, avec leur libellé, leur icône et l'action au clic (automatique, bascule, fiche, rien).
@@ -285,7 +287,7 @@ Détection automatique activée ou non, cloches dans les pièces, entités ajout
 
 ### 6.4 Zones cliquables
 
-Un **lecteur multimédia** posé sur un meuble du plan (cliquez-le) ou sur un rectangle collé à un mur ou au sol ; un **aquarium** de l'intégration [reeftank](https://github.com/Elwinmage/ha-reeftank-component) sur un rectangle à la taille de la cuve. Un clic ouvre le lecteur, ou la vue de l'aquarium de la carte [ha-reef-card](https://github.com/Elwinmage/ha-reef-card) ; le rectangle d'un aquarium montre cette vue en direct, poissons compris, sans jamais être déformé. Pendant le placement, la surface visée s'allume ; une zone se déplace en la glissant. Un **lien** (*Ajouter un lien*) ouvre, dans la même fenêtre, un tableau de bord de Home Assistant (un chemin comme `/lovelace/cameras`, ou une adresse complète, affiché dans un cadre) ou n'importe quelle carte Lovelace (sa configuration en JSON, par ex. `{"type": "picture-entity", "entity": "camera.jardin"}`). Sur un rectangle, il apparaît comme une tuile avec son icône (choisie avec le sélecteur d'icônes, qui propose la liste pendant la saisie) et son nom.
+Un **lecteur multimédia** posé sur un meuble du plan (cliquez-le) ou sur un rectangle collé à un mur ou au sol ; un **aquarium** de l'intégration [reeftank](https://github.com/Elwinmage/ha-reeftank-component) sur un rectangle à la taille de la cuve. Un clic ouvre le lecteur, ou la vue de l'aquarium de la carte [ha-reef-card](https://github.com/Elwinmage/ha-reef-card) ; le rectangle d'un aquarium montre cette vue en direct, poissons compris, sans jamais être déformé. Pendant le placement, la surface visée s'allume ; une zone se déplace en la glissant. Un **lien** (*Ajouter un lien*) ouvre, dans la même fenêtre, un tableau de bord de Home Assistant (un chemin comme `/lovelace/cameras`, ou une adresse complète, affiché dans un cadre) ou n'importe quelle carte Lovelace (sa configuration en JSON, par ex. `{"type": "picture-entity", "entity": "camera.jardin"}`). Sur un rectangle, il apparaît comme une tuile avec son icône (choisie avec le sélecteur d'icônes, qui propose la liste pendant la saisie) et son nom. Le tableau de bord peut aussi s'ouvrir en plein écran, en quittant la vue, avec *Tableau de bord (plein écran)*.
 
 ![Zones cliquables](../images/29-zones.jpg)
 
@@ -390,6 +392,64 @@ Pour une maison en bord de mer ou d'océan, la section *Mer* de l'éditeur ajout
 
 Les réglages sont enregistrés dans la clé `sea` des modifications. Limites connues : un seul niveau d'eau pour tout le terrain (une rivière ou un étang à un autre niveau n'est pas dessiné), et la couleur saisonnière de l'herbe est remplacée par la teinte de plage tant que la mer est active.
 
+### 6.14 Panneaux solaires
+
+![Deux champs de panneaux posés sur le même pan de toit, de la maison de démonstration](../images/demo-solaire-vue.jpg)
+
+Un **champ de panneaux** est une grille de modules collée à un pan de toit : il prend sa pente, et il se cache avec le toit dans une vue en coupe.
+
+1. *Ajouter un champ de panneaux*, puis **Poser sur un toit** : cliquez le toit à l'endroit du milieu du champ (le toit doit être affiché). Cliquez de nouveau pour le déplacer.
+2. Réglez la grille : **module** (les formats du catalogue de la maison : les génériques, un modèle nommé dès que le catalogue en contient, chacun avec sa puissance nominale), **rangées**, **colonnes**, **écart**, **rotation sur le toit** et **couché** pour des modules sur le côté. La pente du toit et la direction où regardent les panneaux s'affichent à côté du nom du champ.
+3. **Panneaux** : cliquez une place de la grille pour la lier au **capteur de puissance** de son micro-onduleur, y écrire son **numéro de série**, ou indiquer qu'il n'y a **pas de panneau à cette place** (une souche de cheminée, une fenêtre de toit).
+4. **Production du champ** : la puissance de tout le champ, pour des panneaux sans capteur propre — un onduleur pour la chaîne, toute installation qui n'est pas Enphase. Chaque panneau affiche alors la même part de la puissance nominale, et aucun n'est déclaré en défaut (un seul capteur ne dit rien d'un panneau).
+
+Un champ déjà posé sur un toit se **déplace en glissant l'un de ses panneaux** : ce panneau reste sous le pointeur, et le champ prend la pente du toit où il est lâché. Un pan de toit peut porter autant de champs que vous voulez.
+
+**Importer depuis Enphase** lit la disposition dessinée dans Enlighten et remplit la grille avec ses rangées, ses colonnes et le numéro de série de chaque panneau, puis lie les panneaux dont le numéro de série se retrouve dans un seul capteur (*Lier par numéro de série* le refait à tout moment). Un système qui compte plusieurs champs donne **un champ par tableau** : celui en cours d'édition prend le plus grand, les autres sont ajoutés à la liste, chacun en attente d'être posé sur son toit. La passerelle (Envoy / IQ Gateway) ne garde aucune disposition, d'où le passage par le compte Enlighten, qui se renseigne dans les options de l'intégration (*Paramètres → Appareils et services → House View → Configurer → Disposition des panneaux Enphase*) ; rien n'est jamais lu sans qu'on le demande. L'endroit du champ sur la maison reste celui que vous avez posé sur le toit : Enlighten ne connaît qu'un dessin. Si Enlighten refuse ou tombe en panne, le message sous le champ reprend sa réponse telle quelle, sélectionnable : une erreur 502 vient de sa passerelle et se règle le plus souvent d'elle-même au bout de quelques minutes. Chaque tableau devient un champ à part : le message de l'import les nomme un à un, avec leur grille et leur nombre de panneaux, et la liste des champs revient au premier plan quand l'import en a créé plusieurs. Un champ pas encore posé rappelle la pente et l'azimut de son dessin, de quoi savoir sur quel pan le mettre, et les emplacements que le dessin laisse vides restent vides : le champ a la forme du tableau, pas celle de son rectangle.
+
+![Le réglage d'un champ : module, grille, production et pose sur le toit](../images/demo-solaire-editeur.jpg)
+
+![Après un import Enphase : chaque tableau devient un champ, nommé dans la liste](../images/demo-solaire-import.jpg)
+
+Un clic sur un panneau ouvre la fiche de son capteur, à défaut celle de la production du champ ; si rien n'est lié, une petite fenêtre donne ce que la vue sait du champ (nombre de panneaux, puissance crête) et dit ce qui manque. **Écrire la production sur chaque panneau** inscrit la valeur de chaque capteur sur son panneau, dans la vue : seuls les panneaux qui en ont un sont annotés, et les chiffres disparaissent quand on s'éloigne assez pour qu'ils se chevauchent. *Trouver les entités par numéro de série* cherche d'abord le numéro du micro-onduleur (c'est lui que Home Assistant met dans ses entités par panneau), puis celui du module ; quand plusieurs entités portent le même numéro — puissance, dernier rapport, énergie du jour — c'est celle qui lit une puissance en watts qui est retenue.
+
+Dans la vue, chaque panneau prend la couleur de ce que donne son micro-onduleur — sombre au repos, jusqu'à l'or du plein soleil —, accroche un reflet du soleil quand l'œil est dans le rayon réfléchi, et **clignote en rouge** quand il produit bien moins que les autres panneaux de son champ (une ombre, un micro-onduleur en panne). Un clic sur un panneau ouvre son capteur.
+
+### 6.15 Caméras
+
+Une **caméra** se pose sur le plan comme une étiquette — un œil là où elle est vissée, sur un mur par défaut — et elle dit ce qu'elle voit.
+
+1. *Ajouter une caméra*, puis **Poser sur le plan** : cliquez le mur où elle est accrochée. Ensuite, faites glisser l'œil pour le déplacer.
+2. **Caméra** : l'entité `camera.*` de Home Assistant. Ce qui dit ce qu'elle voit se remplit alors tout seul quand les noms suivent celui de la caméra (Frigate : `binary_sensor.<caméra>_person_occupancy`, `sensor.<caméra>_person`) ; *Trouver les entités* recherche de nouveau, et les deux se renseignent aussi à la main.
+3. **Personne vue** et **Voiture vue** : un nombre, ou un simple oui. **Gardé affiché pendant** est le X de « vue depuis moins de X minutes ».
+4. **Lumière du lieu** : la lampe (ou la prise) qui éclaire ce que la caméra regarde. **Allumer tout seul la nuit** la fait allumer par la vue à l'ouverture de la fenêtre quand le soleil est couché.
+
+Tant que quelque chose est vu, l'œil passe au rouge et des pastilles s'affichent à côté — une personne, une voiture, avec le nombre entre parenthèses s'il y en a plus d'une. Une pastille reste toute la durée après le départ du dernier, puis s'en va d'elle-même, sans attendre qu'autre chose se passe.
+
+Un clic sur la caméra ouvre son flux par-dessus la vue, avec un bouton pour passer en plein écran. Si la carte **Advanced Camera Card** (l'ancienne carte Frigate) est installée, la fenêtre l'utilise ; sinon Home Assistant dessine lui-même l'image en direct.
+
+Quand une lumière est liée, la fenêtre porte une ampoule, allumée en jaune tant que la lumière est allumée : un clic l'allume ou l'éteint à la main. La nuit, si *Allumer tout seul la nuit* est coché, la vue l'allume en ouvrant la fenêtre et la rééteint en la refermant — elle ne rééteint que ce qu'elle a allumé, jamais ce que vous avez allumé vous-même. L'heure prise en compte est celle que montre la vue, aperçu d'une soirée compris.
+
+### 6.16 Appareils
+
+![L'imprimante 3D posée sur une étagère du garage, avec son temps restant](../images/demo-imprimante-vue.jpg)
+
+Les **appareils** sont les machines qui travaillent toutes seules : une **imprimante 3D**, un **lave-linge**, un **lave-vaisselle**. Chacune est un petit modèle posé au sol — éteint à l'arrêt, allumé en marche, animé au travail — avec le temps restant écrit au-dessus.
+
+1. *Ajouter une imprimante 3D* (ou un lave-linge, ou un lave-vaisselle), puis **Poser au sol** : cliquez le sol où se trouve la machine. **Rotation** choisit le côté vers lequel elle regarde, et **Élévation** la surélève par rapport à ce sol — une imprimante sur un meuble, un lave-linge sur un socle.
+2. Liez ce qu'elle dit : **État**, **Avancement**, **Temps restant** et **Anomalie**. Pour une imprimante, *Trouver les entités* les remplit à partir de n'importe laquelle d'entre elles — Moonraker, OctoPrint, Bambu Lab et PrusaLink nomment toutes les leurs d'après l'imprimante, une seule suffit donc. **Le temps restant est en** force les secondes ou les minutes quand le capteur donne un nombre nu.
+3. **Caméras qui la regardent** : une ou plusieurs entités caméra, affichées dans la fenêtre qu'ouvre un clic sur la machine, avec son état, son avancement et son temps restant.
+
+Pendant le travail, le modèle s'anime : la tête d'impression traverse son portique et le portique monte avec l'impression, le tambour du lave-linge tourne derrière son hublot. En cas d'anomalie, la machine clignote en rouge et un pictogramme d'avertissement se dresse au-dessus.
+
+Pour une imprimante, **Image de la pièce** est la miniature produite par le trancheur (la caméra miniature de Moonraker, l'image de couverture de Bambu Lab). Son contour est lu et dressé en 3D sur le plateau, et grandit avec l'impression. Une fois l'impression finie, la pièce brille en vert ; elle s'en va d'elle-même au bout de **La pièce finie reste**, quand l'impression suivante démarre, ou quand vous cliquez dessus — elle s'élève alors, fait un tour sur elle-même et disparaît.
+
+
+![La fenêtre qu'ouvre un clic sur l'imprimante : son état, son avancement et son temps restant](../images/demo-imprimante-fenetre.jpg)
+
+![Le lave-linge en marche dans la buanderie](../images/demo-lave-linge.jpg)
+
+![Le lave-vaisselle en marche dans la cuisine](../images/demo-lave-vaisselle.jpg)
 
 ## 7. La configuration (⚙)
 
@@ -425,7 +485,7 @@ La démo est **masquée par défaut**. Activez-la d'abord : *Paramètres → App
 2. Importez `demo-maison.sh3d` (*Télécharger demo-maison.sh3d* dans ⚙) avec *Importer un plan*.
 3. *Récupérer le terrain* : la récupération passe par ses étapes et apporte un terrain fictif en trois plateaux (verger, maison, jardin avec piscine et étang), sans aucun accès réseau.
 
-Les entités de la démo sont **simulées par la carte** : rien n'est créé dans Home Assistant et rien de votre maison n'apparaît. Un **scénario de la journée** (1 h toutes les 2 s) fait vivre la maison : volets ouverts le matin, arrosage à l'aube, aspirateur dans la matinée, robot de piscine l'après-midi, fenêtres aérées, fuite d'eau avant le dîner, lumières et volets fermés le soir.
+Les entités de la démo sont **simulées par la carte** : rien n'est créé dans Home Assistant et rien de votre maison n'apparaît. Un **scénario de la journée** (1 h toutes les 2 s) fait vivre la maison : volets ouverts le matin, arrosage à l'aube, aspirateur dans la matinée, robot de piscine l'après-midi, fenêtres aérées, fuite d'eau avant le dîner, lumières et volets fermés le soir. Les panneaux solaires produisent au fil du soleil, le lave-linge tourne le matin, le lave-vaisselle après le déjeuner et l'imprimante 3D du garage l'après-midi.
 
 Le bouton **🎬 Démo** (menu ⋮) met le scénario en pause, règle l'heure et déclenche un événement à la main (volets, lumières, aspirateur, arrosage, robot de piscine, fuite, fumée, fenêtre oubliée). Un clic sur une entité simulée la bascule ; ce changement tient jusqu'au prochain mouvement du scénario.
 

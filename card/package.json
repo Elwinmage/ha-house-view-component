@@ -13,12 +13,14 @@
     "icons": "node scripts/mdi-names.mjs",
     "demo": "node scripts/make-demo.mjs",
     "drop": "node scripts/build-drop.mjs",
-    "sea": "node scripts/build-sea.mjs"
+    "sea": "node scripts/build-sea.mjs",
+    "shots": "node scripts/shots.mjs"
   },
   "devDependencies": {
     "@mdi/svg": "^7.4.47",
     "esbuild": "^0.25.0",
     "prettier": "3.10.1",
+    "puppeteer-core": "^25.19.0",
     "vitest": "^3.0.0"
   },
   "dependencies": {

@@ -193,7 +193,7 @@ async def test_options_flow_lock(hass):
     async def step(data, status):
         r = await hass.config_entries.options.async_init(entry.entry_id)
         assert r["type"] == "menu"
-        assert r["menu_options"] == ["github", "lock", "demo"]
+        assert r["menu_options"] == ["github", "enphase", "lock", "demo"]
         r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "lock"})
         assert r["type"] == "form"
         assert r["description_placeholders"] == {"status": status}

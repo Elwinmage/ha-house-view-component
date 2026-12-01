@@ -24,6 +24,7 @@
         "title": "Opciones de House View",
         "menu_options": {
           "github": "Copia en GitHub",
+          "enphase": "Disposición de los paneles Enphase",
           "lock": "Protección de la edición",
           "demo": "Demo"
         }
@@ -39,6 +40,19 @@
         },
         "data_description": {
           "token": "Déjelo vacío para conservar el token actual."
+        }
+      },
+      "enphase": {
+        "title": "Disposición de los paneles Enphase",
+        "description": "Cuenta Enlighten (cuenta de propietario) de la que se lee la disposición de los paneles solares cuando la importa en el editor de un campo de paneles: la pasarela en sí no guarda ninguna disposición. Nada se lee por sí solo. Estado actual: {status}. Deje el correo vacío para olvidar la cuenta, y la contraseña vacía para conservar la actual.",
+        "data": {
+          "enphase_email": "Correo de Enlighten",
+          "enphase_password": "Contraseña de Enlighten",
+          "enphase_system": "Identificador del sistema (opcional)"
+        },
+        "data_description": {
+          "enphase_password": "Déjelo vacío para conservar la contraseña actual.",
+          "enphase_system": "Solo para una cuenta con varios sistemas: el número en la dirección del sistema en Enlighten."
         }
       },
       "lock": {
@@ -62,7 +76,9 @@
       "token_required": "Se necesita un token.",
       "repo_public": "Este repositorio es público: usa uno privado (contiene el plano de tu casa).",
       "cannot_connect": "Repositorio inaccesible con este token.",
-      "too_short": "Al menos 4 caracteres."
+      "too_short": "Al menos 4 caracteres.",
+      "enphase_auth": "Enlighten rechazó este correo o esta contraseña (una cuenta con doble factor no se puede usar).",
+      "password_required": "Se necesita una contraseña."
     }
   },
   "exceptions": {

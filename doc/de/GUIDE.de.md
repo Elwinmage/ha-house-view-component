@@ -271,6 +271,8 @@ Um **die Entitäten eines Raums** zu bearbeiten, tippen Sie bei geöffnetem Edit
 
 Ein platziertes **Licht** wird an dieser Stelle zu einer echten Lichtquelle (Spot, Pendelleuchte, Lampe, Lichtband oder unsichtbar; Höhe und Reichweite einstellbar; an einer Wand: eine Wandleuchte).
 
+Die Befestigung kann auch **auf dem Dach** sein: das Etikett klebt an der Dachfläche, folgt ihrer Neigung und wird mit dem Dach in einer Schnittansicht ausgeblendet. Ein **Link-Abzeichen** (*Add a link*) trägt überhaupt keine Entität: wie die anderen platziert und gezeichnet, öffnet es beim Tippen ein Dashboard – in einem Fenster über der Ansicht oder im Vollbild – oder eine beliebige Lovelace-Karte; Beschriftung und Symbol sind optional (ohne Beschriftung nur das Symbol, etwa `mdi:lightning-bolt` auf `/energy`, um das Energie-Dashboard aus der Ansicht zu erreichen). Eine platzierte Entität kann dasselbe mit Aktion beim Tippen = *Open the link*: das Abzeichen zeigt dann ihren Wert, und das Tippen führt zum Dashboard.
+
 ### 6.2 Allgemeines Panel
 
 Die Sensoren und Schalter der linken Spalte, in der gewünschten Reihenfolge, mit Beschriftung, Symbol und Aktion beim Tippen (automatisch, umschalten, Detaildialog, nichts).
@@ -377,6 +379,64 @@ Die Baumarten (mit ihrem Aussehen in jeder Jahreszeit), die Gartenobjekte oder M
 
 Um **einen eigenen Baum oder ein eigenes Objekt** zu erstellen, benutzen Sie den [Katalog-Editor](https://github.com/Elwinmage/catalog-editor): eine Home-Assistant-Karte, in der Form, Farben und Jahreszeiten mit sichtbarem Ergebnis eingestellt werden. Was Sie speichern, nutzt die Ansicht sofort, und Sie können es danach dem gemeinsamen Katalog vorschlagen (ein Pull Request auf GitHub), damit alle davon profitieren.
 
+### 6.13 Solarmodule
+
+![Zwei Modulfelder auf derselben Dachfläche des Demo-Hauses](../images/demo-solaire-vue.jpg)
+
+Ein **Modulfeld** ist ein Raster von Modulen auf einer Dachfläche: es nimmt ihre Neigung an und wird mit dem Dach in einer Schnittansicht ausgeblendet.
+
+1. *Modulfeld hinzufügen*, dann **Auf ein Dach legen**: Tippen Sie auf das Dach an der Stelle der Feldmitte (das Dach muss angezeigt werden). Erneut tippen, um es zu verschieben.
+2. Stellen Sie das Raster ein: **Modul** (die Formate des Hauskatalogs: die generischen, ein benanntes Modell sobald der Katalog es enthält, jedes mit seiner Nennleistung), **Reihen**, **Spalten**, **Abstand**, **Drehung auf dem Dach** und **liegend** für Module auf der Seite. Die Dachneigung und die Richtung, in die die Module schauen, stehen neben dem Namen des Feldes.
+3. **Module**: Tippen Sie auf einen Platz des Rasters, um ihn mit dem **Leistungssensor** seines Mikro-Wechselrichters zu verbinden, seine **Seriennummer** einzutragen oder anzugeben, dass dort **kein Modul** liegt (ein Kamin, ein Dachfenster).
+4. **Erzeugung des Feldes**: die Leistung des ganzen Feldes, für Module ohne eigenen Sensor – ein Wechselrichter für den String, jede Anlage, die nicht Enphase ist. Jedes Modul zeigt dann den gleichen Anteil der Nennleistung, und keines wird als defekt gemeldet (ein einziger Sensor sagt nichts über ein Modul).
+
+Ein Feld, das schon auf einem Dach liegt, wird **an einem seiner Module gezogen**: dieses Modul bleibt unter dem Zeiger, und das Feld nimmt die Neigung des Dachs an, auf dem es losgelassen wird. Eine Dachfläche kann beliebig viele Felder tragen.
+
+**Aus Enphase importieren** liest die in Enlighten gezeichnete Anordnung, füllt das Raster mit seinen Reihen, seinen Spalten und der Seriennummer jedes Moduls und verbindet dann die Module, deren Seriennummer in genau einem Sensor vorkommt (*Über die Seriennummer verbinden* tut das jederzeit erneut). Eine Anlage mit mehreren Feldern ergibt **ein Feld pro Teilfeld**: das bearbeitete nimmt das größte, die anderen kommen in die Liste und warten darauf, auf ihr Dach gelegt zu werden. Das Gateway (Envoy / IQ Gateway) speichert keine Anordnung, daher der Weg über das Enlighten-Konto, das in den Optionen der Integration eingetragen wird (*Einstellungen → Geräte & Dienste → House View → Konfigurieren → Enphase-Panel-Anordnung*); es wird nie etwas ohne Aufforderung gelesen. Wo das Feld am Haus sitzt, bleibt das, was Sie auf dem Dach platziert haben: Enlighten kennt nur eine Zeichnung. Weist Enlighten ab oder fällt aus, zeigt die Meldung unter dem Feld die Antwort unverändert und markierbar: Ein HTTP 502 kommt von seinem Gateway und erledigt sich meist nach einigen Minuten von selbst. Jedes Array wird ein eigenes Feld: Die Meldung des Imports nennt sie einzeln mit ihrem Raster und ihrer Modulzahl, und die Liste der Felder kommt wieder nach vorn, wenn ein Import mehrere angelegt hat. Ein noch nicht gelegtes Feld nennt Neigung und Ausrichtung seiner Zeichnung, was sagt, auf welche Dachfläche es gehört, und die Plätze, die die Zeichnung frei lässt, bleiben frei: Ein Feld hat die Form seines Arrays, nicht die seines Rechtecks.
+
+![Ein Feld einstellen: Modul, Raster, Produktion und Legen auf das Dach](../images/demo-solaire-editeur.jpg)
+
+![Nach einem Enphase-Import: Jedes Array wird ein Feld, in der Liste benannt](../images/demo-solaire-import.jpg)
+
+Ein Tippen auf ein Modul öffnet den Dialog seines Sensors, sonst den der Produktion des Feldes; ist nichts verknüpft, zeigt ein kleines Fenster, was die Ansicht vom Feld weiß (Anzahl der Module, Spitzenleistung), und sagt, was fehlt. **Auf jedes Modul schreiben, was es liefert** schreibt den Wert jedes Sensors in der Ansicht auf sein Modul: beschrieben werden nur Module mit Sensor, und die Zahlen verschwinden, sobald die Ansicht so weit weg ist, dass sie sich überlagern würden. *Entitäten über die Seriennummer finden* sucht zuerst die Nummer des Mikrowechselrichters (die setzt Home Assistant in seine Entitäten je Modul), dann die des Moduls; tragen mehrere Entitäten dieselbe Nummer – Leistung, letzte Meldung, Energie des Tages –, wird die genommen, die eine Leistung in Watt liest.
+
+In der Ansicht nimmt jedes Modul die Farbe dessen an, was sein Mikro-Wechselrichter liefert – dunkel in Ruhe, bis zum Gold der vollen Sonne –, fängt die Sonne als Reflex ein, wenn das Auge im gespiegelten Strahl liegt, und **blinkt rot**, wenn es viel weniger liefert als die anderen Module seines Feldes (ein Schatten, ein defekter Mikro-Wechselrichter). Ein Tippen auf ein Modul öffnet seinen Sensor.
+
+### 6.14 Kameras
+
+Eine **Kamera** wird wie ein Etikett auf dem Plan platziert – ein Auge dort, wo sie angeschraubt ist, standardmäßig an einer Wand – und sie sagt, was sie sieht.
+
+1. *Kamera hinzufügen*, dann **Auf dem Plan platzieren**: Tippen Sie auf die Wand, an der sie hängt. Später ziehen Sie das Auge, um es zu verschieben.
+2. **Kamera**: die `camera.*`-Entität von Home Assistant. Was sagt, was sie sieht, wird dann von selbst eingetragen, wenn die Namen dem der Kamera folgen (Frigate: `binary_sensor.<kamera>_person_occupancy`, `sensor.<kamera>_person`); *Entitäten finden* sucht erneut, und beide lassen sich auch von Hand setzen.
+3. **Person gesehen** und **Auto gesehen**: eine Anzahl oder ein einfaches Ja. **Bleibt sichtbar für** ist das X von „vor weniger als X Minuten gesehen“.
+4. **Licht des Ortes**: die Lampe (oder die Steckdose), die das beleuchtet, was die Kamera beobachtet. **Nachts von selbst einschalten** lässt die Ansicht es beim Öffnen des Fensters einschalten, sobald die Sonne untergegangen ist.
+
+Solange etwas gesehen wird, wird das Auge rot und daneben stehen Abzeichen – eine Person, ein Auto, mit der Anzahl in Klammern, wenn es mehr als eines ist. Ein Abzeichen bleibt die ganze Dauer, nachdem das Letzte gegangen ist, und verschwindet dann von selbst, ohne auf etwas anderes zu warten.
+
+Ein Tippen auf die Kamera öffnet ihren Stream über der Ansicht, mit einer Schaltfläche für Vollbild. Ist die **Advanced Camera Card** (die frühere Frigate-Karte) installiert, nutzt das Fenster sie; andernfalls zeichnet Home Assistant das Livebild selbst.
+
+Ist ein Licht verknüpft, trägt das Fenster eine Glühbirne, gelb erleuchtet, solange das Licht an ist: ein Tippen schaltet es von Hand ein oder aus. Nachts schaltet die Ansicht es beim Öffnen des Fensters ein und beim Schließen wieder aus, wenn *Nachts von selbst einschalten* angehakt ist – sie löscht nur, was sie selbst eingeschaltet hat, nie das, was Sie eingeschaltet haben. Maßgeblich ist die Uhrzeit, die die Ansicht zeigt, auch die eines vorgeschauten Abends.
+
+### 6.15 Geräte
+
+![Der 3D-Drucker auf einem Regal der Garage, mit seiner Restzeit](../images/demo-imprimante-vue.jpg)
+
+**Geräte** sind die Maschinen, die allein arbeiten: ein **3D-Drucker**, eine **Waschmaschine**, ein **Geschirrspüler**. Jede ist ein kleines Modell auf dem Boden – dunkel im Ruhezustand, erleuchtet im Betrieb, in Bewegung bei der Arbeit – mit der Restzeit darüber.
+
+1. *3D-Drucker hinzufügen* (oder eine Waschmaschine, oder einen Geschirrspüler), dann **Auf dem Boden platzieren**: Tippen Sie auf den Boden, auf dem die Maschine steht. **Drehung** bestimmt, wohin sie schaut, und **Höhe** hebt sie über diesen Boden – ein Drucker auf einer Arbeitsplatte, eine Waschmaschine auf einem Sockel.
+2. Verbinden Sie, was sie sagt: **Zustand**, **Fortschritt**, **Restzeit** und **Störung**. Bei einem Drucker füllt *Entitäten finden* sie von einer beliebigen aus – Moonraker, OctoPrint, Bambu Lab und PrusaLink benennen ihre alle nach dem Drucker, eine genügt also. **Die Restzeit ist in** erzwingt Sekunden oder Minuten, wenn der Sensor eine nackte Zahl liefert.
+3. **Kameras, die sie beobachten**: eine oder mehrere Kamera-Entitäten, gezeigt im Fenster, das ein Tippen auf die Maschine öffnet, zusammen mit Zustand, Fortschritt und Restzeit.
+
+Während der Arbeit bewegt sich das Modell: der Druckkopf fährt über sein Portal und das Portal steigt mit dem Druck, die Trommel der Waschmaschine dreht sich hinter ihrem Glas. Bei einer Störung blinkt die Maschine rot und ein Warnzeichen steht darüber.
+
+Bei einem Drucker ist **Bild des Teils** die Vorschau des Slicers (die Thumbnail-Kamera von Moonraker, das Cover-Bild von Bambu Lab). Ihr Umriss wird gelesen und auf der Platte in 3D aufgerichtet und wächst mit dem Druck. Ist der Druck fertig, leuchtet das Teil grün; es verschwindet von selbst nach **Fertiges Teil bleibt**, wenn der nächste Druck beginnt, oder wenn Sie darauf tippen – dann steigt es auf, dreht sich einmal und ist fort.
+
+![Das Fenster, das ein Tippen auf den Drucker öffnet: Zustand, Fortschritt und Restzeit](../images/demo-imprimante-fenetre.jpg)
+
+![Die Waschmaschine bei der Arbeit in der Waschküche](../images/demo-lave-linge.jpg)
+
+![Der Geschirrspüler bei der Arbeit in der Küche](../images/demo-lave-vaisselle.jpg)
+
 ## 7. Die Einrichtung (⚙)
 
 ![Die Einrichtung](../images/33-configuration.jpg)
@@ -411,7 +471,7 @@ Die Demo ist **standardmäßig ausgeblendet**. Schalten Sie sie zuerst ein: *Ein
 2. Importieren Sie `demo-maison.sh3d` (*Download demo-maison.sh3d* in ⚙) mit *Import a plan*.
 3. *Fetch the terrain*: der Abruf durchläuft seine Schritte und bringt ein erfundenes Gelände auf drei Terrassen (Obstgarten, Haus, Garten mit Pool und Teich), ohne jeden Netzzugriff.
 
-Die Entitäten der Demo werden **von der Karte simuliert**: in Home Assistant wird nichts angelegt und nichts von Ihrem Haus erscheint. Ein **Tagesszenario** (1 h alle 2 s) belebt das Haus: Rollläden morgens auf, Bewässerung im Morgengrauen, Sauger am Vormittag, Poolroboter am Nachmittag, Fenster zum Lüften geöffnet, Wasserleck vor dem Abendessen, abends Lichter an und Rollläden zu.
+Die Entitäten der Demo werden **von der Karte simuliert**: in Home Assistant wird nichts angelegt und nichts von Ihrem Haus erscheint. Ein **Tagesszenario** (1 h alle 2 s) belebt das Haus: Rollläden morgens auf, Bewässerung im Morgengrauen, Sauger am Vormittag, Poolroboter am Nachmittag, Fenster zum Lüften geöffnet, Wasserleck vor dem Abendessen, abends Lichter an und Rollläden zu. Die Solarmodule liefern, was die Sonne hergibt, die Waschmaschine läuft morgens, der Geschirrspüler nach dem Mittagessen und der 3D-Drucker der Garage am Nachmittag.
 
 Die Schaltfläche **🎬 Demo** (Menü ⋮) pausiert das Szenario, stellt die Uhrzeit ein und löst ein Ereignis von Hand aus (Rollläden, Lichter, Sauger, Bewässerung, Poolroboter, Leck, Rauch, vergessenes Fenster). Ein Tippen auf eine simulierte Entität schaltet sie um; diese Änderung hält bis zur nächsten Bewegung des Szenarios.
 

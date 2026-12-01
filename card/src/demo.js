@@ -23,6 +23,22 @@ export function overdueAt(h) {
   return inRange(h, 11.25, 12) ? ['binary_sensor.sejour_fenetre'] : [];
 }
 
+/**
+ * A machine of the house at hour `h`: what it says it is doing, how far it has got and the time it has left, from
+ * the hour it starts and the hour it is done (`sensor.<name>_etat`, `_progression` when it has one, `_restant`).
+ */
+function machine(h, name, from, to, working) {
+  const run = inRange(h, from, to);
+  const done = inRange(h, to, to + 0.5); // the machine says it is over for half an hour, then goes quiet
+  const part = run ? (h - from) / (to - from) : 0;
+  const out = {
+    [`sensor.${name}_etat`]: { state: run ? working : done ? 'complete' : 'off' },
+    [`sensor.${name}_restant`]: { state: String(Math.max(0, Math.round((to - h) * 60))) },
+  };
+  if (name === 'imprimante_3d') out[`sensor.${name}_progression`] = { state: String(Math.round(part * 100)) };
+  return out;
+}
+
 /** States the scenario wants at hour `h` (0..24): { entity_id: { state, attributes? } } for the entities it drives. */
 export function scenarioAt(h) {
   const out = {};
@@ -72,6 +88,19 @@ export function scenarioAt(h) {
   out['sensor.sejour_temperature'] = t(21 + 0.8 * day);
   out['sensor.chambre_parentale_temperature'] = t(19.5 + 0.6 * day);
   out['sensor.sejour_co2'] = { state: String(Math.round(inRange(h, 19, 23) ? 900 + 200 * Math.sin(h) : 520 + 40 * day)) };
+  // solar panels: the south field follows the sun of the day, the west one picks up as it goes down
+  const bell = (peak, width) => Math.max(0, Math.cos(((h - peak) / width) * Math.PI));
+  const sud = 3600 * bell(13.5, 9);
+  out['sensor.pv_sud_production'] = { state: String(Math.round(sud)) };
+  // panel by panel, with one in the shade of the chimney to show a field that is not even
+  for (let i = 1; i <= 10; i++) out[`sensor.pv_sud_p${i}`] = { state: String(Math.round((sud / 10) * (i === 7 ? 0.45 : 1))) };
+  out['sensor.pv_ouest_production'] = { state: String(Math.round(1500 * bell(16, 8))) };
+  // the 3D printer of the garage prints in the afternoon, the washing machine in the morning, the dishwasher at night
+  Object.assign(out, machine(h, 'imprimante_3d', 14, 17.5, 'printing'));
+  Object.assign(out, machine(h, 'lave_linge', 8, 9.5, 'running'));
+  Object.assign(out, machine(h, 'lave_vaisselle', 13.25, 15, 'running'));
+  on('binary_sensor.imprimante_3d_anomalie', false);
+  on('binary_sensor.entree_personne', inRange(h, 18, 18.1) || inRange(h, 8.1, 8.2));
   return out;
 }
 

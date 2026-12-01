@@ -1,11 +1,12 @@
 """Config flow: one entry per home, with its name and its location (the Home Assistant one by default).
 
-Options, behind a menu: the private GitHub repository used by the manual backup / restore of the setup panel, and
-the password asked by the card before its editors open.
+Options, behind a menu: the private GitHub repository used by the manual backup / restore of the setup panel, the
+password asked by the card before its editors open, and the Enlighten account the panel layout is read from.
 """
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 from uuid import uuid4
 
@@ -19,6 +20,9 @@ from homeassistant.helpers.selector import LocationSelector, TextSelector, TextS
 from .const import (
     CONF_BRANCH,
     CONF_DEMO,
+    CONF_ENPHASE_EMAIL,
+    CONF_ENPHASE_PASSWORD,
+    CONF_ENPHASE_SYSTEM,
     CONF_HIDE_DEMO,
     CONF_LOCATION,
     CONF_LOCK,
@@ -33,8 +37,12 @@ from .const import (
     DOMAIN,
     HIDE_DEMO_DEFAULT,
 )
+from .enphase import EnphaseAuthError, EnphaseError, fetch_layout
 from .github import GitHubBackup, GitHubError
 from .lock import MIN_LENGTH, hash_password
+
+_LOGGER = logging.getLogger(__name__)
+ENPHASE_KEYS = (CONF_ENPHASE_EMAIL, CONF_ENPHASE_PASSWORD, CONF_ENPHASE_SYSTEM)
 
 
 class HouseViewConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -91,7 +99,52 @@ class HouseViewOptionsFlow(OptionsFlow):
         return self.config_entry.data.get(CONF_STORAGE, DOMAIN).replace(".", "/")
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["github", "lock", "demo"])
+        return self.async_show_menu(step_id="init", menu_options=["github", "enphase", "lock", "demo"])
+
+    async def async_step_enphase(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Enlighten account the panel layout of the solar fields is read from (nothing is read on its own).
+
+        The password is a secret: the form never shows the stored one (a password field, sent empty), and an empty
+        field keeps it. An empty e-mail forgets the account. The account is tried once, here: it is refused when
+        Enlighten refuses it, and accepted when the layout is simply not drawn yet.
+        """
+        errors: dict[str, str] = {}
+        options = dict(self.config_entry.options)
+        if user_input is not None:
+            email = (user_input.get(CONF_ENPHASE_EMAIL) or "").strip()
+            password = user_input.get(CONF_ENPHASE_PASSWORD) or options.get(CONF_ENPHASE_PASSWORD, "")
+            system = (user_input.get(CONF_ENPHASE_SYSTEM) or "").strip()
+            if not email:
+                for key in ENPHASE_KEYS:
+                    options.pop(key, None)
+                return self.async_create_entry(data=options)
+            if not password:
+                errors[CONF_ENPHASE_PASSWORD] = "password_required"
+            else:
+                try:
+                    await fetch_layout(async_get_clientsession(self.hass), email, password, system or None)
+                except EnphaseAuthError as err:
+                    _LOGGER.debug("House View: Enlighten refused the account: %s", err)
+                    errors["base"] = "enphase_auth"
+                except EnphaseError as err:
+                    # the account is good; its layout may not be drawn yet, the card says so when importing
+                    _LOGGER.debug("House View: no Enlighten layout yet: %s", err)
+            if not errors:
+                options.update(
+                    {CONF_ENPHASE_EMAIL: email, CONF_ENPHASE_PASSWORD: password, CONF_ENPHASE_SYSTEM: system}
+                )
+                return self.async_create_entry(data=options)
+        schema = vol.Schema(
+            {
+                vol.Optional(CONF_ENPHASE_EMAIL, default=options.get(CONF_ENPHASE_EMAIL, "")): str,
+                vol.Optional(CONF_ENPHASE_PASSWORD): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+                vol.Optional(CONF_ENPHASE_SYSTEM, default=options.get(CONF_ENPHASE_SYSTEM, "")): str,
+            }
+        )
+        status = "✔" if options.get(CONF_ENPHASE_EMAIL) else "✖"
+        return self.async_show_form(
+            step_id="enphase", data_schema=schema, errors=errors, description_placeholders={"status": status}
+        )
 
     async def async_step_demo(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show or hide the demo home in the setup of the card: hidden until this box is unchecked.
@@ -144,7 +197,7 @@ class HouseViewOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         current = {**self.config_entry.options, **(user_input or {})}
         token = (user_input or {}).get(CONF_TOKEN) or self.config_entry.options.get(CONF_TOKEN, "")
-        keep = {k: v for k, v in self.config_entry.options.items() if k in (CONF_LOCK, CONF_HIDE_DEMO)}
+        keep = {k: v for k, v in self.config_entry.options.items() if k in (CONF_LOCK, CONF_HIDE_DEMO, *ENPHASE_KEYS)}
         if user_input is not None:
             repo = user_input.get(CONF_REPO, "").strip()
             if not repo:

@@ -24,6 +24,7 @@
         "title": "Options de House View",
         "menu_options": {
           "github": "Sauvegarde GitHub",
+          "enphase": "Disposition des panneaux Enphase",
           "lock": "Protection de l'édition",
           "demo": "Démo"
         }
@@ -39,6 +40,19 @@
         },
         "data_description": {
           "token": "Laissez vide pour garder le jeton actuel."
+        }
+      },
+      "enphase": {
+        "title": "Disposition des panneaux Enphase",
+        "description": "Compte Enlighten (compte propriétaire) d’où est lue la disposition des panneaux solaires quand vous l’importez dans l’éditeur d’un champ de panneaux : la passerelle elle-même n’en garde aucune. Rien n’est lu tout seul. État actuel : {status}. Laissez l’adresse vide pour oublier le compte, et le mot de passe vide pour garder l’actuel.",
+        "data": {
+          "enphase_email": "Adresse Enlighten",
+          "enphase_password": "Mot de passe Enlighten",
+          "enphase_system": "Identifiant du système (facultatif)"
+        },
+        "data_description": {
+          "enphase_password": "Laissez vide pour garder le mot de passe actuel.",
+          "enphase_system": "Seulement pour un compte qui gère plusieurs systèmes : le numéro dans l’adresse du système dans Enlighten."
         }
       },
       "lock": {
@@ -62,7 +76,9 @@
       "token_required": "Un jeton est nécessaire.",
       "repo_public": "Ce dépôt est public : utilisez un dépôt privé (il contient le plan de votre maison).",
       "cannot_connect": "Dépôt inaccessible avec ce jeton.",
-      "too_short": "Au moins 4 caractères."
+      "too_short": "Au moins 4 caractères.",
+      "enphase_auth": "Enlighten a refusé cette adresse ou ce mot de passe (un compte demandant une double authentification ne peut pas être utilisé).",
+      "password_required": "Un mot de passe est nécessaire."
     }
   },
   "exceptions": {

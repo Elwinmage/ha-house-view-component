@@ -271,6 +271,8 @@ Para editar **as entidades de uma divisão**, toque na divisão na vista com o e
 
 Uma **luz** colocada torna-se uma verdadeira fonte de luz nesse ponto (foco, suspensão, candeeiro, fita ou invisível; altura e alcance ajustáveis; numa parede: um aplique).
 
+A fixação pode também ser **no telhado**: a etiqueta fica colada à água do telhado, segue a sua inclinação e é ocultada com o telhado numa vista em corte. Um **emblema de ligação** (*Add a link*) não leva nenhuma entidade: é colocado e desenhado como os outros e, ao toque, abre um painel — numa janela sobre a vista ou em ecrã inteiro — ou qualquer cartão Lovelace; a legenda e o ícone são opcionais (sem legenda, só o ícone, por exemplo `mdi:lightning-bolt` em `/energy` para chegar ao painel da energia a partir da vista). Uma entidade colocada pode fazer o mesmo com toque = *Open the link*: o emblema mostra então o seu valor e o toque leva ao painel.
+
 ### 6.2 Painel geral
 
 Os sensores e comandos da coluna da esquerda, pela ordem que quiser, com a sua etiqueta, ícone e ação ao toque (automática, alternar, ficha, nada).
@@ -377,6 +379,64 @@ As espécies de árvores (com o seu aspeto em cada estação), os objetos do jar
 
 Para criar **a sua própria árvore ou objeto**, use o [editor de catálogo](https://github.com/Elwinmage/catalog-editor): um cartão do Home Assistant onde se ajustam a forma, as cores e as estações vendo o resultado. O que gravar é usado logo pela vista, e depois pode propô-lo ao catálogo comum (um pull request no GitHub), para que todos beneficiem.
 
+### 6.13 Painéis solares
+
+![Dois campos de painéis na mesma água do telhado da casa de demonstração](../images/demo-solaire-vue.jpg)
+
+Um **campo de painéis** é uma grelha de módulos colada a uma água do telhado: toma a sua inclinação e é ocultado com o telhado numa vista em corte.
+
+1. *Adicionar um campo de painéis*, depois **Colocar num telhado**: toque no telhado no local do centro do campo (o telhado tem de estar visível). Toque de novo para o mover.
+2. Ajuste a grelha: **módulo** (os formatos do catálogo da casa: os genéricos, um modelo com nome assim que o catálogo o contenha, cada um com a sua potência nominal), **filas**, **colunas**, **espaço**, **rotação no telhado** e **deitado** para módulos de lado. A inclinação do telhado e a direção para onde olham os painéis aparecem ao lado do nome do campo.
+3. **Painéis**: toque num lugar da grelha para o ligar ao **sensor de potência** do seu microinversor, escrever o seu **número de série**, ou indicar que não há **nenhum painel nesse lugar** (uma chaminé, uma janela de telhado).
+4. **Produção do campo**: a potência de todo o campo, para painéis sem sensor próprio — um inversor para a cadeia, qualquer instalação que não seja Enphase. Cada painel mostra então a mesma parte da potência nominal e nenhum é declarado avariado (um único sensor não diz nada de um painel).
+
+Um campo já colocado num telhado **move-se arrastando um dos seus painéis**: esse painel fica sob o ponteiro e o campo toma a inclinação do telhado onde é largado. Uma água do telhado pode levar tantos campos quantos quiser.
+
+**Importar do Enphase** lê a disposição desenhada no Enlighten e preenche a grelha com as suas filas, as suas colunas e o número de série de cada painel, e depois liga os painéis cujo número de série se encontra num único sensor (*Ligar por número de série* repete-o a qualquer momento). Um sistema com vários campos dá **um campo por conjunto**: o que está a ser editado toma o maior, os outros são acrescentados à lista, cada um à espera de ser colocado no seu telhado. A gateway (Envoy / IQ Gateway) não guarda nenhuma disposição, daí a passagem pela conta Enlighten, que se indica nas opções da integração (*Definições → Dispositivos e Serviços → House View → Configurar → Disposição dos painéis Enphase*); nada é lido sem ser pedido. O lugar do campo na casa continua a ser o que colocou no telhado: o Enlighten conhece apenas um desenho. Se o Enlighten recusar ou falhar, a mensagem sob o campo mostra a sua resposta tal como veio, selecionável: um erro 502 vem da sua gateway e costuma resolver-se sozinho depois de alguns minutos. Cada conjunto passa a ser um campo à parte: a mensagem da importação nomeia-os um a um, com a sua grelha e o seu número de painéis, e a lista de campos volta à frente quando uma importação criou mais do que um. Um campo ainda não colocado recorda a inclinação e o azimute do seu desenho, o que diz em que água vai, e os lugares que o desenho deixa vazios ficam vazios: o campo tem a forma do conjunto, não a do seu retângulo.
+
+![O ajuste de um campo: módulo, grelha, produção e colocação no telhado](../images/demo-solaire-editeur.jpg)
+
+![Depois de uma importação Enphase: cada conjunto passa a ser um campo, nomeado na lista](../images/demo-solaire-import.jpg)
+
+Um toque num painel abre a ficha do seu sensor, na falta dela a da produção do campo; se nada estiver ligado, uma pequena janela dá o que a vista sabe do campo (número de painéis, potência de pico) e diz o que falta. **Escrever em cada painel o que ele dá** inscreve o valor de cada sensor no seu painel, na vista: só os painéis que têm um são anotados, e os números desaparecem assim que a vista se afasta o suficiente para se sobreporem. *Encontrar as entidades pelo número de série* procura primeiro o número do micro-inversor (é esse que o Home Assistant põe nas suas entidades por painel), depois o do módulo; quando várias entidades levam o mesmo número — potência, último relatório, energia do dia — fica a que lê uma potência em watts.
+
+Na vista, cada painel toma a cor do que o seu microinversor dá — escuro em repouso, até ao ouro do sol pleno —, apanha um reflexo do sol quando o olho está no raio refletido, e **pisca a vermelho** quando produz muito menos do que os outros painéis do seu campo (uma sombra, um microinversor avariado). Um toque num painel abre o seu sensor.
+
+### 6.14 Câmaras
+
+Uma **câmara** coloca-se na planta como uma etiqueta — um olho onde está aparafusada, numa parede por omissão — e diz o que vê.
+
+1. *Adicionar uma câmara*, depois **Colocar na planta**: toque na parede onde está pendurada. Depois, arraste o olho para o mover.
+2. **Câmara**: a entidade `camera.*` do Home Assistant. O que diz o que ela vê preenche-se então sozinho quando os nomes seguem o da câmara (Frigate: `binary_sensor.<câmara>_person_occupancy`, `sensor.<câmara>_person`); *Encontrar as entidades* procura de novo, e ambas se indicam também à mão.
+3. **Pessoa vista** e **Carro visto**: um número ou um simples sim. **Fica visível durante** é o X de «vista há menos de X minutos».
+4. **Luz do local**: a lâmpada (ou a tomada) que ilumina o que a câmara vigia. **Acendê-la sozinha de noite** faz a vista acendê-la ao abrir a janela quando o sol já se pôs.
+
+Enquanto algo for visto, o olho fica vermelho e aparecem emblemas ao lado — uma pessoa, um carro, com o número entre parênteses quando há mais de um. Um emblema fica todo o tempo indicado depois de o último ter saído e depois desaparece sozinho, sem esperar que aconteça mais nada.
+
+Um toque na câmara abre o seu fluxo sobre a vista, com um botão para ecrã inteiro. Se o cartão **Advanced Camera Card** (o antigo cartão Frigate) estiver instalado, a janela usa-o; caso contrário, o Home Assistant desenha ele mesmo a imagem em direto.
+
+Quando uma luz está ligada, a janela traz uma lâmpada, acesa em amarelo enquanto a luz estiver acesa: um toque acende-a ou apaga-a à mão. De noite, se *Acendê-la sozinha de noite* estiver marcado, a vista acende-a ao abrir a janela e volta a apagá-la ao fechar — só apaga o que ela própria acendeu, nunca o que você acendeu. A hora que conta é a que a vista mostra, incluindo a de uma noite pré-visualizada.
+
+### 6.15 Eletrodomésticos
+
+![A impressora 3D colocada numa prateleira da garagem, com o tempo que lhe resta](../images/demo-imprimante-vue.jpg)
+
+Os **eletrodomésticos** são as máquinas que trabalham sozinhas: uma **impressora 3D**, uma **máquina de lavar roupa**, uma **máquina de lavar louça**. Cada uma é um pequeno modelo no chão — apagado em repouso, aceso em funcionamento, animado durante o trabalho — com o tempo restante escrito acima.
+
+1. *Adicionar uma impressora 3D* (ou uma máquina de lavar roupa, ou uma de lavar louça), depois **Colocar no chão**: toque no chão onde está a máquina. **Rotação** escolhe para onde olha, e **Elevação** levanta-a sobre esse chão — uma impressora sobre um móvel, uma máquina de lavar sobre um rodapé.
+2. Ligue o que ela diz: **Estado**, **Progresso**, **Tempo restante** e **Anomalia**. Para uma impressora, *Encontrar as entidades* preenche-as a partir de qualquer uma delas — o Moonraker, o OctoPrint, o Bambu Lab e o PrusaLink nomeiam as suas a partir da impressora, por isso basta uma. **O tempo restante está em** força segundos ou minutos quando o sensor dá um número nu.
+3. **Câmaras que a observam**: uma ou mais entidades de câmara, mostradas na janela que um toque na máquina abre, juntamente com o estado, o progresso e o tempo restante.
+
+Durante o trabalho o modelo anima-se: a cabeça de impressão atravessa o seu pórtico e o pórtico sobe com a impressão, o tambor da máquina de lavar roda atrás do seu vidro. Em caso de anomalia, a máquina pisca a vermelho e um pictograma de aviso ergue-se acima.
+
+Para uma impressora, **Imagem da peça** é a miniatura feita pelo fatiador (a câmara de miniatura do Moonraker, a imagem de capa do Bambu Lab). O seu contorno é lido e erguido em 3D na base, crescendo com a impressão. Terminada a impressão, a peça brilha a verde; vai-se sozinha depois de **A peça acabada fica**, quando começa a impressão seguinte, ou quando lhe toca — então sobe, dá uma volta e desaparece.
+
+![A janela que um toque na impressora abre: estado, progresso e tempo restante](../images/demo-imprimante-fenetre.jpg)
+
+![A máquina de lavar roupa a trabalhar na lavandaria](../images/demo-lave-linge.jpg)
+
+![A máquina de lavar loiça a trabalhar na cozinha](../images/demo-lave-vaisselle.jpg)
+
 ## 7. A configuração (⚙)
 
 ![A configuração](../images/33-configuration.jpg)
@@ -411,7 +471,7 @@ A demo está **oculta por predefinição**. Ative-a primeiro: *Definições → 
 2. Importe `demo-maison.sh3d` (*Download demo-maison.sh3d* em ⚙) com *Import a plan*.
 3. *Fetch the terrain*: a obtenção passa pelos seus passos e traz um terreno fictício em três patamares (pomar, casa, jardim com piscina e lago), sem qualquer acesso à rede.
 
-As entidades da demo são **simuladas pelo cartão**: nada é criado no Home Assistant e nada da sua casa aparece. Um **cenário do dia** (1 h a cada 2 s) dá vida à casa: estores abertos de manhã, rega ao amanhecer, aspirador de manhã, robô da piscina à tarde, janelas abertas para arejar, fuga de água antes do jantar, luzes acesas e estores fechados à noite.
+As entidades da demo são **simuladas pelo cartão**: nada é criado no Home Assistant e nada da sua casa aparece. Um **cenário do dia** (1 h a cada 2 s) dá vida à casa: estores abertos de manhã, rega ao amanhecer, aspirador de manhã, robô da piscina à tarde, janelas abertas para arejar, fuga de água antes do jantar, luzes acesas e estores fechados à noite. Os painéis solares produzem ao ritmo do sol, a máquina de lavar roupa trabalha de manhã, a de loiça depois do almoço e a impressora 3D da garagem à tarde.
 
 O botão **🎬 Demo** (menu ⋮) pausa o cenário, ajusta a hora e dispara um evento à mão (estores, luzes, aspirador, rega, robô da piscina, fuga, fumo, janela esquecida). Um toque numa entidade simulada alterna-a; essa alteração dura até ao próximo movimento do cenário.
 

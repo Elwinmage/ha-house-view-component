@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "108 half-cells, all black (1.76 × 1.13 m)"
+  },
+  "icon": "mdi:solar-panel",
+  "keywords": [
+    "panneau solaire noir",
+    "all black solar panel",
+    "panneau full black"
+  ],
+  "width": 1.134,
+  "height": 1.762,
+  "power": 420,
+  "face": "#121216",
+  "frame": "#1b1b20"
+}

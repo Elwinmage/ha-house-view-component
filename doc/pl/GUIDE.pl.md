@@ -271,6 +271,8 @@ Aby edytować **encje pomieszczenia**, dotknij go w widoku przy otwartym edytorz
 
 Umieszczone **światło** staje się w tym miejscu prawdziwym źródłem światła (reflektor, lampa wisząca, lampa, taśma lub niewidoczne; wysokość i zasięg do ustawienia; na ścianie: kinkiet).
 
+Mocowanie może być także **na dachu**: etykieta przykleja się do połaci, podąża za jej nachyleniem i ukrywa się razem z dachem w widoku przekroju. **Plakietka łącza** (*Add a link*) nie nosi żadnej encji: umieszcza się ją i rysuje jak pozostałe, a jej dotknięcie otwiera pulpit — w okienku nad widokiem albo na pełnym ekranie — lub dowolną kartę Lovelace; etykieta i ikona są opcjonalne (bez etykiety sama ikona, na przykład `mdi:lightning-bolt` na `/energy`, aby otworzyć pulpit energii z widoku). Umieszczona encja może zrobić to samo przy akcji dotknięcia = *Open the link*: plakietka pokazuje wtedy swoją wartość, a dotknięcie prowadzi do pulpitu.
+
 ### 6.2 Panel ogólny
 
 Czujniki i sterowanie lewej kolumny, w wybranej kolejności, z etykietą, ikoną i akcją dotknięcia (automatyczna, przełączenie, szczegóły, nic).
@@ -377,6 +379,64 @@ Gatunki drzew (z wyglądem w każdej porze roku), obiekty ogrodowe i meble rysow
 
 Aby stworzyć **własne drzewo lub obiekt**, użyj [edytora katalogu](https://github.com/Elwinmage/catalog-editor): karty Home Assistant, w której ustawia się kształt, kolory i pory roku, widząc wynik. To, co zapiszesz, widok wykorzystuje od razu, a potem możesz to zaproponować do wspólnego katalogu (pull request na GitHubie), aby wszyscy mogli z tego korzystać.
 
+### 6.13 Panele słoneczne
+
+![Dwa pola paneli na tej samej połaci dachu domu pokazowego](../images/demo-solaire-vue.jpg)
+
+**Pole paneli** to siatka modułów przyklejona do połaci dachu: przyjmuje jej nachylenie i ukrywa się razem z dachem w widoku przekroju.
+
+1. *Dodaj pole paneli*, potem **Położyć na dachu**: dotknij dachu w miejscu środka pola (dach musi być widoczny). Dotknij ponownie, aby je przesunąć.
+2. Ustaw siatkę: **moduł** (formaty katalogu domu: ogólne, model z nazwą gdy katalog go zawiera, każdy z mocą nominalną), **rzędy**, **kolumny**, **odstęp**, **obrót na dachu** oraz **leżąco** dla modułów na boku. Nachylenie dachu i kierunek, w który patrzą panele, widać obok nazwy pola.
+3. **Panele**: dotknij miejsca w siatce, aby powiązać je z **czujnikiem mocy** jego mikrofalownika, wpisać jego **numer seryjny** albo wskazać, że **nie ma tam panelu** (komin, okno dachowe).
+4. **Produkcja pola**: moc całego pola, dla paneli bez własnego czujnika — jeden falownik na łańcuch, każda instalacja inna niż Enphase. Każdy panel pokazuje wtedy tę samą część mocy nominalnej i żaden nie jest zgłaszany jako uszkodzony (jeden czujnik nic nie mówi o pojedynczym panelu).
+
+Pole już położone na dachu **przesuwa się, przeciągając jeden z jego paneli**: ten panel pozostaje pod wskaźnikiem, a pole przyjmuje nachylenie dachu, na którym je puścisz. Połać może nieść dowolnie wiele pól.
+
+**Importuj z Enphase** wczytuje rozkład narysowany w Enlighten i wypełnia siatkę jej rzędami, kolumnami oraz numerem seryjnym każdego panelu, a potem wiąże panele, których numer seryjny występuje w dokładnie jednym czujniku (*Powiąż po numerze seryjnym* robi to w każdej chwili ponownie). Instalacja z kilkoma polami daje **jedno pole na podpole**: edytowane bierze największe, pozostałe trafiają na listę i czekają na położenie na swoim dachu. Brama (Envoy / IQ Gateway) nie przechowuje żadnego rozkładu, stąd droga przez konto Enlighten, które wpisuje się w opcjach integracji (*Ustawienia → Urządzenia oraz usługi → House View → Konfiguruj → Rozkład paneli Enphase*); nic nie jest nigdy wczytywane bez polecenia. Miejsce pola na domu pozostaje tym, które położyłeś na dachu: Enlighten zna tylko rysunek. Jeśli Enlighten odmówi albo przestanie działać, komunikat pod polem pokazuje jego odpowiedź bez zmian i można ją zaznaczyć: błąd 502 pochodzi z jego bramy i zwykle mija sam po kilku minutach. Każda macierz staje się osobnym polem: komunikat importu wymienia je po kolei, z ich siatką i liczbą paneli, a lista pól wraca na pierwszy plan, gdy import utworzył więcej niż jedno. Pole jeszcze nieumieszczone przypomina nachylenie i azymut swojego rysunku, co mówi, na którą połać je położyć, a miejsca, które rysunek pozostawia puste, zostają puste: pole ma kształt macierzy, a nie swojego prostokąta.
+
+![Ustawienia pola: moduł, siatka, produkcja i położenie na dachu](../images/demo-solaire-editeur.jpg)
+
+![Po imporcie z Enphase: każda macierz staje się polem, nazwanym na liście](../images/demo-solaire-import.jpg)
+
+Dotknięcie panelu otwiera kartę jego czujnika, a w jej braku kartę produkcji pola; gdy nic nie jest powiązane, małe okno pokazuje, co widok wie o polu (liczba paneli, moc szczytowa), i mówi, czego brakuje. **Pisać na każdym panelu, ile daje** wpisuje wartość każdego czujnika na jego panel w widoku: opisywane są tylko panele, które go mają, a liczby znikają, gdy widok oddali się na tyle, że zaczęłyby na siebie nachodzić. *Znajdź encje po numerze seryjnym* szuka najpierw numeru mikroinwertera (to jego Home Assistant wstawia do encji poszczególnych paneli), potem numeru modułu; gdy ten sam numer nosi kilka encji — moc, ostatni raport, energia dnia — zostaje ta, która odczytuje moc w watach.
+
+W widoku każdy panel przyjmuje barwę tego, co daje jego mikrofalownik — ciemny w spoczynku, aż do złota pełnego słońca — chwyta odblask słońca, gdy oko znajduje się w odbitym promieniu, i **miga na czerwono**, gdy produkuje znacznie mniej niż pozostałe panele swojego pola (cień, uszkodzony mikrofalownik). Dotknięcie panelu otwiera jego czujnik.
+
+### 6.14 Kamery
+
+**Kamerę** kładzie się na planie jak etykietę — oko tam, gdzie jest przykręcona, domyślnie na ścianie — i mówi ona, co widzi.
+
+1. *Dodaj kamerę*, potem **Połóż na planie**: dotknij ściany, na której wisi. Później przeciągnij oko, aby je przesunąć.
+2. **Kamera**: encja `camera.*` Home Assistanta. To, co mówi, co widzi, wypełnia się wtedy samo, gdy nazwy odpowiadają nazwie kamery (Frigate: `binary_sensor.<kamera>_person_occupancy`, `sensor.<kamera>_person`); *Znajdź encje* szuka ponownie, a obie można też wpisać ręcznie.
+3. **Widziana osoba** i **Widziany samochód**: liczba albo samo „tak”. **Pozostaje widoczne przez** to X z „widziano mniej niż X minut temu”.
+4. **Światło miejsca**: lampa (lub gniazdko), która oświetla to, co obserwuje kamera. **Włączaj samo w nocy** sprawia, że widok włącza je przy otwarciu okna, gdy słońce już zaszło.
+
+Dopóki coś jest widziane, oko staje się czerwone, a obok pojawiają się plakietki — osoba, samochód, z liczbą w nawiasie, gdy jest ich więcej niż jedna. Plakietka pozostaje przez cały czas po odejściu ostatniego, a potem znika sama, nie czekając na nic innego.
+
+Dotknięcie kamery otwiera jej obraz nad widokiem, z przyciskiem pełnego ekranu. Jeśli zainstalowana jest karta **Advanced Camera Card** (dawna karta Frigate), okno z niej korzysta; w przeciwnym razie Home Assistant sam rysuje obraz na żywo.
+
+Gdy światło jest powiązane, okno nosi żarówkę, świecącą na żółto, dopóki światło jest włączone: dotknięcie włącza je lub gasi ręcznie. W nocy, jeśli zaznaczono *Włączaj samo w nocy*, widok włącza je przy otwarciu okna i gasi przy zamknięciu — gasi tylko to, co sam włączył, nigdy tego, co włączyłeś sam. Liczy się godzina pokazywana przez widok, także z podglądu wieczoru.
+
+### 6.15 Urządzenia
+
+![Drukarka 3D na półce w garażu, z pozostałym czasem](../images/demo-imprimante-vue.jpg)
+
+**Urządzenia** to maszyny, które pracują same: **drukarka 3D**, **pralka**, **zmywarka**. Każda jest małym modelem na podłodze — ciemnym w spoczynku, rozświetlonym w ruchu, animowanym przy pracy — z pozostałym czasem napisanym nad nim.
+
+1. *Dodaj drukarkę 3D* (albo pralkę, albo zmywarkę), potem **Połóż na podłodze**: dotknij podłogi, na której stoi maszyna. **Obrót** wybiera, w którą stronę patrzy, a **Wysokość** podnosi ją nad tę podłogę — drukarka na meblu, pralka na podstawie.
+2. Powiąż to, co mówi: **Stan**, **Postęp**, **Pozostały czas** i **Awaria**. Dla drukarki *Znajdź encje* wypełnia je na podstawie którejkolwiek z nich — Moonraker, OctoPrint, Bambu Lab i PrusaLink nazywają swoje według drukarki, więc jedna wystarczy. **Pozostały czas jest w** wymusza sekundy albo minuty, gdy czujnik podaje samą liczbę.
+3. **Kamery, które ją obserwują**: jedna lub więcej encji kamer, pokazywanych w okienku, które otwiera dotknięcie maszyny, razem z jej stanem, postępem i pozostałym czasem.
+
+Przy pracy model się animuje: głowica przejeżdża po swojej bramie, a brama wznosi się wraz z drukiem; bęben pralki obraca się za szybą. W razie awarii maszyna miga na czerwono, a nad nią staje piktogram ostrzeżenia.
+
+Dla drukarki **Obraz elementu** to miniatura wykonana przez slicer (kamera miniatury Moonrakera, obraz okładki Bambu Lab). Jej kontur jest wczytywany i wznoszony w 3D na stole, rosnąc wraz z drukiem. Po zakończeniu druku element świeci na zielono; odchodzi sam po czasie **Gotowy element pozostaje**, gdy zaczyna się kolejny druk, albo gdy go dotkniesz — wtedy wznosi się, obraca raz i znika.
+
+![Okno otwierane dotknięciem drukarki: stan, postęp i pozostały czas](../images/demo-imprimante-fenetre.jpg)
+
+![Pralka w trakcie prania w pralni](../images/demo-lave-linge.jpg)
+
+![Zmywarka w trakcie zmywania w kuchni](../images/demo-lave-vaisselle.jpg)
+
 ## 7. Konfiguracja (⚙)
 
 ![Konfiguracja](../images/33-configuration.jpg)
@@ -411,7 +471,7 @@ Demo jest **domyślnie ukryte**. Najpierw je włącz: *Ustawienia → Urządzeni
 2. Zaimportuj `demo-maison.sh3d` (*Download demo-maison.sh3d* w ⚙) przez *Import a plan*.
 3. *Fetch the terrain*: pobieranie przechodzi przez swoje kroki i przynosi fikcyjny teren na trzech tarasach (sad, dom, ogród z basenem i oczkiem), bez żadnego dostępu do sieci.
 
-Encje demo są **symulowane przez kartę**: w Home Assistant nic nie powstaje i nic z Twojego domu się nie pojawia. **Scenariusz dnia** (1 h co 2 s) ożywia dom: rano rolety w górę, nawadnianie o świcie, odkurzacz przed południem, robot basenowy po południu, okna otwarte do wietrzenia, wyciek wody przed kolacją, wieczorem światła włączone i rolety zamknięte.
+Encje demo są **symulowane przez kartę**: w Home Assistant nic nie powstaje i nic z Twojego domu się nie pojawia. **Scenariusz dnia** (1 h co 2 s) ożywia dom: rano rolety w górę, nawadnianie o świcie, odkurzacz przed południem, robot basenowy po południu, okna otwarte do wietrzenia, wyciek wody przed kolacją, wieczorem światła włączone i rolety zamknięte. Panele słoneczne produkują wraz ze słońcem, pralka pierze rano, zmywarka po obiedzie, a drukarka 3D w garażu po południu.
 
 Przycisk **🎬 Demo** (menu ⋮) wstrzymuje scenariusz, ustawia godzinę i ręcznie wywołuje zdarzenie (rolety, światła, odkurzacz, nawadnianie, robot basenowy, wyciek, dym, zapomniane okno). Dotknięcie symulowanej encji ją przełącza; zmiana trwa do następnego ruchu scenariusza.
 

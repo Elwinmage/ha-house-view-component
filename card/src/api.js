@@ -225,6 +225,14 @@ export class HouseViewApi {
     return this._send('fetch', 'POST', params);
   }
 
+  /**
+   * The layout of the solar panels read from Enlighten by the integration (the gateway keeps none), when the user
+   * imports it in the editor: { system_id, arrays: [{ label, azimuth, tilt, modules }] }.
+   */
+  enphaseLayout() {
+    return this._send('enphase', 'POST', {});
+  }
+
   /** Fetch job state: { state: idle|running|done|error, step, message }. */
   fetchStatus() {
     return this._json('fetch');

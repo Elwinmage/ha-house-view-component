@@ -271,6 +271,8 @@ To edit **the entities of a room**, tap the room in the view with the editor ope
 
 A placed **light** becomes a real light source at that spot (spot, pendant, lamp, strip or invisible; height and reach can be set; on a wall: a wall lamp).
 
+The mount can also be **the roof**: the label is stuck to the slope, follows it and is hidden with the roof in a cut-away view. A **link badge** (*Add a link*) carries no entity at all: placed and drawn like the others, its tap opens a dashboard — in a window over the view or full screen — or any Lovelace card; its label and its icon are optional (no label: the icon alone, such as `mdi:lightning-bolt` on `/energy` to reach the energy dashboard from the view). A placed entity can do the same with tap = *Open the link*: the badge then shows its value and the tap goes to the dashboard.
+
 ### 6.2 General panel
 
 The sensors and controls of the left column, in the order you want, with their label, icon and tap action (automatic, toggle, more-info, nothing).
@@ -285,7 +287,7 @@ Automatic detection on or off, bells in the rooms, entities added by hand, ignor
 
 ### 6.4 Clickable zones
 
-A **media player** laid on a piece of furniture of the plan (tap it) or on a rectangle against a wall or on a floor; an **aquarium** of the [reeftank](https://github.com/Elwinmage/ha-reeftank-component) integration on a rectangle the size of the tank. A tap opens the player, or the aquarium view of the [ha-reef-card](https://github.com/Elwinmage/ha-reef-card) card; the rectangle of an aquarium shows that view live, fish included, never stretched. While placing, the surface aimed at lights up; a zone is moved by dragging it. A **link** (*Add a link*) opens, in the same window, a dashboard of Home Assistant (a path such as `/lovelace/cameras`, or a full address, shown in a frame) or any Lovelace card (its configuration as JSON, e.g. `{"type": "picture-entity", "entity": "camera.garden"}`). On a rectangle it shows as a tile with its icon (chosen with the icon picker, which lists the icons while you type) and its name.
+A **media player** laid on a piece of furniture of the plan (tap it) or on a rectangle against a wall or on a floor; an **aquarium** of the [reeftank](https://github.com/Elwinmage/ha-reeftank-component) integration on a rectangle the size of the tank. A tap opens the player, or the aquarium view of the [ha-reef-card](https://github.com/Elwinmage/ha-reef-card) card; the rectangle of an aquarium shows that view live, fish included, never stretched. While placing, the surface aimed at lights up; a zone is moved by dragging it. A **link** (*Add a link*) opens, in the same window, a dashboard of Home Assistant (a path such as `/lovelace/cameras`, or a full address, shown in a frame) or any Lovelace card (its configuration as JSON, e.g. `{"type": "picture-entity", "entity": "camera.garden"}`). On a rectangle it shows as a tile with its icon (chosen with the icon picker, which lists the icons while you type) and its name. The dashboard also opens full screen, leaving the view, with *Dashboard (full screen)*.
 
 ![Clickable zones](../images/29-zones.jpg)
 
@@ -390,6 +392,64 @@ For a house by the sea or an ocean, the *Sea* section of the editor adds a movin
 
 The settings are saved in the `sea` key of the edits. Known limits: a single water level for the whole terrain (a river or a pond at another level is not drawn), and the seasonal colour of the grass is replaced by the beach tinting while the sea is on.
 
+### 6.14 Solar panels
+
+![Two fields of panels on the same roof pitch, in the demo home](../images/demo-solaire-vue.jpg)
+
+A **field of panels** is a grid of modules stuck on a roof face: it takes its slope, and it is hidden with the roof in a cut-away view.
+
+1. *Add a field of panels*, then **Place on a roof**: tap the roof where the middle of the field goes (the roof has to be shown). Tap again to move it.
+2. Set the grid: **module** (the formats of the house catalog: the generic ones, a named model once the catalog holds it, each with its nominal power), **rows**, **columns**, **gap**, **turn on the roof** and **lying down** for modules on their side. The slope of the roof and the direction the panels look are shown next to the name of the field.
+3. **Panels**: tap a place of the grid to link it to the **power sensor** of its microinverter, to write its **serial number**, or to say that there is **no panel at this place** (a chimney, a roof window).
+4. **Production of the field**: the power of the whole field, for panels with no sensor of their own — one inverter for the string, any installation that is not Enphase. Every panel then shows the same share of the nominal power, and none is called faulty (one sensor says nothing about one panel).
+
+A field already laid on a roof is **dragged by one of its panels**: that panel stays under the pointer, and the field takes the slope of the roof it is dropped on. A roof face can carry as many fields as you like.
+
+**Import from Enphase** reads the layout drawn in Enlighten and fills the grid with its rows, its columns and the serial number of every panel, then links the panels whose serial number is found in exactly one sensor (*Link by serial number* does that again at any time). A system holding several arrays gives **one field per array**: the field being edited takes the biggest one, the others are added to the list, each waiting to be placed on its roof. The gateway (Envoy / IQ Gateway) keeps no layout of its own, so this goes through the Enlighten account, which is set in the options of the integration (*Settings → Devices & services → House View → Configure → Enphase panel layout*); nothing is ever read without being asked for. Where the field sits on the house stays what you placed on the roof: Enlighten only knows a drawing. When Enlighten refuses or breaks down, the message under the field carries its answer as it came, ready to be selected: an HTTP 502 comes from its gateway and usually clears up by itself after a few minutes. Every array becomes a field of its own: the message of the import names them one by one, with their grid and how many panels they carry, and the list of fields comes back to the front when an import made more than one. A field not placed yet recalls the slope and the heading of its drawing, which says what pitch it goes on, and the slots the drawing leaves empty stay empty: a field has the shape of its array, not that of its rectangle.
+
+![Setting a field: module, grid, production and placing on the roof](../images/demo-solaire-editeur.jpg)
+
+![After an Enphase import: every array becomes a field, named in the list](../images/demo-solaire-import.jpg)
+
+A tap on a panel opens the dialog of its sensor, failing that the one of the production of the field; when nothing is linked, a small window gives what the view knows of the field (how many panels, peak power) and says what is missing. **Write what each panel gives on it** puts the value of each sensor on its panel in the view: only the panels that have one are written on, and the figures drop out once the view is far enough for them to overlap. *Find the entities by serial number* looks for the serial of the microinverter first (that is the one Home Assistant puts in its per-panel entities), then for the one of the module; when several entities carry the same number — power, last report, energy of the day — the one that reads a power in watts is kept.
+
+In the view, every panel takes the colour of what its microinverter gives — dark when it rests, up to the gold of full sun — catches the sun as a glint when the eye is on the reflected ray, and **flashes red** when it produces far less than the other panels of its field (a shadow, a microinverter in trouble). A tap on a panel opens its sensor.
+
+### 6.15 Cameras
+
+A **camera** is placed on the plan like a label — an eye where it is screwed, on a wall by default — and it says what it sees.
+
+1. *Add a camera*, then **Place on the plan**: tap the wall it hangs on. Drag the eye later to move it.
+2. **Camera**: the `camera.*` entity of Home Assistant. What says what it sees is then filled in by itself when the names follow the one of the camera (Frigate: `binary_sensor.<camera>_person_occupancy`, `sensor.<camera>_person`); *Find the entities* looks again, and both can be set by hand.
+3. **Person seen** and **Car seen**: a count, or a plain yes. **Kept shown for** is the X of "seen less than X minutes ago".
+4. **Light of the place**: the lamp (or the plug) that lights what the camera watches. **Switch it on by itself at night** lets the view switch it on as the window opens once the sun is down.
+
+While something is seen the eye turns red and badges stand next to it — a person, a car, with how many in brackets when there is more than one. A badge stays for the whole window after the last one has gone, then leaves on its own, without waiting for anything else to happen.
+
+A tap on the camera opens its stream over the view, with a button to fill the screen. When the **Advanced Camera Card** (the former Frigate card) is installed, the window uses it; otherwise Home Assistant draws the live picture itself.
+
+When a light is linked, the window carries a bulb, lit in yellow as long as the light is on: a tap switches it on or off by hand. At night, when *Switch it on by itself at night* is ticked, the view switches it on as the window opens and puts it back out as the window closes — it only puts out what it put on, never what you switched on yourself. The hour it goes by is the one the view shows, a previewed evening included.
+
+### 6.16 Appliances
+
+![The 3D printer on a shelf of the garage, with the time it has left](../images/demo-imprimante-vue.jpg)
+
+**Appliances** are the machines that work on their own: a **3D printer**, a **washing machine**, a **dishwasher**. Each one is a small model standing on the floor — dark when it is off, lit when it is on, moving while it works — with the time it has left written over it.
+
+1. *Add a 3D printer* (or a washing machine, or a dishwasher), then **Place on the floor**: tap the floor where the machine stands. **Turn** sets which way it faces, and **Elevation** lifts it over that floor — a printer on a bench, a washing machine on a plinth.
+2. Link what it says: **State**, **Progress**, **Time left** and **Problem**. For a printer, *Find the entities* fills them in from any one of them — Moonraker, OctoPrint, Bambu Lab and PrusaLink all name theirs after the printer, so one is enough. **Time left is in** forces seconds or minutes when the sensor gives a bare number.
+3. **Cameras watching it**: one or more camera entities, shown in the window a tap on the machine opens, along with its state, its progress and the time it has left.
+
+While a machine works its model moves: the print head crosses its gantry and the gantry climbs with the print, the drum of the washing machine turns behind its glass. In trouble, the machine flashes red and a warning sign stands over it.
+
+For a printer, **Picture of the piece** is the thumbnail the slicer made (Moonraker's thumbnail camera, Bambu Lab's cover image). Its outline is read and raised in 3D on the plate, growing with the print. Once the print is done the piece shines green; it leaves on its own after **Finished piece stays**, when the next print starts, or when you tap it — it then rises, turns once and is gone.
+
+
+![The window a tap on the printer opens: its state, its progress and the time it has left](../images/demo-imprimante-fenetre.jpg)
+
+![The washing machine at work in the laundry](../images/demo-lave-linge.jpg)
+
+![The dishwasher at work in the kitchen](../images/demo-lave-vaisselle.jpg)
 
 ## 7. The setup (⚙)
 
@@ -425,7 +485,7 @@ The demo is **hidden by default**. Switch it on first: *Settings → Devices & s
 2. Import `demo-maison.sh3d` (*Download demo-maison.sh3d* in ⚙) with *Import a plan*.
 3. *Fetch the terrain*: the fetch goes through its steps and brings a fictitious terrain on three plateaus (orchard, house, garden with pool and pond), without any network access.
 
-The entities of the demo are **simulated by the card**: nothing is created in Home Assistant and nothing of your house shows. A **scenario of the day** (1 h every 2 s) brings the house to life: shutters open in the morning, watering at dawn, vacuum in the morning, pool robot in the afternoon, windows opened to air the rooms, water leak before dinner, lights on and shutters closed in the evening.
+The entities of the demo are **simulated by the card**: nothing is created in Home Assistant and nothing of your house shows. A **scenario of the day** (1 h every 2 s) brings the house to life: shutters open in the morning, watering at dawn, vacuum in the morning, pool robot in the afternoon, windows opened to air the rooms, water leak before dinner, lights on and shutters closed in the evening. The solar panels give what the sun gives, the washing machine runs in the morning, the dishwasher after lunch and the 3D printer of the garage in the afternoon.
 
 The **🎬 Demo** button (⋮ menu) pauses the scenario, sets the time and triggers an event by hand (shutters, lights, vacuum, watering, pool robot, leak, smoke, forgotten window). A tap on a simulated entity toggles it; that change stays until the scenario moves it again.
 

@@ -136,4 +136,27 @@ export const DEMO_ENTITIES = [
   ['light.piscine', 'jardin', 'off', { rgb_color: [40, 190, 255], brightness: 220, supported_color_modes: ['rgb'] }],
   ['cover.volet_piscine', 'jardin', 'open', { current_position: 100, device_class: 'shutter' }],
   ['media_player.salon', 'sejour', 'off', { volume_level: 0.3, supported_features: 152463 }],
+  // solar panels: what each field of the roof gives (the scenario follows the sun)
+  ['sensor.pv_sud_production', 'jardin', '0', { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement' }],
+  ['sensor.pv_ouest_production', 'jardin', '0', { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement' }],
+  // what each panel of the south field gives, as a per-microinverter sensor does
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => [
+    `sensor.pv_sud_p${i}`,
+    'jardin',
+    '0',
+    { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement', friendly_name: `Panneau sud ${i}` },
+  ]),
+  // 3D printer of the garage, as Moonraker names its entities
+  ['sensor.imprimante_3d_etat', 'garage', 'off', { icon: 'mdi:printer-3d' }],
+  ['sensor.imprimante_3d_progression', 'garage', '0', { unit_of_measurement: '%', state_class: 'measurement' }],
+  ['sensor.imprimante_3d_restant', 'garage', '0', { device_class: 'duration', unit_of_measurement: 'min' }],
+  ['binary_sensor.imprimante_3d_anomalie', 'garage', 'off', { device_class: 'problem' }],
+  // washing machine and dishwasher: a state and the time they have left
+  ['sensor.lave_linge_etat', 'buanderie', 'off', { icon: 'mdi:washing-machine' }],
+  ['sensor.lave_linge_restant', 'buanderie', '0', { device_class: 'duration', unit_of_measurement: 'min' }],
+  ['sensor.lave_vaisselle_etat', 'cuisine', 'off', { icon: 'mdi:dishwasher' }],
+  ['sensor.lave_vaisselle_restant', 'cuisine', '0', { device_class: 'duration', unit_of_measurement: 'min' }],
+  // the camera of the entrance and what it sees
+  ['camera.entree', 'entree', 'idle', { friendly_name: 'Caméra entrée', entity_picture: '' }],
+  ['binary_sensor.entree_personne', 'entree', 'off', { device_class: 'occupancy' }],
 ];

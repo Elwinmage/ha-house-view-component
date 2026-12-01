@@ -1,6 +1,7 @@
 // General entities on the left, central alarm badge, and the zones a tap opens (media players, aquariums, links to
 // a dashboard or a card): their
 // rendering on the view and their editor sections. Plain functions of the card instance, like ui-sections.js.
+// Links are shared with the placed entities (a pastille that opens a dashboard): openLinkTarget and renderLinkFields.
 import { html, nothing } from 'lit';
 import { alarmList, tapAction, roomAlarms } from './alarms.js';
 import { airingEntities, AIRING_ICON } from './airing.js';
@@ -416,12 +417,74 @@ export function openZone(card, id) {
     return;
   }
   if (z.kind === 'link') {
-    card._linkOpen = z;
-    card.requestUpdate();
+    openLinkTarget(card, z);
     return;
   }
   card._aquariumOpen = z;
   card.requestUpdate();
+}
+
+/** Icon of a link (zone or placed entity): the one it was given, else one that says where it goes. */
+export function linkIcon(obj) {
+  return obj.icon || (obj.link === 'card' ? 'mdi:card-text-outline' : 'mdi:view-dashboard-outline');
+}
+
+/**
+ * Open a link: a dashboard of this Home Assistant in a dialog over the view (`link` = 'dashboard' or nothing), the
+ * same dashboard full screen, leaving the view ('navigate'), or any Lovelace card in the dialog ('card').
+ * `obj` is a zone (zones.js) or a placed link entity: both carry { id, link, path, card, name }.
+ */
+export function openLinkTarget(card, obj) {
+  if (obj.link !== 'navigate') {
+    card._linkOpen = obj;
+    card.requestUpdate();
+    return;
+  }
+  const url = linkUrl(obj.path);
+  if (!url) return;
+  // an address of its own opens in another tab; a path of this Home Assistant is left to the frontend, which
+  // changes the view without loading the whole page again
+  if (/^https?:\/\//i.test(url)) {
+    window.open(url, '_blank', 'noopener');
+    return;
+  }
+  window.history.pushState(null, '', url);
+  window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
+}
+
+/**
+ * Fields of a link, for the editor: where it goes (dashboard in the view, dashboard full screen, card) and then its
+ * path or its card configuration. Shared by the zones and the placed entities; `apply` saves a patch of the object.
+ */
+export function renderLinkFields(card, obj, apply) {
+  const t = card._t;
+  const kind = obj.link === 'card' || obj.link === 'navigate' ? obj.link : 'dashboard';
+  const cfgText = typeof obj.card === 'string' ? obj.card : obj.card ? JSON.stringify(obj.card, null, 2) : '';
+  return html`<span>${t('zone_link_kind')}</span>
+    <select @change=${(e) => apply({ link: e.target.value })}>
+      <option value="dashboard" ?selected=${kind === 'dashboard'}>${t('zone_link_dashboard')}</option>
+      <option value="navigate" ?selected=${kind === 'navigate'}>${t('zone_link_navigate')}</option>
+      <option value="card" ?selected=${kind === 'card'}>${t('zone_link_card')}</option>
+    </select>
+    ${
+      kind === 'card'
+        ? html`<span>${t('zone_link_card_cfg')}</span>
+            <textarea
+              rows="6"
+              spellcheck="false"
+              placeholder='{"type": "picture-entity", "entity": "camera.garden"}'
+              .value=${cfgText}
+              @change=${(e) => apply({ card: e.target.value.trim() })}
+            ></textarea>
+            ${cfgText && !parseCardConfig(cfgText) ? html`<span></span><span class="hint">${t('zone_link_bad_card')}</span>` : nothing}`
+        : html`<span>${t('zone_link_path')}</span>
+            <input
+              type="text"
+              placeholder="/lovelace/cameras"
+              .value=${obj.path || ''}
+              @change=${(e) => apply({ path: e.target.value.trim() })}
+            />`
+    }`;
 }
 
 /**
@@ -456,8 +519,17 @@ export function renderLinkDialog(card) {
 
 /** The element of a card of a link zone (a placeholder until the card helpers have made it). */
 function linkCardElement(card, z, cfg) {
+  return cardElement(card, z.id, cfg, card._t('zone_link_bad_card'));
+}
+
+/**
+ * Any Lovelace card of Home Assistant, built by its card helpers and kept between renders: a placeholder stands in
+ * the meantime, and `wrong` is shown when the card cannot be made. Used by the link zones and by the window of a
+ * camera (ui-cameras.js).
+ */
+export function cardElement(card, id, cfg, wrong) {
   card._linkEls = card._linkEls || new Map();
-  const key = `${z.id}|${JSON.stringify(cfg)}`;
+  const key = `${id}|${JSON.stringify(cfg)}`;
   let el = card._linkEls.get(key);
   if (!el) {
     el = document.createElement('div');
@@ -471,7 +543,7 @@ function linkCardElement(card, z, cfg) {
         el.replaceChildren(c);
       })
       .catch(() => {
-        el.textContent = card._t('zone_link_bad_card');
+        el.textContent = wrong;
       });
   }
   if (el._card) el._card.hass = card._realHass || card._hass;
@@ -529,7 +601,7 @@ export function renderZoneThumbs(card) {
         // a tile on its surface: the tap is taken by the zone (engine), the tile is only seen
         const H = Math.round((THUMB_W * z.rect.h) / z.rect.w);
         return html`<div class="zthumb zlink" data-zone=${z.id} style=${`width:${THUMB_W}px;height:${H}px`}>
-          <ha-icon icon=${z.icon || (z.link === 'card' ? 'mdi:card-text-outline' : 'mdi:view-dashboard-outline')}></ha-icon>
+          <ha-icon icon=${linkIcon(z)}></ha-icon>
           <span>${z.name || ''}</span>
         </div>`;
       }
@@ -772,42 +844,10 @@ export function renderZonesEditor(card) {
           zoneArea(card, z),
         )}`;
     if (z.kind === 'link')
-      return html`<span>${t('zone_link_kind')}</span>
-        <select
-          @change=${(e) => {
-            z.link = e.target.value;
-            save();
-          }}
-        >
-          <option value="dashboard" ?selected=${z.link !== 'card'}>${t('zone_link_dashboard')}</option>
-          <option value="card" ?selected=${z.link === 'card'}>${t('zone_link_card')}</option>
-        </select>
-        ${
-          z.link === 'card'
-            ? html`<span>${t('zone_link_card_cfg')}</span>
-                <textarea
-                  rows="6"
-                  spellcheck="false"
-                  placeholder='{"type": "picture-entity", "entity": "camera.garden"}'
-                  .value=${typeof z.card === 'string' ? z.card : z.card ? JSON.stringify(z.card, null, 2) : ''}
-                  @change=${(e) => {
-                    z.card = e.target.value.trim();
-                    save();
-                  }}
-                ></textarea>
-                ${z.card && !parseCardConfig(z.card) ? html`<span></span><span class="hint">${t('zone_link_bad_card')}</span>` : nothing}`
-            : html`<span>${t('zone_link_path')}</span>
-                <input
-                  type="text"
-                  placeholder="/lovelace/cameras"
-                  .value=${z.path || ''}
-                  @change=${(e) => {
-                    z.path = e.target.value.trim();
-                    save();
-                  }}
-                />`
-        }
-        <span>${t('zone_link_icon')}</span>${card._iconInput(z.icon, (icon) => {
+      return html`${renderLinkFields(card, z, (patch) => {
+          Object.assign(z, patch);
+          save();
+        })} <span>${t('zone_link_icon')}</span>${card._iconInput(z.icon, (icon) => {
           z.icon = icon || undefined;
           save();
         })}`;

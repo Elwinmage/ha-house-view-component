@@ -15,6 +15,8 @@ import { GRAB_PX, WHOLE, handlesOf, movedPts, nearestHandle } from './move.js';
 const round = (v, n) => Math.round(v * n) / n;
 const ringArea = (r) => r.reduce((a, p, i) => a + p[0] * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * p[1], 0) / 2;
 const TOGGLE_DOMAINS = ['light', 'switch', 'input_boolean', 'fan', 'cover', 'lock', 'siren', 'humidifier'];
+/** True for a placed entity that is a light (a link pastille carries no entity at all). */
+const isLight = (s) => !!s && !!s.entity && s.entity.startsWith('light.');
 
 /** Kind of ground correction a ground tool draws ('wall', 'terrace', 'brush'), 'all' for the tools that draw none. */
 export const opKindOf = (mode) => (mode === 'wall' || mode === 'terrace' ? mode : String(mode).startsWith('brush') ? 'brush' : 'all');
@@ -1043,6 +1045,34 @@ export class WorldEditors {
     return id;
   }
 
+  /**
+   * A pastille that opens a link instead of showing an entity: no entity, a dashboard path (or a card) and an
+   * optional label and icon. Placed, moved and drawn like any other placed entity.
+   */
+  addLink() {
+    const id = `e${Date.now().toString(36)}`;
+    this.edits.entities.push({
+      id,
+      entity: '',
+      link: 'dashboard', // dashboard (in the view) | navigate (full screen) | card
+      path: '',
+      card: '',
+      at: null,
+      mount: 'floor', // floor | wall | free | roof
+      y: 1,
+      level: null,
+      room: null,
+      scope: 'general',
+      display: 'icon', // a link has no state to show: the icon alone, unless a label is given
+      tap: 'link',
+      color: '',
+      label: '',
+      icon: '',
+    });
+    this.placeEntity(id);
+    return id;
+  }
+
   _ent(id) {
     return this.edits.entities.find((x) => x.id === id);
   }
@@ -1052,7 +1082,7 @@ export class WorldEditors {
     if (!s) return;
     Object.assign(s, patch);
     // a light source is part of the world: rebuild; the other changes only move / restyle the HTML labels
-    if (s.entity.startsWith('light.') && ['lightY', 'kind', 'radius', 'mount'].some((k) => k in patch) && s.at) this._commit();
+    if (isLight(s) && ['lightY', 'kind', 'radius', 'mount'].some((k) => k in patch) && s.at) this._commit();
     else this.onChange();
   }
 
@@ -1060,7 +1090,7 @@ export class WorldEditors {
     const s = this._ent(id);
     this.edits.entities = this.edits.entities.filter((x) => x.id !== id);
     if (this.placing === id) this.placeEntity(null);
-    if (s && s.entity.startsWith('light.')) this._commit();
+    if (isLight(s)) this._commit();
     else this.onChange();
   }
 
@@ -1072,11 +1102,25 @@ export class WorldEditors {
     this.onChange(false);
   }
 
-  /** Position of entity `s` from a pointer event (floor / ground, or a wall for the wall mount). */
+  /** Position of entity `s` from a pointer event (floor / ground, a wall or the roof, following its mount). */
   _locate(s, ev) {
+    if (s.mount === 'roof') {
+      const roof = this.engine.pickRoof(ev);
+      if (!roof) return false; // roof mount: only the roof will do (and it has to be shown)
+      const p = roof.point;
+      s.surf = { p: [round(p.x, 100), round(p.y, 100), round(p.z, 100)], n: roof.normal.map((v) => round(v, 1000)) };
+      s.wall = null;
+      s.at = [round(p.x, 100), round(p.z, 100)];
+      s.base = round(p.y, 100);
+      s.level = null;
+      s.room = null;
+      if (s.scope !== 'general') s.scope = 'general'; // the roof belongs to no level and to no room
+      return true;
+    }
     const hit = this.engine.pickPoint(ev, s.mount === 'wall');
     if (!hit || (s.mount === 'wall' && !hit.normal)) return false; // wall mount: only a wall will do
     const p = hit.point;
+    s.surf = null;
     if (s.mount === 'wall' && hit.normal) {
       s.wall = { p: [round(p.x, 100), round(p.y, 100), round(p.z, 100)], n: [round(hit.normal[0], 1000), round(hit.normal[1], 1000)] };
       s.at = [round(p.x + hit.normal[0] * 0.3, 100), round(p.z + hit.normal[1] * 0.3, 100)]; // inside the room
@@ -1098,7 +1142,7 @@ export class WorldEditors {
     if (!s || !this._locate(s, ev)) return;
     this.placing = null;
     this._syncPicker();
-    if (s.entity.startsWith('light.')) this._commit();
+    if (isLight(s)) this._commit();
     else this.onChange();
   }
 
@@ -1111,7 +1155,7 @@ export class WorldEditors {
   endDrag(id) {
     const s = this._ent(id);
     if (!s) return;
-    if (s.entity.startsWith('light.')) this._commit();
+    if (isLight(s)) this._commit();
     else this.onChange();
   }
 

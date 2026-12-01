@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "36 cells (1.20 × 0.54 m)"
+  },
+  "icon": "mdi:solar-panel",
+  "keywords": [
+    "panneau solaire",
+    "solar panel",
+    "photovoltaique",
+    "pv module"
+  ],
+  "width": 0.541,
+  "height": 1.195,
+  "power": 100
+}

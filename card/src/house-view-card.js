@@ -31,6 +31,18 @@ import {
   renderIrrigation,
 } from './ui-sections.js';
 import { renderTerraces, renderWallFacing } from './ui-terraces.js';
+import { openSolarPanel, pushSolar, pushSolarEdit, renderSolarDialog, renderSolarEditor, solarTags, solarWatched } from './ui-solar.js';
+import { isCamera } from './cameras.js';
+import { cameraWatched, camerasOf, renderCameraAnchor, renderCameraDialog, renderCamerasEditor, scheduleCameraTick } from './ui-cameras.js';
+import {
+  applianceTags,
+  applianceWatched,
+  appliancesOf,
+  openAppliance,
+  pushAppliances,
+  renderApplianceDialog,
+  renderAppliancesEditor,
+} from './ui-appliances.js';
 import { treeThumb } from './tree-art.js';
 import {
   renderGeneral,
@@ -44,6 +56,9 @@ import {
   loadAquariums,
   pushZones,
   openZone,
+  openLinkTarget,
+  linkIcon,
+  renderLinkFields,
   renderAquariumDialog,
   renderLinkDialog,
   renderZoneThumbs,
@@ -113,6 +128,7 @@ console.info(
 // of a home without a plan
 const PREVIEW_IMG = new URL('./preview.jpg', import.meta.url).href;
 const TICK_MS = 30000; // live clock refresh
+const TAG_ROOM = 34; // px between two panels of a field under which what they give is not written on them
 const LED_TEST_MS = 60000; // a strip lit by the editor goes out on its own after this
 const CATALOG_WAIT_MS = 250; // the sections of the catalog report one after the other: read once they all have
 const CONTEXT_WAIT_MS = 4000; // a lost graphics context is given this long to come back before a new scene is started
@@ -126,12 +142,17 @@ const PREVIEW = {
   hour: { morning: 8.5, noon: 13, dusk: 19.2, night: 22.5 },
 };
 const VACUUM_ACTIVE = new Set(['cleaning', 'returning']);
+/** Hint shown while the place of a label is being chosen, by the surface it is to be stuck to. */
+const PLACE_HINT = { wall: 'entity_place_wall', roof: 'entity_place_roof' };
 /** Icons of the sections in the menu of the editor. */
 const SECTION_ICONS = {
   entities: 'mdi:map-marker-radius',
   general: 'mdi:view-sequential',
   alarms: 'mdi:bell-ring-outline',
   zones: 'mdi:gesture-tap-box',
+  solar: 'mdi:solar-panel',
+  cameras: 'mdi:cctv',
+  appliances: 'mdi:washing-machine',
   rooms: 'mdi:floor-plan',
   openings: 'mdi:window-closed-variant',
   pools: 'mdi:pool',
@@ -150,7 +171,19 @@ const SECTION_ICONS = {
 };
 const TOOLS = ['off', 'select', 'wall', 'terrace', 'brush-set', 'brush-add', 'brush-smooth', 'section'];
 /** Sections of the house catalog the card draws from (house-catalog). */
-const CATALOG_SECTIONS = ['trees', 'objects', 'pond_fish', 'paths', 'terraces', 'walls', 'copings', 'fences', 'sprinklers', 'lights'];
+const CATALOG_SECTIONS = [
+  'trees',
+  'objects',
+  'pond_fish',
+  'paths',
+  'terraces',
+  'walls',
+  'copings',
+  'fences',
+  'sprinklers',
+  'lights',
+  'solar',
+];
 const OP_FIELDS = {
   wall: [
     ['hi', 'op_hi', 0.05],
@@ -316,6 +349,9 @@ class HouseViewCard extends LitElement {
       this._pushOpenings();
       this._pushGates();
       this._pushPools();
+      pushSolar(this);
+      pushAppliances(this);
+      scheduleCameraTick(this);
       this._syncVacs();
     }
     // placed sensors and the vacuum show live states: re-render only when one of them changed
@@ -324,6 +360,9 @@ class HouseViewCard extends LitElement {
       ...this._vacuumIds,
       ...((ed && ed.entities) || []).map((x) => x.entity),
       ...((ed && ed.panel) || []).map((x) => x.entity),
+      ...solarWatched(this),
+      ...cameraWatched(this),
+      ...applianceWatched(this),
     ].filter(Boolean);
     // raised alarms: the badge and its list follow them
     const alarms = ed && this._config.show_alarms !== false ? alarmsOf(this).raised.map((st) => `${st.entity_id}:${st.last_changed}`) : [];
@@ -438,6 +477,8 @@ class HouseViewCard extends LitElement {
     if (this._year) cancelAnimationFrame(this._year.raf);
     this._year = null;
     clearTimeout(this._previewTimer);
+    clearTimeout(this._camTimer);
+    this._camTimer = null;
     clearInterval(this._dayTimer);
     clearTimeout(this._fetchTimer);
     for (const v of (this._vacs || new Map()).values()) v.pause();
@@ -641,6 +682,8 @@ class HouseViewCard extends LitElement {
       onRoomClick: (roomId) => this._roomClick(roomId),
       onZoneClick: (id) => openZone(this, id),
       onPoolCoverClick: (id) => this._poolCoverClick(id),
+      onSolarClick: (hit) => openSolarPanel(this, hit),
+      onApplianceClick: (hit) => openAppliance(this, hit),
       onPoolLampClick: (pool, lamp) => this._poolLampClick(pool, lamp),
       onOpeningClick: (key) => this._openingClick(key),
       onOpeningHold: (key) => this._openingHold(key),
@@ -838,6 +881,9 @@ class HouseViewCard extends LitElement {
     this._pushOpenings();
     this._pushGates();
     this._pushPools();
+    pushSolar(this);
+    pushAppliances(this);
+    scheduleCameraTick(this);
     this._syncVacs();
     for (const v of this._vacs.values()) v.refresh();
     if (this._preview) this._applyPreview();
@@ -1254,6 +1300,7 @@ class HouseViewCard extends LitElement {
     if (this._editors && this._editors.active) this._editors.stop();
     if (next !== 'vacuum' && this._vac) this._vac.showMap(false); // the picture of the robot's map is a setting aid
     this._section = next;
+    pushSolarEdit(this); // a field of panels is dragged on its roof while its section is open
     if (next === 'ground' && this._editors) this._editors.setTool('select', false); // the world is already up to date
     if (next !== 'openings' && this._engine) this._engine.setOpeningTarget(null);
     this._pushIrrigation();
@@ -1705,12 +1752,22 @@ class HouseViewCard extends LitElement {
     if (!s.at) return false;
     if (eng.focus) return s.scope === 'room' && entityRoom(s) === eng.focus;
     if (s.scope === 'room' && !s.inGeneral) return false;
+    // stuck on the roof: seen while the roof is shown, hidden with it in a cut-away view
+    if (s.mount === 'roof') return eng.visibility.roof !== false;
     if (s.scope === 'level') return eng.visibility.levels[s.level] !== false && eng.topVisibleLevel === s.level && !eng.visibility.roof;
     return !s.level || eng.visibility.levels[s.level] !== false;
   }
 
-  /** 3D anchor of a label: on the floor (default), on a wall (slightly off its face), or free at a height. */
+  /**
+   * 3D anchor of a label: on the floor (default), on a wall or on the roof (slightly off the surface it is stuck
+   * to, so that it is drawn over it), or free at a height.
+   */
   _anchorOf(s) {
+    if (s.mount === 'roof' && s.surf)
+      return {
+        pos: [s.surf.p[0] + s.surf.n[0] * 0.08, s.surf.p[1] + s.surf.n[1] * 0.08, s.surf.p[2] + s.surf.n[2] * 0.08],
+        normal: null,
+      };
     if (s.mount === 'wall' && s.wall)
       return { pos: [s.wall.p[0] + s.wall.n[0] * 0.06, s.wall.p[1], s.wall.p[2] + s.wall.n[1] * 0.06], normal: s.wall.n };
     if (s.mount === 'free') return { pos: [s.at[0], (s.base ?? 0) + (s.y ?? 1), s.at[1]], normal: null };
@@ -1730,14 +1787,20 @@ class HouseViewCard extends LitElement {
       } else {
         const g = this._tags && this._tags[+el.dataset.k];
         // under a visible roof the label is hidden like the room itself; in a cut-away view it always shows
-        if (g && eng.visibility.levels[g.level] !== false)
+        // (what sits on the roof goes the other way: it is written only while the roof is drawn)
+        if (g && (!g.roof || eng.visibility.roof) && eng.visibility.levels[g.level] !== false)
           p = eng.visibility.roof ? eng.anchorScreen(`tag:${g.id}`, g.pos, null, g.level) : eng.project(...g.pos);
+        // a label of a grid is dropped when its square is too small on the screen to hold a figure
+        if (p && g.span) {
+          const next = eng.project(...g.span);
+          if (next && Math.hypot(next[0] - p[0], next[1] - p[1]) < TAG_ROOM) p = null;
+        }
       }
       el.style.display = p ? '' : 'none';
       if (p) el.style.transform = `translate(${Math.round(p[0])}px, ${Math.round(p[1])}px) translate(-50%, -50%)`;
     }
     const list = this._entities;
-    const editing = this._editing && this._section === 'entities';
+    const editing = this._editing && (this._section === 'entities' || this._section === 'cameras');
     for (const el of root.querySelectorAll('.anchor')) {
       const s = list.find((x) => x.id === el.dataset.id);
       let p = null;
@@ -1786,7 +1849,7 @@ class HouseViewCard extends LitElement {
   _renderTags() {
     if (this._status !== 'ready' || !this._vacs) return nothing;
     const ctls = [...this._vacs.values()].filter((v) => v.tracker);
-    const tags = ctls.flatMap((v) => v.tags());
+    const tags = [...ctls.flatMap((v) => v.tags()), ...applianceTags(this), ...solarTags(this)];
     this._tags = tags;
     const errs = ctls.filter((v) => v.error);
     if (!tags.length && !errs.length) return nothing;
@@ -1823,35 +1886,54 @@ class HouseViewCard extends LitElement {
   }
 
   _anchorClick(s) {
-    if (this._editing) return;
+    if (this._editing || s.tap === 'none') return;
+    // a pastille without an entity is a link: it has nothing else to open
+    if (!s.entity || s.tap === 'link') {
+      openLinkTarget(this, { id: s.id, link: s.link, path: s.path, card: s.card, name: s.label || '' });
+      return;
+    }
     if (s.tap === 'toggle') this._hass.callService('homeassistant', 'toggle', { entity_id: s.entity });
-    else if (s.tap !== 'none') this._moreInfo(s.entity);
+    else this._moreInfo(s.entity);
   }
 
   _renderAnchors() {
     const show = this._config.show_entities ?? this._config.show_sensors ?? true;
     if (!show || this._status !== 'ready' || !this._data) return nothing;
-    const list = this._entities.filter((s) => s.at && s.entity);
+    const list = this._entities.filter((s) => s.at && (s.entity || s.link || isCamera(s)));
     if (!list.length) return nothing;
     return html`<div class="anchors">
       ${list.map((s) => {
+        if (isCamera(s)) return renderCameraAnchor(this, s); // an eye and what it has seen (ui-cameras.js)
+        const link = !s.entity;
         const st = this._hass.states[s.entity];
         const label = s.label || (st && st.attributes.friendly_name) || s.entity;
         const style = s.color ? `--c:${s.color}` : '';
         const on = st && ['on', 'open', 'unlocked', 'playing', 'home', 'heat', 'cool'].includes(st.state);
         const sel = this._editing && this._entSel === s.id;
+        // a link has no state: its label alone, and the icon alone when it carries none
+        const text = link ? s.display !== 'icon' && !!s.label : s.display !== 'icon';
         return html`<div
-          class=${`anchor ${s.display === 'icon' ? 'icon' : 'badge'} ${on ? 'active' : ''} ${sel ? 'sel' : ''} ${this._editing ? 'edit' : ''}`}
+          class=${`anchor ${text ? 'badge' : 'icon'} ${on ? 'active' : ''} ${sel ? 'sel' : ''} ${this._editing ? 'edit' : ''}`}
           data-id=${s.id}
           style=${style}
-          title=${`${label} : ${this._stateText(st)}`}
+          title=${link ? label : `${label} : ${this._stateText(st)}`}
           @pointerdown=${(e) => this._anchorDown(e, s)}
           @pointermove=${(e) => this._anchorMove(e, s)}
           @pointerup=${(e) => this._anchorUp(e, s)}
           @click=${() => this._anchorClick(s)}
         >
-          <ha-state-icon .hass=${this._hass} .stateObj=${st} .icon=${s.icon || undefined}></ha-state-icon>
-          ${s.display === 'icon' ? nothing : html`<span class="v">${s.label ? html`<small>${s.label}</small> ` : nothing}${this._stateText(st)}</span>`}
+          ${
+            link
+              ? html`<ha-icon icon=${linkIcon(s)}></ha-icon>`
+              : html`<ha-state-icon .hass=${this._hass} .stateObj=${st} .icon=${s.icon || undefined}></ha-state-icon>`
+          }
+          ${
+            !text
+              ? nothing
+              : link
+                ? html`<span class="v">${s.label}</span>`
+                : html`<span class="v">${s.label ? html`<small>${s.label}</small> ` : nothing}${this._stateText(st)}</span>`
+          }
         </div>`;
       })}
     </div>`;
@@ -2023,6 +2105,7 @@ class HouseViewCard extends LitElement {
     if (next === 'edit' && this._editors) this._editSelected();
     if (next !== 'edit') this._poolDemoStop(); // a lamp or a cover being tried in the pool editor
     this._pushIrrigation();
+    pushSolarEdit(this);
   }
 
   /**
@@ -3180,12 +3263,15 @@ class HouseViewCard extends LitElement {
     const ed = this._editors;
     // the layer being edited: the room zoomed on, or the general view
     const layer = this._focus || null;
-    const list = this._entities.filter((s) => (layer ? s.scope === 'room' && entityRoom(s) === layer : s.scope !== 'room'));
+    const list = this._entities
+      .filter((s) => !isCamera(s)) // the cameras ride the same list, in a section of their own
+      .filter((s) => (layer ? s.scope === 'room' && entityRoom(s) === layer : s.scope !== 'room'));
     const layerName = layer && (this._engine.rooms.find((r) => r.id === layer) || {}).name;
     const eng = this._engine;
     const hass = this._hass;
     const where = (s) => {
       if (!s.at) return t('entity_unplaced');
+      if (s.mount === 'roof') return t('mount_roof');
       const lv = s.level && eng.world.sd.levels.find((l) => l.id === s.level);
       const room = s.room && eng.rooms.find((r) => r.id === s.room);
       return [lv && (lv.name || lv.id), room && room.name].filter(Boolean).join(' · ') || t('outside');
@@ -3194,6 +3280,11 @@ class HouseViewCard extends LitElement {
       if (!id || !hass.states[id]) return;
       this._entSel = ed.addEntity(id);
       // added while zoomed on a room: it belongs to the layer of that room, placed at once
+      if (layer) ed.editEntity(this._entSel, { scope: 'room', layer, room: layer });
+      ed.placeEntity(this._entSel);
+    };
+    const addLink = () => {
+      this._entSel = ed.addLink();
       if (layer) ed.editEntity(this._entSel, { scope: 'room', layer, room: layer });
       ed.placeEntity(this._entSel);
     };
@@ -3222,7 +3313,8 @@ class HouseViewCard extends LitElement {
         ${layer ? html`<b>${t('layer_room')} : ${layerName || layer}</b><br />${t('layer_room_hint')}` : t('layer_general_hint')}
       </div>
       ${entityPicker}
-      ${ed.placing ? html`<div class="hint">${t(this._ent(ed.placing)?.mount === 'wall' ? 'entity_place_wall' : 'entity_place_hint')}</div>` : nothing}
+      <div class="row"><button @click=${addLink}>${t('entity_add_link')}</button></div>
+      ${ed.placing ? html`<div class="hint">${t(PLACE_HINT[this._ent(ed.placing)?.mount] || 'entity_place_hint')}</div>` : nothing}
       ${
         layer
           ? html`<div class="sub">${t('openings')}</div>
@@ -3232,7 +3324,9 @@ class HouseViewCard extends LitElement {
       ${list.map((s) => {
         const open = this._entSel === s.id;
         const st = hass.states[s.entity];
-        const light = s.entity.startsWith('light.');
+        const link = !s.entity;
+        const light = !link && s.entity.startsWith('light.');
+        const title = s.label || (st && st.attributes.friendly_name) || s.entity || t('zone_link');
         return html`<div class=${`ent ${open ? 'open' : ''}`}>
           <div
             class="ent-head"
@@ -3241,19 +3335,23 @@ class HouseViewCard extends LitElement {
               this.requestUpdate();
             }}
           >
-            <ha-state-icon .hass=${hass} .stateObj=${st} .icon=${s.icon || undefined}></ha-state-icon>
-            <span class="grow">${s.label || (st && st.attributes.friendly_name) || s.entity}</span>
+            ${
+              link
+                ? html`<ha-icon icon=${linkIcon(s)}></ha-icon>`
+                : html`<ha-state-icon .hass=${hass} .stateObj=${st} .icon=${s.icon || undefined}></ha-state-icon>`
+            }
+            <span class="grow">${title}</span>
             <span class="hint">${where(s)}</span>
             <span>${open ? '▾' : '▸'}</span>
           </div>
           ${
             open
               ? this._asWindow(
-                  s.label || (st && st.attributes.friendly_name) || s.entity,
+                  title,
                   html`<div class="grid">
                       <span>${t('entity_label')}</span
                       ><input type="text" .value=${s.label || ''} @change=${(e) => ed.editEntity(s.id, { label: e.target.value })} />
-                      <span>${t('entity_mount')}</span>${select(s, 'mount', ['floor', 'wall', 'free'], 'floor')}
+                      <span>${t('entity_mount')}</span>${select(s, 'mount', ['floor', 'wall', 'free', 'roof'], 'floor')}
                       ${s.mount === 'free' ? html`<span>${t('entity_y')}</span>${num(s, 'y', 1)}` : nothing}
                       <span>${t('entity_display')}</span>${select(s, 'display', ['badge', 'icon'], 'badge')}
                       ${
@@ -3294,7 +3392,13 @@ class HouseViewCard extends LitElement {
                                 .checked=${overRoof(s)}
                                 @change=${(e) => ed.editEntity(s.id, { overRoof: e.target.checked, ...(s.scope === 'far' ? { scope: 'general' } : {}) })}
                               />`
-                      } <span>${t('entity_tap')}</span>${select(s, 'tap', ['more-info', 'toggle', 'none'], 'more-info')}
+                      }
+                      ${
+                        link
+                          ? nothing
+                          : html`<span>${t('entity_tap')}</span>${select(s, 'tap', ['more-info', 'toggle', 'link', 'none'], 'more-info')}`
+                      }
+                      ${link || s.tap === 'link' ? renderLinkFields(this, s, (patch) => ed.editEntity(s.id, patch)) : nothing}
                       <span>${t('color')}</span
                       ><input
                         type="color"
@@ -3716,8 +3820,11 @@ class HouseViewCard extends LitElement {
     ${this._sec('general', `${t('general')} (${this._data.edits.panel.length})`, () => renderGeneralEditor(this))}
     ${this._sec('alarms', t('alarms'), () => renderAlarmsEditor(this))}
     ${this._sec('zones', `${t('zones')} (${this._data.edits.zones.length})`, () => renderZonesEditor(this))}
+    ${this._sec('cameras', `${t('cameras')} (${camerasOf(this).length})`, () => renderCamerasEditor(this))}
+    ${this._sec('appliances', `${t('appliances')} (${appliancesOf(this).length})`, () => renderAppliancesEditor(this))}
     ${this._sec('rooms', t('rooms'), () => renderRooms(this))}
     ${this._sec('roofs', `${t('roofs')} (${this._data.edits.roofs.length})`, () => renderRoofs(this))}
+    ${this._sec('solar', `${t('solar')} (${(this._data.edits.solar || []).length})`, () => renderSolarEditor(this))}
     ${this._sec('openings', `${t('openings')} (${ops.length})`, () => renderOpenings(this))} ${renderRoomOpeningWindow(this)}
     ${this._sec('pools', `${t('pools')} (${this._data.edits.pools.length})`, () => renderPools(this))}
     ${this._sec('sea', t('sea'), () => renderSea(this))}
@@ -4062,7 +4169,8 @@ class HouseViewCard extends LitElement {
             : nothing
         }
         ${this._renderPanel()} ${this._renderWindows()} ${this._renderVacuum()} ${this._renderSaveError()} ${this._renderLock()}
-        ${ready ? renderAlarmList(this) : nothing} ${renderAquariumDialog(this)} ${renderLinkDialog(this)}
+        ${ready ? renderAlarmList(this) : nothing} ${renderAquariumDialog(this)} ${renderLinkDialog(this)} ${renderCameraDialog(this)}
+        ${renderApplianceDialog(this)}
         ${
           this._focus && ready && !this._vacMode
             ? html`<div class="back-row">
@@ -4466,6 +4574,9 @@ class HouseViewCard extends LitElement {
       font-size: 16px;
       cursor: pointer;
     }
+    .dialog .x.on {
+      color: var(--state-light-active-color, #fdd835);
+    }
     .menu-back {
       position: absolute;
       inset: 0;
@@ -4756,6 +4867,114 @@ class HouseViewCard extends LitElement {
       white-space: nowrap;
       cursor: default;
     }
+    /* the panels of a field: one button per place of the grid */
+    /* the timer of an appliance, over its model */
+    .rtag.time,
+    .rtag.watt,
+    .rtag.done {
+      font-variant-numeric: tabular-nums;
+    }
+    /* what a panel gives, written on it */
+    .rtag.watt {
+      font-size: 10px;
+      padding: 1px 4px;
+      color: #ffd54f;
+    }
+    .rtag.done {
+      color: #43d17a;
+    }
+    .appbody {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+    }
+    .approw {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .appstate.run {
+      color: #7fd1ff;
+    }
+    .appstate.bad {
+      color: #e53935;
+      font-weight: 600;
+    }
+    .appbar {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+    }
+    .appbar i {
+      display: block;
+      height: 100%;
+      background: #7fd1ff;
+    }
+    .appthumb {
+      align-self: center;
+      max-height: 180px;
+      max-width: 100%;
+      border-radius: 6px;
+    }
+    /* a camera: the eye, then a badge per thing seen */
+    .anchor.cam {
+      gap: 3px;
+    }
+    .anchor.cam .det {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      --mdc-icon-size: 13px;
+    }
+    .anchor.cam .det small {
+      font-size: 9px;
+    }
+    .anchor.cam.alert {
+      box-shadow: 0 0 0 1px var(--c, #e53935);
+    }
+    .box.cam {
+      width: min(900px, 94vw);
+    }
+    :is(.panel, .win) .pgrid {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin: 4px 0;
+      overflow-x: auto;
+    }
+    :is(.panel, .win) .prow {
+      display: flex;
+      gap: 3px;
+    }
+    :is(.panel, .win) .pcell {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 32px;
+      padding: 0;
+      font-size: 10px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: inherit;
+      cursor: pointer;
+    }
+    :is(.panel, .win) .pcell.serial {
+      border-color: #ffb347;
+    }
+    :is(.panel, .win) .pcell.linked {
+      background: rgba(255, 179, 71, 0.45);
+      border-color: #ffb347;
+    }
+    :is(.panel, .win) .pcell.off {
+      opacity: 0.35;
+    }
+    :is(.panel, .win) .pcell.sel {
+      outline: 2px solid var(--primary-color, #03a9f4);
+    }
     :is(.panel, .win) .ent-head ha-icon {
       --mdc-icon-size: 18px;
       display: flex;
@@ -4811,7 +5030,7 @@ class HouseViewCard extends LitElement {
     .anchor.active {
       background: var(--c);
     }
-    .anchor ha-state-icon {
+    .anchor :is(ha-state-icon, ha-icon) {
       --mdc-icon-size: 16px;
       color: var(--c);
       display: flex;
@@ -5402,6 +5621,7 @@ class HouseViewCard extends LitElement {
       font-size: 12px;
     }
     /* the text can be selected (long press on a phone), whatever the page around the card allows */
+    .pick,
     .savedlg .reason,
     .savedlg pre {
       user-select: text;
@@ -5412,6 +5632,11 @@ class HouseViewCard extends LitElement {
     .savedlg .reason {
       font-weight: 600;
       overflow-wrap: anywhere;
+    }
+    /* an answer of a server, shown as it came: long words wrap and the whole of it can be selected */
+    .pick {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
     }
     .savedlg pre {
       flex: 1;

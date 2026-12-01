@@ -6,6 +6,8 @@ custom_components/house_view/frontend/*.js
 custom_components/house_view/frontend/*.map
 reports/
 .coverage
+# work folder of `npm run shots` in card/ (the page the browser without a window opens)
+card/.shots/
 # pages built by `npm run drop` / `npm run sea` in card/
 card/drop/house-drop.html
 card/sea/sea.html

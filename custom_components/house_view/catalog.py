@@ -1,6 +1,6 @@
 """The catalogs of the house view (house-catalog).
 
-Trees, objects, pond fish, paths, terraces, walls, copings, fences, sprinklers.
+Trees, objects, pond fish, paths, terraces, walls, copings, fences, sprinklers, lights, solar panels.
 
 The download, the update entities and the websocket commands the card uses
 (`house_view/catalog`, `house_view/catalog/subscribe`) come from the catalog client
@@ -36,6 +36,8 @@ FENCES = CatalogSpec(DOMAIN, "fences", "Fences", by_section=True)
 SPRINKLERS = CatalogSpec(DOMAIN, "sprinklers", "Sprinklers", by_section=True)
 # the fittings a line of spots is made of
 LIGHTS = CatalogSpec(DOMAIN, "lights", "Lights", by_section=True)
+# the models of photovoltaic module a field of panels is made of
+SOLAR = CatalogSpec(DOMAIN, "solar", "Solar panels", by_section=True)
 CATALOGS = (
     TREES,
     OBJECTS,
@@ -47,6 +49,7 @@ CATALOGS = (
     FENCES,
     SPRINKLERS,
     LIGHTS,
+    SOLAR,
 )
 
 #: Platforms of the catalog entities: an update per section, the automatic update, "update now"

@@ -24,6 +24,7 @@
         "title": "Opcje House View",
         "menu_options": {
           "github": "Kopia w GitHub",
+          "enphase": "Rozkład paneli Enphase",
           "lock": "Ochrona edycji",
           "demo": "Demo"
         }
@@ -39,6 +40,19 @@
         },
         "data_description": {
           "token": "Pozostaw puste, aby zachować obecny token."
+        }
+      },
+      "enphase": {
+        "title": "Rozkład paneli Enphase",
+        "description": "Konto Enlighten (konto właściciela), z którego wczytywany jest rozkład paneli słonecznych przy imporcie w edytorze pola paneli: sama brama nie przechowuje żadnego rozkładu. Nic nie jest wczytywane samo z siebie. Stan obecny: {status}. Pozostaw adres pusty, aby zapomnieć konto, a hasło puste, aby zachować obecne.",
+        "data": {
+          "enphase_email": "Adres e-mail Enlighten",
+          "enphase_password": "Hasło Enlighten",
+          "enphase_system": "Identyfikator systemu (opcjonalnie)"
+        },
+        "data_description": {
+          "enphase_password": "Pozostaw puste, aby zachować obecne hasło.",
+          "enphase_system": "Tylko dla konta z wieloma systemami: numer w adresie systemu w Enlighten."
         }
       },
       "lock": {
@@ -62,7 +76,9 @@
       "token_required": "Wymagany jest token.",
       "repo_public": "To repozytorium jest publiczne: użyj prywatnego (zawiera plan domu).",
       "cannot_connect": "Repozytorium niedostępne z tym tokenem.",
-      "too_short": "Co najmniej 4 znaki."
+      "too_short": "Co najmniej 4 znaki.",
+      "enphase_auth": "Enlighten odrzucił ten adres lub hasło (konta z uwierzytelnianiem dwuskładnikowym nie można użyć).",
+      "password_required": "Hasło jest wymagane."
     }
   },
   "exceptions": {

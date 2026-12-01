@@ -45,6 +45,12 @@ CONF_TOKEN = "token"
 CONF_BRANCH = "branch"
 CONF_PATH = "path"
 
+# Options (Enphase): the Enlighten owner account the panel layout of a solar field is read from (enphase.py).
+# The gateway keeps no layout, so the card imports it from the cloud, on a request of the user only.
+CONF_ENPHASE_EMAIL = "enphase_email"
+CONF_ENPHASE_PASSWORD = "enphase_password"
+CONF_ENPHASE_SYSTEM = "enphase_system"  # which system, for an account holding several (its id in Enlighten)
+
 # Options (edit lock): salted hash of the password asked by the card before its editors open
 CONF_LOCK = "edit_lock"
 CONF_HIDE_DEMO = "hide_demo"  # option: the card hides the demo home (its buttons) in the setup

@@ -33,6 +33,10 @@ import { rectCorners, rectSamples, facesEye, onFloor, pickFurniture } from './zo
 import { OpeningsFx } from './engine/openings-3d.js';
 import { GARAGE_KINDS } from './openings.js';
 import { buildPools } from './engine/pools-3d.js';
+import { buildSolar } from './engine/solar-3d.js';
+import { buildAppliances } from './engine/appliances-3d.js';
+import { normalizeAppliance } from './appliances.js';
+import { normalizeField } from './solar.js';
 import { buildSea, activeSea, seaWaves, swellDirection } from './engine/sea-3d.js';
 import { tideLevel, simMs } from './engine/tide.js';
 import { SeaSound } from './engine/sea-sound.js';
@@ -179,6 +183,11 @@ export class HouseEngine {
     el.addEventListener('pointerdown', (ev) => this._zoneDown(ev), true);
     el.addEventListener('pointermove', (ev) => this._zoneMove(ev), true);
     el.addEventListener('pointerup', (ev) => this._zoneUp(ev), true);
+    // fields of solar panels dragged on the roof, the grabbed panel under the pointer (ui-solar.js installs
+    // `solarDrag`): before the orbit controls too
+    el.addEventListener('pointerdown', (ev) => this._solarDown(ev), true);
+    el.addEventListener('pointermove', (ev) => this._solarMove(ev), true);
+    el.addEventListener('pointerup', (ev) => this._solarUp(ev), true);
     // handles of the move tool, dragged the same way (editors.js installs `moveGrab`)
     el.addEventListener('pointerdown', (ev) => this._grabDown(ev), true);
     el.addEventListener('pointermove', (ev) => this._grabMove(ev), true);
@@ -456,6 +465,14 @@ export class HouseEngine {
     w.pools.setCovers(this._poolCovers, true); // a cover already closed shows closed, it does not travel on loading
     w.pools.setFalls(this._poolFalls);
     root.add(w.pools.group);
+    // the appliances standing on the floors: a printer, a washing machine, a dishwasher
+    w.appliances = buildAppliances((edits.appliances || []).map(normalizeAppliance));
+    w.appliances.setState(this._appState);
+    root.add(w.appliances.group);
+    // solar panels stuck on the roofs: they go with the roof, shown and hidden with it
+    w.solar = buildSolar((edits.solar || []).map(normalizeField));
+    w.solar.setState(this._solarState);
+    root.add(w.solar.group);
     // the sea: a water plane at its level around the terrain
     const seaCfg = activeSea(edits.sea);
     w.sea = seaCfg && w.terrain ? buildSea(w.terrain, w.terrain.seaY, seaCfg) : null;
@@ -699,6 +716,8 @@ export class HouseEngine {
     const vis = this.visibility;
     for (const lv of world.sd.levels) world.levelGroups[lv.id].visible = vis.levels[lv.id] !== false;
     if (world.roof) world.roof.visible = vis.roof;
+    if (world.solar) world.solar.group.visible = vis.roof;
+    if (world.appliances) for (const it of world.appliances.items) it.group.visible = vis.levels[it.app.level] !== false;
     world.lightSystem.updateVisibility(vis.levels);
     const ov = world.lightSystem.volumes.get('outdoor');
     if (world.terrain && ov) ov.mesh.visible = false; // flat outdoor light volume does not follow a sloped ground
@@ -1207,6 +1226,22 @@ export class HouseEngine {
       if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) return null;
     }
     return { point: p, room: null, level: null, floorY: p.y };
+  }
+
+  /**
+   * Point of the roof under the pointer: { point, normal: [nx, ny, nz] (of the face, turned towards the camera),
+   * floorY }, or null when the ray misses it. The roof of the plan and the roofs read from the LiDAR are both in
+   * `world.roof`. Used by what is stuck to a slope: a label put on the roof, and the solar panels.
+   */
+  pickRoof(ev) {
+    const w = this.world;
+    if (!w || !w.roof || !this.visibility.roof) return null;
+    const ray = this.rayAt(ev);
+    const hit = ray.intersectObject(w.roof, true)[0];
+    if (!hit || !hit.face) return null;
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+    if (n.dot(ray.ray.direction) > 0) n.negate(); // the face the camera sees (the roof is drawn double-sided)
+    return { point: hit.point, normal: [n.x, n.y, n.z], level: null, room: null, floorY: hit.point.y, mesh: hit.object };
   }
 
   /**
@@ -1796,6 +1831,93 @@ export class HouseEngine {
     if (this.world) this.world.pools.setLights(this._poolLights, this._poolGlow());
   }
 
+  /** What every appliance is doing: { id: { on, running, done, problem, progress } } (appliances.js). */
+  setApplianceState(map) {
+    this._appState = map || null;
+    if (this.world && this.world.appliances) this.world.appliances.setState(this._appState);
+  }
+
+  /** The appliances built again (the editor moves one, or changes its kind, without touching the rest). */
+  refreshAppliances(list) {
+    const w = this.world;
+    if (!w) return;
+    if (w.appliances) {
+      w.root.remove(w.appliances.group);
+      w.appliances.dispose();
+    }
+    w.appliances = buildAppliances((list || []).map(normalizeAppliance));
+    w.appliances.setState(this._appState);
+    w.root.add(w.appliances.group);
+    this._applyVisibility();
+  }
+
+  /** The appliance under the pointer: { appliance, part: 'body' | 'piece' } or null. */
+  pickAppliance(ev) {
+    const w = this.world;
+    if (!w || !w.appliances || !w.appliances.count) return null;
+    const hit = this.rayAt(ev).intersectObjects(w.appliances.pickables, false)[0];
+    return hit && hit.object.visible && hit.object.parent.visible ? { ...hit.object.userData } : null;
+  }
+
+  /**
+   * The fields of panels built again from `fields` (the editor changes a grid, a model or a place without
+   * rebuilding the whole world: the panels hang on nothing else).
+   */
+  refreshSolar(fields) {
+    const w = this.world;
+    if (!w) return;
+    if (w.solar) {
+      w.root.remove(w.solar.group);
+      w.solar.dispose();
+    }
+    w.solar = buildSolar((fields || []).map(normalizeField));
+    w.solar.setState(this._solarState);
+    w.solar.group.visible = this.visibility.roof;
+    w.root.add(w.solar.group);
+  }
+
+  /** What every solar panel gives: { 'fieldId:r,c': { ratio, fault } } (fieldState of solar.js). */
+  setSolarState(map) {
+    this._solarState = map || null;
+    if (this.world && this.world.solar) this.world.solar.setState(this._solarState);
+  }
+
+  _solarDown(ev) {
+    if (!this.solarDrag || this.picker || ev.button !== 0 || !this.world) return;
+    const hit = this.pickSolarPanel(ev);
+    if (!hit || !this.solarDrag.start(hit.field)) return;
+    this._sd = hit;
+    this.controls.enabled = false;
+    this.renderer.domElement.setPointerCapture(ev.pointerId);
+    ev.stopImmediatePropagation();
+  }
+
+  _solarMove(ev) {
+    if (!this._sd) return;
+    ev.stopImmediatePropagation();
+    const roof = this.pickRoof(ev);
+    // outside the roof the field stays where it was: a field only lies on a roof
+    if (roof) this.solarDrag.move(this._sd.field, [roof.point.x, roof.point.y, roof.point.z], roof.normal, this._sd);
+  }
+
+  _solarUp(ev) {
+    if (!this._sd) return;
+    ev.stopImmediatePropagation();
+    const { field } = this._sd;
+    this._sd = null;
+    this._down = null; // not a click: the panel was dragged
+    this._updateControls();
+    this.solarDrag.end(field);
+  }
+
+  /** Solar panel under the pointer: { field, r, c } or null. */
+  pickSolarPanel(ev) {
+    const w = this.world;
+    if (!w || !w.solar || !w.solar.count || !this.visibility.roof) return null;
+    const hit = this.rayAt(ev).intersectObjects(w.solar.pickables, false)[0];
+    return hit ? { ...hit.object.userData } : null;
+  }
+
   /** Roller covers of the drawn pools: { poolId: { closed, moving } } (see coverClosed in pools.js). */
   setPoolCovers(map) {
     this._poolCovers = map || null;
@@ -2066,6 +2188,8 @@ export class HouseEngine {
         !leave &&
         !ev.buttons &&
         (this.pickZone(ev) ||
+          (this.opts.onApplianceClick && this.pickAppliance(ev)) ||
+          (this.opts.onSolarClick && this.pickSolarPanel(ev)) ||
           (this.opts.onPoolLampClick && this.pickPoolLamp(ev)) ||
           (this.opts.onPoolCoverClick && this.pickPoolCover(ev)) ||
           this._openingHot(ev))
@@ -2091,6 +2215,10 @@ export class HouseEngine {
     if (lamp) return this.opts.onPoolLampClick(lamp.pool, lamp.lamp, ev);
     const covered = this.opts.onPoolCoverClick ? this.pickPoolCover(ev) : null;
     if (covered) return this.opts.onPoolCoverClick(covered, ev);
+    const panel = this.opts.onSolarClick ? this.pickSolarPanel(ev) : null;
+    if (panel) return this.opts.onSolarClick(panel, ev);
+    const machine = this.opts.onApplianceClick ? this.pickAppliance(ev) : null;
+    if (machine) return this.opts.onApplianceClick(machine, ev);
     // a door or a window linked to a cover: clicked, it opens or closes; anything else is left to the room behind it
     const opening = this.opts.onOpeningClick ? this.pickOpening(ev) : null;
     if (opening && this.opts.onOpeningClick(opening, ev)) return;
@@ -2141,6 +2269,8 @@ export class HouseEngine {
     if (this.world.gates.count) this.world.gates.tick(realDt);
     if (this.world.sea) this._tickSea(now / 1000);
     if (this.world.pools.items.length) this.world.pools.tick(realDt, now / 1000, (this.env.state.temp ?? 15) < 8);
+    if (this.world.solar.count && this.visibility.roof) this.world.solar.tick(now / 1000, this.env.sunDir, this.camera);
+    if (this.world.appliances.count) this.world.appliances.tick(now / 1000, realDt);
     this._animateRobot(realDt, now / 1000);
     if (this._slots) for (const s of this._slots.values()) this._animateRobot.call(s, realDt, now / 1000);
     this.controls.update();

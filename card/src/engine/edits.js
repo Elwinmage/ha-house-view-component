@@ -44,6 +44,13 @@ export function emptyEdits() {
     // clickable zones: a media player or an aquarium (reeftank), on a piece of furniture or a rectangle drawn on a
     // floor or a wall (see zones.js)
     zones: [],
+    // solar panel fields stuck on the roofs: { id, name, model, anchor: { p, n }, rot, rows, cols, gap, landscape,
+    // drawn: { azimuth, tilt } (what Enlighten drew, when the field came from there),
+    // cells: [{ r, c, entity, serial, hidden }] } (see solar.js)
+    solar: [],
+    // appliances standing on the floors (3D printer, washing machine, dishwasher): { id, kind, name, at, base,
+    // rot, level, room, state, progress, remaining, problem, thumbnail, cameras, keep } (see appliances.js)
+    appliances: [],
     room_views: {}, // room id -> camera view used when the room is tapped ({ pos, target, zoom, levels, roof })
     pool: { dy: 0 }, // vertical offset of the pool (basin, water, coping) from the ground
     // false: the roof the card invents over the top storey when the plan carries none is left out altogether
@@ -86,6 +93,8 @@ export function normalizeEdits(raw) {
   else if (raw.vacuum && typeof raw.vacuum === 'object' && Object.keys(raw.vacuum).length) e.vacuums = [{ entity: '', ...raw.vacuum }]; // one robot before: its settings, for the robot of the card
   if (Array.isArray(raw.panel)) e.panel = raw.panel;
   if (Array.isArray(raw.zones)) e.zones = raw.zones;
+  if (Array.isArray(raw.solar)) e.solar = raw.solar.filter((f) => f && typeof f === 'object' && f.id);
+  if (Array.isArray(raw.appliances)) e.appliances = raw.appliances.filter((a) => a && typeof a === 'object' && a.id);
   if (raw.alarms && typeof raw.alarms === 'object') {
     const a = raw.alarms;
     e.alarms = {

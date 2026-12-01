@@ -24,6 +24,7 @@
         "title": "House View options",
         "menu_options": {
           "github": "GitHub backup",
+          "enphase": "Enphase panel layout",
           "lock": "Edit protection",
           "demo": "Demo"
         }
@@ -39,6 +40,19 @@
         },
         "data_description": {
           "token": "Leave empty to keep the current token."
+        }
+      },
+      "enphase": {
+        "title": "Enphase panel layout",
+        "description": "Enlighten account (the owner account) the layout of the solar panels is read from when you import it in the editor of a field of panels: the gateway itself keeps no layout. Nothing is read on its own. Current state: {status}. Leave the e-mail empty to forget the account, and the password empty to keep the current one.",
+        "data": {
+          "enphase_email": "Enlighten e-mail",
+          "enphase_password": "Enlighten password",
+          "enphase_system": "System id (optional)"
+        },
+        "data_description": {
+          "enphase_password": "Leave empty to keep the current password.",
+          "enphase_system": "Only for an account holding several systems: the number in the address of the system in Enlighten."
         }
       },
       "lock": {
@@ -62,7 +76,9 @@
       "token_required": "A token is required.",
       "repo_public": "This repository is public: use a private one (it holds the plan of your house).",
       "cannot_connect": "Repository not reachable with this token.",
-      "too_short": "At least 4 characters."
+      "too_short": "At least 4 characters.",
+      "enphase_auth": "Enlighten refused this e-mail or password (an account asking for a second factor cannot be used).",
+      "password_required": "A password is required."
     }
   },
   "exceptions": {

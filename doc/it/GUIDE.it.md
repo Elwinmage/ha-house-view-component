@@ -271,6 +271,8 @@ Per modificare **le entità di una stanza**, toccate la stanza nella vista con l
 
 Una **luce** posizionata diventa una vera sorgente luminosa in quel punto (faretto, sospensione, lampada, striscia o invisibile; altezza e portata regolabili; su un muro: un applique).
 
+Il fissaggio può essere anche **sul tetto**: l'etichetta è incollata alla falda, ne segue la pendenza e si nasconde con il tetto in una vista in sezione. Una **pastiglia di collegamento** (*Add a link*) non porta alcuna entità: posata e disegnata come le altre, al tocco apre una dashboard — in una finestra sopra la vista o a schermo intero — o qualsiasi scheda Lovelace; etichetta e icona sono facoltative (senza etichetta, la sola icona, per esempio `mdi:lightning-bolt` su `/energy` per raggiungere la dashboard dell'energia dalla vista). Un'entità posata può fare lo stesso con azione al tocco = *Open the link*: la pastiglia mostra allora il suo valore e il tocco porta alla dashboard.
+
 ### 6.2 Pannello generale
 
 I sensori e i comandi della colonna di sinistra, nell'ordine voluto, con etichetta, icona e azione al tocco (automatica, commuta, scheda di dettaglio, niente).
@@ -377,6 +379,64 @@ Le specie di alberi (con il loro aspetto in ogni stagione), gli oggetti del giar
 
 Per creare **il vostro albero o oggetto**, usate l'[editor di catalogo](https://github.com/Elwinmage/catalog-editor): una scheda di Home Assistant in cui si regolano forma, colori e stagioni vedendo il risultato. Ciò che salvate viene usato subito dalla vista, e potete poi proporlo al catalogo comune (una pull request su GitHub), perché tutti ne approfittino.
 
+### 6.13 Pannelli solari
+
+![Due campi di pannelli sulla stessa falda del tetto della casa dimostrativa](../images/demo-solaire-vue.jpg)
+
+Un **campo di pannelli** è una griglia di moduli incollata a una falda: ne prende la pendenza e si nasconde con il tetto in una vista in sezione.
+
+1. *Aggiungi un campo di pannelli*, poi **Posare su un tetto**: toccate il tetto nel punto del centro del campo (il tetto deve essere visibile). Toccate di nuovo per spostarlo.
+2. Regolate la griglia: **modulo** (i formati del catalogo della casa: quelli generici, un modello con un nome appena il catalogo lo contiene, ciascuno con la sua potenza nominale), **righe**, **colonne**, **distanza**, **rotazione sul tetto** e **coricato** per moduli di fianco. La pendenza del tetto e la direzione verso cui guardano i pannelli compaiono accanto al nome del campo.
+3. **Pannelli**: toccate un posto della griglia per collegarlo al **sensore di potenza** del suo microinverter, scrivervi il suo **numero di serie**, o indicare che non c'è **nessun pannello in quel posto** (un camino, una finestra da tetto).
+4. **Produzione del campo**: la potenza di tutto il campo, per pannelli senza sensore proprio — un inverter per la stringa, qualsiasi impianto che non sia Enphase. Ogni pannello mostra allora la stessa parte della potenza nominale, e nessuno viene dichiarato guasto (un solo sensore non dice nulla di un pannello).
+
+Un campo già posato su un tetto si **sposta trascinando uno dei suoi pannelli**: quel pannello resta sotto il puntatore e il campo prende la pendenza del tetto dove viene lasciato. Una falda può portare quanti campi volete.
+
+**Importa da Enphase** legge la disposizione disegnata in Enlighten e riempie la griglia con le sue righe, le sue colonne e il numero di serie di ogni pannello, poi collega i pannelli il cui numero di serie si trova in un solo sensore (*Collega per numero di serie* lo rifà in qualsiasi momento). Un impianto con più campi dà **un campo per sottocampo**: quello in corso di modifica prende il più grande, gli altri vengono aggiunti alla lista, ognuno in attesa di essere posato sul suo tetto. Il gateway (Envoy / IQ Gateway) non conserva alcuna disposizione, da cui il passaggio dall'account Enlighten, che si indica nelle opzioni dell'integrazione (*Impostazioni → Dispositivi e servizi → House View → Configura → Disposizione dei pannelli Enphase*); nulla viene mai letto senza che lo si chieda. Il posto del campo sulla casa resta quello che avete posato sul tetto: Enlighten conosce solo un disegno. Se Enlighten rifiuta o va in avaria, il messaggio sotto il campo riporta la sua risposta così com'è, selezionabile: un errore 502 viene dal suo gateway e di solito si risolve da sé dopo qualche minuto. Ogni array diventa un campo a parte: il messaggio dell'importazione li nomina uno per uno, con la loro griglia e il numero di pannelli, e l'elenco dei campi torna in primo piano quando un'importazione ne ha creati più di uno. Un campo non ancora posato ricorda la pendenza e l'azimut del suo disegno, che dice su quale falda va, e i posti che il disegno lascia vuoti restano vuoti: il campo ha la forma dell'array, non quella del suo rettangolo.
+
+![La regolazione di un campo: modulo, griglia, produzione e posa sul tetto](../images/demo-solaire-editeur.jpg)
+
+![Dopo un'importazione Enphase: ogni array diventa un campo, nominato nell'elenco](../images/demo-solaire-import.jpg)
+
+Un tocco su un pannello apre la scheda del suo sensore, altrimenti quella della produzione del campo; se non è collegato nulla, una piccola finestra dà ciò che la vista sa del campo (numero di pannelli, potenza di picco) e dice cosa manca. **Scrivere su ogni pannello quanto produce** riporta il valore di ogni sensore sul suo pannello, nella vista: sono annotati solo i pannelli che ne hanno uno, e le cifre spariscono appena la vista si allontana al punto da farle sovrapporre. *Trova le entità dal numero di serie* cerca prima il numero del microinverter (è quello che Home Assistant mette nelle sue entità per pannello), poi quello del modulo; quando più entità portano lo stesso numero — potenza, ultimo rapporto, energia del giorno — resta quella che legge una potenza in watt.
+
+Nella vista ogni pannello prende il colore di quanto dà il suo microinverter — scuro a riposo, fino all'oro del pieno sole —, cattura un riflesso del sole quando l'occhio è nel raggio riflesso, e **lampeggia in rosso** quando produce molto meno degli altri pannelli del suo campo (un'ombra, un microinverter guasto). Un tocco su un pannello apre il suo sensore.
+
+### 6.14 Telecamere
+
+Una **telecamera** si posa sulla pianta come un'etichetta — un occhio dove è avvitata, su un muro per impostazione predefinita — e dice ciò che vede.
+
+1. *Aggiungi una telecamera*, poi **Posare sulla pianta**: toccate il muro a cui è appesa. Poi trascinate l'occhio per spostarlo.
+2. **Telecamera**: l'entità `camera.*` di Home Assistant. Ciò che dice quanto vede si compila allora da sé quando i nomi seguono quello della telecamera (Frigate: `binary_sensor.<telecamera>_person_occupancy`, `sensor.<telecamera>_person`); *Trova le entità* cerca di nuovo, ed entrambe si indicano anche a mano.
+3. **Persona vista** e **Auto vista**: un numero o un semplice sì. **Resta visibile per** è la X di «vista da meno di X minuti».
+4. **Luce del luogo**: la lampada (o la presa) che illumina ciò che la telecamera guarda. **Accenderla da sola di notte** fa sì che la vista la accenda all'apertura della finestra quando il sole è calato.
+
+Finché qualcosa è visto, l'occhio diventa rosso e accanto compaiono delle pastiglie — una persona, un'auto, con il numero tra parentesi se ce n'è più di una. Una pastiglia resta per tutta la durata dopo che l'ultimo è andato, poi se ne va da sola, senza attendere che accada altro.
+
+Un tocco sulla telecamera apre il suo flusso sopra la vista, con un pulsante per passare a schermo intero. Se la scheda **Advanced Camera Card** (la vecchia scheda Frigate) è installata, la finestra la usa; altrimenti Home Assistant disegna da sé l'immagine dal vivo.
+
+Quando una luce è collegata, la finestra porta una lampadina, accesa in giallo finché la luce è accesa: un tocco la accende o la spegne a mano. Di notte, se *Accenderla da sola di notte* è spuntato, la vista la accende all'apertura della finestra e la rispegne alla chiusura: spegne solo ciò che ha acceso lei, mai ciò che hai acceso tu. L'ora che conta è quella mostrata dalla vista, compresa quella di una serata in anteprima.
+
+### 6.15 Elettrodomestici
+
+![La stampante 3D posata su uno scaffale del garage, con il tempo che le resta](../images/demo-imprimante-vue.jpg)
+
+Gli **elettrodomestici** sono le macchine che lavorano da sole: una **stampante 3D**, una **lavatrice**, una **lavastoviglie**. Ognuna è un piccolo modello posato a terra — spento a riposo, acceso in funzione, animato al lavoro — con il tempo rimanente scritto sopra.
+
+1. *Aggiungi una stampante 3D* (o una lavatrice, o una lavastoviglie), poi **Posare a terra**: toccate il pavimento dove si trova la macchina. **Rotazione** sceglie da che parte guarda, ed **Elevazione** la solleva rispetto a quel pavimento — una stampante su un mobile, una lavatrice su uno zoccolo.
+2. Collegate ciò che dice: **Stato**, **Avanzamento**, **Tempo rimanente** e **Anomalia**. Per una stampante, *Trova le entità* le compila a partire da una qualsiasi di esse — Moonraker, OctoPrint, Bambu Lab e PrusaLink nominano le loro in base alla stampante, quindi una sola basta. **Il tempo rimanente è in** forza i secondi o i minuti quando il sensore dà un numero nudo.
+3. **Telecamere che la guardano**: una o più entità telecamera, mostrate nella finestra che apre un tocco sulla macchina, insieme allo stato, all'avanzamento e al tempo rimanente.
+
+Durante il lavoro il modello si anima: la testa di stampa attraversa il suo portale e il portale sale con la stampa, il cesto della lavatrice gira dietro il suo vetro. In caso di anomalia la macchina lampeggia in rosso e un pittogramma di avvertimento si erge sopra.
+
+Per una stampante, **Immagine del pezzo** è la miniatura prodotta dallo slicer (la telecamera miniatura di Moonraker, l'immagine di copertina di Bambu Lab). Il suo contorno viene letto e alzato in 3D sul piano, e cresce con la stampa. A stampa finita il pezzo brilla di verde; se ne va da solo dopo **Il pezzo finito resta**, quando parte la stampa successiva, o quando lo toccate — allora si solleva, fa un giro su sé stesso e scompare.
+
+![La finestra che apre un tocco sulla stampante: stato, avanzamento e tempo restante](../images/demo-imprimante-fenetre.jpg)
+
+![La lavatrice al lavoro in lavanderia](../images/demo-lave-linge.jpg)
+
+![La lavastoviglie al lavoro in cucina](../images/demo-lave-vaisselle.jpg)
+
 ## 7. La configurazione (⚙)
 
 ![La configurazione](../images/33-configuration.jpg)
@@ -411,7 +471,7 @@ La demo è **nascosta per impostazione predefinita**. Attivatela prima: *Imposta
 2. Importate `demo-maison.sh3d` (*Download demo-maison.sh3d* in ⚙) con *Import a plan*.
 3. *Fetch the terrain*: lo scaricamento passa per i suoi passaggi e porta un terreno fittizio su tre terrazze (frutteto, casa, giardino con piscina e laghetto), senza alcun accesso alla rete.
 
-Le entità della demo sono **simulate dalla scheda**: niente viene creato in Home Assistant e niente della vostra casa compare. Uno **scenario della giornata** (1 h ogni 2 s) anima la casa: tapparelle aperte al mattino, irrigazione all'alba, aspirapolvere in mattinata, robot della piscina nel pomeriggio, finestre aperte per arieggiare, perdita d'acqua prima di cena, luci accese e tapparelle chiuse la sera.
+Le entità della demo sono **simulate dalla scheda**: niente viene creato in Home Assistant e niente della vostra casa compare. Uno **scenario della giornata** (1 h ogni 2 s) anima la casa: tapparelle aperte al mattino, irrigazione all'alba, aspirapolvere in mattinata, robot della piscina nel pomeriggio, finestre aperte per arieggiare, perdita d'acqua prima di cena, luci accese e tapparelle chiuse la sera. I pannelli solari producono seguendo il sole, la lavatrice gira al mattino, la lavastoviglie dopo pranzo e la stampante 3D del garage nel pomeriggio.
 
 Il pulsante **🎬 Demo** (menu ⋮) mette in pausa lo scenario, regola l'ora e fa scattare un evento a mano (tapparelle, luci, aspirapolvere, irrigazione, robot della piscina, perdita, fumo, finestra dimenticata). Un tocco su un'entità simulata la commuta; il cambiamento dura fino al movimento successivo dello scenario.
 

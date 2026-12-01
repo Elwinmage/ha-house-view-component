@@ -1,0 +1,15 @@
+{
+  "name": {
+    "en": "144 half-cells (2.38 × 1.10 m)"
+  },
+  "icon": "mdi:solar-panel",
+  "keywords": [
+    "panneau solaire",
+    "solar panel",
+    "photovoltaique",
+    "pv module"
+  ],
+  "width": 1.096,
+  "height": 2.384,
+  "power": 545
+}

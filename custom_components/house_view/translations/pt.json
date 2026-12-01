@@ -24,6 +24,7 @@
         "title": "Opções do House View",
         "menu_options": {
           "github": "Cópia no GitHub",
+          "enphase": "Disposição dos painéis Enphase",
           "lock": "Proteção da edição",
           "demo": "Demo"
         }
@@ -39,6 +40,19 @@
         },
         "data_description": {
           "token": "Deixe vazio para manter o token atual."
+        }
+      },
+      "enphase": {
+        "title": "Disposição dos painéis Enphase",
+        "description": "Conta Enlighten (conta de proprietário) de onde é lida a disposição dos painéis solares quando a importa no editor de um campo de painéis: a própria gateway não guarda nenhuma disposição. Nada é lido por si só. Estado atual: {status}. Deixe o endereço vazio para esquecer a conta e a palavra-passe vazia para manter a atual.",
+        "data": {
+          "enphase_email": "Endereço Enlighten",
+          "enphase_password": "Palavra-passe Enlighten",
+          "enphase_system": "Identificador do sistema (opcional)"
+        },
+        "data_description": {
+          "enphase_password": "Deixe vazio para manter a palavra-passe atual.",
+          "enphase_system": "Apenas para uma conta com vários sistemas: o número no endereço do sistema em Enlighten."
         }
       },
       "lock": {
@@ -62,7 +76,9 @@
       "token_required": "É necessário um token.",
       "repo_public": "Este repositório é público: use um privado (contém a planta da sua casa).",
       "cannot_connect": "Repositório inacessível com este token.",
-      "too_short": "Pelo menos 4 caracteres."
+      "too_short": "Pelo menos 4 caracteres.",
+      "enphase_auth": "O Enlighten recusou este endereço ou esta palavra-passe (uma conta com dupla autenticação não pode ser usada).",
+      "password_required": "É necessária uma palavra-passe."
     }
   },
   "exceptions": {
