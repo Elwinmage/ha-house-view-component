@@ -14,7 +14,9 @@ import {
   fieldSize,
   fieldState,
   gridsFromLayout,
+  bestEnergy,
   bestSensor,
+  labelMode,
   matchSerials,
   newField,
   normalizeField,
@@ -300,7 +302,7 @@ describe('the layout read from Enlighten', () => {
       { entity: 'sensor.inverter_482024', text: 'sensor.inverter_482024 Inverter 482024' },
       { entity: 'sensor.other', text: 'sensor.other Something else' },
     ]);
-    expect(found).toEqual({ '0,0': 'sensor.inverter_482024' });
+    expect(found).toEqual({ '0,0': { entity: 'sensor.inverter_482024', energy: '' } });
   });
 
   it('takes the production among the several sensors of one microinverter', () => {
@@ -311,7 +313,8 @@ describe('the layout read from Enlighten', () => {
       { entity: 'sensor.inverter_482024', text: 'inverter 482024', deviceClass: 'power', unit: 'W' },
     ];
     expect(matchSerials(withCell(field({ rows: 1, cols: 1 }), 0, 0, { serial: '482024' }), entities)).toEqual({
-      '0,0': 'sensor.inverter_482024',
+      // the energy of the day is taken as well, for what a panel has given since midnight
+      '0,0': { entity: 'sensor.inverter_482024', energy: 'sensor.inverter_482024_energy_today' },
     });
     // nothing says which one is a power: the shortest name is the bare sensor of the microinverter
     expect(bestSensor([{ entity: 'sensor.inverter_482024_state' }, { entity: 'sensor.inverter_482024' }]).entity).toBe(
@@ -323,7 +326,24 @@ describe('the layout read from Enlighten', () => {
   it('falls back to the serial of the module when nothing carries the one of its microinverter', () => {
     const f = withCell(field({ rows: 1, cols: 1 }), 0, 0, { serial: '482024', serial2: 'MOD-77' });
     const found = matchSerials(f, [{ entity: 'sensor.panneau_mod_77', text: 'sensor.panneau_mod_77 Panneau MOD-77', unit: 'W' }]);
-    expect(found).toEqual({ '0,0': 'sensor.panneau_mod_77' });
+    expect(found).toEqual({ '0,0': { entity: 'sensor.panneau_mod_77', energy: '' } });
+  });
+
+  it('tells the energy of the day from the one of a lifetime', () => {
+    const day = { entity: 'sensor.inverter_1_energy_today', text: 'inverter 1 energy production today', unit: 'Wh' };
+    const life = { entity: 'sensor.inverter_1_lifetime', text: 'inverter 1 lifetime energy', unit: 'Wh' };
+    expect(bestEnergy([life, day]).entity).toBe('sensor.inverter_1_energy_today');
+    expect(bestEnergy([life])).toBe(null);
+    // a power is not an energy, whatever its name says
+    expect(bestEnergy([{ entity: 'sensor.inverter_1', text: 'inverter 1 today', deviceClass: 'power', unit: 'W' }])).toBe(null);
+  });
+
+  it('reads how a field asks for its panels to be written on', () => {
+    expect(labelMode(true)).toBe('now'); // a plain yes from an older document
+    expect(labelMode(false)).toBe('none');
+    expect(labelMode('today')).toBe('today');
+    expect(labelMode('nonsense')).toBe('none');
+    expect(normalizeField({ id: 'f', labels: true }).labels).toBe('now');
   });
 });
 

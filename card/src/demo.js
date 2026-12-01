@@ -93,7 +93,13 @@ export function scenarioAt(h) {
   const sud = 3600 * bell(13.5, 9);
   out['sensor.pv_sud_production'] = { state: String(Math.round(sud)) };
   // panel by panel, with one in the shade of the chimney to show a field that is not even
-  for (let i = 1; i <= 10; i++) out[`sensor.pv_sud_p${i}`] = { state: String(Math.round((sud / 10) * (i === 7 ? 0.45 : 1))) };
+  for (let i = 1; i <= 10; i++) {
+    const share = i === 7 ? 0.45 : 1;
+    out[`sensor.pv_sud_p${i}`] = { state: String(Math.round((sud / 10) * share)) };
+    // what it has given since midnight: the bell of the day, added up to this hour
+    const dayWh = 360 * Math.max(0, Math.sin((Math.PI * (h - 5)) / 15)) ** 2 * 9 * share;
+    out[`sensor.pv_sud_p${i}_jour`] = { state: String(Math.round(dayWh)) };
+  }
   out['sensor.pv_ouest_production'] = { state: String(Math.round(1500 * bell(16, 8))) };
   // the 3D printer of the garage prints in the afternoon, the washing machine in the morning, the dishwasher at night
   Object.assign(out, machine(h, 'imprimante_3d', 14, 17.5, 'printing'));

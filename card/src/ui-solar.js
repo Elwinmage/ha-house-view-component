@@ -14,10 +14,12 @@ import {
   applyGrid,
   azimuthOf,
   cellOf,
+  LABELS,
   fieldBasis,
   fieldSize,
   fieldState,
   gridsFromLayout,
+  labelMode,
   matchSerials,
   newField,
   normalizeField,
@@ -140,17 +142,51 @@ export function renderSolarDialog(card) {
   </div>`;
 }
 
+/**
+ * What a field writes on its panels now: what the view was asked for by a long press on it, else what the field
+ * itself says. A long press only lasts as long as the page: the field keeps what the editor set.
+ */
+export function labelsOf(card, f) {
+  const held = card._solarLabels && card._solarLabels[f.id];
+  return labelMode(held || f.labels);
+}
+
+/**
+ * A long press on a field in the view: what is written on its panels goes round — nothing, what each one gives
+ * now, what each one has given since midnight. It lasts as long as the page is open; the editor sets what the
+ * field comes back to. Answers false when the field is gone, so the press stays a plain press.
+ */
+export function cycleLabels(card, id) {
+  const raw = ((card._data && card._data.edits.solar) || []).find((x) => x.id === id);
+  if (!raw) return false;
+  const now = labelsOf(card, normalizeField(raw));
+  card._solarLabels = { ...(card._solarLabels || {}), [id]: LABELS[(LABELS.indexOf(now) + 1) % LABELS.length] };
+  card.requestUpdate();
+  return true;
+}
+
+/** The figure written on a panel: a power in W or kW, an energy of the day in Wh or kWh. */
+export function labelText(value, mode, state) {
+  const unit = String((state && state.attributes && state.attributes.unit_of_measurement) || '').toLowerCase();
+  const watts = unit.startsWith('k') ? value * 1000 : value; // a sensor can read either; the figure is scaled here
+  if (mode === 'today') return watts >= 1000 ? `${(watts / 1000).toFixed(1)} kWh` : `${Math.round(watts)} Wh`;
+  return watts >= 1000 ? `${(watts / 1000).toFixed(1)} kW` : `${Math.round(watts)} W`;
+}
+
 /** What each panel of a field gives, written next to it in the view (the fields that ask for it). */
 export function solarTags(card) {
   if (!card._hass || !card._data) return [];
   const out = [];
   for (const raw of fieldsOf(card)) {
     const f = normalizeField(raw);
-    if (!f.labels || !placed(f) || f.hidden) continue;
+    if (!placed(f) || f.hidden) continue;
     const basis = fieldBasis(f.anchor.n, f.rot);
     const [pw] = panelSize(f);
+    const mode = labelsOf(card, f);
+    if (mode === 'none') continue;
     for (const off of panelOffsets(f)) {
-      const entity = cellOf(f, off.r, off.c).entity;
+      const cell = cellOf(f, off.r, off.c);
+      const entity = mode === 'today' ? cell.energy : cell.entity;
       const w = entity ? panelPower(card._hass.states[entity]) : null;
       if (w === null) continue;
       out.push({
@@ -160,7 +196,7 @@ export function solarTags(card) {
         span: panelPos(f, { du: off.du + pw + f.gap, dv: off.dv }, basis),
         level: null,
         roof: true, // on the roof: written only while the roof is shown
-        text: w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${Math.round(w)} W`,
+        text: labelText(w, mode, card._hass.states[entity]),
         kind: 'watt',
       });
     }
@@ -290,9 +326,11 @@ export function renderSolarEditor(card) {
   const linkSerials = (f) => {
     const found = matchSerials(f, sensors());
     let out = f;
-    for (const [key, entity] of Object.entries(found)) {
+    let days = 0;
+    for (const [key, pair] of Object.entries(found)) {
       const [r, c] = key.split(',').map(Number);
-      out = withCell(out, r, c, { entity });
+      out = withCell(out, r, c, { entity: pair.entity, energy: pair.energy });
+      if (pair.energy) days += 1;
     }
     Object.assign(f, { cells: out.cells });
     const serials = (f.cells || []).filter((c) => c.serial || c.serial2).length;
@@ -300,9 +338,47 @@ export function renderSolarEditor(card) {
     const text = [
       t('solar_linked').replace('{n}', String(n)),
       serials ? t('solar_linked_rest').replace('{n}', String(Math.max(0, serials - n))) : t('solar_no_serials'),
-    ].join(' ');
+      days ? t('solar_linked_day').replace('{n}', String(days)) : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
     card._solarMsg = { id: f.id, text };
     save();
+  };
+
+  /**
+   * Home Assistant leaves the energy of the day of each microinverter switched off until it is asked for. This
+   * asks for the ones that carry a serial number of the field, over the registry of the entities; Home Assistant
+   * then sets the integration up again, and the sensors answer a minute later.
+   */
+  const enableDay = async (f) => {
+    card._solarMsg = { id: f.id, text: t('solar_day_running') };
+    card.requestUpdate();
+    const serials = (f.cells || []).flatMap((c) => [c.serial, c.serial2]).filter(Boolean);
+    if (!serials.length) {
+      card._solarMsg = { id: f.id, text: t('solar_no_serials') };
+      card.requestUpdate();
+      return;
+    }
+    try {
+      const list = (await card._hass.callWS({ type: 'config/entity_registry/list' })) || [];
+      const wanted = list.filter((e) => {
+        if (!e.disabled_by) return false; // already on
+        const text = `${e.entity_id} ${e.original_name || ''} ${e.name || ''} ${e.unique_id || ''}`.toLowerCase();
+        if (!/today|jour|day|heute|hoy|oggi|dzi|hoje|vandaag/i.test(text)) return false;
+        return serials.some((s) => text.includes(String(s).toLowerCase()));
+      });
+      for (const e of wanted) {
+        await card._hass.callWS({ type: 'config/entity_registry/update', entity_id: e.entity_id, disabled_by: null });
+      }
+      card._solarMsg = {
+        id: f.id,
+        text: wanted.length ? t('solar_day_done').replace('{n}', String(wanted.length)) : t('solar_day_none'),
+      };
+    } catch (err) {
+      card._solarMsg = { id: f.id, text: `${t('solar_day_failed')} ${(err && err.message) || ''}`.trim() };
+    }
+    card.requestUpdate();
   };
   const importLayout = async (f) => {
     card._solarMsg = { id: f.id, text: t('solar_import_running') };
@@ -411,11 +487,15 @@ export function renderSolarEditor(card) {
         ><input type="checkbox" .checked=${!!f.landscape} @change=${(e) => patch(f, { landscape: e.target.checked })} />
         ${t('solar_landscape')}</label
       >
-      <label class="chk"
-        ><input type="checkbox" .checked=${!!f.labels} @change=${(e) => patch(f, { labels: e.target.checked })} />
-        ${t('solar_labels')}</label
-      >
+      <div class="grid">
+        <span>${t('solar_labels')}</span>
+        <select .value=${f.labels} @change=${(e) => patch(f, { labels: e.target.value })}>
+          ${LABELS.map((m) => html`<option value=${m} ?selected=${f.labels === m}>${t(`solar_labels_${m}`)}</option>`)}
+        </select>
+      </div>
       <div class="hint">${t('solar_labels_hint')}</div>
+      <button @click=${() => enableDay(f)}>${t('solar_day')}</button>
+      <div class="hint">${t('solar_day_hint')}</div>
       <div class="row">
         <button class=${tool === 'solar-place' ? 'on' : ''} @click=${() => (tool === 'solar-place' ? ed.setClickTool(null) : place(f))}>
           ${t('solar_place')}

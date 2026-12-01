@@ -16,6 +16,19 @@ export const SHOTS = [
     clip: () => window.shots.wholeCard(),
   },
   {
+    // the same field, switched to what each panel has given since midnight (a long press does this in the view)
+    file: 'demo-solaire-jour.jpg',
+    settle: 2000,
+    setup: async () => {
+      window.shots.viewAt(17);
+      window.card._setView(0);
+      window.card._solarLabels = { s1: 'today' };
+      await new Promise((r) => setTimeout(r, 1500));
+      window.shots.lookAtField('s1', 20, 42, 2.4);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
     file: 'demo-solaire-editeur.jpg',
     settle: 1200,
     setup: () => {

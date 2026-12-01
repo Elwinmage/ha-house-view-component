@@ -2128,7 +2128,8 @@ export class HouseEngine {
   _pointerDown(ev) {
     this._down = [ev.clientX, ev.clientY];
     this._holdCancel();
-    if (ev.button !== 0 || ev.isPrimary === false || this.picker || !this.world || !this.opts.onOpeningHold) return;
+    const holds = this.opts.onOpeningHold || this.opts.onSolarHold;
+    if (ev.button !== 0 || ev.isPrimary === false || this.picker || !this.world || !holds) return;
     const at = { clientX: ev.clientX, clientY: ev.clientY }; // all the hit test needs, and the event is not kept
     this._holdT = setTimeout(() => this._holdFire(at), HOLD_MS);
   }
@@ -2153,17 +2154,25 @@ export class HouseEngine {
   }
 
   /**
-   * Press held still long enough: the door or window under it is handed over (its dialog opens). Taken, the press
-   * is no longer a click, so letting go changes nothing more; refused, the click goes on as usual.
+   * Press held still long enough: what is under it is handed over — a field of panels (what is written on it
+   * changes), else a door or window (its dialog opens). Taken, the press is no longer a click, so letting go
+   * changes nothing more; refused, the click goes on as usual.
    */
   _holdFire(at) {
     this._holdT = null;
     if (this.disposed || !this.world || this.picker) return;
-    const key = this.pickOpening(at);
+    const panel = this.opts.onSolarHold ? this.pickSolarPanel(at) : null;
+    if (panel && this.opts.onSolarHold(panel, at)) return this._holdTaken();
+    const key = this.opts.onOpeningHold ? this.pickOpening(at) : null;
     if (!key || !this.opts.onOpeningHold(key, at)) return;
-    this._down = null; // taken: letting go is no longer a click
+    this._holdTaken();
+  }
+
+  /** A long press was taken: letting go is no longer a click, and the camera stands still under what it opened. */
+  _holdTaken() {
+    this._down = null;
     this._held = true;
-    this.controls.enabled = false; // and the camera stands still under the dialog that just opened
+    this.controls.enabled = false;
   }
 
   /**

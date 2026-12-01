@@ -139,12 +139,25 @@ export const DEMO_ENTITIES = [
   // solar panels: what each field of the roof gives (the scenario follows the sun)
   ['sensor.pv_sud_production', 'jardin', '0', { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement' }],
   ['sensor.pv_ouest_production', 'jardin', '0', { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement' }],
-  // what each panel of the south field gives, as a per-microinverter sensor does
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => [
-    `sensor.pv_sud_p${i}`,
-    'jardin',
-    '0',
-    { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement', friendly_name: `Panneau sud ${i}` },
+  // what each panel of the south field gives, as a per-microinverter sensor does, now and since midnight
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((i) => [
+    [
+      `sensor.pv_sud_p${i}`,
+      'jardin',
+      '0',
+      { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement', friendly_name: `Panneau sud ${i}` },
+    ],
+    [
+      `sensor.pv_sud_p${i}_jour`,
+      'jardin',
+      '0',
+      {
+        device_class: 'energy',
+        unit_of_measurement: 'Wh',
+        state_class: 'total_increasing',
+        friendly_name: `Panneau sud ${i} énergie du jour`,
+      },
+    ],
   ]),
   // 3D printer of the garage, as Moonraker names its entities
   ['sensor.imprimante_3d_etat', 'garage', 'off', { icon: 'mdi:printer-3d' }],

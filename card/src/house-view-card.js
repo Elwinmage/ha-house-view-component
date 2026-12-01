@@ -31,7 +31,16 @@ import {
   renderIrrigation,
 } from './ui-sections.js';
 import { renderTerraces, renderWallFacing } from './ui-terraces.js';
-import { openSolarPanel, pushSolar, pushSolarEdit, renderSolarDialog, renderSolarEditor, solarTags, solarWatched } from './ui-solar.js';
+import {
+  cycleLabels,
+  openSolarPanel,
+  pushSolar,
+  pushSolarEdit,
+  renderSolarDialog,
+  renderSolarEditor,
+  solarTags,
+  solarWatched,
+} from './ui-solar.js';
 import { isCamera } from './cameras.js';
 import { cameraWatched, camerasOf, renderCameraAnchor, renderCameraDialog, renderCamerasEditor, scheduleCameraTick } from './ui-cameras.js';
 import {

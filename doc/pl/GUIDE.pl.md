@@ -398,7 +398,11 @@ Pole już położone na dachu **przesuwa się, przeciągając jeden z jego panel
 
 ![Po imporcie z Enphase: każda macierz staje się polem, nazwanym na liście](../images/demo-solaire-import.jpg)
 
-Dotknięcie panelu otwiera kartę jego czujnika, a w jej braku kartę produkcji pola; gdy nic nie jest powiązane, małe okno pokazuje, co widok wie o polu (liczba paneli, moc szczytowa), i mówi, czego brakuje. **Pisać na każdym panelu, ile daje** wpisuje wartość każdego czujnika na jego panel w widoku: opisywane są tylko panele, które go mają, a liczby znikają, gdy widok oddali się na tyle, że zaczęłyby na siebie nachodzić. *Znajdź encje po numerze seryjnym* szuka najpierw numeru mikroinwertera (to jego Home Assistant wstawia do encji poszczególnych paneli), potem numeru modułu; gdy ten sam numer nosi kilka encji — moc, ostatni raport, energia dnia — zostaje ta, która odczytuje moc w watach.
+**Pisać na każdym panelu** wybiera, co się na nim pojawia w widoku: nic, moc chwilowa (W) albo produkcja dzienna (Wh). Opisywane są tylko panele, które mają dany czujnik, a liczby znikają, gdy widok oddali się na tyle, że zaczęłyby na siebie nachodzić. W widoku **długie przyciśnięcie pola** przełącza te trzy, aż do ponownego otwarcia strony — edytor zachowuje wybór wyjściowy. Home Assistant dostarcza energię dzienną każdego mikroinwertera wyłączoną: przycisk **Włącz energię dzienną paneli** włącza ją dla numerów seryjnych pola, potem wystarczy ponowić wyszukiwanie po numerze seryjnym. Uwaga: dzienne wartości Envoy bywają zerowane z opóźnieniem albo rozjeżdżają się.
+
+![To samo pole po długim przyciśnięciu: produkcja dzienna, panel po panelu](../images/demo-solaire-jour.jpg)
+
+Dotknięcie panelu otwiera kartę jego czujnika, a w jej braku kartę produkcji pola; gdy nic nie jest powiązane, małe okno pokazuje, co widok wie o polu (liczba paneli, moc szczytowa), i mówi, czego brakuje. *Znajdź encje po numerze seryjnym* szuka najpierw numeru mikroinwertera (to jego Home Assistant wstawia do encji poszczególnych paneli), potem numeru modułu; gdy ten sam numer nosi kilka encji — moc, ostatni raport, energia dnia — zostaje ta, która odczytuje moc w watach.
 
 W widoku każdy panel przyjmuje barwę tego, co daje jego mikrofalownik — ciemny w spoczynku, aż do złota pełnego słońca — chwyta odblask słońca, gdy oko znajduje się w odbitym promieniu, i **miga na czerwono**, gdy produkuje znacznie mniej niż pozostałe panele swojego pola (cień, uszkodzony mikrofalownik). Dotknięcie panelu otwiera jego czujnik.
 

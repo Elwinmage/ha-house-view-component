@@ -208,6 +208,18 @@ export default {
   solar_cols: 'Spalten',
   solar_gap: 'Abstand zwischen den Modulen',
   solar_rot: 'Drehung auf dem Dach',
+  solar_day: 'Tagesenergie der Module einschalten',
+  solar_day_done:
+    '{n} Sensor(en) eingeschaltet: Home Assistant legt sie binnen einer Minute an; starten Sie danach die Suche über die Seriennummer erneut.',
+  solar_day_failed: 'Einschalten nicht möglich:',
+  solar_day_hint:
+    'Home Assistant lässt die Tagesenergie jedes Mikrowechselrichters ausgeschaltet: Diese Schaltfläche schaltet sie für die Seriennummern des Feldes ein. Die Tageswerte eines Envoy benehmen sich bekanntlich manchmal daneben (späte Rückstellung auf null).',
+  solar_day_none: 'Kein ausgeschalteter Tagesenergie-Sensor trägt diese Seriennummern.',
+  solar_day_running: 'Tagesenergie-Sensoren werden eingeschaltet…',
+  solar_labels_none: 'nichts',
+  solar_labels_now: 'was es gerade liefert (W)',
+  solar_labels_today: 'was es heute geliefert hat (Wh)',
+  solar_linked_day: '{n} mit der Energie des Tages.',
   solar_landscape: 'Liegend (Querformat)',
   solar_place: 'Auf ein Dach legen',
   solar_place_hint:
@@ -232,8 +244,9 @@ export default {
   solar_dialog_now: 'Gemessene Produktion',
   solar_dialog_panels: 'Module',
   solar_dialog_peak: 'Spitzenleistung',
-  solar_labels: 'Auf jedes Modul schreiben, was es liefert',
-  solar_labels_hint: 'Beschrieben werden nur Module mit Sensor, und nur solange das Dach gezeichnet wird.',
+  solar_labels: 'Auf jedes Modul schreiben',
+  solar_labels_hint:
+    'Beschrieben werden nur Module, die den Sensor haben, und nur solange das Dach gezeichnet wird. Ein langer Druck auf ein Feld in der Ansicht dreht die Beschriftung weiter (nichts → W → Wh), bis die Seite neu geöffnet wird.',
   solar_linked_rest: '{n} ohne gefundenen Sensor.',
   solar_no_serials: 'Keine Seriennummer in diesem Feld: zuerst das Enphase-Layout importieren.',
   solar_linked: '{n} Modul(e) mit einem Sensor verbunden.',

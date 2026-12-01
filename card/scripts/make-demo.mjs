@@ -710,9 +710,17 @@ const edits = {
       landscape: false,
       hidden: false,
       entity: ent('sensor.pv_sud_production'),
-      labels: true,
-      // a sensor per panel, as an Enphase system gives: what each one produces is written on it in the view
-      cells: [0, 1].flatMap((r) => [0, 1, 2, 3, 4].map((c) => ({ r, c, entity: ent(`sensor.pv_sud_p${r * 5 + c + 1}`) }))),
+      labels: 'now',
+      // a sensor per panel, as an Enphase system gives: what each one produces is written on it in the view, and
+      // a long press on the field writes what each one has given since midnight instead
+      cells: [0, 1].flatMap((r) =>
+        [0, 1, 2, 3, 4].map((c) => ({
+          r,
+          c,
+          entity: ent(`sensor.pv_sud_p${r * 5 + c + 1}`),
+          energy: ent(`sensor.pv_sud_p${r * 5 + c + 1}_jour`),
+        })),
+      ),
       drawn: { azimuth: 180, tilt: 30 },
     },
     {

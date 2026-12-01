@@ -762,57 +762,67 @@
    "landscape": false,
    "hidden": false,
    "entity": "sensor.pv_sud_production",
-   "labels": true,
+   "labels": "now",
    "cells": [
     {
      "r": 0,
      "c": 0,
-     "entity": "sensor.pv_sud_p1"
+     "entity": "sensor.pv_sud_p1",
+     "energy": "sensor.pv_sud_p1_jour"
     },
     {
      "r": 0,
      "c": 1,
-     "entity": "sensor.pv_sud_p2"
+     "entity": "sensor.pv_sud_p2",
+     "energy": "sensor.pv_sud_p2_jour"
     },
     {
      "r": 0,
      "c": 2,
-     "entity": "sensor.pv_sud_p3"
+     "entity": "sensor.pv_sud_p3",
+     "energy": "sensor.pv_sud_p3_jour"
     },
     {
      "r": 0,
      "c": 3,
-     "entity": "sensor.pv_sud_p4"
+     "entity": "sensor.pv_sud_p4",
+     "energy": "sensor.pv_sud_p4_jour"
     },
     {
      "r": 0,
      "c": 4,
-     "entity": "sensor.pv_sud_p5"
+     "entity": "sensor.pv_sud_p5",
+     "energy": "sensor.pv_sud_p5_jour"
     },
     {
      "r": 1,
      "c": 0,
-     "entity": "sensor.pv_sud_p6"
+     "entity": "sensor.pv_sud_p6",
+     "energy": "sensor.pv_sud_p6_jour"
     },
     {
      "r": 1,
      "c": 1,
-     "entity": "sensor.pv_sud_p7"
+     "entity": "sensor.pv_sud_p7",
+     "energy": "sensor.pv_sud_p7_jour"
     },
     {
      "r": 1,
      "c": 2,
-     "entity": "sensor.pv_sud_p8"
+     "entity": "sensor.pv_sud_p8",
+     "energy": "sensor.pv_sud_p8_jour"
     },
     {
      "r": 1,
      "c": 3,
-     "entity": "sensor.pv_sud_p9"
+     "entity": "sensor.pv_sud_p9",
+     "energy": "sensor.pv_sud_p9_jour"
     },
     {
      "r": 1,
      "c": 4,
-     "entity": "sensor.pv_sud_p10"
+     "entity": "sensor.pv_sud_p10",
+     "energy": "sensor.pv_sud_p10_jour"
     }
    ],
    "drawn": {

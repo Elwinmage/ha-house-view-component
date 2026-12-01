@@ -63,6 +63,14 @@ export const ROWS = [1, 12];
 export const COLS = [1, 24];
 export const GAP = [0, 0.5]; // panels touching .. a wide gap between the rails (m)
 export const SOLAR_DEFAULT = { model: 'half-cells-108', rows: 2, cols: 4, gap: 0.02, rot: 0, landscape: false };
+/** What can be written on each panel of a field: nothing, what it gives now (W), what it gave today (Wh). */
+export const LABELS = ['none', 'now', 'today'];
+
+/** The way a field asks for its panels to be written on; a plain yes from an older document means the power. */
+export function labelMode(value) {
+  if (value === true) return 'now';
+  return LABELS.includes(value) ? value : 'none';
+}
 /** Domains a panel can be linked to: the power sensor of its microinverter. */
 export const PANEL_DOMAINS = ['sensor'];
 
@@ -76,8 +84,8 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 /** A new field, to be placed on a roof. */
 export function newField(id, name = '') {
   // `entity`: what the whole field gives, for panels without a sensor of their own (a string inverter)
-  // `labels`: write what each panel gives in the view, next to it
-  return { id, name, ...SOLAR_DEFAULT, anchor: null, hidden: false, entity: '', labels: false, cells: [] };
+  // `labels`: what is written on each panel in the view, one of LABELS
+  return { id, name, ...SOLAR_DEFAULT, anchor: null, hidden: false, entity: '', labels: 'none', cells: [] };
 }
 
 /** A field with its defaults filled in and its numbers in range (the stored document is left alone). */
@@ -89,7 +97,7 @@ export function normalizeField(raw) {
   f.gap = clamp(f.gap, GAP, SOLAR_DEFAULT.gap);
   f.rot = Number.isFinite(+f.rot) ? ((+f.rot % 360) + 360) % 360 : 0;
   f.landscape = !!f.landscape;
-  f.labels = !!f.labels;
+  f.labels = labelMode(f.labels);
   f.cells = Array.isArray(f.cells) ? f.cells.filter((c) => c && Number.isFinite(+c.r) && Number.isFinite(+c.c)) : [];
   if (f.anchor && Array.isArray(f.anchor.p) && Array.isArray(f.anchor.n)) f.anchor = { p: f.anchor.p, n: unit(f.anchor.n) };
   else f.anchor = null;
@@ -399,14 +407,30 @@ export function matchSerials(f, entities) {
           .toLowerCase()
           .includes(want.toLowerCase()),
       );
-      const best = bestSensor(found);
-      if (best) {
-        out[`${cell.r},${cell.c}`] = best.entity;
+      const power = bestSensor(found);
+      const energy = bestEnergy(found);
+      if (power || energy) {
+        out[`${cell.r},${cell.c}`] = { entity: power ? power.entity : '', energy: energy ? energy.entity : '' };
         break; // the microinverter is looked for first, the module only when that gave nothing
       }
     }
   }
   return out;
+}
+
+/**
+ * Which of the entities that carry the same serial number reads what that panel made today. Home Assistant leaves
+ * these off until they are asked for, so there is often none. Null when nothing reads an energy of the day.
+ */
+export function bestEnergy(found) {
+  const ofDay = found.filter((e) => {
+    const unit = String(e.unit || '');
+    if (e.deviceClass !== 'energy' && unit !== 'Wh' && unit !== 'kWh') return false;
+    // a lifetime and a seven-day sensor read an energy too: only the one of the day is wanted
+    return /today|jour|day|heute|hoy|oggi|dzi|hoje|vandaag/i.test(String(e.text || ''));
+  });
+  const sorted = [...ofDay].sort((a, b) => String(a.entity).length - String(b.entity).length);
+  return sorted.length ? sorted[0] : null;
 }
 
 /**

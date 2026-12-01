@@ -46,6 +46,8 @@ export function emptyEdits() {
     zones: [],
     // solar panel fields stuck on the roofs: { id, name, model, anchor: { p, n }, rot, rows, cols, gap, landscape,
     // drawn: { azimuth, tilt } (what Enlighten drew, when the field came from there),
+    // labels: what is written on each panel in the view ('none', 'now' in W, 'today' in Wh),
+    // cells: [{ r, c, serial, serial2, entity (what it gives now), energy (what it gave today), hidden }],
     // cells: [{ r, c, entity, serial, hidden }] } (see solar.js)
     solar: [],
     // appliances standing on the floors (3D printer, washing machine, dishwasher): { id, kind, name, at, base,
