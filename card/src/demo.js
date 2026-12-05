@@ -39,6 +39,27 @@ function machine(h, name, from, to, working) {
   return out;
 }
 
+/** When the car of the garage leaves in the morning and when it is back: the hours its door opens. */
+export const CAR_AWAY = [8.6, 17.9];
+
+/**
+ * The car of the garage at hour `h`: gone for the day, its lights on while it drives out and in, unlocked while
+ * someone is about. Its tank goes down on the road, under the level that raises the sign by the afternoon, and a
+ * message waits on its dashboard after dinner.
+ */
+function carAt(h) {
+  const [leaves, back] = CAR_AWAY;
+  const away = inRange(h, leaves, back);
+  const road = away ? (h - leaves) / (back - leaves) : h >= back ? 1 : 0;
+  return {
+    'device_tracker.voiture': { state: away ? 'not_home' : 'home' },
+    'sensor.voiture_carburant': { state: String(Math.round(18 - 6 * road)) },
+    'sensor.voiture_messages': { state: inRange(h, 19.5, 20.25) ? '1' : '0' },
+    'sensor.voiture_portes': { state: inRange(h, leaves - 0.1, leaves) || inRange(h, back, back + 0.1) ? 'UNLOCKED' : 'SECURED' },
+    'binary_sensor.voiture_feux': { state: inRange(h, leaves - 0.05, leaves) || inRange(h, back, back + 0.05) ? 'on' : 'off' },
+  };
+}
+
 /** States the scenario wants at hour `h` (0..24): { entity_id: { state, attributes? } } for the entities it drives. */
 export function scenarioAt(h) {
   const out = {};
@@ -106,6 +127,7 @@ export function scenarioAt(h) {
   Object.assign(out, machine(h, 'lave_linge', 8, 9.5, 'running'));
   Object.assign(out, machine(h, 'lave_vaisselle', 13.25, 15, 'running'));
   on('binary_sensor.imprimante_3d_anomalie', false);
+  Object.assign(out, carAt(h));
   on('binary_sensor.entree_personne', inRange(h, 18, 18.1) || inRange(h, 8.1, 8.2));
   return out;
 }

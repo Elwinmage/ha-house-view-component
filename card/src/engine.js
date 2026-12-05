@@ -23,7 +23,7 @@ import { buildTerrain, correctedTerrain, terrainSign, treesFromDsm, gridToPlan, 
 import { buildFence, normalizeFence } from './fences.js';
 import { buildIrrigation } from './irrigation.js';
 import { buildBeds } from './flowerbeds.js';
-import { buildRoofs, topWalls, uncoveredRoof } from './roofs.js';
+import { buildRoofs, normalizeRoof, topWalls, uncoveredRoof } from './roofs.js';
 import { buildPaths } from './paths.js';
 import { buildLeds, ledColour } from './leds.js';
 import { buildTerraces, walkLevel } from './terraces.js';
@@ -36,6 +36,8 @@ import { buildPools } from './engine/pools-3d.js';
 import { buildSolar } from './engine/solar-3d.js';
 import { buildAppliances } from './engine/appliances-3d.js';
 import { normalizeAppliance } from './appliances.js';
+import { buildVehicles } from './engine/vehicles-3d.js';
+import { normalizeVehicle } from './vehicles.js';
 import { normalizeField } from './solar.js';
 import { buildSea, activeSea, seaWaves, swellDirection } from './engine/sea-3d.js';
 import { tideLevel, simMs } from './engine/tide.js';
@@ -136,6 +138,7 @@ export class HouseEngine {
     // handles of the move tool of an editor, dragged on the ground: { pick(ev), y(h), start(h, x, z), move(h, x,
     // z), tap(h), end(h) }. A press that misses every handle is left alone (the camera turns as usual).
     this.moveGrab = null;
+    this.vehicleDrag = null;
     this.treeMode = 'off'; // 'delete' and 'move' show crown markers in the world
     this.layer = 'none'; // 'none' | 'temp'
     this.onLoaded = null; // called after every (re)build of the world
@@ -188,6 +191,11 @@ export class HouseEngine {
     el.addEventListener('pointerdown', (ev) => this._solarDown(ev), true);
     el.addEventListener('pointermove', (ev) => this._solarMove(ev), true);
     el.addEventListener('pointerup', (ev) => this._solarUp(ev), true);
+    // the cars of the home dragged to another place while their section is open (ui-vehicles.js installs
+    // `vehicleDrag`): the car follows the pointer on the floor or the ground under it
+    el.addEventListener('pointerdown', (ev) => this._vehDown(ev), true);
+    el.addEventListener('pointermove', (ev) => this._vehMove(ev), true);
+    el.addEventListener('pointerup', (ev) => this._vehUp(ev), true);
     // handles of the move tool, dragged the same way (editors.js installs `moveGrab`)
     el.addEventListener('pointerdown', (ev) => this._grabDown(ev), true);
     el.addEventListener('pointermove', (ev) => this._grabMove(ev), true);
@@ -519,6 +527,10 @@ export class HouseEngine {
     const ident = (x, z) => [x, z];
     w.anchor = (o) => (o.frame === 'plan' || !g2p ? ident : g2p);
     w.groundAt = w.terrain ? w.terrain.heightAt : () => 0;
+    // the vehicles of the home: in the garage they stand on its floor, on the drive on the ground
+    w.vehicles = buildVehicles((edits.vehicles || []).map(normalizeVehicle), w.groundAt);
+    w.vehicles.setState(this._vehState);
+    root.add(w.vehicles.group);
     const fg = new THREE.Group();
     fg.name = 'fences';
     const fences = edits.fences || [];
@@ -581,10 +593,13 @@ export class HouseEngine {
         radius: led.glow,
         on: false,
       });
-    // roofs read from the surface model of the terrain (roofs.js): part of the roof, shown and hidden with it
+    // roofs read from the surface model of the terrain, and roofs drawn where none can be read — an annex under
+    // the trees, a home without a terrain (roofs.js): part of the roof, shown and hidden with it
     w.roofsRead = null;
-    if (w.terrain && terr && Array.isArray(terr.data.s) && (edits.roofs || []).length) {
-      const p2g = planToGrid(terr.data, terr);
+    const surveyed = !!(w.terrain && terr && Array.isArray(terr.data.s));
+    if ((edits.roofs || []).length && (surveyed || edits.roofs.some((r) => normalizeRoof(r).shape))) {
+      const same = (x, z) => [x, z];
+      const p2g = w.terrain && terr ? planToGrid(terr.data, terr) : same;
       const tinted = new Map();
       const material = (r) => {
         if (!r.c) return roofMat;
@@ -596,10 +611,11 @@ export class HouseEngine {
         }
         return tinted.get(r.c);
       };
-      w.roofsRead = buildRoofs(edits.roofs, terr.data, {
-        toGrid: (r) => (r.frame === 'plan' ? p2g : (x, z) => [x, z]),
-        toPlan: g2p,
-        altToY,
+      w.roofsRead = buildRoofs(edits.roofs, surveyed ? terr.data : null, {
+        toGrid: (r) => (r.frame === 'plan' ? p2g : same),
+        toPlan: g2p || same,
+        altToY: altToY || ((y) => y),
+        groundAt: w.groundAt,
         walls: topWalls(sd.levels),
         material,
         edgeMaterial: gableMat,
@@ -718,6 +734,8 @@ export class HouseEngine {
     if (world.roof) world.roof.visible = vis.roof;
     if (world.solar) world.solar.group.visible = vis.roof;
     if (world.appliances) for (const it of world.appliances.items) it.group.visible = vis.levels[it.app.level] !== false;
+    // (a car on the drive belongs to no level: it always shows)
+    if (world.vehicles) for (const it of world.vehicles.items) it.group.visible = !it.v.level || vis.levels[it.v.level] !== false;
     world.lightSystem.updateVisibility(vis.levels);
     const ov = world.lightSystem.volumes.get('outdoor');
     if (world.terrain && ov) ov.mesh.visible = false; // flat outdoor light volume does not follow a sloped ground
@@ -1859,6 +1877,114 @@ export class HouseEngine {
     return hit && hit.object.visible && hit.object.parent.visible ? { ...hit.object.userData } : null;
   }
 
+  /** What every vehicle is doing: { id: { away, problem, low, kind, lights, roofOpen, paint } } (vehicles.js). */
+  setVehicleState(map) {
+    this._vehState = map || null;
+    if (this.world && this.world.vehicles) this.world.vehicles.setState(this._vehState);
+  }
+
+  /** The vehicles built again (the editor moves one, or changes its silhouette, without touching the rest). */
+  refreshVehicles(list) {
+    const w = this.world;
+    if (!w) return;
+    if (w.vehicles) {
+      w.root.remove(w.vehicles.group);
+      w.vehicles.dispose();
+    }
+    w.vehicles = buildVehicles((list || []).map(normalizeVehicle), w.groundAt);
+    w.vehicles.setState(this._vehState);
+    w.root.add(w.vehicles.group);
+    this._applyVisibility();
+  }
+
+  /** The vehicle under the pointer: { vehicle } or null. */
+  pickVehicle(ev) {
+    const w = this.world;
+    if (!w || !w.vehicles || !w.vehicles.count) return null;
+    const hit = this.rayAt(ev).intersectObjects(w.vehicles.pickables, false)[0];
+    if (!hit) return null;
+    // the body at home, the shell away: each one answers only while it is the one drawn
+    for (let o = hit.object; o && o !== w.vehicles.group; o = o.parent) if (!o.visible) return null;
+    return { ...hit.object.userData };
+  }
+
+  /**
+   * A car taken under the pointer (vehicleDrag): it then follows the pointer over the floors and the ground —
+   * the point it was taken by stays under the pointer — the orbit controls held back until it is dropped. A
+   * press that does not move is a tap on that car.
+   */
+  _vehDown(ev) {
+    if (!this.vehicleDrag || this.picker || ev.button !== 0 || !this.world) return;
+    const car = this.pickVehicle(ev);
+    const it = car && this.world.vehicles.items.find((x) => x.id === car.vehicle);
+    const under = it && this.pickPoint(ev, false);
+    if (!under || !this.vehicleDrag.start(it.id)) return;
+    this._vd = {
+      id: it.id,
+      off: [it.group.position.x - under.point.x, it.group.position.z - under.point.z],
+      down: [ev.clientX, ev.clientY],
+      moved: false,
+    };
+    this.controls.enabled = false;
+    this.renderer.domElement.setPointerCapture(ev.pointerId);
+    this.renderer.domElement.style.cursor = 'grabbing';
+    ev.stopImmediatePropagation();
+  }
+
+  _vehMove(ev) {
+    const d = this._vd;
+    if (!d) return;
+    ev.stopImmediatePropagation();
+    if (!d.moved && Math.hypot(ev.clientX - d.down[0], ev.clientY - d.down[1]) <= 4) return; // not a drag yet
+    d.moved = true;
+    // off every floor and off the ground (the sky over the horizon), the car stays where it was
+    const under = this.vehicleDrag && this.pickPoint(ev, false);
+    if (!under) return;
+    this.vehicleDrag.move(d.id, {
+      x: under.point.x + d.off[0],
+      z: under.point.z + d.off[1],
+      y: under.floorY ?? under.point.y,
+      level: under.level || null,
+      room: under.room || null,
+    });
+  }
+
+  _vehUp(ev) {
+    const d = this._vd;
+    if (!d) return;
+    ev.stopImmediatePropagation();
+    this._vd = null;
+    this._down = null; // not a click of the view: the car was taken
+    if (this.renderer.domElement.hasPointerCapture(ev.pointerId)) this.renderer.domElement.releasePointerCapture(ev.pointerId);
+    this.renderer.domElement.style.cursor = '';
+    this._updateControls();
+    if (!this.vehicleDrag) return; // the section was left mid-drag
+    if (d.moved) this.vehicleDrag.end(d.id);
+    else this.vehicleDrag.tap(d.id);
+  }
+
+  /** A car set where it is being dragged to, without building it again: `v` its vehicle as it now is. */
+  moveVehicle(id, v) {
+    const w = this.world;
+    return !!(w && w.vehicles) && w.vehicles.place(id, normalizeVehicle(v));
+  }
+
+  /**
+   * Where a compass bearing (degrees, 0 = north, clockwise) points on the screen, seen from a point of the plan:
+   * a unit [dx, dy] in pixels (y down), or null when it cannot be told (the camera looks along it).
+   */
+  bearingOnScreen(bearing, at = [0, 0, 0]) {
+    if (!this.world || !Number.isFinite(bearing)) return null;
+    const a = ((bearing + (this.env.site.northOffsetDeg || 0)) * Math.PI) / 180;
+    const el = this.renderer.domElement;
+    const from = new THREE.Vector3(at[0], at[1], at[2]).project(this.camera);
+    const to = new THREE.Vector3(at[0] + Math.sin(a) * 2, at[1], at[2] - Math.cos(a) * 2).project(this.camera);
+    const dx = (to.x - from.x) * el.clientWidth;
+    const dy = (from.y - to.y) * el.clientHeight;
+    const len = Math.hypot(dx, dy);
+    return len > 1e-6 && Number.isFinite(len) ? [dx / len, dy / len] : null;
+  }
+
   /**
    * The fields of panels built again from `fields` (the editor changes a grid, a model or a place without
    * rebuilding the whole world: the panels hang on nothing else).
@@ -2192,12 +2318,15 @@ export class HouseEngine {
   _hover(ev, leave = false) {
     if (!this.world) return;
     if (this.picker && this.pickerMove) this.pickerMove(leave ? null : ev); // the tool of the editor shows its target
-    if (!this.picker)
+    // a car that can be taken shows the hand that takes it
+    if (!this.picker && this.vehicleDrag && !leave && !ev.buttons && this.pickVehicle(ev)) this.renderer.domElement.style.cursor = 'grab';
+    else if (!this.picker)
       this.renderer.domElement.style.cursor =
         !leave &&
         !ev.buttons &&
         (this.pickZone(ev) ||
           (this.opts.onApplianceClick && this.pickAppliance(ev)) ||
+          (this.opts.onVehicleClick && this.pickVehicle(ev)) ||
           (this.opts.onSolarClick && this.pickSolarPanel(ev)) ||
           (this.opts.onPoolLampClick && this.pickPoolLamp(ev)) ||
           (this.opts.onPoolCoverClick && this.pickPoolCover(ev)) ||
@@ -2228,6 +2357,8 @@ export class HouseEngine {
     if (panel) return this.opts.onSolarClick(panel, ev);
     const machine = this.opts.onApplianceClick ? this.pickAppliance(ev) : null;
     if (machine) return this.opts.onApplianceClick(machine, ev);
+    const car = this.opts.onVehicleClick ? this.pickVehicle(ev) : null;
+    if (car) return this.opts.onVehicleClick(car, ev);
     // a door or a window linked to a cover: clicked, it opens or closes; anything else is left to the room behind it
     const opening = this.opts.onOpeningClick ? this.pickOpening(ev) : null;
     if (opening && this.opts.onOpeningClick(opening, ev)) return;
@@ -2280,6 +2411,7 @@ export class HouseEngine {
     if (this.world.pools.items.length) this.world.pools.tick(realDt, now / 1000, (this.env.state.temp ?? 15) < 8);
     if (this.world.solar.count && this.visibility.roof) this.world.solar.tick(now / 1000, this.env.sunDir, this.camera);
     if (this.world.appliances.count) this.world.appliances.tick(now / 1000, realDt);
+    if (this.world.vehicles.count) this.world.vehicles.tick(now / 1000);
     this._animateRobot(realDt, now / 1000);
     if (this._slots) for (const s of this._slots.values()) this._animateRobot.call(s, realDt, now / 1000);
     this.controls.update();

@@ -53,6 +53,10 @@ export function emptyEdits() {
     // appliances standing on the floors (3D printer, washing machine, dishwasher): { id, kind, name, at, base,
     // rot, level, room, state, progress, remaining, problem, thumbnail, cameras, keep } (see appliances.js)
     appliances: [],
+    // vehicles of the home, parked in the garage or on the drive: { id, name, model (a silhouette of the
+    // catalog), color, at, base, lift, rot, level, room, presence, problem, energy, energy_min, energy_kind,
+    // lights, lock, roof, image } (see vehicles.js)
+    vehicles: [],
     room_views: {}, // room id -> camera view used when the room is tapped ({ pos, target, zoom, levels, roof })
     pool: { dy: 0 }, // vertical offset of the pool (basin, water, coping) from the ground
     // false: the roof the card invents over the top storey when the plan carries none is left out altogether
@@ -97,6 +101,7 @@ export function normalizeEdits(raw) {
   if (Array.isArray(raw.zones)) e.zones = raw.zones;
   if (Array.isArray(raw.solar)) e.solar = raw.solar.filter((f) => f && typeof f === 'object' && f.id);
   if (Array.isArray(raw.appliances)) e.appliances = raw.appliances.filter((a) => a && typeof a === 'object' && a.id);
+  if (Array.isArray(raw.vehicles)) e.vehicles = raw.vehicles.filter((v) => v && typeof v === 'object' && v.id);
   if (raw.alarms && typeof raw.alarms === 'object') {
     const a = raw.alarms;
     e.alarms = {

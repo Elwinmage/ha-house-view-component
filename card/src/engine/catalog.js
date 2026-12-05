@@ -11,6 +11,7 @@ import { setFenceCatalog } from '../fence-art.js';
 import { setSprinklerCatalog } from '../irrigation.js';
 import { setLightCatalog } from '../leds.js';
 import { setSolarCatalog } from '../solar.js';
+import { setVehicleCatalog } from '../vehicles.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   BLOSSOM_DENSITY,
@@ -191,7 +192,8 @@ const CATALOG = { trees: {}, objects: {}, fish: {} };
 // the sections of house-catalog: `pond_fish` holds the fish of the ponds, `paths` what a path is made of,
 // `terraces` and `walls` what a terrace and a low wall are covered and faced with, `copings` what caps a wall,
 // `fences` the kinds of fences, `sprinklers` the models a watering head can be, `lights` the fittings a line of
-// spots is made of, `solar` the models of photovoltaic module a field of panels is made of
+// spots is made of, `solar` the models of photovoltaic module a field of panels is made of, `vehicles` the
+// silhouettes a car of the home is drawn from
 export function setCatalog(
   {
     trees = {},
@@ -205,6 +207,7 @@ export function setCatalog(
     sprinklers = {},
     lights = {},
     solar = {},
+    vehicles = {},
   } = {},
   lang = 'en',
 ) {
@@ -212,6 +215,7 @@ export function setCatalog(
   setSprinklerCatalog(sprinklers, lang);
   setLightCatalog(lights, lang);
   setSolarCatalog(solar, lang);
+  setVehicleCatalog(vehicles, lang);
   setTerraceCatalog(terraces, lang);
   setWallCatalog(walls, lang);
   setCopingCatalog(copings, lang);

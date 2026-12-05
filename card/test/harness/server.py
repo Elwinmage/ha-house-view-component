@@ -27,6 +27,10 @@ BUILTIN = {
     "walls": ("catalog_builtin_walls", "wall.json"),
     "copings": ("catalog_builtin_copings", "coping.json"),
     "fences": ("catalog_builtin_fences", "fence.json"),
+    "sprinklers": ("catalog_builtin_sprinklers", "sprinkler.json"),
+    "lights": ("catalog_builtin_lights", "light.json"),
+    "solar": ("catalog_builtin_solar", "solar_panel.json"),
+    "vehicles": ("catalog_builtin_vehicles", "vehicle.json"),
 }
 
 

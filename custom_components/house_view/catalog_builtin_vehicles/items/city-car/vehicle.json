@@ -1,0 +1,33 @@
+{
+  "name": {
+    "en": "City car",
+    "fr": "Citadine",
+    "de": "Kleinwagen",
+    "es": "Utilitario urbano",
+    "it": "Utilitaria",
+    "pl": "Auto miejskie",
+    "pt": "Citadino",
+    "nl": "Stadsauto"
+  },
+  "icon": "mdi:car-hatchback",
+  "keywords": [
+    "city car",
+    "citadine",
+    "kleinwagen",
+    "utilitaria",
+    "mini",
+    "i3"
+  ],
+  "length": 3.85,
+  "width": 1.73,
+  "height": 1.5,
+  "wheelbase": 2.5,
+  "wheel": 0.6,
+  "clearance": 0.15,
+  "hood": 0.2,
+  "windscreen": 0.14,
+  "rear_window": 0.06,
+  "deck": 0.02,
+  "belt": 0.58,
+  "color": "#c7ccd1"
+}

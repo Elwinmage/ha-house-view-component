@@ -11,6 +11,7 @@ import { nearestPoint, nearestSide } from './fences.js';
 import { normalizeScene } from './engine/scene-model.js';
 import { emptyEdits } from './engine/edits.js';
 import { GRAB_PX, WHOLE, handlesOf, movedPts, nearestHandle } from './move.js';
+import { surfaceFor } from './mounts.js';
 
 const round = (v, n) => Math.round(v * n) / n;
 const ringArea = (r) => r.reduce((a, p, i) => a + p[0] * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * p[1], 0) / 2;
@@ -1081,6 +1082,8 @@ export class WorldEditors {
     const s = this._ent(id);
     if (!s) return;
     Object.assign(s, patch);
+    // a mount chosen by hand is kept as it is: nothing to go back to when the entity leaves the roof
+    if ('mount' in patch) delete s.offRoof;
     // a light source is part of the world: rebuild; the other changes only move / restyle the HTML labels
     if (isLight(s) && ['lightY', 'kind', 'radius', 'mount'].some((k) => k in patch) && s.at) this._commit();
     else this.onChange();
@@ -1102,11 +1105,28 @@ export class WorldEditors {
     this.onChange(false);
   }
 
-  /** Position of entity `s` from a pointer event (floor / ground, a wall or the roof, following its mount). */
+  /**
+   * Position of entity `s` from a pointer event: the floor or the ground, a wall, or the roof. Its mount says
+   * what it is stuck to, but the roof takes whatever is put on it while it is shown: it hides the rooms and the
+   * walls behind it, and what the pointer shows is where the entity goes (mounts.js). Dragged off the roof, the
+   * entity goes back to the mount it had.
+   */
   _locate(s, ev) {
-    if (s.mount === 'roof') {
-      const roof = this.engine.pickRoof(ev);
-      if (!roof) return false; // roof mount: only the roof will do (and it has to be shown)
+    const ray = this.engine.rayAt(ev).ray;
+    const along = (p) =>
+      (p.x - ray.origin.x) * ray.direction.x + (p.y - ray.origin.y) * ray.direction.y + (p.z - ray.origin.z) * ray.direction.z;
+    const mount = s.mount || 'floor';
+    const off = mount === 'roof' ? s.offRoof || null : mount; // its mount off the roof (null: the roof only)
+    const roof = this.engine.pickRoof(ev);
+    let hit = off ? this.engine.pickPoint(ev, off === 'wall') : null;
+    if (hit && off === 'wall' && !hit.normal) hit = null; // wall mount: only a wall will do
+    const to = surfaceFor(s, roof ? along(roof.point) : null, hit ? along(hit.point) : null);
+    if (!to) return false;
+    if (to === 'roof') {
+      if (mount !== 'roof') {
+        s.offRoof = mount;
+        s.mount = 'roof';
+      }
       const p = roof.point;
       s.surf = { p: [round(p.x, 100), round(p.y, 100), round(p.z, 100)], n: roof.normal.map((v) => round(v, 1000)) };
       s.wall = null;
@@ -1117,8 +1137,10 @@ export class WorldEditors {
       if (s.scope !== 'general') s.scope = 'general'; // the roof belongs to no level and to no room
       return true;
     }
-    const hit = this.engine.pickPoint(ev, s.mount === 'wall');
-    if (!hit || (s.mount === 'wall' && !hit.normal)) return false; // wall mount: only a wall will do
+    if (s.mount === 'roof') {
+      s.mount = s.offRoof;
+      delete s.offRoof;
+    }
     const p = hit.point;
     s.surf = null;
     if (s.mount === 'wall' && hit.normal) {

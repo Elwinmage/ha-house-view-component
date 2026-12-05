@@ -184,6 +184,23 @@ describe('alarms', () => {
     expect(alarmList(states, {}, null)).toEqual(alarmList(states, {}));
   });
 
+  it('counts what the view knows to be raised, whatever its state says', () => {
+    // the count of messages of a car is a number: raised by the view, counted once, left out like any other
+    const more = {
+      ...states,
+      'sensor.car_messages': { entity_id: 'sensor.car_messages', state: '2', attributes: {}, last_changed: '2026-12-04' },
+    };
+    expect(alarmList(more, {}).raised.map((s) => s.entity_id)).not.toContain('sensor.car_messages');
+    const forced = alarmList(more, {}, null, ['sensor.car_messages', 'sensor.gone', 'binary_sensor.leak']);
+    expect(forced.raised.map((s) => s.entity_id).filter((id) => id === 'sensor.car_messages')).toHaveLength(1);
+    expect(forced.raised.map((s) => s.entity_id).filter((id) => id === 'binary_sensor.leak')).toHaveLength(1);
+    expect(forced.raised).toHaveLength(alarmList(more, {}).raised.length + 1);
+    expect(alarmList(more, { auto: false }, null, ['sensor.car_messages']).raised.map((s) => s.entity_id)).toEqual(['sensor.car_messages']);
+    const left = alarmList(more, { ignored: ['sensor.car_messages'] }, null, ['sensor.car_messages']);
+    expect(left.raised.map((s) => s.entity_id)).not.toContain('sensor.car_messages');
+    expect(left.ignored.map((s) => s.entity_id)).toEqual(['sensor.car_messages']);
+  });
+
   it('toggles what can be toggled', () => {
     expect(tapAction('switch.alarm_siren')).toBe('toggle');
     expect(tapAction('sensor.outside_temperature', 'auto')).toBe('more-info');

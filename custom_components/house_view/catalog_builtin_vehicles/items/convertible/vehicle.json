@@ -1,0 +1,41 @@
+{
+  "name": {
+    "en": "Convertible",
+    "fr": "Cabriolet",
+    "de": "Cabrio",
+    "es": "Descapotable",
+    "it": "Cabriolet",
+    "pl": "Kabriolet",
+    "pt": "Descapotável",
+    "nl": "Cabriolet"
+  },
+  "icon": "mdi:car-convertible",
+  "keywords": [
+    "convertible",
+    "cabriolet",
+    "cabrio",
+    "decapotable",
+    "descapotable",
+    "kabriolet",
+    "roadster",
+    "spider",
+    "f33",
+    "g23",
+    "f23",
+    "z4"
+  ],
+  "length": 4.7,
+  "width": 1.85,
+  "height": 1.38,
+  "wheelbase": 2.85,
+  "wheel": 0.67,
+  "clearance": 0.13,
+  "hood": 0.28,
+  "windscreen": 0.16,
+  "rear_window": 0.13,
+  "deck": 0.17,
+  "belt": 0.64,
+  "roof": "soft",
+  "color": "#e9eaec",
+  "top": "#1c1c1f"
+}

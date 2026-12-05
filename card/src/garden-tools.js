@@ -13,6 +13,9 @@ import { terraceLook } from './terrace-art.js';
 import { centroidOf, inPolygon, rectFromCorners, resizeRect } from './pools.js';
 import { movedPts } from './move.js';
 import { ROOF_DY, buildingOutline, normalizeRoof, roofAltitude, roofOutlines, roofPlanes, roofParts, squareOutline } from './roofs.js';
+
+/** The shape a roof is drawn in when nothing can be read where it stands. */
+const UNREAD_SHAPE = 'gable';
 import { planToGrid } from './engine/terrain.js';
 import { houseOutline, unionOutline } from './engine/footprint.js';
 
@@ -513,6 +516,8 @@ export class BedTools {
 /**
  * Roofs read from the surface model of the terrain (roofs.js): the outline of a roof is drawn from above, point by
  * point, or taken from the building of the map; its slopes are then found inside it at every rebuild.
+ * Where nothing can be read — a shed under the trees, an annex too small for the model, a terrain without a
+ * surface model — the roof is drawn: a shape laid over the outline, stood on the walls of the plan.
  */
 export class RoofTools {
   constructor(ed) {
@@ -570,11 +575,12 @@ export class RoofTools {
    * One entry per roof standing in the outline: a storey over a wing is read apart from the wing, or the two would
    * be sewn into one torn surface. `over` (the walls of the plan, grid frame) holds back what is not a roof of the
    * house — a carport the plan knows nothing about, a tree. Each takes the outline of what it covers, so that it is
-   * then moved and squared on its own. One entry when nothing can be read: the outline is kept as it was drawn.
+   * then moved and squared on its own. One entry when nothing can be read: the outline is kept as it was drawn,
+   * and the roof is given a shape of its own (`shape` asks for a drawn roof without reading anything).
    */
-  _add(pts, frame, { over = null } = {}) {
+  _add(pts, frame, { over = null, shape = '' } = {}) {
     const cfg = this.ed.cfg;
-    const parts = frame === 'grid' && cfg && Array.isArray(cfg.data.s) ? roofParts(roofPlanes(cfg.data, pts), { over }) : [];
+    const parts = !shape && frame === 'grid' && cfg && Array.isArray(cfg.data.s) ? roofParts(roofPlanes(cfg.data, pts), { over }) : [];
     const made = parts.length
       ? parts.flatMap((p) => {
           const own = roofOutlines(cfg.data, pts, p.at);
@@ -582,7 +588,7 @@ export class RoofTools {
             ? own.map((o) => normalizeRoof({ id: uid('r'), pts: o.pts, frame, at: o.at }))
             : [normalizeRoof({ id: uid('r'), pts, frame, at: p.at })];
         })
-      : [normalizeRoof({ id: uid('r'), pts, frame })];
+      : [normalizeRoof({ id: uid('r'), pts, frame, shape: shape || UNREAD_SHAPE })];
     this.roofs.push(...made);
     this.sel = this.roofs.length - made.length;
     this.draw = null;
@@ -660,6 +666,49 @@ export class RoofTools {
         this.ed.frame,
       )
     );
+  }
+
+  /**
+   * The levels of the plan that stand under the open sky, apart from the top storey: an annex drawn as a level
+   * of its own — a shed, a pool house — over which no room of a higher level stands. The roof of the plan only
+   * covers the top storey, and the surface model seldom shows a roof that small: each one can be given a roof
+   * of its own (fromLevel). Returns [{ id, name }].
+   */
+  annexes() {
+    const sd = this.ed.engine.world && this.ed.engine.world.sd;
+    const levels = (sd && sd.levels) || [];
+    const out = [];
+    levels.slice(0, -1).forEach((lv, i) => {
+      const rooms = (lv.rooms || []).filter((r) => Array.isArray(r.poly) && r.poly.length >= 3 && !r.noFloor);
+      if (!rooms.length || !(lv.walls || []).length) return;
+      const above = levels.slice(i + 1).flatMap((up) => up.rooms || []);
+      const open = rooms.every(
+        (r) => !above.some((u) => Array.isArray(u.poly) && u.poly.length >= 3 && inPolygon(u.poly, ...centroidOf(r.poly))),
+      );
+      if (open) out.push({ id: lv.id, name: lv.name || lv.id });
+    });
+    return out;
+  }
+
+  /** A roof drawn over one level of the plan: the outline of its walls, pushed out by the eaves. */
+  fromLevel(id) {
+    const sd = this.ed.engine.world && this.ed.engine.world.sd;
+    const lv = sd && sd.levels.find((l) => l.id === id);
+    const pts = lv && houseOutline([lv], this.overhang);
+    if (!pts) return false;
+    const made = this._add(
+      pts.map(([x, z]) => this.ed.toStore(x, z)),
+      this.ed.frame,
+      { shape: UNREAD_SHAPE },
+    );
+    if (made && lv.name) this.roofs[this.sel].name = lv.name;
+    return made;
+  }
+
+  /** The slope of a drawn roof turned to the next side of its outline (its ridge taken across). */
+  turn(i) {
+    const r = this.roofs[i];
+    return !!r && (this.edit(i, { turn: ((normalizeRoof(r).turn || 0) + 1) % 4 }), true);
   }
 
   cancel() {

@@ -1,0 +1,33 @@
+{
+  "name": {
+    "en": "Coupé",
+    "fr": "Coupé",
+    "de": "Coupé",
+    "es": "Cupé",
+    "it": "Coupé",
+    "pl": "Coupé",
+    "pt": "Coupé",
+    "nl": "Coupé"
+  },
+  "icon": "mdi:car-sports",
+  "keywords": [
+    "coupe",
+    "cupe",
+    "f32",
+    "g22",
+    "f22",
+    "g42"
+  ],
+  "length": 4.7,
+  "width": 1.85,
+  "height": 1.38,
+  "wheelbase": 2.85,
+  "wheel": 0.67,
+  "clearance": 0.13,
+  "hood": 0.28,
+  "windscreen": 0.16,
+  "rear_window": 0.2,
+  "deck": 0.1,
+  "belt": 0.62,
+  "color": "#7a1f24"
+}

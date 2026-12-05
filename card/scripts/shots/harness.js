@@ -285,6 +285,31 @@ window.shots = {
     window.shots.lookFrom(az, polar);
     window.shots.zoomBy(zoom);
   },
+  /** Look at one vehicle where it is parked: the camera turns around it and comes closer. */
+  lookAtVehicle(id, az = 30, polar = 48, zoom = 2.6) {
+    const card = window.card;
+    const v = ((card._data && card._data.edits.vehicles) || []).find((x) => x.id === id);
+    if (!v || !v.at) return;
+    card._engine.controls.target.set(v.at[0], (v.base || 0) + 0.6, v.at[1]);
+    window.shots.lookFrom(az, polar);
+    card._engine.camera.zoom = zoom;
+    card._engine.camera.updateProjectionMatrix();
+  },
+  /**
+   * The car of the demo as a day would show it: the home where the integration says it stands (nowhere real, and
+   * what a car that has left is measured from), and the car gone for `minutes` — the day of the demo is played in
+   * a few seconds, so its tracker has only just changed.
+   */
+  carGone(minutes = 204) {
+    const card = window.card;
+    Object.assign(INFO, { latitude: 45.0, longitude: 2.0 });
+    card._info = { ...card._info, latitude: 45.0, longitude: 2.0 };
+    const sim = card._demo;
+    const id = 'device_tracker.voiture';
+    if (sim && sim.states[id]) sim.states[id] = { ...sim.states[id], last_changed: new Date(Date.now() - minutes * 60000).toISOString() };
+    card._demoChanged();
+    card.requestUpdate();
+  },
   /** Look at one field of panels, close enough to read what each panel gives. */
   lookAtField(id, az = 20, polar = 42, zoom = 2.2) {
     const card = window.card;
@@ -306,6 +331,7 @@ window.shots = {
     card._panel = null;
     card._section = null;
     card._appOpen = null;
+    card._vehOpen = null;
     card._camOpen = null;
     window.shots.freeze(hour);
     card.requestUpdate();

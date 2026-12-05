@@ -105,4 +105,29 @@ export const SHOTS = [
     },
     clip: (shot) => window.shots.aroundMachine(shot.machine, 560, 420, shot.up || 0),
   },
+  {
+    // the car of the garage, gone for the day: its outline, how far it is, and its chip at the edge of the view
+    file: 'demo-voiture-sortie.jpg',
+    settle: 2500,
+    setup: async () => {
+      window.shots.viewAt(12);
+      window.card._setView(1);
+      await new Promise((r) => setTimeout(r, 1500));
+      window.shots.carGone(204);
+      window.shots.lookAtVehicle('v1', 30, 48, 2.6);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // back in the evening, a message on its dashboard and its tank low: it flashes red, the orange sign blinks
+    file: 'demo-voiture-alerte.jpg',
+    settle: 2500,
+    setup: async () => {
+      window.shots.viewAt(19.8);
+      window.card._setView(1);
+      await new Promise((r) => setTimeout(r, 1500));
+      window.shots.lookAtVehicle('v1', 30, 48, 3.4);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
 ];

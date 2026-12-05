@@ -11,6 +11,11 @@
 //   - roofMesh() lays triangles over the outline, cut along its sides and along those lines, and finds its edges;
 //   - buildRoofs() makes the meshes of the view, the edges closed down to the top of the walls.
 // Everything is worked out in the frame of the terrain grid (x east, z south, altitudes), then set on the plan.
+//
+// Not every roof can be read: a shed under the trees, a pool house too small for the model, a house built since
+// the survey, a terrain without a surface model. Such a roof is drawn instead (drawnRoof): a shape — flat, one
+// slope, two, four — laid over its outline and stood on the walls of the plan under it. It makes the same model
+// as a roof that was read, and goes through the same mesh and the same sides.
 import * as THREE from 'three';
 import { inPolygon } from './pools.js';
 
@@ -43,7 +48,22 @@ const COVERED = 0.5; // this much of a roof of the plan under the roofs read fro
 const REACH_UP = 1.5; // when the roof comes this close to its top somewhere (m)...
 const LEVEL = 0.05; // ...or when it goes on from such a wall, their tops no further apart than this (m)
 
-/** A roof of the edits, defaults filled in: { id, pts, frame, dy, c, name, hidden }. */
+/** The shapes a roof can be drawn in when it is not read from the surface model ('' in the edits: read). */
+export const ROOF_SHAPES = ['flat', 'mono', 'gable', 'hip'];
+/** Bounds of the slope of a drawn roof (degrees), and the slope each shape is given at first. */
+export const ROOF_PITCH = [0, 60];
+export const SHAPE_PITCH = { flat: 0, mono: 12, gable: 30, hip: 25 };
+/** How high the eaves of a drawn roof stand over the ground when no wall of the plan carries it (m). */
+export const ROOF_H = [0.5, 12];
+export const ROOF_H_DEFAULT = 2.3;
+const CARRIED = 0.75; // a wall this close to the outline of a drawn roof, or inside it, carries it (m)
+
+/**
+ * A roof of the edits, defaults filled in: { id, pts, frame, dy, c, name, hidden, shape, pitch, turn, h }.
+ * `shape` '' is a roof read from the surface model; else it is drawn: `pitch` its slope (null: the usual one of
+ * its shape), `turn` the quarter turns given to its slope or its ridge, `h` the height of its eaves over the
+ * ground when no wall carries it (null: the usual one).
+ */
 export function normalizeRoof(r) {
   const o = r && typeof r === 'object' ? r : {};
   const dy = Number.isFinite(o.dy) ? Math.min(ROOF_DY[1], Math.max(ROOF_DY[0], o.dy)) : 0;
@@ -58,6 +78,10 @@ export function normalizeRoof(r) {
     c: typeof o.c === 'string' && /^#[0-9a-f]{6}$/i.test(o.c) ? o.c : '',
     // sides left open where no wall of the plan stands under them: a carport, the front of a porch
     open: !!o.open,
+    shape: ROOF_SHAPES.includes(o.shape) ? o.shape : '',
+    pitch: Number.isFinite(o.pitch) ? Math.min(ROOF_PITCH[1], Math.max(ROOF_PITCH[0], o.pitch)) : null,
+    turn: Number.isFinite(o.turn) ? ((Math.round(o.turn) % 4) + 4) % 4 : 0,
+    h: Number.isFinite(o.h) ? Math.min(ROOF_H[1], Math.max(ROOF_H[0], o.h)) : null,
     name: typeof o.name === 'string' ? o.name : '',
     hidden: !!o.hidden,
   };
@@ -674,6 +698,105 @@ export function roofParts(model, { over = null, reach = 1.5 } = {}) {
     .map(({ at, alt, m2, slope, rms }) => ({ at, alt, m2, slope, rms }));
 }
 
+/** The slope a drawn roof has (degrees): its own, else the usual one of its shape. */
+export const roofPitch = (r) => (r.shape === 'flat' ? 0 : (r.pitch ?? SHAPE_PITCH[r.shape] ?? 0));
+
+/**
+ * The model of a roof drawn over an outline (grid frame), its eaves at the height `eaves`: the same thing
+ * roofPlanes() reads from the surface model, made from the shape alone. The roof is set out along the longest
+ * side of its outline: two slopes meet in a ridge along its length, one slope comes down across it, four come
+ * down to its four sides; a quarter turn (`r.turn`) takes the ridge across, or the slope to the next side.
+ * Null when the roof is not a drawn one, or has no outline.
+ */
+export function drawnRoof(r, poly, eaves = 0, { step = 0.25 } = {}) {
+  if (!r || !ROOF_SHAPES.includes(r.shape) || !Array.isArray(poly) || poly.length < 3) return null;
+  // its frame: u along the longest side of the outline, v across
+  let ux = 1;
+  let uz = 0;
+  let longest = 0;
+  poly.forEach(([ax, az], i) => {
+    const [bx, bz] = poly[(i + 1) % poly.length];
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len > longest + 1e-9) [longest, ux, uz] = [len, (bx - ax) / len, (bz - az) / len];
+  });
+  if (!longest) return null;
+  const us = poly.map(([x, z]) => x * ux + z * uz);
+  const vs = poly.map(([x, z]) => -x * uz + z * ux);
+  const [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+  // the four slopes a roof may come down in, each one rising from a side of that frame: [du, dv, where it starts]
+  const long = u1 - u0 >= v1 - v0; // the outline is longer along u: the ridge of two slopes runs that way
+  const sides = [
+    [0, 1, v0],
+    [-1, 0, -u1],
+    [0, -1, -v1],
+    [1, 0, u0],
+  ];
+  const turn = r.turn || 0;
+  const across = (long ? 0 : 1) + turn; // the side one slope rises from, and with the one facing it the pair of two
+  const used =
+    r.shape === 'flat'
+      ? []
+      : r.shape === 'mono'
+        ? [sides[across % 4]]
+        : r.shape === 'gable'
+          ? [sides[across % 4], sides[(across + 2) % 4]]
+          : sides;
+  const tan = Math.tan((roofPitch(r) * Math.PI) / 180);
+  // the window of the model: the outline and a margin, as roofPlanes() takes it
+  const xs = poly.map((p) => p[0]);
+  const zs = poly.map((p) => p[1]);
+  const x0 = Math.min(...xs) - REACH * step;
+  const z0 = Math.min(...zs) - REACH * step;
+  const w = Math.ceil((Math.max(...xs) - x0) / step) + REACH + 1;
+  const h = Math.ceil((Math.max(...zs) - z0) / step) + REACH + 1;
+  // a plane gives the altitude a * x + b * z + c at a point counted from the corner of the window
+  const planes = (used.length && tan > 1e-6 ? used : [[0, 0, 0]]).map(([du, dv, from]) => {
+    const a = tan * (du * ux - dv * uz);
+    const b = tan * (du * uz + dv * ux);
+    return { a, b, c: eaves + a * x0 + b * z0 - tan * from, cells: 0, slope: (Math.atan(Math.hypot(a, b)) * 180) / Math.PI, rms: 0 };
+  });
+  // every cell takes the lowest slope standing there: they meet in ridges and hips, never in a valley
+  const near = new Int16Array(w * h);
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      let best = 0;
+      let low = Infinity;
+      planes.forEach((p, k) => {
+        const y = p.a * i * step + p.b * j * step + p.c;
+        if (y < low - 1e-9) [low, best] = [y, k];
+      });
+      near[j * w + i] = best;
+      planes[best].cells++;
+    }
+  }
+  for (const p of planes) p.cells = Math.max(1, p.cells);
+  // the roof at a point of the grid, exactly: the lowest of its slopes
+  const at = (x, z) => Math.min(...planes.map((p) => p.a * (x - x0) + p.b * (z - z0) + p.c));
+  return { planes, rel: (k, l) => (k === l ? 'step' : 'min'), inside: null, drawn: true, at, win: { x0, z0, step, w, h, near } };
+}
+
+/**
+ * Where the eaves of a drawn roof stand (height of the view): on the highest wall of the plan under its outline
+ * (`polyPlan`, on the plan), else `h` over the ground at its middle. Returns { y, carried }.
+ */
+export function drawnEaves(r, polyPlan, walls, groundAt = null) {
+  let top = -Infinity;
+  for (const w of walls || []) {
+    // (its middle and its quarters: a wall that only crosses a corner of the outline does not carry the roof)
+    const under = [0.25, 0.5, 0.75].filter((s) => {
+      const x = w.a[0] + (w.b[0] - w.a[0]) * s;
+      const z = w.a[1] + (w.b[1] - w.a[1]) * s;
+      return inPolygon(polyPlan, x, z) || nearPoly(polyPlan, x, z, CARRIED);
+    });
+    if (under.length >= 2) top = Math.max(top, w.top);
+  }
+  if (Number.isFinite(top)) return { y: top, carried: true };
+  const mx = polyPlan.reduce((s, p) => s + p[0], 0) / polyPlan.length;
+  const mz = polyPlan.reduce((s, p) => s + p[1], 0) / polyPlan.length;
+  const ground = groundAt ? groundAt(mx, mz) : 0;
+  return { y: (Number.isFinite(ground) ? ground : 0) + (r.h ?? ROOF_H_DEFAULT), carried: false };
+}
+
 /** Is (x, z) within `d` of the outline (its sides, not its inside)? */
 function nearPoly(poly, x, z, d) {
   for (let i = 0; i < poly.length; i++) {
@@ -1085,10 +1208,13 @@ function wallsMeet(w, v) {
  * A roof stands where it was measured, the walls of the plan where they were drawn: seldom at the same height. Under
  * the roof the walls are carried up to it, so that it never floats over them; `seat` is the height correction that
  * would bring it down (or up) onto the highest of them.
+ * A drawn roof (drawnRoof) has no height of its own: it is stood on those walls by itself — its eaves on the
+ * highest one under its outline, then brought down until the slope rests on it — or over the ground (`groundAt`,
+ * on the plan) when none carries it; its info says `drawn`, and `carried` when walls hold it.
  * Returns { group, info: [per roof: { planes, slope, rise, seat } or null when nothing could be read], outlines:
  * [those of the roofs set in the view, on the plan] }.
  */
-export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], material, edgeMaterial }) {
+export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], material, edgeMaterial, groundAt = null }) {
   const group = new THREE.Group();
   group.name = 'roofs-read';
   const info = [];
@@ -1097,18 +1223,33 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
     const r = normalizeRoof(raw);
     const conv = toGrid(r);
     const poly = r.pts.map(([x, z]) => conv(x, z));
-    const model = r.pts.length >= 3 ? roofPlanes(t, poly, { at: r.at && conv(r.at[0], r.at[1]) }) : null;
+    const drawn = !!r.shape && r.pts.length >= 3;
+    // (a drawn roof is worked out in the heights of the view: nothing is read from the altitudes of the terrain)
+    const stands = drawn ? drawnEaves(r, poly.map(([x, z]) => toPlan(x, z)), walls, groundAt) : null; // prettier-ignore
+    const toY = drawn ? (y) => y : altToY;
+    const model = drawn
+      ? drawnRoof(r, poly, stands.y)
+      : r.pts.length >= 3
+        ? roofPlanes(t, poly, { at: r.at && conv(r.at[0], r.at[1]) })
+        : null;
     const mesh = model ? roofMesh(model, poly) : null;
+    // (where three slopes of a drawn roof meet, the mesh is cut a few centimetres off: its points are put back on
+    // the roof, which is known exactly)
+    if (drawn && mesh) {
+      for (let k = 0; k < mesh.pos.length; k += 3) mesh.pos[k + 1] = model.at(mesh.pos[k], mesh.pos[k + 2]);
+      for (const end of mesh.edge.flat()) end[1] = model.at(end[0], end[2]);
+    }
     const about = roofInfo(model, mesh);
     info.push(about);
     if (!about) continue;
+    if (drawn) Object.assign(about, { drawn: true, carried: stands.carried });
     // the roof over a point of the plan, before its height correction (null out of its outline)
     const surface = roofSurface(model);
     const planToGrid = toGrid({ frame: 'plan' });
     const over = (x, z) => {
       const [gx, gz] = planToGrid(x, z);
       const here = inPolygon(poly, gx, gz) ? surface(gx, gz) : null;
-      return here ? altToY(here.y) : null;
+      return here ? toY(here.y) : null;
     };
     // the two faces of the walls under it, in steps of 25 cm: [x, z, top of the wall, roof] or null out of the roof
     const under = []; // { w, both: its two faces, least: how close the roof comes over it, most: how far it stands in it }
@@ -1181,13 +1322,16 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
       faces.push(...u.both);
     }
     if (about.seat !== null) about.seat = Math.round(about.seat * 100) / 100;
+    // a drawn roof is seated by itself; the correction of the user comes on top of that
+    const dy = r.dy + (drawn && about.seat !== null ? about.seat : 0);
+    if (drawn) about.seat = null;
     if (!mesh.pos.length || r.hidden) continue;
     outlines.push(poly.map(([x, z]) => toPlan(x, z)));
     const P = new Float32Array(mesh.pos.length);
     for (let k = 0; k < mesh.pos.length; k += 3) {
       const [x, z] = toPlan(mesh.pos[k], mesh.pos[k + 2]);
       P[k] = x;
-      P[k + 1] = altToY(mesh.pos[k + 1]) + r.dy;
+      P[k + 1] = toY(mesh.pos[k + 1]) + dy;
       P[k + 2] = z;
     }
     const geo = new THREE.BufferGeometry();
@@ -1223,8 +1367,8 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
     for (const [p, q] of mesh.edge) {
       const [px, pz] = toPlan(p[0], p[2]);
       const [qx, qz] = toPlan(q[0], q[2]);
-      const py = altToY(p[1]) + r.dy;
-      const qy = altToY(q[1]) + r.dy;
+      const py = toY(p[1]) + dy;
+      const qy = toY(q[1]) + dy;
       const foot = r.open ? null : down((px + qx) / 2, (pz + qz) / 2);
       const pb = foot === null ? py - FASCIA : Math.min(py - FASCIA, Math.max(foot, py - SKIRT));
       const qb = foot === null ? qy - FASCIA : Math.min(qy - FASCIA, Math.max(foot, qy - SKIRT));
@@ -1235,8 +1379,8 @@ export function buildRoofs(roofs, t, { toGrid, toPlan, altToY, walls = [], mater
       for (let k = 0; k < face.length - 1; k++) {
         const [p, q] = [face[k], face[k + 1]];
         if (!p || !q) continue;
-        const pt = p[3] + r.dy - 0.01;
-        const qt = q[3] + r.dy - 0.01;
+        const pt = p[3] + dy - 0.01;
+        const qt = q[3] + dy - 0.01;
         if (pt <= p[2] && qt <= q[2]) continue;
         E.push(
           p[0],

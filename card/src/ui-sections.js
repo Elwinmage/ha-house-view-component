@@ -15,7 +15,7 @@ import { renderRoomOpenings } from './ui-openings.js';
 import { GATE_OPEN, GATE_FILL, GATE_TOP, GATE_DOMAINS, normalizeGate } from './gates.js';
 import { mapRoomsToAreas } from './ha-bridge.js';
 import { renderMove } from './ui-pools.js';
-import { ROOF_DY, normalizeRoof } from './roofs.js';
+import { ROOF_DY, ROOF_H, ROOF_H_DEFAULT, ROOF_PITCH, ROOF_SHAPES, normalizeRoof, roofPitch } from './roofs.js';
 import {
   FIXTURES,
   LED_ANGLE,
@@ -230,9 +230,10 @@ export function renderRoofs(card) {
   const world = card._engine && card._engine.world;
   const read = (world && world.roofsRead && world.roofsRead.info) || [];
   const planColor = '#b5563c';
-  if (!rt.hasModel) return html`<div class="hint">${t('roof_none')}</div>`;
+  const annexes = rt.annexes();
   return html`
-    <div class="hint">${t('roof_hint')}</div>
+    <div class="hint">${t(rt.hasModel ? 'roof_hint' : 'roof_none')}</div>
+    <div class="hint">${t('roof_drawn_hint')}</div>
     <div class="row">
       <label title=${t('roof_plan_hint')}
         ><input type="checkbox" .checked=${rt.planRoof()} @change=${(e) => rt.setPlanRoof(e.target.checked)} />${t('roof_plan')}</label
@@ -246,6 +247,13 @@ export function renderRoofs(card) {
       <span>${t('roof_overhang')}</span>${num(rt.overhang, (v) => rt.setOverhang(v), 0.05, 0, 1.5)}
     </div>
     <div class="row">${rt.building() ? html`<button @click=${() => rt.fromBuilding()}>${t('roof_from_building')}</button>` : nothing}</div>
+    ${
+      annexes.length
+        ? html`<div class="row">
+            ${annexes.map((a) => html`<button @click=${() => rt.fromLevel(a.id)}>${t('roof_from_level').replace('{name}', a.name)}</button>`)}
+          </div>`
+        : nothing
+    }
     ${
       drawing
         ? html`<div class="hint">${t('roof_draw_hint')}</div>
@@ -284,6 +292,30 @@ export function renderRoofs(card) {
                   ><input type="text" .value=${r.name} @change=${(e) => rt.edit(i, { name: e.target.value.trim() })} />
                 </div>
                 <div class="row">
+                  <span>${t('roof_shape')}</span>
+                  <select @change=${(e) => rt.edit(i, { shape: e.target.value })}>
+                    ${rt.hasModel ? html`<option value="" ?selected=${!r.shape}>${t('roof_shape_read')}</option>` : nothing}
+                    ${ROOF_SHAPES.map((s) => html`<option value=${s} ?selected=${r.shape === s}>${t(`roof_shape_${s}`)}</option>`)}
+                  </select>
+                </div>
+                ${
+                  r.shape && r.shape !== 'flat'
+                    ? html`<div class="row">
+                        <span>${t('roof_pitch')}</span
+                        >${num(roofPitch(r), (v) => rt.edit(i, { pitch: v }), 1, ROOF_PITCH[0], ROOF_PITCH[1])}
+                        ${r.shape === 'hip' ? nothing : html`<button @click=${() => rt.turn(i)}>${t('roof_turn')}</button>`}
+                      </div>`
+                    : nothing
+                }
+                ${
+                  r.shape && info && !info.carried
+                    ? html`<div class="row">
+                        <span>${t('roof_h')}</span>${num(r.h ?? ROOF_H_DEFAULT, (v) => rt.edit(i, { h: v }), 0.05, ROOF_H[0], ROOF_H[1])}
+                      </div>`
+                    : nothing
+                }
+                ${!r.shape && !info ? html`<div class="hint">${t('roof_unread_hint')}</div>` : nothing}
+                <div class="row">
                   <span>${t('roof_dy')}</span>${num(r.dy, (v) => rt.edit(i, { dy: v }), 0.05, ROOF_DY[0], ROOF_DY[1])}
                   <span>${t('color')}</span
                   ><input type="color" .value=${r.c || planColor} @change=${(e) => rt.edit(i, { c: e.target.value })} />
@@ -306,7 +338,7 @@ export function renderRoofs(card) {
                       </div>`
                     : nothing
                 }
-                <div class="hint">${t('roof_edit_hint')}</div>`
+                <div class="hint">${t(r.shape ? 'roof_drawn_edit_hint' : 'roof_edit_hint')}</div>`
             : nothing
         }
         <div class="row">

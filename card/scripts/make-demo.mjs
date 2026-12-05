@@ -739,6 +739,31 @@ const edits = {
       drawn: { azimuth: 180, tilt: 30 },
     },
   ],
+  // the car of the garage, its nose to the door: gone for the day, it leaves its outline behind
+  vehicles: [
+    {
+      id: 'v1',
+      name: 'Voiture',
+      model: 'suv',
+      color: '#2f5d8a',
+      at: [17.0, 7.4],
+      base: 0,
+      lift: 0,
+      rot: 270,
+      level: 'level0',
+      room: 'r8',
+      hidden: false,
+      presence: ent('device_tracker.voiture'),
+      problem: ent('sensor.voiture_messages'),
+      energy: ent('sensor.voiture_carburant'),
+      energy_min: null,
+      energy_kind: 'auto',
+      lights: ent('binary_sensor.voiture_feux'),
+      lock: ent('sensor.voiture_portes'),
+      roof: '',
+      image: '',
+    },
+  ],
   // the machines that work on their own: the printer stands on the shelf of the garage, the others on the floor
   appliances: [
     {

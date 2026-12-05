@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { DemoSim, scenarioAt, overdueAt, DEMO_EVENTS } from '../src/demo.js';
+import { CAR_AWAY, DemoSim, scenarioAt, overdueAt, DEMO_EVENTS } from '../src/demo.js';
 import { DEMO_ENTITIES, DEMO_AREAS, DEMO_AIRING } from '../src/demo-data.js';
 import { airingAlerts } from '../src/airing.js';
 
@@ -28,6 +28,28 @@ describe('demo scenario', () => {
     expect(scenarioAt(0)['alarm_control_panel.maison'].state).toBe('armed_night');
     expect(scenarioAt(12)['alarm_control_panel.maison'].state).toBe('armed_away');
     expect(scenarioAt(19)['sensor.sejour_co2'].state).toMatch(/^\d+$/);
+  });
+
+  it('sends the car of the garage away for the day', () => {
+    const [leaves, back] = CAR_AWAY;
+    const car = (h) => scenarioAt(h)['device_tracker.voiture'].state;
+    const tank = (h) => +scenarioAt(h)['sensor.voiture_carburant'].state;
+    expect(car(leaves - 0.2)).toBe('home');
+    expect(car(12)).toBe('not_home');
+    expect(car(back + 0.2)).toBe('home');
+    // it goes out and comes in while the door of the garage is open, its lights on, its doors unlocked
+    for (const h of [leaves, back - 0.05]) expect(scenarioAt(h)['binary_sensor.garage_porte'].state).toBe('on');
+    expect(scenarioAt(leaves - 0.02)['binary_sensor.voiture_feux'].state).toBe('on');
+    expect(scenarioAt(back + 0.02)['binary_sensor.voiture_feux'].state).toBe('on');
+    expect(scenarioAt(12)['binary_sensor.voiture_feux'].state).toBe('off');
+    expect(scenarioAt(back + 0.05)['sensor.voiture_portes'].state).toBe('UNLOCKED');
+    expect(scenarioAt(3)['sensor.voiture_portes'].state).toBe('SECURED');
+    // the tank goes down on the road, and is low by the time the car is back
+    expect(tank(7)).toBe(18);
+    expect(tank(13)).toBeLessThan(tank(9));
+    expect(tank(20)).toBe(12);
+    expect(scenarioAt(20)['sensor.voiture_messages'].state).toBe('1');
+    expect(scenarioAt(12)['sensor.voiture_messages'].state).toBe('0');
   });
 });
 

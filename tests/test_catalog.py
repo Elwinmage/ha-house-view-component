@@ -76,6 +76,7 @@ def test_the_specs_read_the_house_catalog():
         "sprinklers",
         "lights",
         "solar",
+        "vehicles",
     ]
     # every section house-catalog publishes is read, in the order it lists them
     assert [spec.section for spec in catalog.CATALOGS] == list(house_catalog_sections.SECTIONS)
@@ -113,6 +114,11 @@ def test_the_specs_read_the_house_catalog():
     assert (BUILTIN / "catalog_builtin_fences/items/mesh/fence.json").is_file()
     assert (BUILTIN / "catalog_builtin_sprinklers/items/hunter-mp2000/sprinkler.json").is_file()
     assert (BUILTIN / "catalog_builtin_lights/items/hue-calla/light.json").is_file()
+    assert (catalog.VEHICLES.suffix, catalog_pack.SECTION_KINDS["vehicles"]) == (
+        "_vehicles",
+        frozenset({"vehicle"}),
+    )
+    assert (BUILTIN / "catalog_builtin_vehicles/items/suv/vehicle.json").is_file()
 
 
 async def test_offline_the_builtin_catalog_is_served(hass, hass_ws_client, hass_client):
@@ -184,7 +190,7 @@ async def test_a_release_and_the_entries_of_the_user_are_merged(hass, hass_ws_cl
     _release(aioclient_mock, "trees", "tree", "2026.12.0", {"birch": birch})
     _release(aioclient_mock, "objects", "object", "2026.12.0", {"table": {"name": {"en": "Table"}, "parts": []}})
     aioclient_mock.get(f"{HOUSE_RELEASES}/pond_fish-latest/manifest.json", status=404)
-    for section in ("paths", "terraces", "walls", "copings", "fences", "sprinklers", "lights", "solar"):
+    for section in ("paths", "terraces", "walls", "copings", "fences", "sprinklers", "lights", "solar", "vehicles"):
         aioclient_mock.get(f"{HOUSE_RELEASES}/{section}-latest/manifest.json", status=404)
     # an entry saved with the catalog editor: the shared user layer
     mine = Path(hass.config.path("reeftech_catalog/user/trees/items/my-fig/tree.json"))

@@ -164,6 +164,13 @@ export const DEMO_ENTITIES = [
   ['sensor.imprimante_3d_progression', 'garage', '0', { unit_of_measurement: '%', state_class: 'measurement' }],
   ['sensor.imprimante_3d_restant', 'garage', '0', { device_class: 'duration', unit_of_measurement: 'min' }],
   ['binary_sensor.imprimante_3d_anomalie', 'garage', 'off', { device_class: 'problem' }],
+  // the car of the garage, as the integration of a car names its entities; where its tracker says it is while it
+  // is away is a place some fifteen kilometres from the demo home (itself nowhere real)
+  ['device_tracker.voiture', 'garage', 'home', { source_type: 'gps', latitude: 45.1, longitude: 2.13, icon: 'mdi:car' }],
+  ['sensor.voiture_carburant', 'garage', '18', { unit_of_measurement: '%', icon: 'mdi:gas-station' }],
+  ['sensor.voiture_messages', 'garage', '0', { icon: 'mdi:car-wrench' }],
+  ['sensor.voiture_portes', 'garage', 'SECURED', { icon: 'mdi:car-door-lock' }],
+  ['binary_sensor.voiture_feux', 'garage', 'off', { device_class: 'light' }],
   // washing machine and dishwasher: a state and the time they have left
   ['sensor.lave_linge_etat', 'buanderie', 'off', { icon: 'mdi:washing-machine' }],
   ['sensor.lave_linge_restant', 'buanderie', '0', { device_class: 'duration', unit_of_measurement: 'min' }],

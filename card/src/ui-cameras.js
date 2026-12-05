@@ -27,6 +27,8 @@ import {
 } from './cameras.js';
 import { cardElement } from './ui-general.js';
 
+/** What a camera can hang on: a wall first, where most are screwed; the roof takes it when it is put there. */
+const CAM_MOUNTS = ['wall', 'roof', 'floor', 'free'];
 const newId = () => `cam${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 /** The cameras of the home, in the order they were added. */
@@ -226,6 +228,21 @@ export function renderCamerasEditor(card) {
         ${card._entityInput(cam.light || '', (id) => (ed.editEntity(cam.id, { light: id }), save()), LIGHT_DOMAINS, '')}
         <span>${t('entity_label')}</span>
         <input type="text" .value=${cam.label || ''} @change=${(e) => (ed.editEntity(cam.id, { label: e.target.value }), save())} />
+        <span>${t('entity_mount')}</span>
+        <select @change=${(e) => (ed.editEntity(cam.id, { mount: e.target.value }), save())}>
+          ${CAM_MOUNTS.map((m) => html`<option value=${m} ?selected=${(cam.mount || 'wall') === m}>${t(`mount_${m}`)}</option>`)}
+        </select>
+        ${
+          cam.mount === 'free'
+            ? html`<span>${t('entity_y')}</span
+                ><input
+                  type="number"
+                  step="0.1"
+                  .value=${String(cam.y ?? 1)}
+                  @change=${(e) => (ed.editEntity(cam.id, { y: parseFloat(e.target.value) || 0 }), save())}
+                />`
+            : nothing
+        }
       </div>
       <label class="chk"
         ><input

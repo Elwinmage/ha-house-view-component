@@ -52,6 +52,18 @@ import {
   renderApplianceDialog,
   renderAppliancesEditor,
 } from './ui-appliances.js';
+import {
+  openVehicle,
+  placeVehicleChips,
+  pushVehicles,
+  renderVehicleChips,
+  renderVehicleDialog,
+  renderVehiclesEditor,
+  stopVehicleTick,
+  vehicleTags,
+  vehicleWatched,
+  vehiclesOf,
+} from './ui-vehicles.js';
 import { treeThumb } from './tree-art.js';
 import {
   renderGeneral,
@@ -162,6 +174,7 @@ const SECTION_ICONS = {
   solar: 'mdi:solar-panel',
   cameras: 'mdi:cctv',
   appliances: 'mdi:washing-machine',
+  vehicles: 'mdi:car',
   rooms: 'mdi:floor-plan',
   openings: 'mdi:window-closed-variant',
   pools: 'mdi:pool',
@@ -192,6 +205,7 @@ const CATALOG_SECTIONS = [
   'sprinklers',
   'lights',
   'solar',
+  'vehicles',
 ];
 const OP_FIELDS = {
   wall: [
@@ -360,6 +374,7 @@ class HouseViewCard extends LitElement {
       this._pushPools();
       pushSolar(this);
       pushAppliances(this);
+      pushVehicles(this);
       scheduleCameraTick(this);
       this._syncVacs();
     }
@@ -372,6 +387,7 @@ class HouseViewCard extends LitElement {
       ...solarWatched(this),
       ...cameraWatched(this),
       ...applianceWatched(this),
+      ...vehicleWatched(this),
     ].filter(Boolean);
     // raised alarms: the badge and its list follow them
     const alarms = ed && this._config.show_alarms !== false ? alarmsOf(this).raised.map((st) => `${st.entity_id}:${st.last_changed}`) : [];
@@ -488,6 +504,7 @@ class HouseViewCard extends LitElement {
     clearTimeout(this._previewTimer);
     clearTimeout(this._camTimer);
     this._camTimer = null;
+    stopVehicleTick(this);
     clearInterval(this._dayTimer);
     clearTimeout(this._fetchTimer);
     for (const v of (this._vacs || new Map()).values()) v.pause();
@@ -518,6 +535,8 @@ class HouseViewCard extends LitElement {
     if (cv && this._editors && this._editors.section) drawSection(cv, this._editors.section);
     // the points of what is being edited in the open section are dragged right away in the view
     if (this._editors) this._editors.setHandles(this._handlesOf());
+    // the cars are drawn at their place while they are being parked, away or not (their section of the editor)
+    pushVehicles(this);
   }
 
   /**
@@ -693,6 +712,7 @@ class HouseViewCard extends LitElement {
       onPoolCoverClick: (id) => this._poolCoverClick(id),
       onSolarClick: (hit) => openSolarPanel(this, hit),
       onApplianceClick: (hit) => openAppliance(this, hit),
+      onVehicleClick: (hit) => openVehicle(this, hit),
       onPoolLampClick: (pool, lamp) => this._poolLampClick(pool, lamp),
       onOpeningClick: (key) => this._openingClick(key),
       onOpeningHold: (key) => this._openingHold(key),
@@ -703,6 +723,7 @@ class HouseViewCard extends LitElement {
     this._engine.onFrame = () => {
       this._placeAnchors();
       placeZones(this);
+      placeVehicleChips(this);
     };
     this._engine.onContext = () => this._watchContext();
     this._syncVacs();
@@ -892,6 +913,7 @@ class HouseViewCard extends LitElement {
     this._pushPools();
     pushSolar(this);
     pushAppliances(this);
+    pushVehicles(this);
     scheduleCameraTick(this);
     this._syncVacs();
     for (const v of this._vacs.values()) v.refresh();
@@ -1858,7 +1880,7 @@ class HouseViewCard extends LitElement {
   _renderTags() {
     if (this._status !== 'ready' || !this._vacs) return nothing;
     const ctls = [...this._vacs.values()].filter((v) => v.tracker);
-    const tags = [...ctls.flatMap((v) => v.tags()), ...applianceTags(this), ...solarTags(this)];
+    const tags = [...ctls.flatMap((v) => v.tags()), ...applianceTags(this), ...vehicleTags(this), ...solarTags(this)];
     this._tags = tags;
     const errs = ctls.filter((v) => v.error);
     if (!tags.length && !errs.length) return nothing;
@@ -3831,6 +3853,7 @@ class HouseViewCard extends LitElement {
     ${this._sec('zones', `${t('zones')} (${this._data.edits.zones.length})`, () => renderZonesEditor(this))}
     ${this._sec('cameras', `${t('cameras')} (${camerasOf(this).length})`, () => renderCamerasEditor(this))}
     ${this._sec('appliances', `${t('appliances')} (${appliancesOf(this).length})`, () => renderAppliancesEditor(this))}
+    ${this._sec('vehicles', `${t('vehicles')} (${vehiclesOf(this).length})`, () => renderVehiclesEditor(this))}
     ${this._sec('rooms', t('rooms'), () => renderRooms(this))}
     ${this._sec('roofs', `${t('roofs')} (${this._data.edits.roofs.length})`, () => renderRoofs(this))}
     ${this._sec('solar', `${t('solar')} (${(this._data.edits.solar || []).length})`, () => renderSolarEditor(this))}
@@ -4102,7 +4125,7 @@ class HouseViewCard extends LitElement {
         <div id="view"></div>
         ${this._status === 'empty' || this._status === 'error' ? html`<img class="picture back" src=${PREVIEW_IMG} alt="" />` : nothing}
         ${this._renderAnchors()} ${renderZoneThumbs(this)} ${this._renderTags()} ${renderRoomAlarms(this)} ${renderWindowAlerts(this)}
-        ${this._renderLeft()}
+        ${renderVehicleChips(this)} ${this._renderLeft()}
         ${
           ready && this._config.show_views && this._views.length > 1
             ? html`<div class="views">
@@ -4179,7 +4202,7 @@ class HouseViewCard extends LitElement {
         }
         ${this._renderPanel()} ${this._renderWindows()} ${this._renderVacuum()} ${this._renderSaveError()} ${this._renderLock()}
         ${ready ? renderAlarmList(this) : nothing} ${renderAquariumDialog(this)} ${renderLinkDialog(this)} ${renderCameraDialog(this)}
-        ${renderApplianceDialog(this)}
+        ${renderApplianceDialog(this)} ${renderVehicleDialog(this)}
         ${
           this._focus && ready && !this._vacMode
             ? html`<div class="back-row">
@@ -4892,6 +4915,97 @@ class HouseViewCard extends LitElement {
     .rtag.done {
       color: #43d17a;
     }
+    /* a car that has left: over its outline how far it is, and its chip at the edge of the view, on its side */
+    .rtag.away {
+      border: 1px dashed rgba(255, 255, 255, 0.55);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .vchip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      max-width: 200px;
+      box-sizing: border-box;
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 4px 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.55);
+      border-radius: 14px;
+      background: rgba(16, 21, 28, 0.78);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+      --mdc-icon-size: 16px;
+    }
+    .vchip[style*='translate'] {
+      display: inline-flex;
+    }
+    .vchip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vchip small {
+      font-weight: 400;
+      opacity: 0.85;
+    }
+    .vchip.bad {
+      border-color: #e53935;
+    }
+    .vchip .vdir {
+      --mdc-icon-size: 12px;
+      opacity: 0.8;
+    }
+    .vchip .vwarn {
+      color: #e53935;
+      animation: blink 0.9s steps(2) infinite;
+    }
+    .vchip .vlow {
+      color: #fb8c00;
+      animation: blink 1.2s steps(2) infinite;
+    }
+    /* the window of a car: its picture, then a line per thing it says */
+    .box.veh {
+      width: min(420px, 94vw);
+    }
+    .vehpic {
+      align-self: center;
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 6px;
+    }
+    .vehline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .vehline[disabled] {
+      cursor: default;
+    }
+    .vehline.bad {
+      color: #e53935;
+      font-weight: 600;
+    }
+    .vehline.low {
+      color: #fb8c00;
+    }
+    .appbar.low i {
+      background: #fb8c00;
+    }
     .appbody {
       display: flex;
       flex-direction: column;
@@ -5345,6 +5459,7 @@ class HouseViewCard extends LitElement {
     }
     /* miniatures of the varieties of a fish: a grid of tiles (over the generic button rule of the panels) */
     .fishpick,
+    .vehpick,
     .treepick {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
@@ -5361,7 +5476,7 @@ class HouseViewCard extends LitElement {
       border-radius: 5px;
       object-fit: cover;
     }
-    :is(.panel, .win) :is(.fishpick, .treepick, .pathpick) button:not(.x) {
+    :is(.panel, .win) :is(.fishpick, .treepick, .pathpick, .vehpick) button:not(.x) {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -5377,12 +5492,33 @@ class HouseViewCard extends LitElement {
       height: 22px;
       object-fit: contain;
     }
+    /* the silhouettes of the vehicles, all at one scale: a city car stays smaller than an estate */
+    .vehpick {
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    }
+    .vehpick img {
+      width: 84px;
+      height: 33px;
+      object-fit: contain;
+    }
+    .vehthumb {
+      flex: none;
+      width: 52px;
+      height: 21px;
+      object-fit: contain;
+    }
+    /* (a car can be painted black or white: a pale backdrop shows either one, on the dark panel) */
+    .vehpick img,
+    .vehthumb {
+      border-radius: 5px;
+      background: linear-gradient(#e3e8ee, #b4bdc8);
+    }
     .treepick img {
       width: 46px;
       height: 56px;
       object-fit: contain;
     }
-    :is(.fishpick, .treepick, .pathpick) span {
+    :is(.fishpick, .treepick, .pathpick, .vehpick) span {
       max-width: 100%;
       text-align: center;
       overflow-wrap: anywhere;

@@ -128,6 +128,68 @@ describe('roofs read from the surface model', () => {
       },
     });
 
+  it('draws a roof where none can be read, and gives the annexes of the plan a roof of their own', () => {
+    const house = {
+      bbox: { x0: 0, x1: 10, z0: 0, z1: 8 },
+      levels: [
+        {
+          id: 'cellar',
+          name: 'Cellar',
+          elevation: 0,
+          rooms: [{ poly: rect(0, 0, 10, 8) }],
+          walls: [{ a: [0, 0], b: [10, 0], thickness: 0.2, height: 2.5 }],
+        },
+        {
+          id: 'shed',
+          name: 'Shed',
+          elevation: 0.4,
+          rooms: [{ poly: rect(20, 20, 23, 22) }],
+          walls: [
+            { a: [20, 20], b: [23, 20], thickness: 0.2, height: 2.3, exterior: true },
+            { a: [23, 20], b: [23, 22], thickness: 0.2, height: 2.3, exterior: true },
+            { a: [23, 22], b: [20, 22], thickness: 0.2, height: 2.3, exterior: true },
+            { a: [20, 22], b: [20, 20], thickness: 0.2, height: 2.3, exterior: true },
+          ],
+        },
+        { id: 'empty', name: 'Nothing', elevation: 1, rooms: [], walls: [] },
+        { id: 'top', name: 'Ground floor', elevation: 2.6, rooms: [{ poly: rect(0, 0, 10, 8) }], walls: [] },
+      ],
+    };
+    const ed = editor({ roofs: [] }, { sd: house });
+    const rt = new RoofTools(ed);
+    // the shed stands under the open sky; the cellar is under the house, the top storey has the roof of the plan
+    expect(rt.annexes()).toEqual([{ id: 'shed', name: 'Shed' }]);
+    expect(rt.fromLevel('nope')).toBe(false);
+    expect(rt.fromLevel('empty')).toBe(false);
+    rt.setOverhang(0.2);
+    expect(rt.fromLevel('shed')).toBe(true);
+    expect(rt.roofs).toHaveLength(1);
+    expect(rt.roofs[0]).toMatchObject({ frame: 'grid', shape: 'gable', name: 'Shed', dy: 0 });
+    // the outline of its walls, pushed out by the eaves, stored in the frame of the editor
+    const xs = rt.roofs[0].pts.map((p) => p[0]);
+    const zs = rt.roofs[0].pts.map((p) => p[1]);
+    expect(Math.min(...xs)).toBeCloseTo(119.7, 1);
+    expect(Math.max(...xs)).toBeCloseTo(123.3, 1);
+    expect(Math.min(...zs)).toBeCloseTo(19.7, 1);
+    expect(Math.max(...zs)).toBeCloseTo(22.3, 1);
+    // its shape, its slope, and the quarter turns of its ridge
+    rt.edit(0, { shape: 'mono', pitch: 12 });
+    expect(rt.roofs[0]).toMatchObject({ shape: 'mono', pitch: 12, turn: 0 });
+    for (const turn of [1, 2, 3, 0]) {
+      expect(rt.turn(0)).toBe(true);
+      expect(rt.roofs[0].turn).toBe(turn);
+    }
+    expect(rt.turn(7)).toBe(false);
+    // an outline in which nothing can be read is drawn too, in the shape a shed usually has
+    rt.startDraw();
+    for (const [x, z] of [[0, 0], [4, 0], [4, 3], [0, 3]]) ed.clickTool.click(hit(x, z)); // prettier-ignore
+    expect(rt.finishDraw()).toBe(true);
+    expect(rt.roofs[1]).toMatchObject({ shape: 'gable', pitch: null });
+    // without a plan there is no annex to offer
+    expect(new RoofTools(editor({ roofs: [] }, { sd: null })).annexes()).toEqual([]);
+    expect(new RoofTools(editor({ roofs: [] }, { sd: null })).fromLevel('shed')).toBe(false);
+  });
+
   it('turns off the roof the card invents when the plan carries none', () => {
     const ed = editor({ roofs: [] });
     const rt = new RoofTools(ed);

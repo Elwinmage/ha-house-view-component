@@ -6,6 +6,7 @@ import { html, nothing } from 'lit';
 import { alarmList, tapAction, roomAlarms } from './alarms.js';
 import { airingEntities, AIRING_ICON } from './airing.js';
 import { areaOfEntity } from './ha-bridge.js';
+import { vehicleAlarms } from './vehicles.js';
 import { parseCardConfig, linkUrl, rectAt, aquariumSize, onFloor, boxOf, rectCorners, quadMatrix, keepRatio, fitRatio } from './zones.js';
 
 /** Element of ha-reef-card that draws an aquarium of reeftank (its aquarium view). */
@@ -149,7 +150,9 @@ export function alarmsOf(card) {
     if (!card._airingIds || card._airingIds.registry !== registry) card._airingIds = { registry, ids: airingEntities(registry) };
     skip = card._airingIds.ids;
   }
-  return alarmList(card._hass.states, card._data ? card._data.edits.alarms : null, skip);
+  // a vehicle that reports a problem is an alarm, whatever the kind of the entity that says it
+  const cars = card._data ? vehicleAlarms(card._data.edits.vehicles, card._hass.states) : null;
+  return alarmList(card._hass.states, card._data ? card._data.edits.alarms : null, skip, cars);
 }
 
 /** Badge of the toolbar: a green tick when all is well, a red bell and the count of raised alarms otherwise. */

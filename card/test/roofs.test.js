@@ -3,9 +3,17 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import {
   ROOF_DY,
+  ROOF_H,
+  ROOF_H_DEFAULT,
+  ROOF_PITCH,
+  ROOF_SHAPES,
+  SHAPE_PITCH,
   buildRoofs,
   buildingOutline,
+  drawnEaves,
+  drawnRoof,
   normalizeRoof,
+  roofPitch,
   roofGroups,
   roofInfo,
   roofMesh,
@@ -96,7 +104,40 @@ const steps = (pos) => {
 
 describe('a roof of the edits', () => {
   it('gets its defaults, its height correction kept within bounds', () => {
-    expect(normalizeRoof(null)).toEqual({ id: '', pts: [], frame: 'grid', at: null, dy: 0, c: '', open: false, name: '', hidden: false });
+    expect(normalizeRoof(null)).toEqual({
+      id: '',
+      pts: [],
+      frame: 'grid',
+      at: null,
+      dy: 0,
+      c: '',
+      open: false,
+      shape: '',
+      pitch: null,
+      turn: 0,
+      h: null,
+      name: '',
+      hidden: false,
+    });
+    // a drawn roof: its shape, its slope and the height of its eaves kept within bounds, its turns counted in quarters
+    expect(normalizeRoof({ shape: 'gable', pitch: 99, turn: 5, h: 99 })).toMatchObject({
+      shape: 'gable',
+      pitch: ROOF_PITCH[1],
+      turn: 1,
+      h: ROOF_H[1],
+    });
+    expect(normalizeRoof({ shape: 'dome', pitch: -5, turn: -1, h: 0 })).toMatchObject({
+      shape: '',
+      pitch: ROOF_PITCH[0],
+      turn: 3,
+      h: ROOF_H[0],
+    });
+    expect(normalizeRoof({ shape: 'hip', pitch: 'steep', turn: 'x', h: null })).toMatchObject({
+      shape: 'hip',
+      pitch: null,
+      turn: 0,
+      h: null,
+    });
     const r = normalizeRoof({ id: 'r1', pts: [[0, 0], [1, 'a'], [2, 2], null], frame: 'plan', dy: 9, c: '#AABBCC', name: 'Main', hidden: 1 }); // prettier-ignore
     expect(r).toMatchObject({ id: 'r1', frame: 'plan', dy: ROOF_DY[1], c: '#AABBCC', name: 'Main', hidden: true });
     expect(r.pts).toEqual([[0, 0], [2, 2]]); // prettier-ignore
@@ -650,5 +691,188 @@ describe('several roofs standing in one outline', () => {
     expect(roofParts(model)).toHaveLength(1);
     expect(roofPlanes(one, HIP, { at: [6, 4] }).planes).toHaveLength(4);
     expect(roofParts(null)).toEqual([]);
+  });
+});
+
+describe('a roof drawn where none can be read', () => {
+  const R = rect(0, 0, 6, 4);
+  const turned = (poly, deg) => {
+    const a = (deg * Math.PI) / 180;
+    return poly.map(([x, z]) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)]);
+  };
+  const roof = (more) => normalizeRoof({ id: 'r', pts: R, ...more });
+  /** The heights the mesh of a drawn roof reaches, and how far it strays from the lowest of its slopes. */
+  const span = (r, poly, eaves = 10) => {
+    const model = drawnRoof(r, poly, eaves);
+    const mesh = roofMesh(model, poly);
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let k = 1; k < mesh.pos.length; k += 3) {
+      lo = Math.min(lo, mesh.pos[k]);
+      hi = Math.max(hi, mesh.pos[k]);
+    }
+    return { model, mesh, lo, hi, info: roofInfo(model, mesh) };
+  };
+  const T30 = Math.tan(Math.PI / 6);
+
+  it('has the usual slope of its shape, or its own', () => {
+    for (const shape of ROOF_SHAPES) expect(roofPitch(roof({ shape }))).toBe(SHAPE_PITCH[shape]);
+    expect(roofPitch(roof({ shape: 'gable', pitch: 42 }))).toBe(42);
+    expect(roofPitch(roof({ shape: 'flat', pitch: 42 }))).toBe(0); // flat is flat
+  });
+
+  it('is not made for a roof that is read, nor without an outline', () => {
+    expect(drawnRoof(roof({}), R, 10)).toBeNull();
+    expect(drawnRoof(roof({ shape: 'gable' }), [[0, 0], [1, 1]], 10)).toBeNull(); // prettier-ignore
+    expect(drawnRoof(roof({ shape: 'gable' }), [[1, 1], [1, 1], [1, 1]], 10)).toBeNull(); // prettier-ignore
+    expect(drawnRoof(null, R, 10)).toBeNull();
+  });
+
+  it('lies flat at the height of its eaves', () => {
+    const { lo, hi, info } = span(roof({ shape: 'flat' }), R);
+    expect([lo, hi]).toEqual([10, 10]);
+    expect(info).toMatchObject({ planes: 1, slope: 0, rise: 0, eaves: 10 });
+    // a slope of nothing is flat too
+    expect(span(roof({ shape: 'gable', pitch: 0 }), R).hi).toBe(10);
+  });
+
+  it('comes down in one slope across its length, turned to each side in turn', () => {
+    // across 4 m, then along 6 m, and back
+    const rises = [0, 1, 2, 3].map((turn) => span(roof({ shape: 'mono', pitch: 30, turn }), R).hi - 10);
+    expect(rises[0]).toBeCloseTo(4 * T30, 5);
+    expect(rises[1]).toBeCloseTo(6 * T30, 5);
+    expect(rises[2]).toBeCloseTo(4 * T30, 5);
+    expect(rises[3]).toBeCloseTo(6 * T30, 5);
+    // each turn brings the low side to the next side of the outline
+    const low = [0, 1, 2, 3].map((turn) => {
+      const { model } = span(roof({ shape: 'mono', pitch: 30, turn }), R);
+      return [[3, 0], [6, 2], [3, 4], [0, 2]].map(([x, z]) => model.at(x, z)).map((y) => Math.abs(y - 10) < 1e-6); // prettier-ignore
+    });
+    expect(low.map((sides) => sides.filter(Boolean).length)).toEqual([1, 1, 1, 1]);
+    expect(new Set(low.map((sides) => sides.indexOf(true))).size).toBe(4);
+  });
+
+  it('meets in a ridge along its length, or across it after a quarter turn', () => {
+    const along = span(roof({ shape: 'gable', pitch: 30 }), R);
+    expect(along.info).toMatchObject({ planes: 2, slope: expect.closeTo(30, 5) });
+    expect(along.hi - 10).toBeCloseTo(2 * T30, 5);
+    expect(along.model.at(1, 2)).toBeCloseTo(10 + 2 * T30, 5); // the ridge runs the 6 m
+    expect(along.model.at(5, 2)).toBeCloseTo(10 + 2 * T30, 5);
+    const across = span(roof({ shape: 'gable', pitch: 30, turn: 1 }), R);
+    expect(across.hi - 10).toBeCloseTo(3 * T30, 5);
+    expect(across.model.at(3, 0.5)).toBeCloseTo(10 + 3 * T30, 5);
+    // every point of the mesh lies on the lower of the two slopes
+    for (let k = 0; k < along.mesh.pos.length; k += 3)
+      expect(along.mesh.pos[k + 1]).toBeCloseTo(along.model.at(along.mesh.pos[k], along.mesh.pos[k + 2]), 6);
+  });
+
+  it('comes down to its four sides in four slopes', () => {
+    const { model, info, hi } = span(roof({ shape: 'hip', pitch: 30 }), R);
+    expect(info.planes).toBe(4);
+    expect(hi - 10).toBeGreaterThan(2 * T30 - 1e-6);
+    expect(hi - 10).toBeLessThan(2 * T30 + 0.1); // (the mesh is cut a little off where three slopes meet)
+    for (const [x, z] of [[3, 0], [6, 2], [3, 4], [0, 2]]) expect(model.at(x, z)).toBeCloseTo(10, 6); // prettier-ignore
+    expect(model.at(3, 2)).toBeCloseTo(10 + 2 * T30, 6);
+    expect(model.at(0.5, 2)).toBeCloseTo(10 + 0.5 * T30, 6); // the end is a slope too
+  });
+
+  it('is set out along the longest side of its outline, however the house is turned', () => {
+    const poly = turned(R, 30);
+    const { hi, model } = span(roof({ shape: 'gable', pitch: 30 }), poly);
+    expect(hi - 10).toBeCloseTo(2 * T30, 4);
+    const [[ax, az], [bx, bz]] = [turned([[1, 2]], 30)[0], turned([[5, 2]], 30)[0]]; // prettier-ignore
+    expect(model.at(ax, az)).toBeCloseTo(10 + 2 * T30, 5);
+    expect(model.at(bx, bz)).toBeCloseTo(10 + 2 * T30, 5);
+    // an outline longer across its longest side than along it: the ridge still follows the length of the roof
+    const tall = [[0, 0], [3, 0], [3, 2], [2, 2], [2, 9], [0, 9]]; // prettier-ignore
+    expect(span(roof({ shape: 'gable', pitch: 30 }), tall).hi - 10).toBeCloseTo(1.5 * T30, 5);
+  });
+
+  it('stands on the highest wall of the plan under it, else over the ground', () => {
+    const wall = (a, b, top) => ({ a, b, thickness: 0.2, top });
+    const shed = [wall([0, 0], [6, 0], 2.4), wall([6, 0], [6, 4], 2.4), wall([6, 4], [0, 4], 2.6), wall([0, 4], [0, 0], 2.4)];
+    // (the outline drawn on the walls, or with eaves around them)
+    expect(drawnEaves(roof({ shape: 'flat' }), R, shed)).toEqual({ y: 2.6, carried: true });
+    expect(drawnEaves(roof({ shape: 'flat' }), rect(-0.4, -0.4, 6.4, 4.4), shed)).toEqual({ y: 2.6, carried: true });
+    // a wall of the house going by, far from the outline, or one that only crosses a corner of it: not under it
+    const house = [wall([20, 0], [30, 0], 5), wall([5.8, -3], [5.8, 0.6], 7)];
+    expect(drawnEaves(roof({ shape: 'flat' }), R, [...shed, ...house]).y).toBe(2.6);
+    // no wall at all: its own height over the ground at its middle, or the usual one
+    expect(drawnEaves(roof({ shape: 'flat', h: 3 }), R, house, (x, z) => 100 + x + z)).toEqual({ y: 108, carried: false });
+    expect(drawnEaves(roof({ shape: 'flat' }), R, [], null)).toEqual({ y: ROOF_H_DEFAULT, carried: false });
+    expect(drawnEaves(roof({ shape: 'flat' }), R, null, () => NaN).y).toBe(ROOF_H_DEFAULT);
+  });
+});
+
+describe('drawn roofs in the view', () => {
+  const opts = (more = {}) => ({
+    toGrid: (r) => (r.frame === 'plan' ? (x, z) => [x - 100, z] : (x, z) => [x, z]),
+    toPlan: (x, z) => [x + 100, z],
+    altToY: (alt) => alt - 100,
+    material: () => new THREE.MeshBasicMaterial(),
+    edgeMaterial: new THREE.MeshBasicMaterial(),
+    ...more,
+  });
+  const box = (mesh) => new THREE.Box3().setFromBufferAttribute(mesh.geometry.getAttribute('position'));
+  const wall = (a, b, top) => ({ a, b, thickness: 0.2, top, joinStart: true, joinEnd: true });
+  // a shed of 3 m by 2.4 m on the plan, its walls 2.3 m high, standing where the terrain shows nothing but trees
+  const SHED = rect(100, 20, 103, 22.4);
+  const walls = [
+    wall([100, 20], [103, 20], 2.3),
+    wall([103, 20], [103, 22.4], 2.3),
+    wall([103, 22.4], [100, 22.4], 2.3),
+    wall([100, 22.4], [100, 20], 2.3),
+  ];
+  const T30 = Math.tan(Math.PI / 6);
+
+  it('stand on the walls of an annex, with nothing read from the terrain', () => {
+    const r = { id: 'shed', frame: 'plan', pts: SHED, shape: 'gable', pitch: 30 };
+    // no terrain at all, then one with a surface model that shows no roof there
+    for (const t of [null, terrain(() => null)]) {
+      const { group, info, outlines } = buildRoofs([r], t, opts({ walls }));
+      expect(info[0]).toMatchObject({ planes: 2, drawn: true, carried: true, seat: null, slope: expect.closeTo(30, 4) });
+      expect(outlines).toHaveLength(1);
+      const top = box(group.children.find((c) => c.name === 'roof-read-shed'));
+      expect(top.min.x).toBeCloseTo(100, 4);
+      expect(top.max.x).toBeCloseTo(103, 4);
+      // the slopes rest on the outer face of the walls along the eaves, the ridge runs along the 3 m
+      expect(top.max.y - top.min.y).toBeCloseTo(1.2 * T30, 3);
+      expect(top.min.y).toBeLessThanOrEqual(2.3 + 1e-6);
+      expect(top.min.y).toBeGreaterThan(2.3 - 0.2 * T30 - 1e-6);
+      // the gables are closed: the walls of the two ends are carried up to the ridge
+      const sides = box(group.children.find((c) => c.name === 'roof-read-sides-shed'));
+      expect(sides.max.y).toBeCloseTo(top.max.y, 1);
+    }
+  });
+
+  it('take the height correction of the user on top of that', () => {
+    const at = (dy) =>
+      box(buildRoofs([{ id: 'shed', frame: 'plan', pts: SHED, shape: 'flat', dy }], null, opts({ walls })).group.children[0]).max.y;
+    expect(at(0)).toBeCloseTo(2.3, 4);
+    expect(at(0.4)).toBeCloseTo(2.7, 4);
+  });
+
+  it('stand over the ground where no wall carries them, at their own height', () => {
+    const r = { id: 'port', frame: 'plan', pts: rect(120, 0, 125, 3), shape: 'mono', pitch: 10, h: 2.5 };
+    const { group, info } = buildRoofs([r], null, opts({ walls, groundAt: () => 1.2 }));
+    expect(info[0]).toMatchObject({ drawn: true, carried: false, planes: 1 });
+    const top = box(group.children[0]);
+    expect(top.min.y).toBeCloseTo(3.7, 4);
+    expect(top.max.y).toBeCloseTo(3.7 + 3 * Math.tan((10 * Math.PI) / 180), 4);
+  });
+
+  it('are left out when hidden, and say nothing of a roof that is neither drawn nor read', () => {
+    const hidden = buildRoofs([{ id: 'h', frame: 'plan', pts: SHED, shape: 'hip', hidden: true }], null, opts({ walls }));
+    expect(hidden.group.children).toHaveLength(0);
+    expect(hidden.info[0]).toMatchObject({ drawn: true, planes: 4 });
+    const unread = buildRoofs([{ id: 'u', frame: 'plan', pts: SHED }], null, opts({ walls }));
+    expect(unread.info).toEqual([null]);
+    expect(unread.group.children).toHaveLength(0);
+  });
+
+  it('lie exactly on their slopes, where three of them meet too', () => {
+    const { group } = buildRoofs([{ id: 'hip', frame: 'plan', pts: SHED, shape: 'hip', pitch: 30 }], null, opts({ walls }));
+    const top = box(group.children[0]);
+    expect(top.max.y - top.min.y).toBeCloseTo(1.2 * T30, 5);
   });
 });

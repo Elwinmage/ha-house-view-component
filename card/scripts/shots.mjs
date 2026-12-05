@@ -2,6 +2,8 @@
 // window, driven to the view or the editor panel each picture needs, and what it draws is written to a PNG.
 // Run it with `npm run shots` after a change that the pictures of the documentation show. Nothing of a real home
 // is involved: the demo house, its terrain and its entities are the ones the integration ships.
+// `SHOTS_ONLY=voiture npm run shots` writes only the pictures whose file name holds that text (each of those sets
+// its own view up; the pictures of an editor panel follow one another and are taken together).
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -94,7 +96,8 @@ async function main() {
   console.log(`  the demo home is up (${Math.round((Date.now() - started) / 1000)} s)`);
   await wait(1500); // the first frames of the scene (the trees and the ground settle)
   mkdirSync(OUT, { recursive: true });
-  for (const shot of SHOTS) {
+  const only = process.env.SHOTS_ONLY || '';
+  for (const shot of SHOTS.filter((s) => s.file.includes(only))) {
     await page.evaluate(shot.setup, shot.args || {});
     await wait(shot.settle || 900);
     const box = shot.clip ? await page.evaluate(shot.clip, { machine: shot.machine || '', up: shot.up || 0 }) : null;

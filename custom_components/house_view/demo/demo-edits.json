@@ -860,6 +860,33 @@
    }
   }
  ],
+ "vehicles": [
+  {
+   "id": "v1",
+   "name": "Voiture",
+   "model": "suv",
+   "color": "#2f5d8a",
+   "at": [
+    17,
+    7.4
+   ],
+   "base": 0,
+   "lift": 0,
+   "rot": 270,
+   "level": "level0",
+   "room": "r8",
+   "hidden": false,
+   "presence": "device_tracker.voiture",
+   "problem": "sensor.voiture_messages",
+   "energy": "sensor.voiture_carburant",
+   "energy_min": null,
+   "energy_kind": "auto",
+   "lights": "binary_sensor.voiture_feux",
+   "lock": "sensor.voiture_portes",
+   "roof": "",
+   "image": ""
+  }
+ ],
  "appliances": [
   {
    "id": "a1",
