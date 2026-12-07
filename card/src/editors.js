@@ -1072,16 +1072,19 @@ export class WorldEditors {
   }
 
   /**
-   * A pastille that opens a link instead of showing an entity: no entity, a dashboard path (or a card) and an
-   * optional label and icon. Placed, moved and drawn like any other placed entity.
+   * A pastille that opens a link instead of showing an entity: no entity, a dashboard (or an address, or a card)
+   * and an optional label and icon. Placed, moved and drawn like any other placed entity.
    */
   addLink() {
     const id = `e${Date.now().toString(36)}`;
     this.edits.entities.push({
       id,
       entity: '',
-      link: 'dashboard', // dashboard (in the view) | navigate (full screen) | card
+      link: 'dashboard', // dashboard | url | card (links.js)
+      dashboard: '',
+      view: '',
       path: '',
+      url: '',
       card: '',
       at: null,
       mount: 'floor', // floor | wall | free | roof

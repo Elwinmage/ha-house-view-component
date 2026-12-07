@@ -1,7 +1,8 @@
-// Clickable zones of the plan: a media player or an aquarium (reeftank), on a piece of furniture of the plan or on a
-// rectangle laid on a floor or a wall. A tap on the zone opens the player, or the view of the aquarium.
+// Clickable zones of the plan: a media player, an aquarium (reeftank) or a link, on a piece of furniture of the plan
+// or on a rectangle laid on a floor or a wall. A tap on the zone opens the player, the view of the aquarium, or
+// what the link names (links.js: a card, a dashboard, an address).
 //
-// Zone: { id, kind: 'media' | 'aquarium', entity (media), aquarium (id), name, level, thumb (aquarium picture on it),
+// Zone: { id, kind: 'media' | 'aquarium' | 'link', entity (media), aquarium (id), name, level, thumb (aquarium picture on it),
 //         shape: 'rect' | 'box',
 //         rect: { c: [x, y, z] centre, n: [nx, ny, nz] facing (up for a floor), rot (degrees, floor only), w, h },
 //         box:  { at: [x, z], rot (radians, as the plan), size: [w, h, d], y0 (bottom) } }
@@ -196,11 +197,4 @@ export function parseCardConfig(text) {
   } catch (err) {
     return null;
   }
-}
-
-/** URL of a dashboard link: a path of this Home Assistant (`/lovelace/cameras`) or a full address. '' when unusable. */
-export function linkUrl(path) {
-  const p = String(path || '').trim();
-  if (/^https?:\/\//i.test(p)) return p;
-  return p.startsWith('/') ? p : p ? `/${p}` : '';
 }

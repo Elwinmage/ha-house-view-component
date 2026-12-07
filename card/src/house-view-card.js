@@ -77,15 +77,13 @@ import {
   loadAquariums,
   pushZones,
   openZone,
-  openLinkTarget,
-  linkIcon,
-  renderLinkFields,
   renderAquariumDialog,
   renderLinkDialog,
   renderZoneThumbs,
   placeZones,
   renderZonesEditor,
 } from './ui-general.js';
+import { openLinkTarget, linkIcon, renderLinkFields, linkCardGone, linkCardBack, pushLinkHass } from './ui-links.js';
 import {
   weatherLive,
   windSensors,
@@ -375,6 +373,7 @@ class HouseViewCard extends LitElement {
       return;
     }
     this._realHass = h;
+    pushLinkHass(this); // the dashboard a link shows full screen follows Home Assistant, not the demo
     // demo home: only the simulated areas and entities are seen, their services handled by the simulator
     if (this._demo) h = this._demo.hassFor(h, () => this._demoChanged());
     const first = !this._hass;
@@ -428,6 +427,7 @@ class HouseViewCard extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    linkCardBack(this);
     this._tick = setInterval(() => this._pushTime(), TICK_MS);
     this._io = new IntersectionObserver((e) => {
       this._inView = e[0].isIntersecting;
@@ -508,6 +508,7 @@ class HouseViewCard extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    linkCardGone(this); // a dashboard or an address shown full screen does not outlive the card
     clearInterval(this._tick);
     clearInterval(this._playTimer);
     this._playTimer = null;
@@ -587,7 +588,8 @@ class HouseViewCard extends LitElement {
    * separately: mixing them made a hidden tab look like an off-screen card, and the loop never restarted. */
   _updateRunning() {
     if (!this._engine) return;
-    if (this._inView !== false && !document.hidden) this._engine.start();
+    // (a dashboard or an address shown full screen by a link covers the view: nothing to draw under it)
+    if (this._inView !== false && !document.hidden && !this._link) this._engine.start();
     else this._engine.stop();
   }
 
@@ -1972,7 +1974,7 @@ class HouseViewCard extends LitElement {
     if (this._editing || s.tap === 'none') return;
     // a pastille without an entity is a link: it has nothing else to open
     if (!s.entity || s.tap === 'link') {
-      openLinkTarget(this, { id: s.id, link: s.link, path: s.path, card: s.card, name: s.label || '' });
+      openLinkTarget(this, { ...s, name: s.label || '' });
       return;
     }
     if (s.tap === 'toggle') this._hass.callService('homeassistant', 'toggle', { entity_id: s.entity });
@@ -4658,12 +4660,6 @@ class HouseViewCard extends LitElement {
       height: min(88%, 700px);
       display: flex;
       flex-direction: column;
-    }
-    .linkframe {
-      flex: 1;
-      width: 100%;
-      border: 0;
-      background: #fff;
     }
     .dialog {
       position: absolute;

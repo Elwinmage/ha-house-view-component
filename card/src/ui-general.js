@@ -1,13 +1,16 @@
 // General entities on the left, central alarm badge, and the zones a tap opens (media players, aquariums, links to
 // a dashboard or a card): their
 // rendering on the view and their editor sections. Plain functions of the card instance, like ui-sections.js.
-// Links are shared with the placed entities (a pastille that opens a dashboard): openLinkTarget and renderLinkFields.
+// Links are shared with the placed entities (a pastille that opens a dashboard): what they open and the fields of
+// their editor are in ui-links.js; the dialog of a card link is here, with the element of any Lovelace card.
 import { html, nothing } from 'lit';
 import { alarmList, tapAction, roomAlarms } from './alarms.js';
 import { airingEntities, AIRING_ICON } from './airing.js';
 import { areaOfEntity } from './ha-bridge.js';
 import { vehicleAlarms } from './vehicles.js';
-import { parseCardConfig, linkUrl, rectAt, aquariumSize, onFloor, boxOf, rectCorners, quadMatrix, keepRatio, fitRatio } from './zones.js';
+import { parseCardConfig, rectAt, aquariumSize, onFloor, boxOf, rectCorners, quadMatrix, keepRatio, fitRatio } from './zones.js';
+import { linkOf } from './links.js';
+import { linkIcon, openLinkTarget, renderLinkFields } from './ui-links.js';
 
 /** Element of ha-reef-card that draws an aquarium of reeftank (its aquarium view). */
 export const AQUARIUM_CARD = 'reef-aquarium-card';
@@ -411,7 +414,7 @@ function zoneDrag(card) {
   };
 }
 
-/** A tap on a zone: the dialog of the media player, or the view of the aquarium. */
+/** A tap on a zone: the dialog of the media player, what a link names (ui-links.js), or the view of the aquarium. */
 export function openZone(card, id) {
   const z = card._data && card._data.edits.zones.find((x) => x.id === id);
   if (!z || card._panel === 'edit') return;
@@ -427,72 +430,10 @@ export function openZone(card, id) {
   card.requestUpdate();
 }
 
-/** Icon of a link (zone or placed entity): the one it was given, else one that says where it goes. */
-export function linkIcon(obj) {
-  return obj.icon || (obj.link === 'card' ? 'mdi:card-text-outline' : 'mdi:view-dashboard-outline');
-}
-
 /**
- * Open a link: a dashboard of this Home Assistant in a dialog over the view (`link` = 'dashboard' or nothing), the
- * same dashboard full screen, leaving the view ('navigate'), or any Lovelace card in the dialog ('card').
- * `obj` is a zone (zones.js) or a placed link entity: both carry { id, link, path, card, name }.
- */
-export function openLinkTarget(card, obj) {
-  if (obj.link !== 'navigate') {
-    card._linkOpen = obj;
-    card.requestUpdate();
-    return;
-  }
-  const url = linkUrl(obj.path);
-  if (!url) return;
-  // an address of its own opens in another tab; a path of this Home Assistant is left to the frontend, which
-  // changes the view without loading the whole page again
-  if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank', 'noopener');
-    return;
-  }
-  window.history.pushState(null, '', url);
-  window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
-}
-
-/**
- * Fields of a link, for the editor: where it goes (dashboard in the view, dashboard full screen, card) and then its
- * path or its card configuration. Shared by the zones and the placed entities; `apply` saves a patch of the object.
- */
-export function renderLinkFields(card, obj, apply) {
-  const t = card._t;
-  const kind = obj.link === 'card' || obj.link === 'navigate' ? obj.link : 'dashboard';
-  const cfgText = typeof obj.card === 'string' ? obj.card : obj.card ? JSON.stringify(obj.card, null, 2) : '';
-  return html`<span>${t('zone_link_kind')}</span>
-    <select @change=${(e) => apply({ link: e.target.value })}>
-      <option value="dashboard" ?selected=${kind === 'dashboard'}>${t('zone_link_dashboard')}</option>
-      <option value="navigate" ?selected=${kind === 'navigate'}>${t('zone_link_navigate')}</option>
-      <option value="card" ?selected=${kind === 'card'}>${t('zone_link_card')}</option>
-    </select>
-    ${
-      kind === 'card'
-        ? html`<span>${t('zone_link_card_cfg')}</span>
-            <textarea
-              rows="6"
-              spellcheck="false"
-              placeholder='{"type": "picture-entity", "entity": "camera.garden"}'
-              .value=${cfgText}
-              @change=${(e) => apply({ card: e.target.value.trim() })}
-            ></textarea>
-            ${cfgText && !parseCardConfig(cfgText) ? html`<span></span><span class="hint">${t('zone_link_bad_card')}</span>` : nothing}`
-        : html`<span>${t('zone_link_path')}</span>
-            <input
-              type="text"
-              placeholder="/lovelace/cameras"
-              .value=${obj.path || ''}
-              @change=${(e) => apply({ path: e.target.value.trim() })}
-            />`
-    }`;
-}
-
-/**
- * Dialog of a link (dashboard in a frame, or any Lovelace card), opened by a tap on its zone, like the view of an
- * aquarium. The card is made by the card helpers of Home Assistant and kept between renders.
+ * Dialog of a card link (any Lovelace card), opened by a tap on its zone or its pastille, like the view of an
+ * aquarium. The card is made by the card helpers of Home Assistant and kept between renders. A link that names
+ * nothing yet (no dashboard chosen, no address) says so here: the other links open full screen (ui-links.js).
  */
 export function renderLinkDialog(card) {
   const z = card._linkOpen;
@@ -502,18 +443,15 @@ export function renderLinkDialog(card) {
     card._linkOpen = null;
     card.requestUpdate();
   };
+  const hass = card._realHass || card._hass;
+  const kind = linkOf(z, hass && hass.panels).kind;
   let body;
-  if (z.link === 'card') {
+  if (kind === 'card') {
     const cfg = parseCardConfig(z.card);
     body = cfg ? linkCardElement(card, z, cfg) : html`<div class="hint">${t('zone_link_bad_card')}</div>`;
-  } else {
-    const url = linkUrl(z.path);
-    body = url
-      ? html`<iframe class="linkframe" src=${url} title=${z.name || ''}></iframe>`
-      : html`<div class="hint">${t('zone_link_no_path')}</div>`;
-  }
+  } else body = html`<div class="hint">${t(kind === 'url' ? 'zone_link_no_url' : 'zone_link_no_path')}</div>`;
   return html`<div class="dialog" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => e.target === e.currentTarget && close()}>
-    <div class="box wide">
+    <div class=${kind === 'card' ? 'box wide' : 'box'}>
       <div class="head"><b>${z.name || t('zone_link')}</b><button class="x" @click=${close}>✕</button></div>
       ${body}
     </div>
@@ -801,7 +739,7 @@ export function renderZonesEditor(card) {
   const add = (kind) => {
     const z = { id: newId('z'), kind, name: '', thumb: true };
     if (kind === 'aquarium' && aquariums.length) Object.assign(z, { aquarium: aquariums[0].id, name: aquariums[0].name });
-    if (kind === 'link') Object.assign(z, { link: 'dashboard', path: '', card: '' });
+    if (kind === 'link') Object.assign(z, { link: 'dashboard', dashboard: '', view: '', path: '', url: '', card: '' });
     list.push(z);
     card._zoneSel = z.id;
     save();
