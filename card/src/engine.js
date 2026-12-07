@@ -707,6 +707,7 @@ export class HouseEngine {
         })),
     ];
     w.veg = createVegetation(w.trees, surfaces);
+    w.veg.preview = !!this._plantPreview; // (applied with the day of the year, once the world is built)
     w.veg.group.children.forEach((g, i) => {
       // a tree stands on the ground; a plant of the water lies on the basin it was put in (`y`: where the editor
       // takes hold of it)
@@ -1380,6 +1381,16 @@ export class HouseEngine {
   }
 
   // ------------------------------------------------------------ display options
+
+  /**
+   * The plants are being edited or not: while they are, those of the water are drawn at their best whatever the
+   * season (see createVegetation), so that they can be placed, sized and coloured in winter as well.
+   */
+  setPlantPreview(on) {
+    if (this._plantPreview === !!on) return;
+    this._plantPreview = !!on;
+    if (this.world && this.world.veg) this.world.veg.setPreview(this._plantPreview);
+  }
 
   setMovable(on) {
     this.movable = !!on;

@@ -240,6 +240,39 @@ export function treeSpecies(id, tree, lang) {
   };
 }
 
+/**
+ * The species a search of the list of the trees keeps, best first. Every word typed has to be found, whatever the
+ * case and the accents: anywhere in the name of the species ("pin" finds "Sapin"), or else at the start of a word of
+ * its other names, which the list does not show (the botanical one, those of the other languages, its keywords, its
+ * id). A name starting with what is typed comes first, then a name whose words start with the words typed, then a
+ * name holding them, then the species found by another of their names; the order of the list is kept among equals.
+ * Nothing typed keeps the whole list.
+ * `entries`: [[id, species]] as the engine lists them; returns the pairs kept.
+ */
+export function searchSpecies(entries, query) {
+  const typed = words(query);
+  if (!typed.length) return entries;
+  const whole = typed.join(' ');
+  const holds = (list, word) => list.some((w) => w.includes(word));
+  const starts = (list, word) => list.some((w) => w.startsWith(word));
+  const kept = [];
+  entries.forEach((entry, order) => {
+    const [id, sp] = entry;
+    const tree = (sp && sp.tree) || {};
+    const name = words(sp && sp.name);
+    const others = words([id, tree.latin, ...Object.values(tree.name || {}), ...(tree.keywords || [])].join(' '));
+    if (!typed.every((word) => holds(name, word) || starts(others, word))) return;
+    let rank = 3;
+    if (typed.every((word) => holds(name, word))) {
+      if (name.join(' ').startsWith(whole)) rank = 0;
+      else if (typed.every((word) => starts(name, word))) rank = 1;
+      else rank = 2;
+    }
+    kept.push([rank, order, entry]);
+  });
+  return kept.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((k) => k[2]);
+}
+
 /** Species id of a variety of a tree of the catalog (`apple-tree:gala`). */
 export const varietyId = (id, variety) => `${id}:${variety.id}`;
 
@@ -305,6 +338,12 @@ export const WATER_DORMANT = 0.25;
  * and goes back in autumn.
  */
 export const waterGrowth = (density) => clamp01((clamp01(density) - WATER_DORMANT) / (1 - WATER_DORMANT));
+
+/**
+ * The season a plant of the water is at its best in, full grown and in blossom: how the editor shows it all year
+ * round, so that its place, its size and the colour of its blossom are chosen in winter as well (createVegetation).
+ */
+export const WATER_BEST = Object.freeze({ from: 'summer', to: 'summer', t: 0 });
 
 /** Leaves lying on the water around a plant, and flowers at most, by shape. */
 export const WATER_PADS = { floating: 16, emergent: 5 };

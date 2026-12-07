@@ -254,7 +254,7 @@ Para colocar uma entidade na vista (temperatura, luz, interruptor, estore…):
 
 1. *Add an entity*: a lista propõe primeiro as entidades da divisão atual, agrupadas por dispositivo (a casa inteira com um toque, com pesquisa).
 2. Toque no local pretendido na vista. A etiqueta **desloca-se depois arrastando-a** (com o editor aberto).
-3. Ajuste: **Mount** (no chão, numa parede, livre em altura, no telhado), **Display** (pastilha com o valor, ou só o ícone), etiqueta, ícone, cor, ação ao toque (ficha, alternar, nada). Com o telhado visível, um toque ou um arrastar sobre o telhado cola a entidade a ele — também uma câmara — e ela recupera a sua fixação assim que é arrastada para fora do telhado.
+3. Ajuste: **Mount** (no chão, numa parede, livre em altura, no telhado, no ecrã), **Display** (pastilha com o valor, ou só o ícone), etiqueta, ícone, cor, ação ao toque (ficha, alternar, nada). Com o telhado visível, um toque ou um arrastar sobre o telhado cola a entidade a ele — também uma câmara — e ela recupera a sua fixação assim que é arrastada para fora do telhado.
 
 As entidades estão arrumadas em **camadas**:
 
@@ -270,6 +270,8 @@ Para editar **as entidades de uma divisão**, toque na divisão na vista com o e
 > Uma entidade da vista geral já colocada numa divisão passa para essa divisão com *Visible → Its room only*.
 
 Uma **luz** colocada torna-se uma verdadeira fonte de luz nesse ponto (foco, suspensão, candeeiro, fita ou invisível; altura e alcance ajustáveis; numa parede: um aplique).
+
+Uma entidade pode também ser colocada **no ecrã** em vez de na planta (fixação *On the screen (HUD)*): a sua etiqueta ocupa então um lugar da vista — em cima à esquerda, em baixo ao centro… — e fica lá faça a câmara o que fizer, como uma pastilha do painel geral mas colocada livremente. Arraste-a com o editor aberto, ou escreva a sua *Position (%)* (0 = à esquerda ou em cima, 100 = à direita ou em baixo); fica sempre inteira dentro da vista. Segue as camadas como as outras: uma entidade de uma divisão só aparece com o zoom nessa divisão (ou também na vista geral, se a caixa estiver marcada), uma entidade da vista geral só na vista geral. Para adicionar várias, ponha *New entities* em *On the screen (HUD)*: vão diretamente para o ecrã, uma por baixo da outra, sem tocar na planta — também um emblema de ligação. Uma luz colocada no ecrã deixa de ser uma fonte de luz da planta, e uma câmara não pode ser colocada lá.
 
 A fixação pode também ser **no telhado**: a etiqueta fica colada à água do telhado, segue a sua inclinação e é ocultada com o telhado numa vista em corte. Um **emblema de ligação** (*Add a link*) não leva nenhuma entidade: é colocado e desenhado como os outros e, ao toque, abre um painel ou um endereço em ecrã inteiro, ou qualquer cartão Lovelace (como uma ligação das zonas tocáveis); a legenda e o ícone são opcionais (sem legenda, só o ícone, por exemplo `mdi:lightning-bolt` na página *Energy* para chegar a ela a partir da vista). Uma entidade colocada pode fazer o mesmo com toque = *Open the link*: o emblema mostra então o seu valor e o toque leva ao painel.
 
@@ -331,7 +333,7 @@ Para ambos, o botão 🎯 ao lado da lista de lados acende-os no chão: o lado e
 
 **Peixes** (lago): os peixes vêm do catálogo da casa (a carpa koi para começar). Acrescente um **grupo** por variedade, com o seu número e tamanho: para 3 carpas vermelhas, 1 vermelha e branca e 2 amarelas, faça três grupos (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permite escolher a cor do corpo, a das manchas, o padrão (liso, manchas grandes, médias ou pequenas) e escamas brilhantes. Cada peixe tem o seu próprio padrão, sempre o mesmo; nada na água evitando as margens e as ilhas, ganha a cor da água quando desce e segue as estações: vivo durante todo o verão, abranda no outono e passa o inverno no fundo, quase imóvel; uma vaga de frio também o abranda no resto do ano.
 
-**Plantas aquáticas**: o **nenúfar** e o **lótus** plantam-se a partir da secção **Árvores**, com um toque na água de um tanque. Desaparecem no inverno, saem da água e crescem na primavera, florescem no verão e reduzem-se no outono.
+**Plantas aquáticas**: o **nenúfar** e o **lótus** plantam-se a partir da secção **Árvores**, com um toque na água de um tanque. Desaparecem no inverno, saem da água e crescem na primavera, florescem no verão e reduzem-se no outono. Durante a edição da vista são mostrados como no verão, crescidos e em flor, seja qual for a estação (translúcidos quando a estação nada mostra deles): assim o seu lugar, a sua extensão e a cor das suas flores escolhem-se também no inverno.
 
 **Gelo**: quando esteve abaixo de −2 °C durante dois dias, a água dos lagos e das piscinas gela (nunca a de um spa): cobre-a uma camada de gelo rachada, por baixo já nada se mexe, e um arejador a trabalhar mantém um buraco de água livre. Derrete quando o tempo volta a amenizar. As temperaturas dos últimos sete dias vêm do histórico do Home Assistant: as do termómetro exterior do cartão (`temperature_entity`), ou então as da entidade meteorológica.
 
@@ -368,7 +370,7 @@ Para cada robô (lista *Robot*):
 
 ### 6.11 Árvores, objetos exteriores e correções do chão
 
-- **Árvores**: apagar as detetadas por engano, plantar outras (espécie do catálogo e altura), anular, repor todas. Uma espécie que floresce pode receber uma cor de flores própria. As plantas aquáticas (nenúfar, lótus) pousam-se com um toque na água de um tanque, com a sua extensão em vez da altura.
+- **Árvores**: apagar as detetadas por engano, plantar outras (espécie do catálogo e altura), anular, repor todas. As espécies encontram-se escrevendo no campo de pesquisa por cima da sua lista: algumas letras do nome, sem olhar a maiúsculas nem a acentos, do nome latino ou do nome noutra língua; Enter escolhe a primeira encontrada. Uma espécie que floresce pode receber uma cor de flores própria. As plantas aquáticas (nenúfar, lótus) pousam-se com um toque na água de um tanque, com a sua extensão em vez da altura.
 - **Objetos exteriores** (arrecadação, portão…): esconder, altura, deslocamento, rotação.
 - **Níveis da planta**: um anexo desenhado com as suas próprias paredes (abrigo, casa das máquinas) é reposicionado no terreno — altura, posição leste-oeste e norte-sul — sem que o resto da planta se mova. O solo sob o anexo e a altura do seu piso são indicados para os pôr de acordo. O que foi colocado na vista (entidades, zonas, traçados) não a acompanha.
 - **Terraços** (*Terraces*): desenhe um retângulo ou uma forma livre e escolha o revestimento pelas pré-visualizações (madeira, ladrilhos, pedra, betão, cor lisa), uma cor sua, a altitude e a espessura. O solo é nivelado por baixo, uma piscina no seu interior fica recortada e os seus pontos continuam editáveis (mover, acrescentar, remover).

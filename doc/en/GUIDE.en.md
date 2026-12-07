@@ -254,7 +254,7 @@ To place an entity in the view (temperature, light, switch, shutter…):
 
 1. *Add an entity*: the list first offers the entities of the current room, grouped by device (the whole house in one tap, with a search).
 2. Tap the place you want in the view. The label can then be **moved by dragging it** (editor open).
-3. Set it up: **Mount** (on the floor, on a wall, free at a height, on the roof), **Display** (chip with the value, or icon only), label, icon, colour, tap action (more-info, toggle, nothing). With the roof shown, a tap or a drag on the roof sticks the entity to it — a camera too — and it goes back to its own mount as soon as it is dragged off the roof.
+3. Set it up: **Mount** (on the floor, on a wall, free at a height, on the roof, on the screen), **Display** (chip with the value, or icon only), label, icon, colour, tap action (more-info, toggle, nothing). With the roof shown, a tap or a drag on the roof sticks the entity to it — a camera too — and it goes back to its own mount as soon as it is dragged off the roof.
 
 The entities are sorted into **layers**:
 
@@ -270,6 +270,8 @@ To edit **the entities of a room**, tap the room in the view with the editor ope
 > An entity of the general view already placed in a room moves into that room with *Visible → Its room only*.
 
 A placed **light** becomes a real light source at that spot (spot, pendant, lamp, strip or invisible; height and reach can be set; on a wall: a wall lamp).
+
+An entity can also be put **on the screen** rather than on the plan (mount *On the screen (HUD)*): its label then holds a place of the view — top left, bottom centre… — and stays there whatever the camera does, like a chip of the general panel but placed freely. Drag it with the editor open, or type its *Position (%)* (0 = left or top, 100 = right or bottom); it always stays whole inside the view. It follows the layers like the others: an entity of a room shows only when zoomed on that room (or in the general view too, when ticked), an entity of the general view only in the general view. To add several, set *New entities* to *On the screen (HUD)*: they go straight to the screen, one under the other, with no tap on the plan — a link badge too. A light put on the screen is no longer a light source of the plan, and a camera cannot be put there.
 
 The mount can also be **the roof**: the label is stuck to the slope, follows it and is hidden with the roof in a cut-away view. A **link badge** (*Add a link*) carries no entity at all: placed and drawn like the others, its tap opens a dashboard or an address full screen, or any Lovelace card (as a link of the clickable zones does); its label and its icon are optional (no label: the icon alone, such as `mdi:lightning-bolt` on the *Energy* page to reach it from the view). A placed entity can do the same with tap = *Open the link*: the badge then shows its value and the tap goes to the dashboard.
 
@@ -331,7 +333,7 @@ For both of them, the 🎯 button beside the list of sides lights them up on the
 
 **Fish** (pond): the fish come from the house catalog (koi carp to start with). Add a **group** per variety, with its count and size: for 3 red koi, 1 red and white and 2 yellow, make three groups (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* lets you choose the colour of the body, of the patches, the pattern (plain, large patches, medium patches, small spots) and shiny scales. Each fish has a robe of its own, always the same; it wanders in the water away from the banks and the islands, takes the colour of the water as it goes down, and follows the seasons: lively all summer, it slows down in autumn and spends the winter at the bottom, hardly moving; a cold snap slows it down the rest of the year too.
 
-**Water plants**: the **water lily** and the **lotus** are planted from the **Trees** section, with a tap on the water of a basin. They are gone in winter, come out of the water and grow in spring, bloom in summer and shrink back in autumn.
+**Water plants**: the **water lily** and the **lotus** are planted from the **Trees** section, with a tap on the water of a basin. They are gone in winter, come out of the water and grow in spring, bloom in summer and shrink back in autumn. While the view is edited they are drawn as in summer, full grown and in blossom, whatever the season (see-through when the season shows nothing of them): their place, their spread and the colour of their blossom can be chosen in winter as well.
 
 **Frost**: when it has stayed under −2 °C for two days, the water of the ponds and pools freezes (never that of a spa): a cracked sheet of ice covers it, nothing moves under it, and an aerator that runs keeps a hole of open water. It melts when it turns mild again. The temperatures of the last seven days come from the history of Home Assistant: those of the outdoor thermometer of the card (`temperature_entity`), else those of the weather entity.
 
@@ -368,7 +370,7 @@ For each robot (*Robot* list):
 
 ### 6.11 Trees, outdoor objects and ground corrections
 
-- **Trees**: delete those found by mistake, plant some (species of the catalog and height), undo, restore all. A species that flowers can be given a colour of its own for its blossom. Water plants (water lily, lotus) are put with a tap on the water of a basin, with their spread in place of the height.
+- **Trees**: delete those found by mistake, plant some (species of the catalog and height), undo, restore all. The species are found by typing in the search field over their list: a few letters of the name, whatever the case and the accents, of the Latin name or of the name in another language; Enter takes the first one found. A species that flowers can be given a colour of its own for its blossom. Water plants (water lily, lotus) are put with a tap on the water of a basin, with their spread in place of the height.
 - **Outdoor objects** (shed, gate…): hide, height, offset, rotation.
 - **Levels of the plan**: an annex drawn with its own walls (a shed, a plant room) is put back on the terrain — height, east-west and north-south place — while the rest of the plan stays put. The ground under the annex and the height of its floor are read out, to bring the two together. What was placed on the view (entities, zones, outlines) does not follow.
 - **Terraces** (*Terraces*): draw a rectangle or a free shape, then choose its covering from pictures (wood, tiles, stone, concrete, a plain colour), a colour of your own, its altitude and its thickness. The ground is levelled under it, a pool inside it is cut out, and its points stay editable (move, add, remove).

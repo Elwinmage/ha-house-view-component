@@ -254,7 +254,7 @@ Pour poser une entité dans la vue (température, lumière, interrupteur, volet�
 
 1. *Ajouter une entité* : la liste propose d'abord les entités de la pièce courante, groupées par appareil (toute la maison en un clic, avec une recherche).
 2. Cliquez à l'endroit voulu dans la vue. L'étiquette se **déplace ensuite en la glissant** (éditeur ouvert).
-3. Réglez-la : **Fixation** (au sol, sur un mur, libre en hauteur, sur le toit), **Affichage** (pastille avec la valeur, ou icône seule), libellé, icône, couleur, action au clic (fiche, bascule, rien). Toit affiché, un clic ou un glisser sur le toit y colle l'entité — une caméra aussi — et elle retrouve sa fixation dès qu'on la glisse hors du toit.
+3. Réglez-la : **Fixation** (au sol, sur un mur, libre en hauteur, sur le toit, à l'écran), **Affichage** (pastille avec la valeur, ou icône seule), libellé, icône, couleur, action au clic (fiche, bascule, rien). Toit affiché, un clic ou un glisser sur le toit y colle l'entité — une caméra aussi — et elle retrouve sa fixation dès qu'on la glisse hors du toit.
 
 Les entités sont rangées en **couches** :
 
@@ -270,6 +270,8 @@ Pour éditer **les entités d'une pièce**, cliquez la pièce dans la vue, édit
 > Une entité de la vue générale déjà posée dans une pièce passe dans cette pièce avec le réglage *Portée → Sa pièce seulement*.
 
 Une **lumière** placée devient une vraie source de lumière à cet endroit (spot, suspension, lampe, ruban ou invisible ; hauteur et portée réglables ; sur un mur : une applique).
+
+Une entité peut aussi être posée **à l'écran** plutôt que sur le plan (fixation *À l'écran (HUD)*) : son étiquette tient alors une place de la vue — en haut à gauche, en bas au centre… — et y reste quoi que fasse la caméra, comme une pastille du panneau général mais placée librement. Glissez-la, éditeur ouvert, ou saisissez sa *Position (%)* (0 = à gauche ou en haut, 100 = à droite ou en bas) ; elle reste toujours entière dans la vue. Elle suit les couches comme les autres : une entité d'une pièce ne s'affiche qu'en zoom sur cette pièce (ou aussi dans la vue générale, si la case est cochée), une entité de la vue générale seulement dans la vue générale. Pour en ajouter plusieurs, réglez *Nouvelles entités* sur *À l'écran (HUD)* : elles vont directement à l'écran, l'une sous l'autre, sans clic sur le plan — une pastille de lien aussi. Une lumière posée à l'écran n'est plus une source de lumière du plan, et une caméra ne peut pas y être posée.
 
 La fixation peut aussi être **sur le toit** : l'étiquette est collée à la pente, la suit et se cache avec le toit dans une vue en coupe. Une **pastille de lien** (*Ajouter un lien*) ne porte aucune entité : posée et dessinée comme les autres, son clic ouvre un tableau de bord ou une adresse en plein écran, ou n'importe quelle carte Lovelace (comme un lien des zones cliquables) ; son libellé et son icône sont facultatifs (sans libellé, l'icône seule, par exemple `mdi:lightning-bolt` sur la page *Énergie* pour l'atteindre depuis la vue). Une entité posée peut faire de même avec clic = *Ouvrir le lien* : la pastille montre alors sa valeur et le clic va au tableau de bord.
 
@@ -331,7 +333,7 @@ Pour l'une comme pour l'autre, le bouton 🎯 à côté de la liste des côtés 
 
 **Poissons** (étang) : les poissons viennent du catalogue de la maison (la carpe koï pour commencer). Ajoutez un **groupe** par variété, avec son nombre et sa taille : pour 3 carpes rouges, 1 rouge et blanche et 2 jaunes, faites trois groupes (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Couleurs personnalisées* permet de choisir la couleur du corps, celle des taches, le motif (uni, grandes taches, taches moyennes, petites taches) et des écailles brillantes. Chaque poisson a sa propre robe, toujours la même ; il se promène dans l'eau en évitant les berges et les îles, prend la couleur de l'eau quand il descend, et suit les saisons : vif tout l'été, il ralentit à l'automne et passe l'hiver au fond, presque immobile ; un coup de froid le ralentit aussi le reste de l'année.
 
-**Plantes aquatiques** : le **nénuphar** et le **lotus** se plantent depuis la section **Arbres**, d'un clic sur l'eau d'un bassin. Ils disparaissent en hiver, sortent de l'eau et grandissent au printemps, fleurissent en été et se réduisent en automne.
+**Plantes aquatiques** : le **nénuphar** et le **lotus** se plantent depuis la section **Arbres**, d'un clic sur l'eau d'un bassin. Ils disparaissent en hiver, sortent de l'eau et grandissent au printemps, fleurissent en été et se réduisent en automne. Pendant l'édition de la vue, ils sont montrés tels qu'en été, à leur taille et en fleurs, quelle que soit la saison (en transparence quand la saison n'en montre rien) : leur place, leur étendue et la couleur de leurs fleurs se choisissent ainsi en hiver aussi.
 
 **Gel** : quand il a fait moins de −2 °C pendant deux jours, l'eau des étangs et des piscines gèle (jamais celle d'un spa) : une glace craquelée la recouvre, plus rien ne bouge dessous, et un bulleur en marche y garde un trou d'eau libre. Elle fond quand le temps se radoucit. Les températures des sept derniers jours viennent de l'historique de Home Assistant : celles du thermomètre extérieur de la carte (`temperature_entity`), sinon celles de l'entité météo.
 
@@ -368,7 +370,7 @@ Pour chaque robot (liste *Robot*) :
 
 ### 6.11 Arbres, objets extérieurs et corrections du sol
 
-- **Arbres** : supprimer ceux détectés à tort, en planter (espèce du catalogue et hauteur), annuler, tout rétablir. Une espèce à fleurs peut recevoir une couleur de fleurs à elle. Les plantes aquatiques (nénuphar, lotus) se posent d'un clic sur l'eau d'un bassin, avec leur étendue à la place de la hauteur.
+- **Arbres** : supprimer ceux détectés à tort, en planter (espèce du catalogue et hauteur), annuler, tout rétablir. Les espèces se trouvent en tapant dans le champ de recherche au-dessus de leur liste : quelques lettres du nom, sans se soucier des majuscules ni des accents, du nom latin ou du nom dans une autre langue ; Entrée prend la première trouvée. Une espèce à fleurs peut recevoir une couleur de fleurs à elle. Les plantes aquatiques (nénuphar, lotus) se posent d'un clic sur l'eau d'un bassin, avec leur étendue à la place de la hauteur.
 - **Objets extérieurs** (abri, portail…) : masquer, hauteur, décalage, rotation.
 - **Niveaux du plan** : une annexe dessinée avec ses propres murs (cabanon, local technique) se recale sur le terrain — altitude, position est-ouest et nord-sud —, le reste du plan ne bougeant pas. Le sol sous l'annexe et la hauteur de son plancher sont affichés pour les mettre d'accord. Ce qui a été posé sur la vue (entités, zones, tracés) ne suit pas.
 - **Terrasses** (*Terrasses*) : dessinez un rectangle ou une forme libre, puis choisissez son revêtement sur aperçu (bois, carrelage, pierre, béton, couleur unie), une couleur à vous, son altitude et son épaisseur. Le sol est aplani dessous, une piscine à l'intérieur y est découpée, et ses points restent modifiables (déplacer, ajouter, supprimer).

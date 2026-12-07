@@ -103,7 +103,7 @@ import { normalizeScene, viewLabel, legacyViewName } from './engine/scene-model.
 import { autoCalibrate, parseTerrain } from './engine/terrain.js';
 import { normalizeEdits, emptyEdits, levelEdit } from './engine/edits.js';
 import { WEATHER_PRESETS } from './engine/environment.js';
-import { SPECIES, seasonBlend } from './engine/catalog.js';
+import { SPECIES } from './engine/catalog.js';
 import { climateFor, seasonsOf, seasonKey, seasonDay, doyToDate, dateToDoy } from './climate.js';
 import { houseParcel } from './engine/terrain.js';
 import { compassIndex } from './wind.js';
@@ -130,7 +130,8 @@ import {
   aeratorSwitched,
 } from './pools.js';
 import { pushFrost } from './frost-watch.js';
-import { BARE, flowerColor, flowering, treeLook, waterGrowth } from './catalog-lib.js';
+import { flowerColor, flowering, searchSpecies } from './catalog-lib.js';
+import { HUD, isHud, hudAt, hudCss, hudStyle, hudDrag } from './hud.js';
 import { renderBuilder } from './ui-builder.js';
 import {
   addRoom,
@@ -552,6 +553,8 @@ class HouseViewCard extends LitElement {
     if (this._editors) this._editors.setHandles(this._handlesOf());
     // the cars are drawn at their place while they are being parked, away or not (their section of the editor)
     pushVehicles(this);
+    // the plants of the water are drawn at their best while the view is edited, whatever the season
+    if (this._engine) this._engine.setPlantPreview(this._editing);
   }
 
   /**
@@ -1830,13 +1833,16 @@ class HouseViewCard extends LitElement {
   /**
    * Layers of the placed entities: zoomed on a room, only the entities of that room show (those placed while zoomed
    * on it); in the other views, every entity but those of the rooms — except a room entity its owner asked to see
-   * in the general view too (`inGeneral`), which shows there like a general one.
+   * in the general view too (`inGeneral`), which shows there like a general one. An entity shown on the screen
+   * (hud.js) follows the same layers; it stands on no level and under no roof.
    */
   _entityVisible(s) {
     const eng = this._engine;
-    if (!s.at) return false;
+    const hud = isHud(s);
+    if (hud ? !hudAt(s) : !s.at) return false;
     if (eng.focus) return s.scope === 'room' && entityRoom(s) === eng.focus;
     if (s.scope === 'room' && !s.inGeneral) return false;
+    if (hud) return true;
     // stuck on the roof: seen while the roof is shown, hidden with it in a cut-away view
     if (s.mount === 'roof') return eng.visibility.roof !== false;
     if (s.scope === 'level') return eng.visibility.levels[s.level] !== false && eng.topVisibleLevel === s.level && !eng.visibility.roof;
@@ -1888,6 +1894,11 @@ class HouseViewCard extends LitElement {
     const editing = this._editing && (this._section === 'entities' || this._section === 'cameras');
     for (const el of root.querySelectorAll('.anchor')) {
       const s = list.find((x) => x.id === el.dataset.id);
+      if (isHud(s)) {
+        // on the screen: its place is in its style (hud.js), only its layer shows it or not
+        el.style.display = this._entityVisible(s) ? '' : 'none';
+        continue;
+      }
       let p = null;
       let hidden = false;
       if (s && this._entityVisible(s)) {
@@ -1953,6 +1964,9 @@ class HouseViewCard extends LitElement {
     this._drag = s.id;
     this._dragMoved = false;
     this._engine.controls.enabled = false;
+    // (a label of the screen is dragged by the point it is held by)
+    const held = ev.currentTarget.getBoundingClientRect();
+    this._dragGrab = [ev.clientX - held.left, ev.clientY - held.top];
     ev.currentTarget.setPointerCapture(ev.pointerId);
     this.requestUpdate();
   }
@@ -1960,6 +1974,20 @@ class HouseViewCard extends LitElement {
   _anchorMove(ev, s) {
     if (this._drag !== s.id) return;
     this._dragMoved = true;
+    if (isHud(s)) {
+      // on the screen: it follows the pointer in the view, not on the plan
+      const el = ev.currentTarget;
+      const box = el.parentElement.getBoundingClientRect();
+      const pos = hudDrag(
+        [ev.clientX - box.left, ev.clientY - box.top],
+        this._dragGrab,
+        [el.offsetWidth, el.offsetHeight],
+        [box.width, box.height],
+      );
+      this._editors.dragHud(s.id, pos);
+      Object.assign(el.style, hudCss(pos));
+      return;
+    }
     this._editors.dragEntity(s.id, ev);
   }
 
@@ -1984,7 +2012,9 @@ class HouseViewCard extends LitElement {
   _renderAnchors() {
     const show = this._config.show_entities ?? this._config.show_sensors ?? true;
     if (!show || this._status !== 'ready' || !this._data) return nothing;
-    const list = this._entities.filter((s) => s.at && (s.entity || s.link || isCamera(s)));
+    // (placed on the plan, or on the screen: hud.js)
+    const hudOf = (s) => (isHud(s) && !isCamera(s) ? hudAt(s) : null);
+    const list = this._entities.filter((s) => (s.at || hudOf(s)) && (s.entity || s.link || isCamera(s)));
     if (!list.length) return nothing;
     return html`<div class="anchors">
       ${list.map((s) => {
@@ -1992,13 +2022,14 @@ class HouseViewCard extends LitElement {
         const link = !s.entity;
         const st = this._hass.states[s.entity];
         const label = s.label || (st && st.attributes.friendly_name) || s.entity;
-        const style = s.color ? `--c:${s.color}` : '';
+        const hud = hudOf(s);
+        const style = [s.color ? `--c:${s.color}` : '', hud ? hudStyle(hud) : ''].filter(Boolean).join(';');
         const on = st && ['on', 'open', 'unlocked', 'playing', 'home', 'heat', 'cool'].includes(st.state);
         const sel = this._editing && this._entSel === s.id;
         // a link has no state: its label alone, and the icon alone when it carries none
         const text = link ? s.display !== 'icon' && !!s.label : s.display !== 'icon';
         return html`<div
-          class=${`anchor ${text ? 'badge' : 'icon'} ${on ? 'active' : ''} ${sel ? 'sel' : ''} ${this._editing ? 'edit' : ''}`}
+          class=${`anchor ${text ? 'badge' : 'icon'} ${on ? 'active' : ''} ${sel ? 'sel' : ''} ${this._editing ? 'edit' : ''} ${hud ? 'hud' : ''}`}
           data-id=${s.id}
           style=${style}
           title=${link ? label : `${label} : ${this._stateText(st)}`}
@@ -3356,23 +3387,28 @@ class HouseViewCard extends LitElement {
     const eng = this._engine;
     const hass = this._hass;
     const where = (s) => {
+      if (isHud(s)) return t('mount_hud');
       if (!s.at) return t('entity_unplaced');
       if (s.mount === 'roof') return t('mount_roof');
       const lv = s.level && eng.world.sd.levels.find((l) => l.id === s.level);
       const room = s.room && eng.rooms.find((r) => r.id === s.room);
       return [lv && (lv.name || lv.id), room && room.name].filter(Boolean).join(' · ') || t('outside');
     };
+    // a new entity goes on the plan with a click, or on the screen (hud.js) where it is then dragged
+    const put = () => {
+      if (layer) ed.editEntity(this._entSel, { scope: 'room', layer, room: layer });
+      if (this._entHud) ed.editEntity(this._entSel, { mount: HUD });
+      else ed.placeEntity(this._entSel);
+    };
     const add = (id) => {
       if (!id || !hass.states[id]) return;
       this._entSel = ed.addEntity(id);
       // added while zoomed on a room: it belongs to the layer of that room, placed at once
-      if (layer) ed.editEntity(this._entSel, { scope: 'room', layer, room: layer });
-      ed.placeEntity(this._entSel);
+      put();
     };
     const addLink = () => {
       this._entSel = ed.addLink();
-      if (layer) ed.editEntity(this._entSel, { scope: 'room', layer, room: layer });
-      ed.placeEntity(this._entSel);
+      put();
     };
     const entityPicker = html`<house-view-entity-picker
       .hass=${hass}
@@ -3388,6 +3424,23 @@ class HouseViewCard extends LitElement {
       html`<select @change=${(e) => ed.editEntity(s.id, { [key]: e.target.value })}>
         ${values.map((v) => html`<option value=${v} ?selected=${(s[key] || def) === v}>${t(`${key}_${v}`)}</option>`)}
       </select>`;
+    // place of a label on the screen, one field per axis: a percentage of the view (0: left or top, 100: right or bottom)
+    const share = (s, i) => {
+      const pos = hudAt(s) || [0.5, 0.5];
+      return html`<input
+        type="number"
+        min="0"
+        max="100"
+        step="1"
+        title=${i ? 'Y' : 'X'}
+        .value=${String(Math.round(pos[i] * 100))}
+        @change=${(e) => {
+          const next = [...pos];
+          next[i] = Math.min(Math.max(parseFloat(e.target.value) || 0, 0), 100) / 100;
+          ed.editEntity(s.id, { hud: next });
+        }}
+      />`;
+    };
     const num = (s, key, def, step = 0.1) =>
       html`<input
         type="number"
@@ -3397,6 +3450,18 @@ class HouseViewCard extends LitElement {
       />`;
     return html`<div class=${`layer-hint ${layer ? 'room' : ''}`}>
         ${layer ? html`<b>${t('layer_room')} : ${layerName || layer}</b><br />${t('layer_room_hint')}` : t('layer_general_hint')}
+      </div>
+      <div class="row">
+        <span>${t('entity_new_where')}</span>
+        <select
+          @change=${(e) => {
+            this._entHud = e.target.value === HUD;
+            this.requestUpdate();
+          }}
+        >
+          <option value="plan" ?selected=${!this._entHud}>${t('entity_new_plan')}</option>
+          <option value=${HUD} ?selected=${!!this._entHud}>${t('mount_hud')}</option>
+        </select>
       </div>
       ${entityPicker}
       <div class="row"><button @click=${addLink}>${t('entity_add_link')}</button></div>
@@ -3412,6 +3477,7 @@ class HouseViewCard extends LitElement {
         const st = hass.states[s.entity];
         const link = !s.entity;
         const light = !link && s.entity.startsWith('light.');
+        const hud = isHud(s);
         const title = s.label || (st && st.attributes.friendly_name) || s.entity || t('zone_link');
         return html`<div class=${`ent ${open ? 'open' : ''}`}>
           <div
@@ -3437,8 +3503,9 @@ class HouseViewCard extends LitElement {
                   html`<div class="grid">
                       <span>${t('entity_label')}</span
                       ><input type="text" .value=${s.label || ''} @change=${(e) => ed.editEntity(s.id, { label: e.target.value })} />
-                      <span>${t('entity_mount')}</span>${select(s, 'mount', ['floor', 'wall', 'free', 'roof'], 'floor')}
+                      <span>${t('entity_mount')}</span>${select(s, 'mount', ['floor', 'wall', 'free', 'roof', HUD], 'floor')}
                       ${s.mount === 'free' ? html`<span>${t('entity_y')}</span>${num(s, 'y', 1)}` : nothing}
+                      ${hud ? html`<span>${t('entity_hud_pos')}</span><span class="pair">${share(s, 0)} ${share(s, 1)}</span>` : nothing}
                       <span>${t('entity_display')}</span>${select(s, 'display', ['badge', 'icon'], 'badge')}
                       ${
                         layer
@@ -3470,7 +3537,7 @@ class HouseViewCard extends LitElement {
                               </select>`
                       }
                       ${
-                        layer && !s.inGeneral
+                        hud || (layer && !s.inGeneral)
                           ? nothing
                           : html`<span>${t('entity_over_roof')}</span
                               ><input
@@ -3492,7 +3559,7 @@ class HouseViewCard extends LitElement {
                         @change=${(e) => ed.editEntity(s.id, { color: e.target.value })}
                       />
                       ${
-                        light
+                        light && !hud
                           ? html`<span>${t('entity_kind')}</span
                               >${select(s, 'kind', ['spot', 'pendant', 'lamp', 'strip', 'none', 'off'], 'spot')}
                               ${s.mount === 'wall' ? nothing : html`<span>${t('entity_lighty')}</span>${num(s, 'lightY', 2.3)}`}
@@ -3501,11 +3568,18 @@ class HouseViewCard extends LitElement {
                       }
                     </div>
                     <label>${t('entity_icon')}</label>${iconPicker(s)}
-                    <div class="hint">${t(light ? 'entity_light_hint' : 'entity_drag_hint')}</div>
+                    <div class="hint">${t(hud ? 'entity_hud_hint' : light ? 'entity_light_hint' : 'entity_drag_hint')}</div>
                     <div class="row">
-                      <button class=${ed.placing === s.id ? 'on' : ''} @click=${() => ed.placeEntity(ed.placing === s.id ? null : s.id)}>
-                        ${t('entity_place')}
-                      </button>
+                      ${
+                        hud
+                          ? nothing
+                          : html`<button
+                              class=${ed.placing === s.id ? 'on' : ''}
+                              @click=${() => ed.placeEntity(ed.placing === s.id ? null : s.id)}
+                            >
+                              ${t('entity_place')}
+                            </button>`
+                      }
                       <button @click=${() => ed.deleteEntity(s.id)}>${t('delete')}</button>
                     </div>`,
                   () => {
@@ -3625,33 +3699,52 @@ class HouseViewCard extends LitElement {
     const wet = onWater(ed.treeAdd.species);
     const wide = wet ? (2 * sp.crown) / sp.height : 1;
     const size = (h) => Math.round(h * wide * 100) / 100;
-    // planted out of season it stays under the water: said here, or the click would seem to have done nothing
-    const dormant = wet && waterGrowth(treeLook(sp.tree, seasonBlend(this._engine.env.state.doy)).density) <= BARE;
     // the blossom of a species of the catalog can take a colour of one's own, plant by plant
     const bloom = sp.kind === 'catalog' && flowering(sp.tree) ? flowerColor(sp.tree) : null;
+    // the species offered, narrowed to what is typed in the search field of the list
+    const found = searchSpecies(
+      Object.entries(SPECIES).filter(([, v]) => !v.hidden),
+      this._treeQuery,
+    );
+    const choose = (k, v) => {
+      ed.setTreeParams({ species: k, h: v.height, color: '' });
+      this._rev++;
+    };
     return html` <select @change=${(e) => ed.setTreeMode(e.target.value)}>
         ${['off', 'delete', 'add', 'move'].map((m) => html`<option value=${m} ?selected=${ed.treeMode === m}>${t(`tree_${m}`)}</option>`)}
       </select>
       ${
         ed.treeMode === 'add'
-          ? html`<div class="treepick">
-                ${Object.entries(SPECIES)
-                  .filter(([, v]) => !v.hidden)
-                  .map(
-                    ([k, v]) =>
-                      html`<button
-                        class=${ed.treeAdd.species === k ? 'on' : ''}
-                        title=${v.name}
-                        @click=${() => {
-                          ed.setTreeParams({ species: k, h: v.height, color: '' });
-                          this._rev++;
-                        }}
-                      >
-                        <img src=${treeThumb(v)} alt="" />
-                        <span>${v.name}</span>
-                      </button>`,
-                  )}
+          ? html`<input
+                type="search"
+                class="treesearch"
+                placeholder=${t('tree_search')}
+                .value=${this._treeQuery || ''}
+                @input=${(e) => {
+                  this._treeQuery = e.target.value;
+                  this._rev++;
+                }}
+                @keydown=${(e) => {
+                  // Enter takes the first species found
+                  if (e.key === 'Enter' && this._treeQuery && found.length) choose(...found[0]);
+                }}
+              />
+              <div class="treepick">
+                ${found.map(
+                  ([k, v]) =>
+                    html`<button class=${ed.treeAdd.species === k ? 'on' : ''} title=${v.name} @click=${() => choose(k, v)}>
+                      <img src=${treeThumb(v)} alt="" />
+                      <span>${v.name}</span>
+                    </button>`,
+                )}
               </div>
+              ${found.length ? nothing : html`<div class="hint">${t('tree_search_none')}</div>`}
+              ${
+                // the species that will be planted, when the search has taken it out of the list
+                sp.name && !found.some(([k]) => k === ed.treeAdd.species)
+                  ? html`<div class="hint">${t('tree_chosen')} : <b>${sp.name}</b></div>`
+                  : nothing
+              }
               <div class="row">
                 ${wet ? html`<span>${t('tree_spread')}</span>` : nothing}
                 <input
@@ -3697,7 +3790,7 @@ class HouseViewCard extends LitElement {
       ${
         ed.treeMode !== 'off'
           ? html`<div class="hint">${t(ed.treeMode === 'add' && wet ? 'tree_hint_water' : `tree_hint_${ed.treeMode}`)}</div>
-              ${ed.treeMode === 'add' && dormant ? html`<div class="hint">${t('tree_hint_dormant')}</div>` : nothing}`
+              ${ed.treeMode === 'add' && wet ? html`<div class="hint">${t('tree_hint_best')}</div>` : nothing}`
           : nothing
       }
       <div class="row">
@@ -5260,6 +5353,10 @@ class HouseViewCard extends LitElement {
       outline-offset: 2px;
       z-index: 1;
     }
+    /* a label shown on the screen (hud.js): over those of the plan */
+    .anchor.hud {
+      z-index: 1;
+    }
     :is(.panel, .win) .ent {
       border-left: 2px solid rgba(255, 255, 255, 0.12);
       padding-left: 8px;
@@ -5606,6 +5703,10 @@ class HouseViewCard extends LitElement {
       border-radius: 5px;
       background: linear-gradient(#e3e8ee, #b4bdc8);
     }
+    /* search of the list of the trees: the whole width, over the tiles */
+    :is(.panel, .win) .treesearch {
+      width: 100%;
+    }
     .treepick img {
       width: 46px;
       height: 56px;
@@ -5697,6 +5798,7 @@ class HouseViewCard extends LitElement {
     }
     :is(.panel, .win) select,
     :is(.panel, .win) input[type='number'],
+    :is(.panel, .win) input[type='search'],
     :is(.panel, .win) input[type='text'] {
       background: #10151c;
       color: #e6edf5;

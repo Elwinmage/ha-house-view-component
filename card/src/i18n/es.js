@@ -723,6 +723,7 @@ export default {
   mount_wall: 'En una pared',
   mount_free: 'Libre (altura)',
   mount_roof: 'En el tejado',
+  mount_hud: 'En pantalla (HUD)',
   entity_y: 'Altura de la etiqueta (m)',
   entity_display: 'Visualización',
   entity_scope: 'Visible',
@@ -744,6 +745,10 @@ export default {
   entity_light_hint:
     'Arrastre la etiqueta en la vista para colocar la fuente de luz en la habitación (en una pared: aplique a la altura tocada).',
   entity_drag_hint: 'Arrastre la etiqueta en la vista para moverla.',
+  entity_hud_hint: 'Arrastre la etiqueta sobre la vista: conserva ese lugar en la pantalla, hagan lo que hagan el plano y la cámara.',
+  entity_hud_pos: 'Posición (%)',
+  entity_new_where: 'Entidades nuevas',
+  entity_new_plan: 'En el plano (con un toque)',
   fence_pick_hint:
     'Las parcelas de la casa están preseleccionadas (verde): toque las parcelas vecinas que pertenecen a la propiedad para añadirlas o quitarlas.',
   fence_create: 'Crear la valla',
@@ -1075,10 +1080,13 @@ export default {
   tree_hint_delete: 'Toque la marca roja sobre un árbol para eliminarlo.',
   tree_hint_add: 'Toque el suelo para plantar la especie elegida.',
   tree_hint_water: 'Toque el agua de un estanque para colocar allí la planta.',
-  tree_hint_dormant:
-    'En esta época la planta permanece bajo el agua: no se ve nada antes de la primavera. Para verla, fuerce el verano en la vista previa (botón de meteorología).',
+  tree_hint_best:
+    'Durante la edición, las plantas acuáticas se muestran como en verano, translúcidas cuando la estación no muestra nada de ellas. Después la vista sigue la estación.',
   tree_spread: 'Extensión',
   tree_flower_color: 'Color de las flores',
+  tree_search: 'Buscar una especie (nombre, nombre latino)',
+  tree_search_none: 'Ninguna especie coincide.',
+  tree_chosen: 'Especie elegida',
   undo: 'Deshacer',
   redo: 'Rehacer',
   tree_reset: 'Restaurar todos los árboles',

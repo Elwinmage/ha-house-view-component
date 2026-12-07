@@ -23,6 +23,7 @@ import {
   fitScale,
   flowering,
   isWaterPlant,
+  WATER_BEST,
   localName,
   matchEntry,
   thinning,
@@ -389,6 +390,11 @@ function catalogGeometry(tree, id) {
   return { trunk: merge(wood), leaves, leafY: 0, flowers: dots('flowers'), fruits: dots('fruits'), fallen };
 }
 
+/** A plant of the water shown by the editor while the season shows nothing of it: how see-through it is drawn. */
+const GHOST_OPACITY = 0.6;
+/** Drawn after the water and the ice of the basin it lies on (pools-3d.js), which are see-through as well. */
+const GHOST_ORDER = 8;
+
 /** Heart of a blossom of the water (its stamens), whatever the colour of its petals. */
 const HEART = '#f2c230';
 /** Wedge missing from a leaf lying on the water, where its stalk meets it (rad). */
@@ -677,10 +683,30 @@ export function createVegetation(placements, surfaces) {
 
   const tmp = new THREE.Color();
   const tmp2 = new THREE.Color();
+  // see-through or not (a material that changes kind is compiled again: only when it does)
+  const ghostly = (mat, on) => {
+    if (mat.transparent !== on) {
+      mat.transparent = on;
+      mat.needsUpdate = true;
+    }
+    mat.opacity = on ? GHOST_OPACITY : 1;
+  };
 
   const api = {
     group,
     instances,
+    /** The plants are being edited (setPreview): those of the water are drawn at their best, whatever the season. */
+    preview: false,
+    /**
+     * While the plants are edited, a plant of the water is drawn as it will be at its best (full grown, in
+     * blossom), so that its place, its size and the colour of its blossom can be chosen all year round; it is
+     * see-through when the season shows nothing of it. Out of the editor it follows the season again.
+     */
+    setPreview(on) {
+      if (api.preview === !!on) return;
+      api.preview = !!on;
+      if (api.lastDoy !== undefined) api.apply(api.lastDoy);
+    },
     /** Add n random trees outside the plot, for the performance stress test. */
     addStress(n, plot) {
       const r = mulberry32(Date.now() & 0xffff);
@@ -706,10 +732,24 @@ export function createVegetation(placements, surfaces) {
         const entry = leafMats.get(`${key}:entry`);
         if (sp.kind === 'catalog') {
           // the season of the catalog: foliage colour and density, flowers, fruits, fallen leaves
-          const look = treeLook(sp.tree, s);
-          entry.base.set(look.foliage);
+          let look = treeLook(sp.tree, s);
           // a plant of the water comes out of it in spring and goes back in autumn, with nothing left in between
-          const density = res.water ? waterGrowth(look.density) : look.density;
+          let density = res.water ? waterGrowth(look.density) : look.density;
+          if (res.water) {
+            // in the editor it is drawn at its best, as a ghost when nothing of it shows that day; its own colours
+            // then, not those of the snow
+            const best = api.preview;
+            res.ghost = best && density <= BARE;
+            if (best) {
+              look = treeLook(sp.tree, WATER_BEST);
+              density = waterGrowth(look.density);
+            }
+            entry.snow0 ??= entry.snow;
+            entry.snow = best ? 0 : entry.snow0;
+            ghostly(res.leafMat, res.ghost);
+            for (const dot of Object.values(res.dots)) ghostly(dot.mat, res.ghost);
+          }
+          entry.base.set(look.foliage);
           res.thin.value = thinning(density);
           res.leafy = density > BARE;
           // flowers on bare branches (blossom before the leaves) sit where a light foliage would be; the blossoms
@@ -741,8 +781,19 @@ export function createVegetation(placements, surfaces) {
       for (const inst of instances) {
         if (inst.sp.kind === 'catalog') {
           const res = inst.res;
+          // a ghost (a plant of the water the editor shows out of season) casts no shadow, and is drawn over the
+          // water or the ice it lies on
+          const order = res.ghost ? GHOST_ORDER : 0;
           inst.leaves.visible = res.leafy;
-          for (const child of inst.leaves.parent.children) if (child.userData.dots) child.visible = res.dots[child.userData.dots].shown;
+          if (res.water) {
+            inst.leaves.castShadow = !res.ghost;
+            inst.leaves.renderOrder = order;
+          }
+          for (const child of inst.leaves.parent.children) {
+            if (!child.userData.dots) continue;
+            child.visible = res.dots[child.userData.dots].shown;
+            if (res.water) child.renderOrder = order;
+          }
           continue;
         }
         const sc = scaleOf(inst.sp, s.from) * (1 - s.t) + scaleOf(inst.sp, s.to) * s.t;

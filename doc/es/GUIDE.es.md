@@ -254,7 +254,7 @@ Para colocar una entidad en la vista (temperatura, luz, interruptor, persiana…
 
 1. *Add an entity*: la lista propone primero las entidades de la habitación actual, agrupadas por dispositivo (toda la casa con un toque, con búsqueda).
 2. Toque el lugar deseado en la vista. La etiqueta se **desplaza luego arrastrándola** (con el editor abierto).
-3. Ajústela: **Mount** (en el suelo, en una pared, libre en altura, en el tejado), **Display** (pastilla con el valor, o solo el icono), etiqueta, icono, color, acción al tocar (ficha, conmutar, nada). Con el tejado visible, un toque o un arrastre sobre el tejado pega la entidad a él — también una cámara — y recupera su fijación en cuanto se arrastra fuera del tejado.
+3. Ajústela: **Mount** (en el suelo, en una pared, libre en altura, en el tejado, en pantalla), **Display** (pastilla con el valor, o solo el icono), etiqueta, icono, color, acción al tocar (ficha, conmutar, nada). Con el tejado visible, un toque o un arrastre sobre el tejado pega la entidad a él — también una cámara — y recupera su fijación en cuanto se arrastra fuera del tejado.
 
 Las entidades se ordenan en **capas**:
 
@@ -270,6 +270,8 @@ Para editar **las entidades de una habitación**, toque la habitación en la vis
 > Una entidad de la vista general ya colocada en una habitación pasa a esa habitación con *Visible → Its room only*.
 
 Una **luz** colocada se convierte en una verdadera fuente de luz en ese punto (foco, colgante, lámpara, tira o invisible; altura y alcance ajustables; en una pared: un aplique).
+
+Una entidad también puede colocarse **en pantalla** en lugar de en el plano (fijación *On the screen (HUD)*): su etiqueta ocupa entonces un lugar de la vista — arriba a la izquierda, abajo en el centro… — y permanece allí haga lo que haga la cámara, como una pastilla del panel general pero colocada libremente. Arrástrela con el editor abierto, o escriba su *Position (%)* (0 = a la izquierda o arriba, 100 = a la derecha o abajo); siempre queda entera dentro de la vista. Sigue las capas como las demás: una entidad de una habitación solo se muestra con el zoom sobre esa habitación (o también en la vista general, si se marca la casilla), una entidad de la vista general solo en la vista general. Para añadir varias, ponga *New entities* en *On the screen (HUD)*: van directamente a la pantalla, una debajo de otra, sin tocar el plano — también un distintivo de enlace. Una luz colocada en pantalla deja de ser una fuente de luz del plano, y una cámara no puede colocarse allí.
 
 La fijación puede ser también **en el tejado**: la etiqueta queda pegada a la pendiente, la sigue y se oculta con el tejado en una vista en corte. Un **distintivo de enlace** (*Add a link*) no lleva ninguna entidad: se coloca y se dibuja como los demás, y al pulsarlo abre un panel o una dirección a pantalla completa, o cualquier tarjeta Lovelace (como un enlace de las zonas pulsables); su texto y su icono son opcionales (sin texto, solo el icono, por ejemplo `mdi:lightning-bolt` en la página *Energy* para llegar a ella desde la vista). Una entidad colocada puede hacer lo mismo con pulsación = *Open the link*: el distintivo muestra entonces su valor y la pulsación lleva al panel.
 
@@ -331,7 +333,7 @@ Para ambos, el botón 🎯 junto a la lista de lados los enciende en el suelo: e
 
 **Peces** (estanque): los peces vienen del catálogo de la casa (la carpa koi para empezar). Añada un **grupo** por variedad, con su número y su tamaño: para 3 carpas rojas, 1 roja y blanca y 2 amarillas, haga tres grupos (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permite elegir el color del cuerpo, el de las manchas, el motivo (liso, manchas grandes, medianas o pequeñas) y escamas brillantes. Cada pez tiene su propio dibujo, siempre el mismo; nada por el agua evitando las orillas y las islas, toma el color del agua al bajar y sigue las estaciones: vivaz todo el verano, se vuelve más lento en otoño y pasa el invierno en el fondo, casi inmóvil; una ola de frío también lo frena el resto del año.
 
-**Plantas acuáticas**: el **nenúfar** y el **loto** se plantan desde la sección **Árboles**, con un toque en el agua de un estanque. Desaparecen en invierno, salen del agua y crecen en primavera, florecen en verano y se reducen en otoño.
+**Plantas acuáticas**: el **nenúfar** y el **loto** se plantan desde la sección **Árboles**, con un toque en el agua de un estanque. Desaparecen en invierno, salen del agua y crecen en primavera, florecen en verano y se reducen en otoño. Mientras se edita la vista se muestran como en verano, crecidos y en flor, sea cual sea la estación (translúcidos cuando la estación no muestra nada de ellos): así su lugar, su extensión y el color de sus flores se eligen también en invierno.
 
 **Hielo**: cuando ha hecho menos de −2 °C durante dos días, el agua de los estanques y de las piscinas se hiela (nunca la de un spa): la cubre una capa de hielo agrietada, debajo ya nada se mueve, y un aireador en marcha mantiene un agujero de agua libre. Se deshiela cuando el tiempo se suaviza. Las temperaturas de los últimos siete días vienen del historial de Home Assistant: las del termómetro exterior de la tarjeta (`temperature_entity`), o si no las de la entidad meteorológica.
 
@@ -368,7 +370,7 @@ Para cada robot (lista *Robot*):
 
 ### 6.11 Árboles, objetos exteriores y correcciones del suelo
 
-- **Árboles**: borrar los detectados por error, plantar otros (especie del catálogo y altura), deshacer, restablecer todos. Una especie con flores puede recibir un color de flores propio. Las plantas acuáticas (nenúfar, loto) se colocan con un toque en el agua de un estanque, con su extensión en lugar de la altura.
+- **Árboles**: borrar los detectados por error, plantar otros (especie del catálogo y altura), deshacer, restablecer todos. Las especies se encuentran escribiendo en el campo de búsqueda sobre su lista: unas letras del nombre, sin importar mayúsculas ni acentos, del nombre latino o del nombre en otro idioma; Intro toma la primera encontrada. Una especie con flores puede recibir un color de flores propio. Las plantas acuáticas (nenúfar, loto) se colocan con un toque en el agua de un estanque, con su extensión en lugar de la altura.
 - **Objetos exteriores** (caseta, portón…): ocultar, altura, desplazamiento, rotación.
 - **Niveles del plano**: un anexo dibujado con sus propias paredes (cobertizo, cuarto técnico) se recoloca en el terreno —altura, posición este-oeste y norte-sur—, sin que el resto del plano se mueva. El suelo bajo el anexo y la altura de su piso se indican para ponerlos de acuerdo. Lo que se ha colocado en la vista (entidades, zonas, trazados) no lo sigue.
 - **Terrazas** (*Terraces*): dibuje un rectángulo o una forma libre y elija su revestimiento con vista previa (madera, baldosas, piedra, hormigón, color liso), un color propio, su altitud y su grosor. El suelo se nivela debajo, una piscina en su interior queda recortada y sus puntos siguen siendo modificables (mover, añadir, quitar).

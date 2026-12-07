@@ -12,6 +12,7 @@ import { normalizeScene } from './engine/scene-model.js';
 import { emptyEdits } from './engine/edits.js';
 import { GRAB_PX, WHOLE, handlesOf, movedPts, nearestHandle } from './move.js';
 import { surfaceFor } from './mounts.js';
+import { HUD, isHud, hudAt, hudSlot } from './hud.js';
 import { isWaterPlant } from './catalog-lib.js';
 import { POOL_ROOM } from './pools.js';
 
@@ -1053,7 +1054,7 @@ export class WorldEditors {
       id,
       entity,
       at: null,
-      mount: 'floor', // floor | wall | free: where the label is attached
+      mount: 'floor', // floor | wall | free | roof: where the label is attached; hud: on the screen (hud.js)
       y: 1, // free mount: height of the label above the floor
       lightY: 2.3, // lights: height of the light source above the floor
       kind: 'spot', // lights: fixture (spot, pendant, lamp, strip, none)
@@ -1087,7 +1088,7 @@ export class WorldEditors {
       url: '',
       card: '',
       at: null,
-      mount: 'floor', // floor | wall | free | roof
+      mount: 'floor', // floor | wall | free | roof | hud
       y: 1,
       level: null,
       room: null,
@@ -1109,9 +1110,23 @@ export class WorldEditors {
   editEntity(id, patch) {
     const s = this._ent(id);
     if (!s) return;
+    const lit = isLight(s) && !!s.at; // a light source of the world, before the change
     Object.assign(s, patch);
     // a mount chosen by hand is kept as it is: nothing to go back to when the entity leaves the roof
     if ('mount' in patch) delete s.offRoof;
+    if (patch.mount === HUD) {
+      // on the screen: it leaves the plan (its light source with it) and takes a place of the view, in its layer
+      Object.assign(s, { at: null, wall: null, surf: null });
+      if (s.scope === 'level') s.scope = 'general';
+      if (!hudAt(s)) s.hud = hudSlot(this.edits.entities, s);
+      if (this.placing === id) {
+        this.placing = null;
+        this._syncPicker();
+      }
+      if (lit) this._commit();
+      else this.onChange();
+      return;
+    }
     // a light source is part of the world: rebuild; the other changes only move / restyle the HTML labels
     if (isLight(s) && ['lightY', 'kind', 'radius', 'mount'].some((k) => k in patch) && s.at) this._commit();
     else this.onChange();
@@ -1202,10 +1217,16 @@ export class WorldEditors {
     if (s) this._locate(s, ev);
   }
 
+  /** Drag of a label shown on the screen: `pos` is its place in the view (hud.js), saved on drop. */
+  dragHud(id, pos) {
+    const s = this._ent(id);
+    if (s) s.hud = pos;
+  }
+
   endDrag(id) {
     const s = this._ent(id);
     if (!s) return;
-    if (isLight(s)) this._commit();
+    if (isLight(s) && !isHud(s)) this._commit();
     else this.onChange();
   }
 

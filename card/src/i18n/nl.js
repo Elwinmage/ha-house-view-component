@@ -722,6 +722,7 @@ export default {
   mount_wall: 'Op een muur',
   mount_free: 'Vrij (hoogte)',
   mount_roof: 'Op het dak',
+  mount_hud: 'Op het scherm (HUD)',
   entity_y: 'Hoogte van het label (m)',
   entity_display: 'Weergave',
   entity_scope: 'Zichtbaar',
@@ -743,6 +744,10 @@ export default {
   entity_light_hint:
     'Sleep het label in de weergave om de lichtbron in de kamer te plaatsen (op een muur: wandlamp op de aangetikte hoogte).',
   entity_drag_hint: 'Sleep het label in de weergave om het te verplaatsen.',
+  entity_hud_hint: 'Sleep het label over de weergave: het houdt die plaats op het scherm, wat de plattegrond en de camera ook doen.',
+  entity_hud_pos: 'Positie (%)',
+  entity_new_where: 'Nieuwe entiteiten',
+  entity_new_plan: 'Op de plattegrond (met een tik)',
   fence_pick_hint:
     'De percelen van het huis zijn vooraf geselecteerd (groen): tik op de aangrenzende percelen die bij het erf horen om ze toe te voegen of te verwijderen.',
   fence_create: 'Het hek maken',
@@ -1074,10 +1079,13 @@ export default {
   tree_hint_delete: 'Tik op de rode markering boven een boom om hem te verwijderen.',
   tree_hint_add: 'Tik op de grond om de gekozen soort te planten.',
   tree_hint_water: 'Tik op het water van een vijver of bad om de plant daar te leggen.',
-  tree_hint_dormant:
-    'In deze tijd van het jaar blijft de plant onder water: vóór de lente is er niets te zien. Forceer de zomer in het voorbeeld (weerknop) om haar te zien.',
+  tree_hint_best:
+    'Tijdens het bewerken worden waterplanten getoond zoals in de zomer, doorschijnend wanneer het seizoen er niets van laat zien. Daarna volgt de weergave weer het seizoen.',
   tree_spread: 'Spreiding',
   tree_flower_color: 'Kleur van de bloemen',
+  tree_search: 'Soort zoeken (naam, Latijnse naam)',
+  tree_search_none: 'Geen soort gevonden.',
+  tree_chosen: 'Gekozen soort',
   undo: 'Ongedaan maken',
   redo: 'Opnieuw',
   tree_reset: 'Alle bomen herstellen',

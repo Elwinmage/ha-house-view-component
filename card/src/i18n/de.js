@@ -734,6 +734,7 @@ export default {
   mount_wall: 'An einer Wand',
   mount_free: 'Frei (Höhe)',
   mount_roof: 'Auf dem Dach',
+  mount_hud: 'Auf dem Bildschirm (HUD)',
   entity_y: 'Höhe der Beschriftung (m)',
   entity_display: 'Anzeige',
   entity_scope: 'Sichtbar',
@@ -755,6 +756,11 @@ export default {
   entity_light_hint:
     'Ziehen Sie die Beschriftung in der Ansicht, um die Lichtquelle im Raum zu platzieren (an einer Wand: Wandleuchte in der getippten Höhe).',
   entity_drag_hint: 'Ziehen Sie die Beschriftung in der Ansicht, um sie zu verschieben.',
+  entity_hud_hint:
+    'Ziehen Sie die Beschriftung über die Ansicht: Sie behält diesen Platz auf dem Bildschirm, unabhängig von Plan und Kamera.',
+  entity_hud_pos: 'Position (%)',
+  entity_new_where: 'Neue Entitäten',
+  entity_new_plan: 'Auf dem Plan (mit einem Tipp)',
   fence_pick_hint:
     'Die Flurstücke des Hauses sind vorgewählt (grün): Tippen Sie auf benachbarte Flurstücke, die zum Grundstück gehören, um sie hinzuzufügen oder zu entfernen.',
   fence_create: 'Zaun erstellen',
@@ -1085,10 +1091,13 @@ export default {
   tree_hint_delete: 'Tippen Sie auf den roten Marker über einem Baum, um ihn zu löschen.',
   tree_hint_add: 'Tippen Sie auf den Boden, um die gewählte Art zu pflanzen.',
   tree_hint_water: 'Tippen Sie auf das Wasser eines Beckens, um die Pflanze dort abzulegen.',
-  tree_hint_dormant:
-    'In dieser Jahreszeit bleibt die Pflanze unter Wasser: Vor dem Frühling ist nichts zu sehen. Um sie zu sehen, erzwingen Sie in der Vorschau (Wetter-Schaltfläche) den Sommer.',
+  tree_hint_best:
+    'Beim Bearbeiten werden Wasserpflanzen wie im Sommer gezeigt, durchscheinend, wenn die Jahreszeit nichts von ihnen zeigt. Danach folgt die Ansicht wieder der Jahreszeit.',
   tree_spread: 'Ausdehnung',
   tree_flower_color: 'Farbe der Blüten',
+  tree_search: 'Art suchen (Name, lateinischer Name)',
+  tree_search_none: 'Keine passende Art.',
+  tree_chosen: 'Gewählte Art',
   undo: 'Rückgängig',
   redo: 'Wiederholen',
   tree_reset: 'Alle Bäume wiederherstellen',

@@ -254,7 +254,7 @@ Aby umieścić encję w widoku (temperatura, światło, przełącznik, roleta…
 
 1. *Add an entity*: lista najpierw proponuje encje bieżącego pomieszczenia, pogrupowane według urządzenia (cały dom jednym dotknięciem, z wyszukiwaniem).
 2. Dotknij wybranego miejsca w widoku. Etykietę można potem **przesuwać, przeciągając ją** (przy otwartym edytorze).
-3. Ustaw: **Mount** (na podłodze, na ścianie, swobodnie na wysokości, na dachu), **Display** (plakietka z wartością lub sama ikona), etykietę, ikonę, kolor, akcję dotknięcia (szczegóły, przełączenie, nic). Gdy dach jest widoczny, dotknięcie lub przeciągnięcie na dach przykleja do niego encję — także kamerę — a po przeciągnięciu poza dach wraca ona do swojego mocowania.
+3. Ustaw: **Mount** (na podłodze, na ścianie, swobodnie na wysokości, na dachu, na ekranie), **Display** (plakietka z wartością lub sama ikona), etykietę, ikonę, kolor, akcję dotknięcia (szczegóły, przełączenie, nic). Gdy dach jest widoczny, dotknięcie lub przeciągnięcie na dach przykleja do niego encję — także kamerę — a po przeciągnięciu poza dach wraca ona do swojego mocowania.
 
 Encje są ułożone w **warstwy**:
 
@@ -270,6 +270,8 @@ Aby edytować **encje pomieszczenia**, dotknij go w widoku przy otwartym edytorz
 > Encja widoku ogólnego umieszczona już w pomieszczeniu przechodzi do niego po ustawieniu *Visible → Its room only*.
 
 Umieszczone **światło** staje się w tym miejscu prawdziwym źródłem światła (reflektor, lampa wisząca, lampa, taśma lub niewidoczne; wysokość i zasięg do ustawienia; na ścianie: kinkiet).
+
+Encję można też umieścić **na ekranie** zamiast na planie (mocowanie *On the screen (HUD)*): jej etykieta zajmuje wtedy miejsce widoku — u góry po lewej, na dole pośrodku… — i pozostaje tam niezależnie od ruchów kamery, jak plakietka panelu ogólnego, ale ustawiona swobodnie. Przeciągnij ją przy otwartym edytorze albo wpisz jej *Position (%)* (0 = z lewej lub u góry, 100 = z prawej lub na dole); zawsze pozostaje w całości wewnątrz widoku. Podlega warstwom jak pozostałe: encja pomieszczenia pojawia się tylko po przybliżeniu tego pomieszczenia (albo także w widoku ogólnym, jeśli zaznaczono pole), encja widoku ogólnego tylko w widoku ogólnym. Aby dodać kilka, ustaw *New entities* na *On the screen (HUD)*: trafiają od razu na ekran, jedna pod drugą, bez dotykania planu — także plakietka łącza. Światło umieszczone na ekranie nie jest już źródłem światła na planie, a kamery nie można tam umieścić.
 
 Mocowanie może być także **na dachu**: etykieta przykleja się do połaci, podąża za jej nachyleniem i ukrywa się razem z dachem w widoku przekroju. **Plakietka łącza** (*Add a link*) nie nosi żadnej encji: umieszcza się ją i rysuje jak pozostałe, a jej dotknięcie otwiera pulpit lub adres na pełnym ekranie albo dowolną kartę Lovelace (jak łącze stref do dotknięcia); etykieta i ikona są opcjonalne (bez etykiety sama ikona, na przykład `mdi:lightning-bolt` na stronie *Energy*, aby otworzyć ją z widoku). Umieszczona encja może zrobić to samo przy akcji dotknięcia = *Open the link*: plakietka pokazuje wtedy swoją wartość, a dotknięcie prowadzi do pulpitu.
 
@@ -331,7 +333,7 @@ Dla obu przycisk 🎯 obok listy boków podświetla je na ziemi: używany bok je
 
 **Ryby** (oczko): ryby pochodzą z katalogu domu (na początek karp koi). Dodaj **grupę** dla każdej odmiany, z liczbą i rozmiarem: dla 3 czerwonych karpi, 1 czerwono-białego i 2 żółtych utwórz trzy grupy (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* pozwala wybrać kolor ciała, kolor plam, wzór (jednolity, duże, średnie lub małe plamy) i błyszczące łuski. Każda ryba ma własny, zawsze ten sam wzór; pływa w wodzie, omijając brzegi i wyspy, im głębiej, tym bardziej przybiera kolor wody, i podąża za porami roku: żwawa przez całe lato, jesienią zwalnia, a zimę spędza niemal nieruchomo przy dnie; fala chłodu spowalnia ją także w pozostałej części roku.
 
-**Rośliny wodne**: **lilię wodną** i **lotos** sadzi się z sekcji **Drzewa**, dotknięciem wody zbiornika. Zimą znikają, wiosną wychodzą z wody i rosną, latem kwitną, a jesienią się kurczą.
+**Rośliny wodne**: **lilię wodną** i **lotos** sadzi się z sekcji **Drzewa**, dotknięciem wody zbiornika. Zimą znikają, wiosną wychodzą z wody i rosną, latem kwitną, a jesienią się kurczą. Podczas edycji widoku są pokazywane jak latem, wyrośnięte i w kwiatach, niezależnie od pory roku (półprzezroczyste, gdy o tej porze roku nic z nich nie widać): dzięki temu ich miejsce, rozpiętość i kolor kwiatów można wybrać także zimą.
 
 **Lód**: gdy przez dwa dni było poniżej −2 °C, woda w stawach i basenach zamarza (nigdy w spa): pokrywa ją spękana tafla lodu, pod nią nic się już nie rusza, a pracujący napowietrzacz utrzymuje przerębel. Topnieje, gdy znów robi się cieplej. Temperatury z ostatnich siedmiu dni pochodzą z historii Home Assistant: z termometru zewnętrznego karty (`temperature_entity`), a w razie jego braku z encji pogody.
 
@@ -368,7 +370,7 @@ Dla każdego robota (lista *Robot*):
 
 ### 6.11 Drzewa, obiekty zewnętrzne i poprawki gruntu
 
-- **Drzewa**: usuń błędnie wykryte, posadź nowe (gatunek z katalogu i wysokość), cofnij, przywróć wszystkie. Kwitnący gatunek może dostać własny kolor kwiatów. Rośliny wodne (lilia wodna, lotos) kładzie się dotknięciem wody zbiornika, z rozpiętością zamiast wysokości.
+- **Drzewa**: usuń błędnie wykryte, posadź nowe (gatunek z katalogu i wysokość), cofnij, przywróć wszystkie. Gatunki wyszukuje się, pisząc w polu wyszukiwania nad ich listą: kilka liter nazwy, bez względu na wielkość liter i znaki diakrytyczne, nazwy łacińskiej albo nazwy w innym języku; Enter wybiera pierwszy znaleziony. Kwitnący gatunek może dostać własny kolor kwiatów. Rośliny wodne (lilia wodna, lotos) kładzie się dotknięciem wody zbiornika, z rozpiętością zamiast wysokości.
 - **Obiekty zewnętrzne** (szopa, brama…): ukrycie, wysokość, przesunięcie, obrót.
 - **Poziomy planu**: przybudówka narysowana z własnymi ścianami (szopa, pomieszczenie techniczne) zostaje ustawiona na terenie — wysokość, położenie wschód-zachód i północ-południe — podczas gdy reszta planu się nie rusza. Podawany jest grunt pod przybudówką i wysokość jej podłogi, aby je ze sobą uzgodnić. To, co umieszczono na widoku (encje, strefy, obrysy), nie podąża za nią.
 - **Tarasy** (*Terraces*): narysuj prostokąt lub dowolny kształt, a następnie wybierz nawierzchnię na podstawie podglądów (drewno, płytki, kamień, beton, jednolity kolor), własny kolor, wysokość i grubość. Grunt pod tarasem jest wyrównywany, basen w jego wnętrzu zostaje wycięty, a punkty pozostają edytowalne (przesuwanie, dodawanie, usuwanie).

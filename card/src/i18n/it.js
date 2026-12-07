@@ -723,6 +723,7 @@ export default {
   mount_wall: 'Su un muro',
   mount_free: 'Libero (altezza)',
   mount_roof: 'Sul tetto',
+  mount_hud: 'Sullo schermo (HUD)',
   entity_y: 'Altezza dell’etichetta (m)',
   entity_display: 'Visualizzazione',
   entity_scope: 'Visibile',
@@ -744,6 +745,11 @@ export default {
   entity_light_hint:
     'Trascini l’etichetta nella vista per collocare la sorgente di luce nella stanza (su un muro: applique all’altezza toccata).',
   entity_drag_hint: 'Trascini l’etichetta nella vista per spostarla.',
+  entity_hud_hint:
+    'Trascini l’etichetta sulla vista: mantiene quel posto sullo schermo, qualunque cosa facciano la pianta e la telecamera.',
+  entity_hud_pos: 'Posizione (%)',
+  entity_new_where: 'Nuove entità',
+  entity_new_plan: 'Sulla pianta (con un tocco)',
   fence_pick_hint:
     'Le particelle della casa sono preselezionate (verde): tocchi le particelle vicine che fanno parte della proprietà per aggiungerle o toglierle.',
   fence_create: 'Crea la recinzione',
@@ -1074,10 +1080,13 @@ export default {
   tree_hint_delete: 'Tocchi il segno rosso su un albero per eliminarlo.',
   tree_hint_add: 'Tocchi il suolo per piantare la specie scelta.',
   tree_hint_water: 'Tocchi l’acqua di una vasca per posarvi la pianta.',
-  tree_hint_dormant:
-    'In questa stagione la pianta resta sott’acqua: non si vede nulla prima della primavera. Per vederla, forzi l’estate nell’anteprima (pulsante meteo).',
+  tree_hint_best:
+    'Durante la modifica, le piante acquatiche sono mostrate come in estate, in trasparenza quando la stagione non ne mostra nulla. Poi la vista segue la stagione.',
   tree_spread: 'Estensione',
   tree_flower_color: 'Colore dei fiori',
+  tree_search: 'Cerca una specie (nome, nome latino)',
+  tree_search_none: 'Nessuna specie corrisponde.',
+  tree_chosen: 'Specie scelta',
   undo: 'Annulla',
   redo: 'Ripeti',
   tree_reset: 'Ripristina tutti gli alberi',

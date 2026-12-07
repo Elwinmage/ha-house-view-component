@@ -13,6 +13,7 @@ import {
   objectBounds,
   objectSize,
   rotationMatrix,
+  searchSpecies,
   thinning,
   treeLook,
   treeSpecies,
@@ -487,6 +488,76 @@ describe('plants of the water in the view', async () => {
     expect(flowers.visible).toBe(false);
   });
 
+  it('is drawn at its best while the plants are edited, as a ghost when the season shows nothing of it', () => {
+    const { veg, surfaces } = build([
+      { species: 'water-lily', at: [0, 0], scale: 1, color: '#ff5fa2' },
+      { species: 'oak', at: [5, 0], scale: 1 },
+    ]);
+    const g = veg.group.children[0];
+    const leaves = g.children[1];
+    const flowers = dots(g, 'flowers');
+    const per = flowers.geometry.attributes.position.count / WATER_FLOWERS.floating;
+    const [lily, oak] = veg.instances;
+    const snow = surfaces.find((e) => e.key === 'leaf:water-lily');
+    const whitened = snow.snow;
+    expect(whitened).toBeGreaterThan(0);
+
+    veg.apply(day.winter);
+    expect(leaves.visible).toBe(false);
+    const oakThin = oak.res.thin.value;
+
+    // in the editor, in winter: full grown and in blossom, in the colour chosen for it, but see-through
+    veg.setPreview(true);
+    expect(leaves.visible).toBe(true);
+    expect(flowers.visible).toBe(true);
+    expect(lily.res.thin.value).toBe(1);
+    expect(drawn(flowers)).toBe(3 * per);
+    expect(flowers.material.color.getHexString()).toBe('ff5fa2');
+    expect(leaves.material.transparent).toBe(true);
+    expect(leaves.material.opacity).toBeLessThan(1);
+    expect(flowers.material.transparent).toBe(true);
+    expect(dots(g, 'hearts').material.opacity).toBe(leaves.material.opacity);
+    // a ghost casts no shadow, is drawn over the water and the ice of the basin, and keeps its colours under snow
+    expect(leaves.castShadow).toBe(false);
+    expect(leaves.renderOrder).toBeGreaterThan(7);
+    expect(flowers.renderOrder).toBe(leaves.renderOrder);
+    expect(snow.snow).toBe(0);
+    // the trees are left to their season
+    expect(oak.res.thin.value).toBe(oakThin);
+    expect(oak.leaves.material.transparent).toBe(false);
+    expect(oak.leaves.renderOrder).toBe(0);
+
+    // in spring the plant is there, smaller and without a blossom: the editor shows it at its best, not as a ghost
+    veg.apply(day.spring);
+    expect(lily.res.thin.value).toBe(1);
+    expect(flowers.visible).toBe(true);
+    expect(leaves.material.transparent).toBe(false);
+    expect(leaves.material.opacity).toBe(1);
+    expect(flowers.material.opacity).toBe(1);
+    expect(leaves.castShadow).toBe(true);
+    expect(leaves.renderOrder).toBe(0);
+    expect(flowers.renderOrder).toBe(0);
+
+    // out of the editor the season is back, that very day
+    veg.setPreview(false);
+    expect(lily.res.thin.value).toBeLessThan(1);
+    expect(flowers.visible).toBe(false);
+    expect(snow.snow).toBe(whitened);
+    veg.apply(day.winter);
+    expect(leaves.visible).toBe(false);
+    expect(leaves.material.transparent).toBe(false);
+
+    // a view built while it is edited (a plant just put in): the preview is set before the first day is applied
+    const again = build([{ species: 'lotus', at: [0, 0], scale: 1 }]);
+    again.veg.setPreview(true);
+    again.veg.apply(day.winter);
+    const lotus = again.veg.group.children[0];
+    expect(lotus.children[1].visible).toBe(true);
+    expect(dots(lotus, 'flowers').visible).toBe(true);
+    expect(dots(lotus, 'fruits').visible).toBe(false); // (its seed heads are of the autumn)
+    expect(lotus.children[1].material.transparent).toBe(true);
+  });
+
   it('grows the whole plant out of the water: every vertex shrinks toward its foot', () => {
     const { veg } = build([{ species: 'lotus', at: [0, 0], scale: 1 }]);
     const g = veg.group.children[0];
@@ -551,6 +622,50 @@ describe('species of the catalog', async () => {
     // a new catalog forgets the previous varieties
     setCatalog({ trees: { oak: TREES.oak } }, 'fr');
     expect(SPECIES['apple-tree:gala']).toBeUndefined();
+  });
+
+  it('finds the species typed in the search of the list', () => {
+    setCatalog({ trees: TREES }, 'fr');
+    const all = Object.entries(SPECIES).filter(([, sp]) => !sp.hidden);
+    const ids = (query) => searchSpecies(all, query).map(([id]) => id);
+    // nothing typed (or nothing that makes a word): the whole list, as it is
+    expect(searchSpecies(all, '')).toBe(all);
+    expect(searchSpecies(all, undefined)).toBe(all);
+    expect(searchSpecies(all, ' - ')).toBe(all);
+    // whatever the case and the accents, from the first letters
+    expect(ids('ERABLE')).toEqual(['maple']);
+    expect(ids('chên')).toEqual(['oak']);
+    expect(ids('ceris')).toEqual(['cherry-tree', 'japanese-cherry:kanzan', 'japanese-cherry:yoshino', 'japanese-cherry:shirotae']);
+    // every word typed, in any order; a variety by its own name only
+    expect(ids('japon cerisier')).toEqual(['japanese-cherry:kanzan', 'japanese-cherry:yoshino', 'japanese-cherry:shirotae']);
+    expect(ids('gala')).toEqual(['apple-tree:gala']);
+    expect(ids('cerisier gala')).toEqual([]);
+    // by the names the list does not show: botanical name, other languages, keywords, id
+    expect(ids('quercus')).toEqual(['oak']);
+    expect(ids('kirschbaum')).toEqual(['cherry-tree']);
+    expect(ids('olive tree')).toEqual(['olive']);
+    expect(ids('weeping-willow')).toEqual(['weeping-willow']);
+    // ... from the start of their words only: "pin" is not found inside "weeping"
+    expect(ids('pin')).toEqual(['pine', 'stone-pine', 'silver-fir']);
+    // best first: a name starting with what is typed, a word of the name starting with it, the name holding it
+    // (Sapin), then the other names (the "coconut palm" of Cocotier)
+    expect(ids('pal')).toEqual(['canary-palm', 'date-palm', 'japanese-cherry:yoshino', 'coconut-palm']);
+    // the species the engine draws by itself have a name and nothing else
+    expect(ids('haie')).toEqual(['hedge']);
+    expect(ids('zzz')).toEqual([]);
+    // a list as the card may hand it: an entry without a name is never found
+    expect(
+      searchSpecies(
+        [
+          ['x', {}],
+          ['y', null],
+          ['oak', { name: 'Chêne' }],
+        ],
+        'ch',
+      ).map(([id]) => id),
+    ).toEqual(['oak']);
+    expect(searchSpecies([['x', {}]], 'x').map(([id]) => id)).toEqual(['x']); // (but by its id)
+    setCatalog();
   });
 });
 
