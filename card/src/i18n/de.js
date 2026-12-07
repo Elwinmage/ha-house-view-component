@@ -21,6 +21,9 @@ export default {
   ed_wind_bearing_entity: 'Windrichtungssensor',
   ed_wind_bearing_entity_help:
     'Optional: Woher der Wind kommt, in Grad (0 = Nord, 90 = Ost) oder als Himmelsrichtung (N, NO, SW …). Der Regen neigt sich in diese Richtung, ausgerichtet nach dem Norden des Grundrisses. Leer: die Richtung der Wetter-Entität.',
+  ed_temperature_entity: 'Außenthermometer',
+  ed_temperature_entity_help:
+    'Optional: ein Temperatursensor im Garten. Er ersetzt die Temperatur der Wetter-Entität, und seine Messwerte der letzten Tage sagen, ob die Becken zugefroren sind (zwei Tage unter −2 °C). Leer: die Temperatur der Wetter-Entität.',
   ed_view: 'Startansicht',
   ed_view_help: 'Name einer Kameraansicht, wie auf ihrer Schaltfläche. Leer: die erste.',
   ed_show_views: 'Schaltflächen für Kameraansichten',
@@ -988,7 +991,7 @@ export default {
   fish_unknown: 'Fisch nicht im Katalog.',
   fish_none: 'Kein Fisch im Katalog des Hauses.',
   fish_hint:
-    'Eine Gruppe pro Sorte: zum Beispiel 3 Benigoi (rot), 1 Kohaku (rot und weiß), 2 Yamabuki Ogon (gelb). Jeder Fisch hat sein eigenes Kleid; sie sinken auf den Grund, wenn das Wasser kalt ist.',
+    'Eine Gruppe pro Sorte: zum Beispiel 3 Benigoi (rot), 1 Kohaku (rot und weiß), 2 Yamabuki Ogon (gelb). Jeder Fisch hat sein eigenes Kleid; im Sommer lebhaft, sinken sie auf den Grund, wenn das Wasser kalt ist, und bewegen sich den Winter über kaum.',
   pool_robot: 'Poolroboter',
   pool_robot_hint:
     'Der Roboter fährt über den Boden, solange diese Entität aktiv ist (ein Wert über null zählt auch); sonst bleibt er geparkt. Jede Entität ist möglich, gleich welcher Domäne: ihre ID eintippen, um sie zu finden.',
@@ -1011,6 +1014,14 @@ export default {
   pool_fall_h: 'Fallhöhe (m)',
   pool_falls_hint:
     'Ein Wasserfall ergießt sich über eine Lippe an der gewählten Seite in das Becken. Ohne Entität läuft er ständig; mit einer Pumpe verbunden läuft er, solange die Pumpe läuft. Ein Becken kann mehrere haben.',
+  pool_aerators: 'Belüfter',
+  pool_aerator: 'Belüfter',
+  pool_aerator_size: 'Breite des Sprudelns (m)',
+  pool_aerator_place: 'Mit einem Tipp auf das Wasser platzieren',
+  pool_aerator_place_hint: 'Tippen Sie auf das Wasser dieses Beckens, um den Belüfter dort abzulegen.',
+  pool_aerator_out: 'Noch nicht platziert oder außerhalb des Wassers',
+  pool_aerators_hint:
+    'Ein Belüfter ist ein Sprudelstein auf dem Grund, dort, wo Sie auf das Wasser tippen; sein Punkt lässt sich danach in der Ansicht ziehen wie eine Ecke des Beckens. Er sprudelt, solange seine Entität aktiv ist (die Steckdose seiner Luftpumpe oder was meldet, dass sie läuft), und ein Tipp auf seine Blasen schaltet ihn ein oder aus. Unter dem Eis hält er ein Loch offen.',
   pool_cover: 'Rollabdeckung',
   pool_cover_color: 'Lamellen',
   pool_cover_invert: 'Offen / geschlossen tauschen',
@@ -1058,6 +1069,11 @@ export default {
   tree_move: 'Verschieben (grüne Marke ziehen)',
   tree_hint_delete: 'Tippen Sie auf den roten Marker über einem Baum, um ihn zu löschen.',
   tree_hint_add: 'Tippen Sie auf den Boden, um die gewählte Art zu pflanzen.',
+  tree_hint_water: 'Tippen Sie auf das Wasser eines Beckens, um die Pflanze dort abzulegen.',
+  tree_hint_dormant:
+    'In dieser Jahreszeit bleibt die Pflanze unter Wasser: Vor dem Frühling ist nichts zu sehen. Um sie zu sehen, erzwingen Sie in der Vorschau (Wetter-Schaltfläche) den Sommer.',
+  tree_spread: 'Ausdehnung',
+  tree_flower_color: 'Farbe der Blüten',
   undo: 'Rückgängig',
   redo: 'Wiederholen',
   tree_reset: 'Alle Bäume wiederherstellen',
@@ -1141,6 +1157,7 @@ export default {
   compass: 'N,NO,O,SO,S,SW,W,NW',
   sim_temp: 'Temperatur',
   sim_snow: 'Schnee auf Boden und Dach',
+  sim_ice: 'Eis auf den Becken',
   weather_clear: 'Klar',
   weather_cloudy: 'Bewölkt',
   weather_rain: 'Regen',

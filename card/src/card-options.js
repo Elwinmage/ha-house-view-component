@@ -67,6 +67,7 @@ export function editorSchema(t, homes = []) {
         { name: 'rain_entity', selector: { entity: { domain: ['binary_sensor', 'sensor'] } } },
         { name: 'wind_speed_entity', selector: { entity: { domain: 'sensor' } } },
         { name: 'wind_bearing_entity', selector: { entity: { domain: 'sensor' } } },
+        { name: 'temperature_entity', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
       ],
       true,
     ),

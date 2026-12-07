@@ -42,8 +42,9 @@ import { normalizeField } from './solar.js';
 import { buildSea, activeSea, seaWaves, swellDirection } from './engine/sea-3d.js';
 import { tideLevel, simMs } from './engine/tide.js';
 import { SeaSound } from './engine/sea-sound.js';
-import { poolValid, islandsOf, poolRoomsOf, roomFocus } from './pools.js';
-import { pondFish } from './fish.js';
+import { poolValid, islandsOf, poolRoomsOf, roomFocus, aeratorsOf } from './pools.js';
+import { pondFish, fishActivity } from './fish.js';
+import { isWaterPlant } from './catalog-lib.js';
 import { QUALITY, MotionScale, castersSign, qualityOf } from './engine/pace.js';
 
 const VIEW_H = 30; // world height visible at zoom 1
@@ -462,16 +463,22 @@ export class HouseEngine {
     sd.site.holes = w.terrain ? [] : digs.map((d) => d.poly);
     w.site = buildSite(sd.site, surfaces, w.terrain);
     root.add(w.site.group);
+    // (the aerators are stored in the frame of their basin, as its outline is: brought to the plan like it)
+    const poolG2p = w.terrain && terr ? gridToPlan(terr.data, terr) : null;
     w.pools = buildPools(
       digs.map((d) => {
         const p = pools.find((x) => x.id === d.id);
-        return { ...p, ...d, fishList: p && p.kind === 'pond' ? pondFish(p.fish, catalogFish()) : [] };
+        const toPlan = p && p.frame !== 'plan' && poolG2p ? poolG2p : (x, z) => [x, z];
+        const aerators = aeratorsOf(p).map((a) => ({ ...a, at: a.at ? toPlan(a.at[0], a.at[1]) : null }));
+        return { ...p, ...d, aerators, fishList: p && p.kind === 'pond' ? pondFish(p.fish, catalogFish()) : [] };
       }),
     );
     w.pools.setRobots(this._poolRobots);
     w.pools.setLights(this._poolLights, this._poolGlow());
     w.pools.setCovers(this._poolCovers, true); // a cover already closed shows closed, it does not travel on loading
     w.pools.setFalls(this._poolFalls);
+    w.pools.setAerators(this._poolAerators);
+    w.pools.setIce(this.env.ice, true); // a pond already frozen shows frozen, the ice does not creep in on loading
     root.add(w.pools.group);
     // the appliances standing on the floors: a printer, a washing machine, a dishwasher
     w.appliances = buildAppliances((edits.appliances || []).map(normalizeAppliance));
@@ -691,10 +698,24 @@ export class HouseEngine {
       ...dsmTrees,
       ...edits.trees.added
         .filter((a) => SPECIES[a.species])
-        .map((a, i) => ({ species: a.species, at: a.at, scale: a.h / SPECIES[a.species].height, _src: { kind: 'added', idx: i } })),
+        .map((a, i) => ({
+          species: a.species,
+          at: a.at,
+          scale: a.h / SPECIES[a.species].height,
+          color: a.color, // of its blossom, when one was chosen for this plant
+          _src: { kind: 'added', idx: i },
+        })),
     ];
     w.veg = createVegetation(w.trees, surfaces);
-    if (w.terrain) for (const g of w.veg.group.children) g.position.y = w.terrain.heightAt(g.position.x, g.position.z);
+    w.veg.group.children.forEach((g, i) => {
+      // a tree stands on the ground; a plant of the water lies on the basin it was put in (`y`: where the editor
+      // takes hold of it)
+      const tree = w.trees[i];
+      const sp = SPECIES[tree.species];
+      const water = sp.kind === 'catalog' && isWaterPlant(sp.tree) ? w.pools.surfaceAt(g.position.x, g.position.z) : null;
+      tree.y = water === null ? w.groundAt(g.position.x, g.position.z) : water + 0.008; // (clear of the ripples)
+      g.position.y = tree.y;
+    });
     root.add(w.veg.group);
 
     if (this.treeMode === 'delete' || this.treeMode === 'move') {
@@ -931,8 +952,9 @@ export class HouseEngine {
   /**
    * Live state from Home Assistant. Every field is optional.
    * @param {{hour?: number, doy?: number, latitude?: number, weather?: string, cloud?: number, precip?: number,
-   *          precipType?: string, wind?: number, windBearing?: number, temp?: number, snowCover?: number}} s
-   *   wind: 0 (calm) .. 1 (60 km/h and more); windBearing: where it comes from, degrees clockwise from north
+   *          precipType?: string, wind?: number, windBearing?: number, temp?: number, snowCover?: number, ice?: number}} s
+   *   wind: 0 (calm) .. 1 (60 km/h and more); windBearing: where it comes from, degrees clockwise from north;
+   *   ice: how frozen the basins are, 0 (open water) .. 1 (frozen over), see iceLevel in frost.js
    */
   setLive(s) {
     if (!this.world) return;
@@ -945,10 +967,14 @@ export class HouseEngine {
       this._applyBeds();
     }
     const prevDoy = env.state.doy;
-    const { weather, snowCover, latitude, ...rest } = s;
+    const { weather, snowCover, ice, latitude, ...rest } = s;
     if (weather && WEATHER_PRESETS[weather]) env.setWeather(weather);
     env.setState(rest);
     if (snowCover !== undefined) env.snowCover = snowCover;
+    if (ice !== undefined) {
+      env.ice = Math.min(Math.max(Number(ice) || 0, 0), 1);
+      this.world.pools.setIce(env.ice);
+    }
     if (env.state.doy !== prevDoy) {
       this.world.veg.apply(env.state.doy);
       this._applyBeds();
@@ -2056,6 +2082,26 @@ export class HouseEngine {
     if (this.world) this.world.pools.setFalls(this._poolFalls);
   }
 
+  /** Aerators of the drawn pools: { poolId: { aeratorId: bubbling } } (see aeratorRunning in pools.js). */
+  setPoolAerators(map) {
+    this._poolAerators = map || null;
+    if (this.world) this.world.pools.setAerators(this._poolAerators);
+  }
+
+  /** Aerator of a pool under the pointer (the zone it bubbles in): { pool, aerator } or null. */
+  pickPoolAerator(ev) {
+    const list = this._poolPickable();
+    if (!list) return null;
+    const zones = list.aeratorMeshes();
+    if (!zones.length) return null;
+    const hit = this.rayAt(ev).intersectObjects(
+      zones.map((a) => a.mesh),
+      false,
+    )[0];
+    const found = hit && zones.find((a) => a.mesh === hit.object);
+    return found ? { pool: found.pool, aerator: found.aerator } : null;
+  }
+
   /** How far the cover of a pool is drawn over the water (0..1), or null: what the editor watches while it tests. */
   poolCoverAt(id) {
     return this.world && this.world.pools ? this.world.pools.coverAt(id) : null;
@@ -2084,14 +2130,16 @@ export class HouseEngine {
   }
 
   /**
-   * What a click points at in the drawn pools: { pool, lamp } for a lamp, { pool, cover: true } for a cover, or
-   * { pool } for the water. The editor uses it to open what was clicked.
+   * What a click points at in the drawn pools: { pool, lamp } for a lamp, { pool, cover: true } for a cover,
+   * { pool, aerator } for an aerator, or { pool } for the water. The editor uses it to open what was clicked.
    */
   pickPoolPart(ev) {
     const lamp = this.pickPoolLamp(ev);
     if (lamp) return lamp;
     const cover = this.pickPoolCover(ev);
     if (cover) return { pool: cover, cover: true };
+    const aerator = this.pickPoolAerator(ev);
+    if (aerator) return aerator;
     const f = this._pickRoom(ev);
     const id = f && typeof f.room.id === 'string' && f.room.id.startsWith('pool:') ? f.room.id.slice(5) : null;
     return id ? { pool: id } : null;
@@ -2330,6 +2378,7 @@ export class HouseEngine {
           (this.opts.onSolarClick && this.pickSolarPanel(ev)) ||
           (this.opts.onPoolLampClick && this.pickPoolLamp(ev)) ||
           (this.opts.onPoolCoverClick && this.pickPoolCover(ev)) ||
+          (this.opts.onPoolAeratorClick && this.pickPoolAerator(ev)) ||
           this._openingHot(ev))
           ? 'pointer'
           : '';
@@ -2348,11 +2397,14 @@ export class HouseEngine {
     if (this.picker) return this.picker(ev, this);
     const zone = this.opts.onZoneClick ? this.pickZone(ev) : null;
     if (zone) return this.opts.onZoneClick(zone, ev);
-    // a lamp of a pool, or the sheet of a roller cover: clicked, each one switches what it is linked to
+    // a lamp of a pool, the sheet of a roller cover, or where an aerator bubbles: clicked, each one switches what
+    // it is linked to (the cover first: closed over the water, it lies over the aerators)
     const lamp = this.opts.onPoolLampClick ? this.pickPoolLamp(ev) : null;
     if (lamp) return this.opts.onPoolLampClick(lamp.pool, lamp.lamp, ev);
     const covered = this.opts.onPoolCoverClick ? this.pickPoolCover(ev) : null;
     if (covered) return this.opts.onPoolCoverClick(covered, ev);
+    const aerator = this.opts.onPoolAeratorClick ? this.pickPoolAerator(ev) : null;
+    if (aerator) return this.opts.onPoolAeratorClick(aerator.pool, aerator.aerator, ev);
     const panel = this.opts.onSolarClick ? this.pickSolarPanel(ev) : null;
     if (panel) return this.opts.onSolarClick(panel, ev);
     const machine = this.opts.onApplianceClick ? this.pickAppliance(ev) : null;
@@ -2408,7 +2460,9 @@ export class HouseEngine {
     if (this.world.openings.busy) this.world.openings.tick(realDt);
     if (this.world.gates.count) this.world.gates.tick(realDt);
     if (this.world.sea) this._tickSea(now / 1000);
-    if (this.world.pools.items.length) this.world.pools.tick(realDt, now / 1000, (this.env.state.temp ?? 15) < 8);
+    // the fish of the ponds are as lively as the season and the air of the day let them
+    if (this.world.pools.items.length)
+      this.world.pools.tick(realDt, now / 1000, fishActivity(seasonBlend(this.env.state.doy), this.env.state.temp));
     if (this.world.solar.count && this.visibility.roof) this.world.solar.tick(now / 1000, this.env.sunDir, this.camera);
     if (this.world.appliances.count) this.world.appliances.tick(now / 1000, realDt);
     if (this.world.vehicles.count) this.world.vehicles.tick(now / 1000);

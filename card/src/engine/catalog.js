@@ -14,12 +14,15 @@ import { setSolarCatalog } from '../solar.js';
 import { setVehicleCatalog } from '../vehicles.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
+  BARE,
   BLOSSOM_DENSITY,
   FORK,
   crownSolids,
   drawableObject,
   drawableTree,
   fitScale,
+  flowering,
+  isWaterPlant,
   localName,
   matchEntry,
   thinning,
@@ -28,6 +31,8 @@ import {
   treeVarieties,
   varietyId,
   varietyTree,
+  waterGrowth,
+  waterPlant,
 } from '../catalog-lib.js';
 
 // ---------------------------------------------------------------- helpers
@@ -384,6 +389,101 @@ function catalogGeometry(tree, id) {
   return { trunk: merge(wood), leaves, leafY: 0, flowers: dots('flowers'), fruits: dots('fruits'), fallen };
 }
 
+/** Heart of a blossom of the water (its stamens), whatever the colour of its petals. */
+const HEART = '#f2c230';
+/** Wedge missing from a leaf lying on the water, where its stalk meets it (rad). */
+const NOTCH = 0.55;
+
+/**
+ * A blossom of the water at `f` ({ x, y, z, r }): two rings of pointed petals around its heart, the outer ones lying
+ * open and the inner ones standing; `cupped` holds them all higher (a lotus over a water lily).
+ */
+function blossomGeometry(f, cupped) {
+  const parts = [];
+  const ring = (n, lift, length, turn) => {
+    for (let i = 0; i < n; i++) {
+      const g = new THREE.ConeGeometry(length * 0.26, length, 4);
+      g.scale(0.35, 1, 1); // a petal is flat: thin from front to back, wide across
+      g.translate(0, length / 2, 0); // its foot at the heart of the blossom
+      g.rotateZ(lift - Math.PI / 2); // leaning outward, `lift` over the horizontal
+      g.rotateY(turn + (i / n) * Math.PI * 2);
+      g.translate(f.x, f.y, f.z);
+      parts.push(basic(g));
+    }
+  };
+  ring(8, cupped ? 0.6 : 0.3, f.r, 0);
+  ring(6, cupped ? 1.05 : 0.9, f.r * 0.8, 0.4);
+  return mergeGeometries(parts);
+}
+
+/**
+ * Geometry of a plant of the water, for its default height (see waterPlant in catalog-lib.js): the leaves lying on
+ * the water, and for an emergent plant the leaves and the buds it holds over it on their stalks, all in the foliage;
+ * the blossoms, their hearts and the seed heads that follow them as dots, drawn the first ones first. There is no
+ * trunk: every vertex shrinks toward the foot of the plant, so the whole of it comes out of the water in spring and
+ * goes back to it in autumn (thinMaterial), with nothing left in winter.
+ */
+function waterGeometry(tree, id) {
+  const layout = waterPlant(tree, id);
+  const emergent = tree.shape === 'emergent';
+  const stalk = tree.trunk.radius;
+  const rooted = (g) => withCentre(g, [0, 0, 0]);
+  const green = [];
+  layout.pads.forEach((pad, i) => {
+    // (in x / -z once laid down: the wedge left out is the one that looks at `turn`)
+    const g = new THREE.CircleGeometry(pad.r, 14, NOTCH / 2 - pad.turn, Math.PI * 2 - NOTCH);
+    g.rotateX(-Math.PI / 2);
+    g.translate(pad.x, 0.012 + i * 0.0012, pad.z); // none in the plane of another: they overlap without flickering
+    green.push(rooted(g));
+  });
+  layout.leaves.forEach((leaf, i) => {
+    // a round leaf held like a shallow funnel, its stalk under the middle of it
+    const h = leaf.r * 0.32;
+    const g = jitter(new THREE.ConeGeometry(leaf.r, h, 12), 0.1);
+    g.rotateX(Math.PI);
+    g.rotateZ(0.14 * Math.sin(i * 1.7));
+    g.rotateX(0.14 * Math.cos(i * 2.3));
+    g.translate(leaf.x, leaf.y - h / 2, leaf.z);
+    green.push(rooted(g));
+    green.push(rooted(limb(new THREE.Vector3(leaf.foot[0], 0, leaf.foot[1]), new THREE.Vector3(leaf.x, leaf.y - h, leaf.z), stalk, stalk * 0.7)));
+  });
+  if (emergent)
+    for (const f of layout.flowers) {
+      // the stalk of a blossom and its bud, which the open blossom hides
+      green.push(rooted(limb(new THREE.Vector3(f.foot[0], 0, f.foot[1]), new THREE.Vector3(f.x, f.y, f.z), stalk, stalk * 0.7)));
+      const bud = new THREE.IcosahedronGeometry(f.r * 0.3, 0);
+      bud.scale(1, 1.6, 1);
+      bud.translate(f.x, f.y + f.r * 0.3, f.z);
+      green.push(rooted(bud));
+    }
+  const has = (key) => Object.values(tree.seasons).some((season) => season[key]);
+  const each = (make) => layout.flowers.map((f) => rooted(make(f)));
+  const dots = (list) => ({ geo: mergeGeometries(list), per: list[0].attributes.position.count, max: list.length });
+  const out = { trunk: new THREE.BoxGeometry(0.01, 0.01, 0.01), leaves: mergeGeometries(green), leafY: 0, fallen: null, dots: {} };
+  if (has('flowers') && layout.flowers.length) {
+    out.dots.flowers = dots(each((f) => blossomGeometry(f, emergent)));
+    out.dots.hearts = dots(
+      each((f) => {
+        const g = new THREE.SphereGeometry(f.r * 0.24, 6, 4);
+        g.scale(1, 0.6, 1);
+        g.translate(f.x, f.y + f.r * 0.14, f.z);
+        return g;
+      }),
+    );
+  }
+  if (has('fruits') && layout.flowers.length)
+    out.dots.fruits = dots(
+      each((f) => {
+        // the seed head left when the petals have fallen: a cone standing on its point
+        const g = new THREE.ConeGeometry(f.r * 0.5, f.r * 0.6, 8);
+        g.rotateX(Math.PI);
+        g.translate(f.x, f.y + f.r * 0.3, f.z);
+        return g;
+      }),
+    );
+  return out;
+}
+
 /**
  * A material whose geometry shrinks toward the centres its vertices carry (aCentre): thinner foliage, clump by
  * clump, without touching the geometry. `thin` is the uniform ({ value }) shared with whoever sets the season.
@@ -488,17 +588,22 @@ function speciesGeometry(sp, opts = {}) {
 export function createVegetation(placements, surfaces) {
   const group = new THREE.Group();
   group.name = 'vegetation';
-  const cache = new Map(); // species(+length) -> shared resources
+  const cache = new Map(); // species(+length, +colour of its blossom) -> shared resources
   const instances = [];
   const leafMats = new Map();
+  const thins = new Map(); // species -> the uniform its foliage is thinned with
 
   const get = (key, opts) => {
-    const ck = key + (opts.length ? `:${opts.length}` : '');
-    if (cache.has(ck)) return cache.get(ck);
     const sp = SPECIES[key];
     const fromCatalog = sp.kind === 'catalog';
-    const geo = fromCatalog ? catalogGeometry(sp.tree, key) : speciesGeometry(sp, opts);
-    const thin = { value: 1 };
+    // a colour chosen for the blossom of this plant: only where there is a blossom to paint
+    const color = fromCatalog && /^#[0-9a-fA-F]{6}$/.test(opts.color || '') && flowering(sp.tree) ? opts.color.toLowerCase() : null;
+    const ck = key + (opts.length ? `:${opts.length}` : '') + (color ? `|${color}` : '');
+    if (cache.has(ck)) return cache.get(ck);
+    const water = fromCatalog && isWaterPlant(sp.tree);
+    const geo = water ? waterGeometry(sp.tree, key) : fromCatalog ? catalogGeometry(sp.tree, key) : speciesGeometry(sp, opts);
+    if (!thins.has(key)) thins.set(key, { value: 1 });
+    const thin = thins.get(key);
     if (!leafMats.has(key)) {
       const color = fromCatalog ? sp.tree.seasons.summer.foliage : sp.leaf.all || sp.leaf.summer;
       const lm = new THREE.MeshStandardMaterial({ color, roughness: 0.95, flatShading: true });
@@ -509,7 +614,7 @@ export function createVegetation(placements, surfaces) {
       leafMats.set(`${key}:entry`, entry);
     }
     const trunkMat = new THREE.MeshStandardMaterial({ color: sp.trunk, roughness: 0.9 });
-    const res = { sp, geo, leafMat: leafMats.get(key), trunkMat };
+    const res = { sp, key, geo, leafMat: leafMats.get(key), trunkMat, water, color };
     if (fromCatalog) {
       // the shadow of a thinned crown is thinned too; the dots follow the clump they sit on
       res.thin = thin;
@@ -517,11 +622,20 @@ export function createVegetation(placements, surfaces) {
       res.dotThin = { value: 1 };
       const dotMat = () => thinMaterial(new THREE.MeshStandardMaterial({ roughness: 0.8, flatShading: true }), res.dotThin);
       res.dots = {};
-      if (geo.flowers) res.dots.flowers = { geo: geo.flowers, mat: dotMat(), per: 24, max: MAX_DOTS.flowers };
-      if (geo.fruits) res.dots.fruits = { geo: geo.fruits, mat: dotMat(), per: 24, max: MAX_DOTS.fruits };
-      if (geo.fallen) {
-        const mat = new THREE.MeshStandardMaterial({ roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-        res.dots.fallen = { geo: geo.fallen, mat, per: 18, max: MAX_DOTS.fallen };
+      if (water) {
+        // the blossoms of a plant of the water are drawn one by one, each with its heart
+        for (const [name, dot] of Object.entries(geo.dots)) res.dots[name] = { ...dot, mat: dotMat() };
+        if (res.dots.hearts) {
+          res.dots.hearts.follows = 'flowers';
+          res.dots.hearts.mat.color.set(HEART);
+        }
+      } else {
+        if (geo.flowers) res.dots.flowers = { geo: geo.flowers, mat: dotMat(), per: 24, max: MAX_DOTS.flowers };
+        if (geo.fruits) res.dots.fruits = { geo: geo.fruits, mat: dotMat(), per: 24, max: MAX_DOTS.fruits };
+        if (geo.fallen) {
+          const mat = new THREE.MeshStandardMaterial({ roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+          res.dots.fallen = { geo: geo.fallen, mat, per: 18, max: MAX_DOTS.fallen };
+        }
       }
     }
     cache.set(ck, res);
@@ -529,11 +643,12 @@ export function createVegetation(placements, surfaces) {
   };
 
   const add = (p, rand) => {
-    const res = get(p.species, { length: p.length });
+    const res = get(p.species, { length: p.length, color: p.color });
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(res.geo.trunk, res.trunkMat);
     trunk.castShadow = true;
     trunk.receiveShadow = true;
+    trunk.visible = !res.water; // a plant of the water has no trunk: nothing of it is left in winter
     const leaves = new THREE.Mesh(res.geo.leaves, res.leafMat);
     leaves.castShadow = true;
     leaves.receiveShadow = true;
@@ -554,7 +669,7 @@ export function createVegetation(placements, surfaces) {
     g.position.set(p.at[0], 0, p.at[1]);
     if (p.species !== 'hedge') g.rotation.y = rand() * Math.PI * 2;
     group.add(g);
-    instances.push({ leaves, sp: res.sp, key: p.species, baseY: leaves.position.y });
+    instances.push({ leaves, sp: res.sp, key: p.species, baseY: leaves.position.y, res });
   };
 
   const rand = mulberry32(7);
@@ -584,24 +699,30 @@ export function createVegetation(placements, surfaces) {
     apply(doy) {
       api.lastDoy = doy;
       const s = seasonBlend(doy);
-      for (const [key, sp] of Object.entries(SPECIES)) {
+      // (every kind of plant in the view: a species planted with two colours of blossom is seen twice, each with
+      // its own dots, over the foliage they share)
+      for (const res of cache.values()) {
+        const { sp, key } = res;
         const entry = leafMats.get(`${key}:entry`);
-        if (!entry) continue;
         if (sp.kind === 'catalog') {
           // the season of the catalog: foliage colour and density, flowers, fruits, fallen leaves
-          const res = cache.get(key);
           const look = treeLook(sp.tree, s);
           entry.base.set(look.foliage);
-          res.thin.value = thinning(look.density);
-          res.leafy = look.density > 0.03;
-          // flowers on bare branches (blossom before the leaves) sit where a light foliage would be
-          res.dotThin.value = Math.max(res.thin.value, thinning(BLOSSOM_DENSITY));
+          // a plant of the water comes out of it in spring and goes back in autumn, with nothing left in between
+          const density = res.water ? waterGrowth(look.density) : look.density;
+          res.thin.value = thinning(density);
+          res.leafy = density > BARE;
+          // flowers on bare branches (blossom before the leaves) sit where a light foliage would be; the blossoms
+          // of a plant of the water grow and shrink with it
+          res.dotThin.value = res.water ? res.thin.value : Math.max(res.thin.value, thinning(BLOSSOM_DENSITY));
           for (const [name, dot] of Object.entries(res.dots)) {
-            const scatter = look[name];
-            dot.shown = Boolean(scatter);
-            if (!scatter) continue;
-            dot.mat.color.set(scatter.color);
-            dot.geo.setDrawRange(0, Math.max(1, Math.round(scatter.amount * dot.max)) * dot.per);
+            const scatter = look[dot.follows || name];
+            // a few dots at least on a tree; the blossoms of a plant of the water open one by one, none at first
+            const count = scatter ? Math.round(scatter.amount * dot.max) : 0;
+            dot.shown = res.water ? res.leafy && count > 0 : Boolean(scatter);
+            if (!dot.shown) continue;
+            if (!dot.follows) dot.mat.color.set(name === 'flowers' && res.color ? res.color : scatter.color);
+            dot.geo.setDrawRange(0, Math.max(1, count) * dot.per);
           }
           continue;
         }
@@ -619,7 +740,7 @@ export function createVegetation(placements, surfaces) {
       };
       for (const inst of instances) {
         if (inst.sp.kind === 'catalog') {
-          const res = cache.get(inst.key);
+          const res = inst.res;
           inst.leaves.visible = res.leafy;
           for (const child of inst.leaves.parent.children) if (child.userData.dots) child.visible = res.dots[child.userData.dots].shown;
           continue;

@@ -177,6 +177,76 @@ describe('points dragged right away', () => {
   });
 });
 
+describe('handles beside the points of an outline', () => {
+  /** A square pond with two aerators in it: its corners first, then what lies in its water. */
+  function pond() {
+    const made = setup();
+    const shape = { pts: [[0, 0], [8, 0], [8, 8], [0, 8]], air: [[2, 2], [6, 5]] }; // prettier-ignore
+    const calls = [];
+    const spec = {
+      key: 'pond',
+      closed: true,
+      outline: () => shape.pts,
+      points: () => [...shape.pts, ...shape.air],
+      move: (h, x, z) => {
+        if (h.i < shape.pts.length) shape.pts[h.i] = [x, z];
+        else shape.air[h.i - shape.pts.length] = [x, z];
+      },
+      insert: (i, x, z) => {
+        calls.push(['insert', i]);
+        shape.pts.splice(i + 1, 0, [x, z]);
+      },
+      remove: (i) => {
+        calls.push(['remove', i]);
+        shape.pts.splice(i, 1);
+      },
+      commit: () => made.engine.commit(),
+    };
+    return { ...made, shape, spec, calls };
+  }
+  const ribbons = (ed) => ed.draft.children.filter((c) => c.isMesh && c.geometry.type === 'BufferGeometry');
+
+  it('are dragged like them', () => {
+    const { engine, ed, shape, spec } = pond();
+    ed.setHandles(spec);
+    expect(dots(ed)).toHaveLength(6);
+    const h = engine.moveGrab.pick({ x: 60, y: 50 }); // the second aerator
+    expect(h).toMatchObject({ i: 5, x: 6, z: 5 });
+    engine.moveGrab.start(h, 6, 5);
+    engine.moveGrab.move(h, 5, 4);
+    expect(shape.air[1]).toEqual([5, 4]);
+    expect(shape.pts).toHaveLength(4); // the outline did not move
+    // while it is dragged, the outline is drawn through its own points only: four sides, none to the aerators
+    const [line] = ribbons(ed);
+    line.geometry.computeBoundingBox();
+    expect(line.geometry.boundingBox.min.x).toBeCloseTo(-0.06);
+    expect(line.geometry.boundingBox.max.x).toBeCloseTo(8.06);
+    expect(line.geometry.attributes.position.count).toBe(4 * 4 * 6); // 8 m sides, cut every two metres
+    engine.moveGrab.end(h);
+    expect(engine.commits).toBe(1);
+  });
+
+  it('are left alone by the tool that adds and removes points', () => {
+    const { ed, shape, spec, calls } = pond();
+    ed.setHandles(spec);
+    ed.setPointsTool('add');
+    expect(ribbons(ed)).toHaveLength(1);
+    ed.clickTool.click({ point: { x: 4, z: 0.2 } }); // on the first side
+    expect(calls).toEqual([['insert', 0]]);
+    expect(shape.pts).toHaveLength(5);
+    // a click in the water, between the two aerators: there is no side there to cut
+    ed.clickTool.click({ point: { x: 4, z: 3.6 } });
+    expect(calls).toHaveLength(1);
+    ed.setPointsTool('del');
+    ed.clickTool.click({ point: { x: 6, z: 5 } }); // on an aerator: not a point of the outline
+    expect(calls).toHaveLength(1);
+    expect(shape.air).toHaveLength(2);
+    ed.clickTool.click({ point: { x: 8.2, z: 8.1 } }); // on a corner
+    expect(calls[1]).toEqual(['remove', 3]);
+    expect(shape.pts).toHaveLength(4);
+  });
+});
+
 describe('points of a ground correction', () => {
   /** A terrain whose grid is the plan itself. */
   const withTerrain = () => {

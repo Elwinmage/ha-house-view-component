@@ -325,9 +325,15 @@ For both of them, the 🎯 button beside the list of sides lights them up on the
 
 > A pool drawn in Sweet Home 3D, if any, is kept as it is.
 
+**Aerators**: *＋ Aerator*, then tap the water of the basin: an air stone is laid on the bottom there (📍 to put it elsewhere with a tap; while the basin is open in the editor, its point is also dragged in the view like a corner of the outline, without leaving the water). Link it to the plug of its air pump — or to whatever tells the pump runs: a contact, the power of the plug — and set how wide the water bubbles. It bubbles while its entity is on; a tap on its bubbles in the view switches it on or off (an entity that cannot be switched opens its information window). ▶ shows it running without touching the entity.
+
 **Islands** (pond): *＋ Island (Rectangle)* or *＋ Island (Free shape)*, then draw it in the water like the outline. The ground is kept there, a little above the water, with a pebble bank: a tree can be planted on it (**Trees** section) and entities placed on it.
 
-**Fish** (pond): the fish come from the house catalog (koi carp to start with). Add a **group** per variety, with its count and size: for 3 red koi, 1 red and white and 2 yellow, make three groups (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* lets you choose the colour of the body, of the patches, the pattern (plain, large patches, medium patches, small spots) and shiny scales. Each fish has a robe of its own, always the same; it wanders in the water away from the banks and the islands, takes the colour of the water as it goes down, and stays at the bottom, hardly moving, when it is cold (under 8 °C).
+**Fish** (pond): the fish come from the house catalog (koi carp to start with). Add a **group** per variety, with its count and size: for 3 red koi, 1 red and white and 2 yellow, make three groups (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* lets you choose the colour of the body, of the patches, the pattern (plain, large patches, medium patches, small spots) and shiny scales. Each fish has a robe of its own, always the same; it wanders in the water away from the banks and the islands, takes the colour of the water as it goes down, and follows the seasons: lively all summer, it slows down in autumn and spends the winter at the bottom, hardly moving; a cold snap slows it down the rest of the year too.
+
+**Water plants**: the **water lily** and the **lotus** are planted from the **Trees** section, with a tap on the water of a basin. They are gone in winter, come out of the water and grow in spring, bloom in summer and shrink back in autumn.
+
+**Frost**: when it has stayed under −2 °C for two days, the water of the ponds and pools freezes (never that of a spa): a cracked sheet of ice covers it, nothing moves under it, and an aerator that runs keeps a hole of open water. It melts when it turns mild again. The temperatures of the last seven days come from the history of Home Assistant: those of the outdoor thermometer of the card (`temperature_entity`), else those of the weather entity.
 
 ![A pond with its island, its cherry tree and its koi](../images/36-etang-ile-carpes.jpg)
 
@@ -362,7 +368,7 @@ For each robot (*Robot* list):
 
 ### 6.11 Trees, outdoor objects and ground corrections
 
-- **Trees**: delete those found by mistake, plant some (species of the catalog and height), undo, restore all.
+- **Trees**: delete those found by mistake, plant some (species of the catalog and height), undo, restore all. A species that flowers can be given a colour of its own for its blossom. Water plants (water lily, lotus) are put with a tap on the water of a basin, with their spread in place of the height.
 - **Outdoor objects** (shed, gate…): hide, height, offset, rotation.
 - **Levels of the plan**: an annex drawn with its own walls (a shed, a plant room) is put back on the terrain — height, east-west and north-south place — while the rest of the plan stays put. The ground under the annex and the height of its floor are read out, to bring the two together. What was placed on the view (entities, zones, outlines) does not follow.
 - **Terraces** (*Terraces*): draw a rectangle or a free shape, then choose its covering from pictures (wood, tiles, stone, concrete, a plain colour), a colour of your own, its altitude and its thickness. The ground is levelled under it, a pool inside it is cut out, and its points stay editable (move, add, remove).
@@ -522,6 +528,7 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `weather_entity` | Weather entity | — |
 | `rain_entity` | Rain detector or rain rate sensor (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Wind sensors of your own | — |
+| `temperature_entity` | Outdoor thermometer: takes over the temperature of the weather entity, and tells whether the basins freeze | — |
 | `view` | Starting view (its id, or its name) | — |
 | `show_views`, `show_levels` | View buttons, level buttons | yes |
 | `show_entities` | Placed entities | yes |
@@ -540,7 +547,7 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `light_entities` | Restrict the lights taken into account | all |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot vacuum | — |
 
-In **simulation** mode, the *Simulation* panel (⋮ menu) sets the time (with playback), the date, the weather, the clouds, the rain, the wind, the temperature and the snow.
+In **simulation** mode, the *Simulation* panel (⋮ menu) sets the time (with playback), the date, the weather, the clouds, the rain, the wind, the temperature, the snow and the ice on the basins.
 
 ![The simulation panel](../images/32-simulation.jpg)
 

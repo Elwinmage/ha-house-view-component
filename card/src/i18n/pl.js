@@ -20,6 +20,9 @@ export default {
   ed_wind_bearing_entity: 'Czujnik kierunku wiatru',
   ed_wind_bearing_entity_help:
     'Opcjonalnie: skąd wieje wiatr, w stopniach (0 = północ, 90 = wschód) lub w stronach świata (N, NE, SW…). Deszcz odchyla się w tę stronę, względem północy planu. Puste: kierunek z encji pogody.',
+  ed_temperature_entity: 'Termometr zewnętrzny',
+  ed_temperature_entity_help:
+    'Opcjonalnie: czujnik temperatury w ogrodzie. Zastępuje temperaturę z encji pogody, a jego odczyty z ostatnich dni mówią, czy zbiorniki są zamarznięte (dwa dni poniżej −2 °C). Puste: temperatura z encji pogody.',
   ed_view: 'Widok początkowy',
   ed_view_help: 'Nazwa widoku kamery, jak na jego przycisku. Puste: pierwszy.',
   ed_show_views: 'Przyciski widoków kamery',
@@ -970,7 +973,7 @@ export default {
   fish_unknown: 'Ryba nieobecna w katalogu.',
   fish_none: 'Brak ryb w katalogu domu.',
   fish_hint:
-    'Jedna grupa na odmianę: na przykład 3 Benigoi (czerwone), 1 Kohaku (czerwono-białe), 2 Yamabuki ogon (żółte). Każda ryba ma własne ubarwienie; schodzą na dno, gdy woda jest zimna.',
+    'Jedna grupa na odmianę: na przykład 3 Benigoi (czerwone), 1 Kohaku (czerwono-białe), 2 Yamabuki ogon (żółte). Każda ryba ma własne ubarwienie; latem żwawe, schodzą na dno, gdy woda jest zimna, a zimą prawie się nie ruszają.',
   pool_robot: 'Robot basenowy',
   pool_robot_hint:
     'Robot jeździ po dnie, dopóki ta encja jest aktywna (wartość powyżej zera też się liczy), inaczej stoi zaparkowany. Pasuje każda encja, z dowolnej domeny: wpisz jej identyfikator, aby ją znaleźć.',
@@ -993,6 +996,14 @@ export default {
   pool_fall_h: 'Wysokość spadku (m)',
   pool_falls_hint:
     'Kaskada wlewa się do niecki z wylewki umieszczonej nad wybranym bokiem. Bez encji płynie bez przerwy; powiązana z pompą płynie, gdy pompa pracuje. Niecka może mieć ich kilka.',
+  pool_aerators: 'Napowietrzacze',
+  pool_aerator: 'Napowietrzacz',
+  pool_aerator_size: 'Szerokość bąbelkowania (m)',
+  pool_aerator_place: 'Umieść dotknięciem wody',
+  pool_aerator_place_hint: 'Dotknij wody tej niecki, aby położyć tam napowietrzacz.',
+  pool_aerator_out: 'Jeszcze nie umieszczony albo poza wodą',
+  pool_aerators_hint:
+    'Napowietrzacz to kamień napowietrzający leżący na dnie, tam, gdzie dotkniesz wody; jego punkt przeciąga się potem w widoku jak narożnik niecki. Bąbelkuje, dopóki jego encja jest aktywna (gniazdko pompki powietrza albo to, co mówi, że ona pracuje), a dotknięcie jego bąbelków włącza go lub wyłącza. Pod lodem utrzymuje przerębel.',
   pool_cover: 'Roleta basenowa',
   pool_cover_color: 'Lamele',
   pool_cover_invert: 'Zamień otwarte / zamknięte',
@@ -1040,6 +1051,11 @@ export default {
   tree_move: 'Przesuń (przeciągnij zielony znacznik)',
   tree_hint_delete: 'Dotknij czerwonego znacznika nad drzewem, aby je usunąć.',
   tree_hint_add: 'Dotknij gruntu, aby posadzić wybrany gatunek.',
+  tree_hint_water: 'Dotknij wody zbiornika, aby położyć tam roślinę.',
+  tree_hint_dormant:
+    'O tej porze roku roślina pozostaje pod wodą: przed wiosną nic nie widać. Aby ją zobaczyć, wymuś lato w podglądzie (przycisk pogody).',
+  tree_spread: 'Rozpiętość',
+  tree_flower_color: 'Kolor kwiatów',
   undo: 'Cofnij',
   redo: 'Ponów',
   tree_reset: 'Przywróć wszystkie drzewa',
@@ -1123,6 +1139,7 @@ export default {
   compass: 'N,NE,E,SE,S,SW,W,NW',
   sim_temp: 'Temperatura',
   sim_snow: 'Śnieg na gruncie i dachu',
+  sim_ice: 'Lód na zbiornikach',
   weather_clear: 'Pogodnie',
   weather_cloudy: 'Pochmurno',
   weather_rain: 'Deszcz',

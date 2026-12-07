@@ -325,9 +325,15 @@ Per entrambi, il pulsante 🎯 accanto all'elenco dei lati li accende sul terren
 
 > La piscina eventualmente disegnata in Sweet Home 3D viene mantenuta così com'è.
 
+**Aeratori**: *＋ Aerator*, poi toccare l'acqua della vasca: lì viene posato sul fondo un diffusore d'aria (📍 per posarlo altrove con un tocco; finché la vasca è aperta nell'editor, il suo punto si trascina anche nella vista come un angolo del contorno, senza uscire dall'acqua). Collegatelo alla presa della sua pompa d'aria — o a ciò che dice che gira: un contatto, la potenza della presa — e regolate la larghezza del ribollio. Fa le bolle finché la sua entità è attiva; un tocco sulle sue bolle nella vista lo accende o lo spegne (un'entità che non si può commutare apre la sua finestra di informazioni). ▶ lo mostra in funzione senza toccare l'entità.
+
 **Isole** (laghetto): *＋ Island (Rectangle)* o *＋ Island (Free shape)*, poi disegnatela nell'acqua come il contorno. Il terreno vi resta, un po' sopra l'acqua, con una sponda di ciottoli: vi si può piantare un albero (sezione **Alberi**) e posizionare entità.
 
-**Pesci** (laghetto): i pesci vengono dal catalogo della casa (la carpa koi per cominciare). Aggiungete un **gruppo** per varietà, con il suo numero e la sua taglia: per 3 carpe rosse, 1 rossa e bianca e 2 gialle, fate tre gruppi (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permette di scegliere il colore del corpo, quello delle macchie, il motivo (uniforme, macchie grandi, medie o piccole) e squame lucide. Ogni pesce ha la propria livrea, sempre la stessa; nuota nell'acqua evitando sponde e isole, prende il colore dell'acqua scendendo e resta sul fondo, quasi immobile, quando fa freddo (sotto gli 8 °C).
+**Pesci** (laghetto): i pesci vengono dal catalogo della casa (la carpa koi per cominciare). Aggiungete un **gruppo** per varietà, con il suo numero e la sua taglia: per 3 carpe rosse, 1 rossa e bianca e 2 gialle, fate tre gruppi (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permette di scegliere il colore del corpo, quello delle macchie, il motivo (uniforme, macchie grandi, medie o piccole) e squame lucide. Ogni pesce ha la propria livrea, sempre la stessa; nuota nell'acqua evitando sponde e isole, prende il colore dell'acqua scendendo e segue le stagioni: vivace per tutta l'estate, rallenta in autunno e passa l'inverno sul fondo, quasi immobile; un'ondata di freddo lo rallenta anche nel resto dell'anno.
+
+**Piante acquatiche**: la **ninfea** e il **loto** si piantano dalla sezione **Alberi**, con un tocco sull'acqua di una vasca. In inverno scompaiono, in primavera escono dall'acqua e crescono, in estate fioriscono e in autunno si riducono.
+
+**Ghiaccio**: quando la temperatura è rimasta sotto −2 °C per due giorni, l'acqua dei laghetti e delle piscine gela (mai quella di una spa): la copre una lastra di ghiaccio screpolata, sotto non si muove più nulla, e un aeratore in funzione tiene aperto un foro d'acqua libera. Si scioglie quando il tempo si fa più mite. Le temperature degli ultimi sette giorni vengono dalla cronologia di Home Assistant: quelle del termometro esterno della scheda (`temperature_entity`), altrimenti quelle dell'entità meteo.
 
 ![Un laghetto con la sua isola, il suo ciliegio e le sue carpe koi](../images/36-etang-ile-carpes.jpg)
 
@@ -362,7 +368,7 @@ Per ogni robot (elenco *Robot*):
 
 ### 6.11 Alberi, oggetti esterni e correzioni del terreno
 
-- **Alberi**: eliminare quelli rilevati per errore, piantarne altri (specie del catalogo e altezza), annullare, ripristinare tutti.
+- **Alberi**: eliminare quelli rilevati per errore, piantarne altri (specie del catalogo e altezza), annullare, ripristinare tutti. Una specie che fiorisce può ricevere un colore dei fiori tutto suo. Le piante acquatiche (ninfea, loto) si posano con un tocco sull'acqua di una vasca, con la loro estensione al posto dell'altezza.
 - **Oggetti esterni** (casetta, cancello…): nascondere, altezza, spostamento, rotazione.
 - **Livelli della pianta**: un annesso disegnato con i suoi muri (casotto, locale tecnico) viene rimesso sul terreno — quota, posizione est-ovest e nord-sud — senza che il resto della pianta si muova. Il terreno sotto l'annesso e la quota del suo pavimento sono indicati per metterli d'accordo. Ciò che è stato posato sulla vista (entità, zone, tracciati) non la segue.
 - **Terrazze** (*Terraces*): disegnate un rettangolo o una forma libera, poi scegliete il rivestimento dalle anteprime (legno, piastrelle, pietra, calcestruzzo, tinta unita), un colore vostro, l'altitudine e lo spessore. Il terreno viene livellato sotto, una piscina al suo interno viene ritagliata e i suoi punti restano modificabili (spostare, aggiungere, rimuovere).
@@ -508,6 +514,7 @@ Si regolano nell'editor visuale della scheda (plancia in modalità modifica → 
 | `weather_entity` | Entità meteo | — |
 | `rain_entity` | Rilevatore di pioggia o sensore di intensità di pioggia (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Sensori di vento propri | — |
+| `temperature_entity` | Termometro esterno: sostituisce la temperatura dell'entità meteo e dice se le vasche gelano | — |
 | `view` | Vista iniziale (il suo identificatore o il suo nome) | — |
 | `show_views`, `show_levels` | Pulsanti delle viste, dei livelli | sì |
 | `show_entities` | Entità posizionate | sì |
@@ -526,7 +533,7 @@ Si regolano nell'editor visuale della scheda (plancia in modalità modifica → 
 | `light_entities` | Limitare le luci prese in considerazione | tutte |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot aspirapolvere | — |
 
-In modalità **simulazione**, il pannello *Simulation* (menu ⋮) regola l'ora (con riproduzione), la data, il meteo, le nuvole, la pioggia, il vento, la temperatura e la neve.
+In modalità **simulazione**, il pannello *Simulation* (menu ⋮) regola l'ora (con riproduzione), la data, il meteo, le nuvole, la pioggia, il vento, la temperatura, la neve e il ghiaccio sulle vasche.
 
 ![Il pannello di simulazione](../images/32-simulation.jpg)
 

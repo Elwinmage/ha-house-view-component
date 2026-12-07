@@ -1,0 +1,59 @@
+{
+  "name": {
+    "en": "Lotus",
+    "fr": "Lotus",
+    "de": "Lotosblume",
+    "es": "Loto",
+    "it": "Loto",
+    "pl": "Lotos",
+    "pt": "Lótus",
+    "nl": "Lotus"
+  },
+  "latin": "Nelumbo nucifera",
+  "icon": "mdi:spa",
+  "keywords": [
+    "lotus",
+    "lotosblume",
+    "loto",
+    "lotos",
+    "nelumbo"
+  ],
+  "shape": "emergent",
+  "evergreen": false,
+  "height": {
+    "default": 1.1,
+    "min": 0.5,
+    "max": 2
+  },
+  "crown_radius": 0.8,
+  "trunk": {
+    "height": 0,
+    "radius": 0.012,
+    "color": "#5d7a3c"
+  },
+  "seasons": {
+    "spring": {
+      "foliage": "#9cc662",
+      "density": 0.35
+    },
+    "summer": {
+      "foliage": "#4c8f47",
+      "flowers": {
+        "color": "#f2a3bf",
+        "amount": 0.5
+      }
+    },
+    "autumn": {
+      "foliage": "#a58f45",
+      "density": 0.4,
+      "fruits": {
+        "color": "#6e5a34",
+        "amount": 0.5
+      }
+    },
+    "winter": {
+      "foliage": "#7a6a44",
+      "density": 0
+    }
+  }
+}

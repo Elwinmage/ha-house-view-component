@@ -1,0 +1,59 @@
+{
+  "name": {
+    "en": "Water lily",
+    "fr": "Nénuphar",
+    "de": "Seerose",
+    "es": "Nenúfar",
+    "it": "Ninfea",
+    "pl": "Lilia wodna",
+    "pt": "Nenúfar",
+    "nl": "Waterlelie"
+  },
+  "latin": "Nymphaea",
+  "icon": "mdi:flower",
+  "keywords": [
+    "water lily",
+    "waterlily",
+    "nenuphar",
+    "seerose",
+    "nenufar",
+    "ninfea",
+    "lilia wodna",
+    "waterlelie",
+    "nymphaea"
+  ],
+  "shape": "floating",
+  "evergreen": false,
+  "height": {
+    "default": 0.15,
+    "min": 0.08,
+    "max": 0.3
+  },
+  "crown_radius": 0.6,
+  "trunk": {
+    "height": 0,
+    "radius": 0.01,
+    "color": "#4f6b3a"
+  },
+  "seasons": {
+    "spring": {
+      "foliage": "#8fbf58",
+      "density": 0.4
+    },
+    "summer": {
+      "foliage": "#3f7d3c",
+      "flowers": {
+        "color": "#f7f3ee",
+        "amount": 0.6
+      }
+    },
+    "autumn": {
+      "foliage": "#9a9440",
+      "density": 0.4
+    },
+    "winter": {
+      "foliage": "#7d7446",
+      "density": 0
+    }
+  }
+}

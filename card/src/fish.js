@@ -168,12 +168,14 @@ export function inWater(poly, islands, x, z, margin) {
 
 /**
  * One step of a fish wandering in a pond: it goes on, turning slowly one way then the other, and turns away when
- * the bank or an island comes near. `s` = { x, z, h (heading, rad), turn (rad/s) }; returns the new state.
+ * the bank or an island comes near. `s` = { x, z, h (heading, rad), turn (rad/s) }; returns the new state. `agility`
+ * (0..1) is how lively it turns: a fish numbed by the cold hardly changes its heading, instead of spinning where
+ * it stands.
  */
-export function swimStep(poly, islands, s, dt, speed, margin, rand = Math.random) {
+export function swimStep(poly, islands, s, dt, speed, margin, rand = Math.random, agility = 1) {
   let turn = s.turn + (rand() - 0.5) * 1.2 * dt;
   turn = Math.max(-0.6, Math.min(0.6, turn)) * (1 - 0.15 * dt);
-  let h = s.h + turn * dt;
+  let h = s.h + turn * dt * agility;
   const ahead = (a, d) => [s.x + Math.cos(a) * d, s.z + Math.sin(a) * d];
   const look = Math.max(speed * 1.5, margin * 2);
   if (!inWater(poly, islands, ...ahead(h, look), margin)) {
@@ -190,7 +192,7 @@ export function swimStep(poly, islands, s, dt, speed, margin, rand = Math.random
     }
     const target = found ?? h + Math.PI;
     const d = Math.atan2(Math.sin(target - h), Math.cos(target - h));
-    h += Math.sign(d) * Math.min(Math.abs(d), 2.5 * dt);
+    h += Math.sign(d) * Math.min(Math.abs(d), 2.5 * dt * Math.max(agility, 0.2));
     turn = 0;
   }
   const [x, z] = ahead(h, speed * dt);
@@ -210,9 +212,32 @@ export function startPoint(poly, islands, margin, rand) {
   return null;
 }
 
+/** How lively the fish are in the middle of each season (1: the cruising speed of the catalog). */
+export const SEASON_ACTIVITY = { winter: 0.06, spring: 0.65, summer: 1, autumn: 0.6 };
+/** Under this activity the water is cold for them: they stay near the bottom. */
+export const COLD_ACTIVITY = 0.35;
+/** The least a fish moves: numb on the bottom, it still drifts and its tail still sways a little. */
+export const MIN_ACTIVITY = 0.04;
+
+/**
+ * How lively the fish of a pond are, from MIN_ACTIVITY (numb on the bottom) to 1 (the cruising speed of the
+ * catalog). The season decides first, as the water of a pond follows it far more than the air of one day: carps
+ * hardly move all winter and are busy all summer (`blend`: { from, to, t }, see seasonBlend in climate.js). The air
+ * of the day comes on top: a cold snap slows them down further, a mild winter afternoon does not wake them up.
+ * `temp` in °C, left out when unknown.
+ */
+export function fishActivity(blend, temp) {
+  const t = Math.min(Math.max((blend && blend.t) || 0, 0), 1);
+  const of = (season) => SEASON_ACTIVITY[season] ?? 1;
+  const season = blend ? of(blend.from) * (1 - t) + of(blend.to) * t : 1;
+  // 2 °C and under: a quarter of what the season allows; 12 °C and over: all of it
+  const air = Number.isFinite(temp) ? Math.min(Math.max((temp - 2) / 10, 0.25), 1) : 1;
+  return Math.min(Math.max(season * air, MIN_ACTIVITY), 1);
+}
+
 /**
  * Depth of a fish under the surface: the one its fish keeps in warm water, all of them near the bottom when the
- * water is cold (below 8 °C), never under the bottom. `bottom`: depth of the water there.
+ * water is cold (see COLD_ACTIVITY), never under the bottom. `bottom`: depth of the water there.
  */
 export function swimDepth(fish, cold, bottom, length) {
   const keep = (fish.swim && fish.swim.depth) || 'middle';

@@ -325,9 +325,15 @@ Dla obu przycisk 🎯 obok listy boków podświetla je na ziemi: używany bok je
 
 > Basen narysowany w Sweet Home 3D, jeśli jest, zostaje bez zmian.
 
+**Napowietrzacze**: *＋ Aerator*, potem dotknij wody niecki: w tym miejscu na dnie zostaje położony kamień napowietrzający (📍, aby położyć go gdzie indziej dotknięciem; dopóki niecka jest otwarta w edytorze, jego punkt przeciąga się też w widoku jak narożnik obrysu, bez wychodzenia z wody). Powiąż go z gniazdkiem pompki powietrza — albo z tym, co mówi, że ona pracuje: stykiem, mocą gniazdka — i ustaw szerokość bąbelkowania. Bąbelkuje, dopóki jego encja jest aktywna; dotknięcie jego bąbelków w widoku włącza go lub wyłącza (encja, której nie da się przełączyć, otwiera swoje okno informacji). ▶ pokazuje go w działaniu bez ruszania encji.
+
 **Wyspy** (oczko): *＋ Island (Rectangle)* lub *＋ Island (Free shape)*, a potem narysuj ją w wodzie jak obrys. Grunt zostaje tam zachowany, nieco nad wodą, z brzegiem z kamyków: można na niej posadzić drzewo (sekcja **Drzewa**) i umieścić encje.
 
-**Ryby** (oczko): ryby pochodzą z katalogu domu (na początek karp koi). Dodaj **grupę** dla każdej odmiany, z liczbą i rozmiarem: dla 3 czerwonych karpi, 1 czerwono-białego i 2 żółtych utwórz trzy grupy (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* pozwala wybrać kolor ciała, kolor plam, wzór (jednolity, duże, średnie lub małe plamy) i błyszczące łuski. Każda ryba ma własny, zawsze ten sam wzór; pływa w wodzie, omijając brzegi i wyspy, im głębiej, tym bardziej przybiera kolor wody, a w zimnie (poniżej 8 °C) stoi niemal nieruchomo przy dnie.
+**Ryby** (oczko): ryby pochodzą z katalogu domu (na początek karp koi). Dodaj **grupę** dla każdej odmiany, z liczbą i rozmiarem: dla 3 czerwonych karpi, 1 czerwono-białego i 2 żółtych utwórz trzy grupy (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* pozwala wybrać kolor ciała, kolor plam, wzór (jednolity, duże, średnie lub małe plamy) i błyszczące łuski. Każda ryba ma własny, zawsze ten sam wzór; pływa w wodzie, omijając brzegi i wyspy, im głębiej, tym bardziej przybiera kolor wody, i podąża za porami roku: żwawa przez całe lato, jesienią zwalnia, a zimę spędza niemal nieruchomo przy dnie; fala chłodu spowalnia ją także w pozostałej części roku.
+
+**Rośliny wodne**: **lilię wodną** i **lotos** sadzi się z sekcji **Drzewa**, dotknięciem wody zbiornika. Zimą znikają, wiosną wychodzą z wody i rosną, latem kwitną, a jesienią się kurczą.
+
+**Lód**: gdy przez dwa dni było poniżej −2 °C, woda w stawach i basenach zamarza (nigdy w spa): pokrywa ją spękana tafla lodu, pod nią nic się już nie rusza, a pracujący napowietrzacz utrzymuje przerębel. Topnieje, gdy znów robi się cieplej. Temperatury z ostatnich siedmiu dni pochodzą z historii Home Assistant: z termometru zewnętrznego karty (`temperature_entity`), a w razie jego braku z encji pogody.
 
 ![Oczko z wyspą, czereśnią i karpiami koi](../images/36-etang-ile-carpes.jpg)
 
@@ -362,7 +368,7 @@ Dla każdego robota (lista *Robot*):
 
 ### 6.11 Drzewa, obiekty zewnętrzne i poprawki gruntu
 
-- **Drzewa**: usuń błędnie wykryte, posadź nowe (gatunek z katalogu i wysokość), cofnij, przywróć wszystkie.
+- **Drzewa**: usuń błędnie wykryte, posadź nowe (gatunek z katalogu i wysokość), cofnij, przywróć wszystkie. Kwitnący gatunek może dostać własny kolor kwiatów. Rośliny wodne (lilia wodna, lotos) kładzie się dotknięciem wody zbiornika, z rozpiętością zamiast wysokości.
 - **Obiekty zewnętrzne** (szopa, brama…): ukrycie, wysokość, przesunięcie, obrót.
 - **Poziomy planu**: przybudówka narysowana z własnymi ścianami (szopa, pomieszczenie techniczne) zostaje ustawiona na terenie — wysokość, położenie wschód-zachód i północ-południe — podczas gdy reszta planu się nie rusza. Podawany jest grunt pod przybudówką i wysokość jej podłogi, aby je ze sobą uzgodnić. To, co umieszczono na widoku (encje, strefy, obrysy), nie podąża za nią.
 - **Tarasy** (*Terraces*): narysuj prostokąt lub dowolny kształt, a następnie wybierz nawierzchnię na podstawie podglądów (drewno, płytki, kamień, beton, jednolity kolor), własny kolor, wysokość i grubość. Grunt pod tarasem jest wyrównywany, basen w jego wnętrzu zostaje wycięty, a punkty pozostają edytowalne (przesuwanie, dodawanie, usuwanie).
@@ -508,6 +514,7 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `weather_entity` | Encja pogody | — |
 | `rain_entity` | Czujnik deszczu lub natężenia opadu (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Własne czujniki wiatru | — |
+| `temperature_entity` | Termometr zewnętrzny: zastępuje temperaturę z encji pogody i mówi, czy zbiorniki zamarzają | — |
 | `view` | Widok początkowy (jego identyfikator lub nazwa) | — |
 | `show_views`, `show_levels` | Przyciski widoków, poziomów | tak |
 | `show_entities` | Umieszczone encje | tak |
@@ -526,7 +533,7 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `light_entities` | Ograniczenie uwzględnianych świateł | wszystkie |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot sprzątający | — |
 
-W trybie **symulacji** panel *Simulation* (menu ⋮) ustawia godzinę (z odtwarzaniem), datę, pogodę, chmury, deszcz, wiatr, temperaturę i śnieg.
+W trybie **symulacji** panel *Simulation* (menu ⋮) ustawia godzinę (z odtwarzaniem), datę, pogodę, chmury, deszcz, wiatr, temperaturę, śnieg i lód na zbiornikach.
 
 ![Panel symulacji](../images/32-simulation.jpg)
 

@@ -1,8 +1,9 @@
 // Fish of a pond, built from their descriptor (house catalog, doc/format.md): a tapered body in two pieces (the rear
 // one sways), a tail fin and two pectoral fins, under a robe painted on a small canvas, seen from above. They wander
-// in the water, go down when it is cold, and take the colour of the water the deeper they are.
+// in the water, as lively as the season lets them, go down when it is cold, and take the colour of the water the
+// deeper they are.
 import * as THREE from 'three';
-import { bodyHalfwidth, fishPatches, startPoint, swimDepth, swimStep, seeded } from '../fish.js';
+import { COLD_ACTIVITY, MIN_ACTIVITY, bodyHalfwidth, fishPatches, startPoint, swimDepth, swimStep, seeded } from '../fish.js';
 
 const RINGS = 14;
 const SIDES = 10;
@@ -190,9 +191,12 @@ function buildFish(fish, variety, seed) {
   return { group, rear, skin, finMat };
 }
 
+/** How lively the fish are, from what `tick` is given: an activity (see fishActivity), or whether the water is cold. */
+const activityOf = (state) => (typeof state === 'number' ? Math.min(Math.max(state, MIN_ACTIVITY), 1) : state ? COLD_ACTIVITY : 1);
+
 /**
  * Fish of one pond. `list` = pondFish(…), `pond` = { poly, islands, rim (ground height), depth, color (water) },
- * `floorAt(x, z)`: height of the bottom. Returns { group, fish, tick(dt, t, cold) }.
+ * `floorAt(x, z)`: height of the bottom. Returns { group, fish, tick(dt, t, activity) }.
  */
 export function buildPondFish(list, pond, floorAt) {
   const group = new THREE.Group();
@@ -209,7 +213,7 @@ export function buildPondFish(list, pond, floorAt) {
     built.group.scale.setScalar(f.length);
     group.add(built.group);
     const speed = ((f.fish.swim && f.fish.swim.speed) || 0.2) * (0.8 + 0.4 * rand());
-    fish.push({ ...f, ...built, s, rand, margin, speed, phase: rand() * 6.28, y: surface - 0.3 });
+    fish.push({ ...f, ...built, s, rand, margin, speed, phase: rand() * 6.28, beat: 0, y: surface - 0.3 });
   }
   const tint = (it, depth) => {
     // the deeper, the more the colour of the water
@@ -217,28 +221,35 @@ export function buildPondFish(list, pond, floorAt) {
     it.skin.color.set('#ffffff').lerp(water, k);
     it.finMat.color.set(it.variety.fins || it.variety.base).lerp(water, k);
   };
-  const place = (it, t, cold) => {
+  const place = (it, dt, act) => {
     const bottom = Math.max(surface - floorAt(it.s.x, it.s.z), 0.1);
-    const depth = swimDepth(it.fish, cold, bottom, it.length);
+    const depth = swimDepth(it.fish, act <= COLD_ACTIVITY, bottom, it.length);
     const want = surface - depth;
     it.y += (want - it.y) * 0.02; // goes up or down slowly
     it.group.position.set(it.s.x, it.y, it.s.z);
     it.group.rotation.y = -it.s.h;
-    it.rear.rotation.y = Math.sin(t * (cold ? 2.5 : 5) + it.phase) * 0.3;
+    // the tail beats with the pace of the fish: a slow and faint sway when it is numb
+    it.beat += dt * (1.2 + 3.8 * act);
+    it.rear.rotation.y = Math.sin(it.beat + it.phase) * (0.08 + 0.22 * act);
     tint(it, surface - it.y);
   };
   for (const it of fish) {
     it.y = surface - swimDepth(it.fish, false, Math.max(surface - floorAt(it.s.x, it.s.z), 0.1), it.length);
-    place(it, 0, false);
+    place(it, 0, 1);
   }
   return {
     group,
     fish,
-    tick(dt, t, cold = false) {
+    /**
+     * `activity`: how lively the fish are, from MIN_ACTIVITY (numb on the bottom, in winter) to 1 (see fishActivity
+     * in fish.js); `true` stands for cold water, as before the seasons were told.
+     */
+    tick(dt, t, activity = 1) {
       const step = Math.min(dt, 0.1);
+      const act = activityOf(activity);
       for (const it of fish) {
-        it.s = swimStep(pond.poly, pond.islands || [], it.s, step, it.speed * (cold ? 0.35 : 1), it.margin, it.rand);
-        place(it, t, cold);
+        it.s = swimStep(pond.poly, pond.islands || [], it.s, step, it.speed * act, it.margin, it.rand, act);
+        place(it, step, act);
       }
     },
   };

@@ -18,6 +18,17 @@ describe('what a ground is built from', () => {
     expect(sign({ paths: [{ id: 'p', pts: [[0, 0], [5, 0]], w: 2 }] })).toBe(sign()); // prettier-ignore
     expect(sign({ showTrees: false })).toBe(sign());
     expect(sign({ ops: undefined, pools: undefined, terraces: undefined, paths: undefined })).toBe(sign());
+    // of a basin, what is in its water: its lamps, its fish, its aerators, its colour
+    const pond = { id: 'a', frame: 'plan', pts: rect(8, 8, 12, 12), islands: [{ pts: rect(9, 9, 10, 10) }] };
+    const stocked = {
+      ...pond,
+      color: '#335544',
+      depth: 2,
+      fish: [{ id: 'k', species: 'koi', count: 3 }],
+      aerators: [{ id: 'x', at: [11, 11] }],
+    };
+    expect(sign({ pools: [stocked] })).toBe(sign({ pools: [pond] }));
+    expect(sign({ pools: [pond, null] })).toBe(sign({ pools: [pond, null] }));
   });
 
   it('changes with everything the ground is made from', () => {
@@ -33,12 +44,19 @@ describe('what a ground is built from', () => {
       { showRoads: false },
       { ops: [wall] },
       { pools: [{ id: 'a', pts: rect(8, 8, 10, 10) }] },
+      { pools: [{ id: 'a', pts: rect(8, 8, 10, 10), islands: [{ pts: rect(8.5, 8.5, 9, 9) }] }] },
       { terraces: [{ id: 't', pts: rect(8, 0, 10, 2), alt: 100 }] },
       { paths: [{ id: 's', stairs: true, pts: [[0, 6], [0, 9]], w: 1 }] }, // prettier-ignore
       { sea: { level: 99 } },
       { ortho: { texture: { uuid: 'a' }, bbox: [0, 0, 1, 1], lat: 1, lon: 2, north: 0 } },
     ])
       expect(sign(c)).not.toBe(base);
+    // the outline of a basin moved, an island of it moved, the frame it is stored in
+    const basin = (more) =>
+      sign({ pools: [{ id: 'a', frame: 'plan', pts: rect(8, 8, 10, 10), islands: [{ pts: rect(8.5, 8.5, 9, 9) }], ...more }] });
+    expect(basin({ pts: rect(8, 8, 10, 10.5) })).not.toBe(basin({}));
+    expect(basin({ islands: [{ pts: rect(8.5, 8.5, 9, 9.2) }] })).not.toBe(basin({}));
+    expect(basin({ frame: 'grid' })).not.toBe(basin({}));
     // a correction moved by a centimetre, another photo
     expect(sign({ ops: [{ ...wall, hi: 101.01 }] })).not.toBe(sign({ ops: [wall] }));
     expect(sign({ ortho: { texture: { uuid: 'b' } } })).not.toBe(sign({ ortho: { texture: { uuid: 'a' } } }));

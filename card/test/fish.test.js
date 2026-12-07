@@ -13,8 +13,13 @@ import {
   startPoint,
   swimDepth,
   swimStep,
+  fishActivity,
+  SEASON_ACTIVITY,
+  COLD_ACTIVITY,
+  MIN_ACTIVITY,
 } from '../src/fish.js';
 import { buildPondFish } from '../src/engine/fish-3d.js';
+import { climateFor, seasonBlend } from '../src/climate.js';
 import { catalogFish, drawableFish, setCatalog } from '../src/engine/catalog.js';
 
 const KOI = {
@@ -178,7 +183,92 @@ describe('swimming', () => {
   });
 });
 
+describe('how lively the fish are', () => {
+  const at = (season) => ({ from: season, to: season, t: 0 });
+
+  it('follows the season: busy all summer, hardly moving all winter', () => {
+    expect(fishActivity(at('summer'), 24)).toBe(1);
+    expect(fishActivity(at('winter'), 4)).toBeLessThan(0.07);
+    expect(fishActivity(at('winter'), 4)).toBeGreaterThanOrEqual(MIN_ACTIVITY);
+    expect(fishActivity(at('spring'), 16)).toBe(SEASON_ACTIVITY.spring);
+    expect(fishActivity(at('autumn'), 16)).toBe(SEASON_ACTIVITY.autumn);
+    // from one season to the next, day after day
+    const turning = fishActivity({ from: 'autumn', to: 'winter', t: 0.5 }, 16);
+    expect(turning).toBeLessThan(SEASON_ACTIVITY.autumn);
+    expect(turning).toBeGreaterThan(SEASON_ACTIVITY.winter);
+    expect(fishActivity({ from: 'spring', to: 'summer', t: 7 }, 20)).toBe(1); // (a blend within its bounds)
+  });
+
+  it('lets the air of the day slow them down, never wake them up', () => {
+    // a cold snap in spring: slower, down to a quarter of what the season allows
+    expect(fishActivity(at('spring'), 7)).toBeCloseTo(SEASON_ACTIVITY.spring * 0.5);
+    expect(fishActivity(at('spring'), -5)).toBeCloseTo(SEASON_ACTIVITY.spring * 0.25);
+    // a mild afternoon in winter changes nothing: the water is still cold
+    expect(fishActivity(at('winter'), 18)).toBe(SEASON_ACTIVITY.winter);
+    // the temperature is not known: the season alone
+    expect(fishActivity(at('summer'))).toBe(1);
+    expect(fishActivity(at('summer'), NaN)).toBe(1);
+    expect(fishActivity(null, 20)).toBe(1);
+    expect(fishActivity({ from: 'monsoon', to: 'monsoon', t: 0 }, 20)).toBe(1); // a season this module does not know
+  });
+
+  it('keeps them down under the cold threshold, through the winter of the calendar', () => {
+    const c = climateFor(45);
+    const on = (doy) => fishActivity(seasonBlend(doy, c), 10);
+    expect(on(15)).toBeLessThan(COLD_ACTIVITY); // the middle of January
+    expect(on(350)).toBeLessThan(COLD_ACTIVITY); // the middle of December
+    expect(on(200)).toBeGreaterThan(0.7); // the middle of July, on a cool day
+    // between the tropics there is no winter: they stay lively the whole year
+    const tropics = climateFor(10);
+    for (const doy of [15, 105, 200, 290]) expect(fishActivity(seasonBlend(doy, tropics), 26)).toBeGreaterThan(0.8);
+  });
+
+  it('turns as it swims: a numb fish hardly changes its heading', () => {
+    const open = [
+      [0, 0],
+      [20, 0],
+      [20, 20],
+      [0, 20],
+    ];
+    const heading = (agility) => {
+      let s = { x: 10, z: 10, h: 0, turn: 0.6 };
+      for (let i = 0; i < 20; i++) s = swimStep(open, [], s, 0.05, 0.01, 0.3, () => 0.9, agility);
+      return Math.abs(s.h);
+    };
+    expect(heading(1)).toBeGreaterThan(0.3);
+    expect(heading(0.05)).toBeLessThan(heading(1) / 10);
+    // against the bank it still turns away, slowly
+    let s = { x: 19.5, z: 10, h: 0, turn: 0 };
+    for (let i = 0; i < 200; i++) s = swimStep(open, [], s, 0.05, 0.01, 0.3, () => 0.5, 0.05);
+    expect(Math.cos(s.h)).toBeLessThan(0.9);
+  });
+});
+
 describe('3D fish', () => {
+  it('moves the fish as much as they are lively: almost not at all in winter', () => {
+    const list = pondFish([{ id: 'a', species: 'koi', variety: 'kohaku', count: 4 }], { koi: KOI });
+    const run = (activity) => {
+      const pond = buildPondFish(list, { poly: SQUARE, islands: [], rim: 0, depth: 1 }, () => -1);
+      const from = pond.fish.map((f) => [f.s.x, f.s.z]);
+      for (let i = 0; i < 200; i++) pond.tick(0.05, i * 0.05, activity);
+      const far = pond.fish.map((f, i) => Math.hypot(f.s.x - from[i][0], f.s.z - from[i][1]));
+      return { far: Math.max(...far), pond };
+    };
+    const summer = run(1);
+    const winter = run(fishActivity({ from: 'winter', to: 'winter', t: 0 }, 3));
+    expect(summer.far).toBeGreaterThan(0.5);
+    expect(winter.far).toBeLessThan(0.15); // ten seconds: a few centimetres
+    expect(winter.far).toBeLessThan(summer.far / 8);
+    // and they lie near the bottom, their tail hardly swaying
+    const deep = (r) => Math.min(...r.pond.fish.map((f) => f.group.position.y));
+    expect(deep(winter)).toBeLessThan(deep(summer) - 0.2);
+    const sway = (r) => Math.max(...r.pond.fish.map((f) => Math.abs(f.rear.rotation.y)));
+    expect(sway(winter)).toBeLessThanOrEqual(0.08 + 0.22 * 0.07);
+    // what is not an activity is within its bounds: nothing, or far too much
+    expect(run(0).far).toBeLessThan(0.15);
+    expect(run(5).far).toBeGreaterThan(0.5);
+  });
+
   it('builds and moves the fish of a pond', () => {
     const list = pondFish(
       [

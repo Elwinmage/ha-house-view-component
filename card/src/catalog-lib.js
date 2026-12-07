@@ -104,6 +104,9 @@ export function treeLook(tree, blend) {
   };
 }
 
+/** Density under which no foliage is drawn at all: bare branches, or a plant of the water gone under it. */
+export const BARE = 0.03;
+
 /** How much each clump of leaves shrinks, where it is, for a density (the crown keeps its spread). */
 export const thinning = (density) => Math.pow(clamp01(density), 0.6);
 
@@ -268,7 +271,104 @@ export function varietyTree(tree, variety) {
 }
 
 /** Shapes of crown the engine draws. */
-export const SHAPES_OF_TREES = ['round', 'conical', 'columnar', 'weeping', 'palm'];
+export const SHAPES_OF_TREES = ['round', 'conical', 'columnar', 'weeping', 'palm', 'floating', 'emergent'];
+
+// ---------------------------------------------------------------- plants of the water
+
+/**
+ * Shapes of the plants that live on the water of a basin: `floating`, leaves lying on it and flowers among them (a
+ * water lily); `emergent`, leaves and flowers held over it on stalks (a lotus). They have no trunk and are planted
+ * on the water, not on the ground.
+ */
+export const WATER_SHAPES = ['floating', 'emergent'];
+
+/** A plant of the catalog that lives on the water of a basin. */
+export const isWaterPlant = (tree) => !!tree && WATER_SHAPES.includes(tree.shape);
+
+/** Does a tree of the catalog flower in some season? */
+export const flowering = (tree) => !!tree && Object.values(tree.seasons || {}).some((look) => look && look.flowers);
+
+/** Colour of the blossom of a tree, as its seasons give it (the summer first), or null when it never flowers. */
+export function flowerColor(tree) {
+  const seasons = (tree && tree.seasons) || {};
+  const look = ['summer', 'spring', 'autumn', 'winter'].map((name) => seasons[name]).find((l) => l && l.flowers);
+  return look ? look.flowers.color : null;
+}
+
+/** Density of the foliage under which a plant of the water stays under it, dormant: nothing of it shows. */
+export const WATER_DORMANT = 0.25;
+
+/**
+ * How much of a plant of the water is out, from 0 (dormant, nothing shows) to 1 (full grown), for the density of
+ * its foliage that day. The seasons are blended day after day, so a density of 0 in winter alone would leave leaves
+ * on the water until the middle of it: with a threshold the plant is gone through the winter, comes out in spring
+ * and goes back in autumn.
+ */
+export const waterGrowth = (density) => clamp01((clamp01(density) - WATER_DORMANT) / (1 - WATER_DORMANT));
+
+/** Leaves lying on the water around a plant, and flowers at most, by shape. */
+export const WATER_PADS = { floating: 16, emergent: 5 };
+export const WATER_FLOWERS = { floating: 5, emergent: 4 };
+/** Leaves an emergent plant holds over the water. */
+export const WATER_LEAVES = 9;
+
+/** Random numbers in [0, 1) from a text: the same id, the same plant. */
+function seededBy(text) {
+  let a = 7;
+  for (const ch of String(text)) a = (Math.imul(a, 31) + ch.charCodeAt(0)) | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Where the parts of a plant of the water are, for a plant of the default height, the water being y = 0 and the
+ * plant standing at the origin, `crown_radius` wide:
+ *   pads    [{ x, z, r, turn }]        leaves lying on the water, their notch turned to `turn` (rad)
+ *   leaves  [{ x, z, y, r, foot }]     leaves held at height y on a stalk leaving the water at `foot` ([x, z])
+ *   flowers [{ x, z, y, r, foot }]     blossoms of radius r: on the water (y just over it) or at the top of a stalk
+ * The parts are spread from the middle outward, so that the first flowers are the ones in the heart of the plant.
+ * `seed`: any text (the id of the entry), the same plant for the same text.
+ */
+export function waterPlant(tree, seed = '') {
+  const rand = seededBy(seed);
+  const R = tree.crown_radius;
+  const H = tree.height.default;
+  const emergent = tree.shape === 'emergent';
+  const GOLDEN = 2.399963;
+  const ring = (i, n, reach) => {
+    const d = R * reach * Math.sqrt((i + 0.6) / n);
+    const a = i * GOLDEN + (rand() - 0.5) * 0.5;
+    return [d * Math.cos(a), d * Math.sin(a), a];
+  };
+  const pads = [];
+  const nPads = WATER_PADS[tree.shape] || 0;
+  for (let i = 0; i < nPads; i++) {
+    const [x, z, a] = ring(i, nPads, emergent ? 0.95 : 0.8);
+    // the notch of a pad looks back at the heart of the plant, where its stalk comes from
+    pads.push({ x, z, r: R * (emergent ? 0.2 : 0.21) * (0.8 + 0.4 * rand()), turn: a + Math.PI + (rand() - 0.5) * 0.8 });
+  }
+  const leaves = [];
+  if (emergent) {
+    for (let i = 0; i < WATER_LEAVES; i++) {
+      const [x, z] = ring(i, WATER_LEAVES, 0.72);
+      // held high in the middle of the plant, lower on its edge; the stalk leaves the water nearer the heart
+      const y = H * (0.82 - (0.32 * Math.hypot(x, z)) / R) * (0.88 + 0.24 * rand());
+      leaves.push({ x, z, y, r: R * (0.26 + 0.1 * rand()), foot: [x * 0.55, z * 0.55] });
+    }
+  }
+  const flowers = [];
+  const nFlowers = WATER_FLOWERS[tree.shape] || 0;
+  for (let i = 0; i < nFlowers; i++) {
+    const [x, z] = ring(i, nFlowers, emergent ? 0.5 : 0.62);
+    if (emergent) flowers.push({ x, z, y: H * (0.86 + 0.14 * (i === 0 ? 1 : rand())), r: R * 0.17, foot: [x * 0.5, z * 0.5] });
+    else flowers.push({ x, z, y: H * 0.12, r: Math.min(R * 0.16, H * 0.65), foot: [x, z] });
+  }
+  return { pads, leaves, flowers };
+}
 
 /** A descriptor the engine can draw: the fields the geometry reads are there (an entry of a newer format is skipped). */
 export function drawableTree(tree) {

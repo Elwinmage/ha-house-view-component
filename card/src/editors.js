@@ -12,6 +12,8 @@ import { normalizeScene } from './engine/scene-model.js';
 import { emptyEdits } from './engine/edits.js';
 import { GRAB_PX, WHOLE, handlesOf, movedPts, nearestHandle } from './move.js';
 import { surfaceFor } from './mounts.js';
+import { isWaterPlant } from './catalog-lib.js';
+import { POOL_ROOM } from './pools.js';
 
 const round = (v, n) => Math.round(v * n) / n;
 const ringArea = (r) => r.reduce((a, p, i) => a + p[0] * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * p[1], 0) / 2;
@@ -19,8 +21,17 @@ const TOGGLE_DOMAINS = ['light', 'switch', 'input_boolean', 'fan', 'cover', 'loc
 /** True for a placed entity that is a light (a link pastille carries no entity at all). */
 const isLight = (s) => !!s && !!s.entity && s.entity.startsWith('light.');
 
+/** A species that lives on the water of a basin (a water lily, a lotus): planted there, never on the ground. */
+export const onWater = (species) => {
+  const sp = SPECIES[species];
+  return !!sp && sp.kind === 'catalog' && isWaterPlant(sp.tree);
+};
+
 /** Kind of ground correction a ground tool draws ('wall', 'terrace', 'brush'), 'all' for the tools that draw none. */
 export const opKindOf = (mode) => (mode === 'wall' || mode === 'terrace' ? mode : String(mode).startsWith('brush') ? 'brush' : 'all');
+
+/** The points the outline of an object is drawn through: all its handles, unless it says otherwise (setHandles). */
+const outlineOf = (spec) => (spec.outline ? spec.outline() : spec.points());
 
 export class WorldEditors {
   /**
@@ -32,7 +43,8 @@ export class WorldEditors {
     this.onChange = opts.onChange || (() => {});
     this.opName = opts.opName || (() => '');
     this.treeMode = 'off'; // 'off' | 'delete' | 'add'
-    this.treeAdd = { species: 'oak', h: SPECIES.oak ? SPECIES.oak.height : 8 };
+    // what the next tree planted is: its species, its height and, when one was chosen, the colour of its blossom
+    this.treeAdd = { species: 'oak', h: SPECIES.oak ? SPECIES.oak.height : 8, color: '' };
     this.tool = { mode: 'off', pts: [], r: 3, v: 0.5 }; // pts: grid-frame points of the shape being drawn (plan points for 'section')
     this.selOp = -1;
     this.showOps = 'all'; // kind of ground correction the overlay shows: 'all' | 'wall' | 'terrace' | 'brush'
@@ -205,6 +217,9 @@ export class WorldEditors {
    * panel are dragged right away, without asking for the move tool first. A press that does not move is left to
    * the tool in use, as a click on that spot. `spec` as for setMoveTool ({ key, points, move, commit, closed,
    * pickAt }), without a handle for the object as a whole (that one is the move tool's); null removes them.
+   * When the object has more handles than the points of its outline (the aerators of a pool, dragged like its
+   * corners), `spec.outline()` gives those points alone: the first handles, which the outline is drawn through and
+   * the points tool works on.
    */
   setHandles(spec) {
     const cur = this.handles;
@@ -264,7 +279,7 @@ export class WorldEditors {
   _ptsClick(hit) {
     const sp = this._ptsSpec();
     if (!sp) return;
-    const P = sp.points();
+    const P = outlineOf(sp);
     const { x, z } = hit.point;
     if (this.ptsTool.mode === 'del') {
       const n = nearestPoint(P, x, z);
@@ -286,7 +301,7 @@ export class WorldEditors {
   _ptsDraft({ dot, ribbon }) {
     const sp = this._ptsSpec();
     if (!sp) return;
-    const pts = sp.points();
+    const pts = outlineOf(sp);
     if (pts.length > 1) ribbon(sp.closed ? [...pts, pts[0]] : pts, '#7b8a95', 0.12);
     if (this.ptsTool.spec) for (const [x, z] of pts) dot(x, z, '#ffffff');
   }
@@ -481,7 +496,8 @@ export class WorldEditors {
       points: () => trees().map((t) => [t.at[0], t.at[1]]),
       pickAt: (h) => {
         const t = trees()[h.i];
-        return this._handleY(h) + (t ? crown(t) : 0);
+        // (where the tree stands: the ground, or the water of a basin for what floats on it)
+        return (t && Number.isFinite(t.y) ? t.y : this._handleY(h)) + (t ? crown(t) : 0);
       },
       move: (h, x, z) => {
         const t = trees()[h.i];
@@ -515,6 +531,8 @@ export class WorldEditors {
     const added = this.edits.trees.added;
     const rem = this.edits.trees.removed;
     const at = [round(M.at[0], 10), round(M.at[1], 10)];
+    // a plant of the water dropped out of it goes back where it was: the world is built again as it is saved
+    if (onWater(M.species) && this.engine.world.pools.surfaceAt(at[0], at[1]) === null) return this.engine.commit();
     if (M.src.kind === 'added') {
       const a = added[M.src.idx];
       if (!a) return;
@@ -554,7 +572,12 @@ export class WorldEditors {
     } else {
       const ray = eng.rayAt(ev);
       let p = null;
-      if (w.terrain) {
+      if (onWater(this.treeAdd.species)) {
+        // put on the water of a basin, where the pointer shows it, and nowhere else
+        const hit = eng.pickPoint(ev);
+        if (!hit || !String(hit.room || '').startsWith(POOL_ROOM)) return;
+        p = hit.point;
+      } else if (w.terrain) {
         const hit = ray.intersectObject(w.terrain.group, true)[0];
         if (hit) p = hit.point;
       }
@@ -562,7 +585,9 @@ export class WorldEditors {
         p = new THREE.Vector3();
         if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) return;
       }
-      this.edits.trees.added.push({ species: this.treeAdd.species, at: [round(p.x, 10), round(p.z, 10)], h: this.treeAdd.h });
+      const tree = { species: this.treeAdd.species, at: [round(p.x, 10), round(p.z, 10)], h: this.treeAdd.h };
+      if (this.treeAdd.color) tree.color = this.treeAdd.color;
+      this.edits.trees.added.push(tree);
     }
     this._commit();
   }
@@ -1299,7 +1324,8 @@ export class WorldEditors {
       // the points of the object being edited, dragged right away: the one taken lit up, the outline shown while
       // it moves (the world itself waits for the drop)
       const pts = H.spec.points();
-      if (H.grab && pts.length > 1) ribbon(H.spec.closed ? [...pts, pts[0]] : pts, '#7b8a95', 0.12);
+      const line = outlineOf(H.spec);
+      if (H.grab && line.length > 1) ribbon(H.spec.closed ? [...line, line[0]] : line, '#7b8a95', 0.12);
       pts.forEach(([x, z], i) => dot(x, z, H.grab && H.grab.i === i ? '#ffe14d' : '#ffffff'));
       H.shown = JSON.stringify(pts);
     }

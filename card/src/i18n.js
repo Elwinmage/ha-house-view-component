@@ -34,6 +34,9 @@ export const T = {
     ed_wind_bearing_entity: 'Capteur de direction du vent',
     ed_wind_bearing_entity_help:
       'Facultatif : d’où vient le vent, en degrés (0 = nord, 90 = est) ou en points cardinaux (N, NE, SO…). La pluie penche dans ce sens, orienté selon le nord du plan. Vide : la direction de l’entité météo.',
+    ed_temperature_entity: 'Thermomètre extérieur',
+    ed_temperature_entity_help:
+      'Facultatif : un capteur de température du jardin. Il remplace la température de l’entité météo, et ses relevés des derniers jours disent si les bassins sont gelés (deux jours sous −2 °C). Vide : la température de l’entité météo.',
     ed_view: 'Vue de départ',
     ed_view_help: 'Nom d’une vue caméra, tel qu’affiché sur ses boutons. Vide : la première.',
     ed_show_views: 'Boutons des vues caméra',
@@ -992,7 +995,7 @@ export const T = {
     fish_unknown: 'Poisson absent du catalogue.',
     fish_none: 'Aucun poisson dans le catalogue de la maison.',
     fish_hint:
-      "Un groupe par variété : par exemple 3 Benigoi (rouges), 1 Kohaku (rouge et blanc), 2 Yamabuki ogon (jaunes). Chaque poisson a sa propre robe ; ils descendent au fond quand l'eau est froide.",
+      "Un groupe par variété : par exemple 3 Benigoi (rouges), 1 Kohaku (rouge et blanc), 2 Yamabuki ogon (jaunes). Chaque poisson a sa propre robe ; vifs l'été, ils descendent au fond quand l'eau est froide et ne bougent presque plus de l'hiver.",
     pool_robot: 'Robot nettoyeur',
     pool_robot_hint:
       'Le robot parcourt le fond tant que cette entité est active (une valeur supérieure à zéro compte aussi), sinon il reste garé. N’importe quelle entité convient, quel que soit son domaine : tapez son identifiant pour la trouver.',
@@ -1015,6 +1018,14 @@ export const T = {
     pool_fall_h: 'Hauteur de chute (m)',
     pool_falls_hint:
       'Une cascade verse dans le bassin depuis une lame posée au-dessus du côté choisi. Sans entité elle coule en permanence ; reliée à une pompe, elle coule quand la pompe tourne. Un bassin peut en avoir plusieurs.',
+    pool_aerators: 'Bulleurs',
+    pool_aerator: 'Bulleur',
+    pool_aerator_size: 'Largeur du bouillonnement (m)',
+    pool_aerator_place: 'Placer d’un clic sur l’eau',
+    pool_aerator_place_hint: 'Cliquez sur l’eau de ce bassin pour y poser le bulleur.',
+    pool_aerator_out: 'Pas encore placé, ou hors de l’eau',
+    pool_aerators_hint:
+      'Un bulleur est un diffuseur d’air posé au fond, là où vous cliquez sur l’eau ; son point se glisse ensuite dans la vue comme un coin du bassin. Il bouillonne tant que son entité est active (la prise de sa pompe à air, ou ce qui dit qu’elle tourne) et un clic sur ses bulles l’allume ou l’éteint. Sous la glace, il garde un trou d’eau libre.',
     pool_cover: 'Volet roulant',
     pool_cover_color: 'Lames',
     pool_cover_invert: 'Inverser ouvert / fermé',
@@ -1062,6 +1073,11 @@ export const T = {
     tree_move: 'Déplacer (glisser un repère vert)',
     tree_hint_delete: 'Cliquez le repère rouge au-dessus d’un arbre pour le supprimer.',
     tree_hint_add: 'Cliquez au sol pour planter l’essence choisie.',
+    tree_hint_water: 'Cliquez sur l’eau d’un bassin pour y poser la plante.',
+    tree_hint_dormant:
+      'En cette saison la plante reste sous l’eau : rien ne se voit avant le printemps. Pour la voir, forcez l’été dans l’aperçu (bouton météo).',
+    tree_spread: 'Étendue',
+    tree_flower_color: 'Couleur des fleurs',
     undo: 'Annuler',
     redo: 'Rétablir',
     tree_reset: 'Rétablir tous les arbres',
@@ -1144,6 +1160,7 @@ export const T = {
     compass: 'N,NE,E,SE,S,SO,O,NO',
     sim_temp: 'Température',
     sim_snow: 'Neige au sol et sur le toit',
+    sim_ice: 'Glace sur les bassins',
     weather_clear: 'Dégagé',
     weather_cloudy: 'Nuageux',
     weather_rain: 'Pluie',
@@ -1173,6 +1190,9 @@ export const T = {
     ed_wind_bearing_entity: 'Wind direction sensor',
     ed_wind_bearing_entity_help:
       'Optional: where the wind comes from, in degrees (0 = north, 90 = east) or compass points (N, NE, SW…). The rain leans that way, oriented with the north of the plan. Empty: the direction of the weather entity.',
+    ed_temperature_entity: 'Outdoor thermometer',
+    ed_temperature_entity_help:
+      'Optional: a temperature sensor in the garden. It takes over the temperature of the weather entity, and its readings of the last days tell whether the basins are frozen (two days under −2 °C). Empty: the temperature of the weather entity.',
     ed_view: 'Starting view',
     ed_view_help: 'Name of a camera view, as shown on its button. Empty: the first one.',
     ed_show_views: 'Camera view buttons',
@@ -2123,7 +2143,7 @@ export const T = {
     fish_unknown: 'Fish missing from the catalog.',
     fish_none: 'No fish in the house catalog.',
     fish_hint:
-      'One group per variety: for instance 3 Benigoi (red), 1 Kohaku (red and white), 2 Yamabuki ogon (yellow). Each fish has a robe of its own; they go down to the bottom when the water is cold.',
+      'One group per variety: for instance 3 Benigoi (red), 1 Kohaku (red and white), 2 Yamabuki ogon (yellow). Each fish has a robe of its own; lively in summer, they go down to the bottom when the water is cold and hardly move all winter.',
     pool_robot: 'Cleaning robot',
     pool_robot_hint:
       'The robot travels the bottom while this entity is on (a reading above zero counts too), otherwise it stays parked. Any entity will do, whatever its domain: type its id to find it.',
@@ -2146,6 +2166,14 @@ export const T = {
     pool_fall_h: 'Height of the fall (m)',
     pool_falls_hint:
       'A waterfall pours into the basin from a lip over the chosen side. Without an entity it pours all the time; linked to a pump, it pours while that pump runs. A basin may have several.',
+    pool_aerators: 'Aerators',
+    pool_aerator: 'Aerator',
+    pool_aerator_size: 'Width of the bubbling (m)',
+    pool_aerator_place: 'Place with a tap on the water',
+    pool_aerator_place_hint: 'Tap the water of this basin to put the aerator there.',
+    pool_aerator_out: 'Not placed yet, or out of the water',
+    pool_aerators_hint:
+      'An aerator is an air stone lying on the bottom, where you tap the water; its point is then dragged in the view like a corner of the basin. It bubbles while its entity is on (the plug of its air pump, or whatever tells the pump runs) and a tap on its bubbles switches it on or off. Under the ice, it keeps a hole of open water.',
     pool_cover: 'Roller cover',
     pool_cover_color: 'Slats',
     pool_cover_invert: 'Swap open / closed',
@@ -2193,6 +2221,11 @@ export const T = {
     tree_move: 'Move (drag a green marker)',
     tree_hint_delete: 'Tap the red marker above a tree to delete it.',
     tree_hint_add: 'Tap the ground to plant the chosen species.',
+    tree_hint_water: 'Tap the water of a basin to put the plant there.',
+    tree_hint_dormant:
+      'At this time of the year the plant stays under the water: nothing shows before spring. To see it, force the summer in the preview (weather button).',
+    tree_spread: 'Spread',
+    tree_flower_color: 'Colour of the flowers',
     undo: 'Undo',
     redo: 'Redo',
     tree_reset: 'Restore all trees',
@@ -2275,6 +2308,7 @@ export const T = {
     compass: 'N,NE,E,SE,S,SW,W,NW',
     sim_temp: 'Temperature',
     sim_snow: 'Snow on the ground and roof',
+    sim_ice: 'Ice on the basins',
     weather_clear: 'Clear',
     weather_cloudy: 'Cloudy',
     weather_rain: 'Rain',

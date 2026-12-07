@@ -19,6 +19,33 @@ describe('miniatures of the tree species', () => {
     expect(treeArt(catalog('nothing-known')).shape).toBe('round'); // a shape this module does not draw
   });
 
+  it('draws a plant of the water on its patch of water, with a blossom in its own colour', () => {
+    const water = (shape, flowers) => ({
+      kind: 'catalog',
+      height: 0.15,
+      crown: 0.6,
+      trunkR: 0.01,
+      trunk: '#4f6b3a',
+      tree: { shape, seasons: { summer: { foliage: '#3f7d3c', ...(flowers ? { flowers: { color: flowers, amount: 0.6 } } : {}) } } },
+    });
+    expect(treeArt(water('floating', '#f7f3ee'))).toMatchObject({ shape: 'lily', foliage: '#3f7d3c', flower: '#f7f3ee' });
+    expect(treeArt(water('emergent', '#f2a3bf'))).toMatchObject({ shape: 'lotus', flower: '#f2a3bf' });
+    const lily = treeSvg(water('floating', '#f7f3ee'));
+    const lotus = treeSvg(water('emergent', '#f2a3bf'));
+    expect(lily).toContain('#f7f3ee');
+    expect(lily).toContain('#3f7d3c');
+    expect(lotus).toContain('#f2a3bf');
+    expect(lotus).toContain('<path'); // its stalks
+    expect(lily).not.toContain('<path');
+    expect(lily).not.toBe(lotus);
+    expect(lily).not.toContain('#4f6b3a'); // no trunk to show
+    // a species that says nothing of its blossom still gets one, and a tree has none to show
+    expect(treeArt(water('floating')).flower).toBe('#f6f3ee');
+    expect(treeArt(catalog('round')).flower).toBeNull();
+    // the box is the same whatever the size of the plant: the patch of water fills it
+    expect(treeSvg(water('floating'))).toContain('viewBox="-0.54 0 1.08 1.04"');
+  });
+
   it('reads a built-in species, evergreen or not', () => {
     expect(treeArt(SPECIES.pine)).toMatchObject({ shape: 'conifer', foliage: SPECIES.pine.leaf.all });
     expect(treeArt(SPECIES.maple).foliage).toBe(SPECIES.maple.leaf.summer);

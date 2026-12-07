@@ -85,6 +85,7 @@ export class Environment {
     // windBearing: where the wind comes from (degrees clockwise from north); west until a sensor says otherwise
     this.state = { hour: 18.2, doy: 275, weather: 'clear', windBearing: 270, ...WEATHER_PRESETS.clear };
     this.snowCover = 0;
+    this.ice = 0; // how frozen the basins are, 0..1: told from outside (it takes days of frost), drawn by the pools
     this.wetness = 0;
     this.surfaces = []; // { material, base, snow, wet, key }
     this.time = 0;

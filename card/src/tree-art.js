@@ -2,16 +2,28 @@
 // a pond. The species of the catalogue and the built-in ones are drawn from the same few numbers (shape, foliage,
 // trunk, how wide the crown is against the height), each one filling its own box whatever its real size. No DOM,
 // no three.js: unit-tested.
-import { seasonOf } from './catalog-lib.js';
+import { flowerColor, seasonOf } from './catalog-lib.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const n = (v) => +v.toFixed(4);
 
 /** Shapes drawn here; anything else falls back to a round crown. */
-export const TREE_SHAPES = ['round', 'slim', 'conifer', 'column', 'weeping', 'palm', 'bush', 'hedge', 'planter'];
+export const TREE_SHAPES = ['round', 'slim', 'conifer', 'column', 'weeping', 'palm', 'bush', 'hedge', 'planter', 'lily', 'lotus'];
 
-const CATALOG_SHAPES = { round: 'round', conical: 'conifer', columnar: 'column', weeping: 'weeping', palm: 'palm' };
+const CATALOG_SHAPES = {
+  round: 'round',
+  conical: 'conifer',
+  columnar: 'column',
+  weeping: 'weeping',
+  palm: 'palm',
+  floating: 'lily',
+  emergent: 'lotus',
+};
 const DEFAULT_FOLIAGE = '#4f9a3f';
+/** The plants of the water are drawn on a patch of it, with a blossom: its colour when the species gives none. */
+const WATER = '#6fa8cf';
+const DEFAULT_FLOWER = { lily: '#f6f3ee', lotus: '#f2a3bf' };
+const HEART = '#f2c230';
 
 /**
  * What a miniature needs of a species, whether it comes from the catalogue or from the built-in list:
@@ -32,6 +44,8 @@ export function treeArt(sp) {
   return {
     shape,
     foliage,
+    // the blossom of a plant of the water, in the colour the species gives it
+    flower: (cat && flowerColor(s.tree)) || DEFAULT_FLOWER[shape] || null,
     t0: Number.isFinite(bare) ? clamp(bare, 0.1, 0.78) : 0.36,
     trunk: s.trunk || '#6b4f3a',
     // a column may be far slimmer than any other shape: a cypress must not come out as wide as a yew
@@ -56,10 +70,52 @@ const stem = (a, top, k = 0.65) =>
     a.trunk,
   );
 
+/**
+ * A blossom of the water seen from the side: pointed petals fanned over `spread` (rad) on each side of the vertical,
+ * around a heart. `r`: length of a petal.
+ */
+function blossom(cx, cy, r, count, spread, color) {
+  const at = (angle, d) => [cx + d * Math.cos(angle), cy + d * Math.sin(angle)];
+  const petals = Array.from({ length: count }, (_, k) => {
+    const angle = Math.PI / 2 + spread * (count > 1 ? (2 * k) / (count - 1) - 1 : 0);
+    return poly([[cx, cy], at(angle - 0.3, r * 0.55), at(angle, r), at(angle + 0.3, r * 0.55)], color);
+  });
+  return petals.join('') + ell(cx, cy + r * 0.12, r * 0.2, r * 0.14, HEART);
+}
+
+/** A leaf lying on the water, seen at an angle: an ellipse with the notch of a lily pad, cut out in the colour of the water. */
+const pad = (cx, cy, rx, foliage, turn) =>
+  ell(cx, cy, rx, rx * 0.44, foliage) + poly([[cx, cy], [cx + rx * turn, cy - rx * 0.46], [cx + rx * turn * 0.45, cy - rx * 0.48]], WATER); // prettier-ignore
+
 /** The parts of a crown, by shape. The ground is y = 0 and the top of the tree y = 1. */
 function crown(a) {
   const { w, foliage } = a;
   switch (a.shape) {
+    case 'lily':
+      // a patch of water, the leaves lying on it and a blossom open among them
+      return (
+        ell(0, 0.34, 0.5, 0.28, WATER, ' fill-opacity="0.75"') +
+        pad(-0.22, 0.44, 0.17, foliage, 0.5) +
+        pad(0.24, 0.42, 0.16, foliage, -0.6) +
+        pad(-0.14, 0.22, 0.15, foliage, 0.7) +
+        pad(0.2, 0.2, 0.17, foliage, -0.4) +
+        blossom(0.01, 0.33, 0.2, 7, 1.15, a.flower)
+      );
+    case 'lotus': {
+      // leaves held over the water on their stalks, and a blossom above them
+      const stalk = (x0, x1, y1) =>
+        `<path d="M${n(x0)} 0.1 Q${n(x0)} ${n(y1 * 0.6)} ${n(x1)} ${n(y1)}" stroke="${foliage}" stroke-width="0.022" fill="none" stroke-linecap="round"/>`;
+      return (
+        ell(0, 0.1, 0.46, 0.1, WATER, ' fill-opacity="0.75"') +
+        pad(0.3, 0.1, 0.11, foliage, -0.5) +
+        stalk(-0.06, -0.24, 0.5) +
+        stalk(0.08, 0.26, 0.58) +
+        stalk(0.0, 0.02, 0.74) +
+        ell(-0.24, 0.5, 0.2, 0.07, foliage) +
+        ell(0.26, 0.58, 0.18, 0.065, foliage) +
+        blossom(0.02, 0.74, 0.22, 7, 0.85, a.flower)
+      );
+    }
     case 'slim':
       return stem(a, 0.5) + ell(0, 0.63, w * 0.66, 0.37, foliage);
     case 'conifer': {
@@ -153,7 +209,9 @@ export function treeSvg(sp) {
   const a = treeArt(sp);
   // the box holds the widest part, never narrower than half the height, so a hedge and a birch both fit; the
   // fronds of a palm reach further than its crown
-  const half = a.shape === 'palm' ? Math.max(a.w * 1.35, 0.38) : Math.max(a.w * 1.35, 0.26);
+  // (and a plant of the water is drawn on its patch of water, in a box of its own)
+  const water = a.shape === 'lily' || a.shape === 'lotus';
+  const half = water ? 0.54 : a.shape === 'palm' ? Math.max(a.w * 1.35, 0.38) : Math.max(a.w * 1.35, 0.26);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-half)} 0 ${n(2 * half)} 1.04">` +
     `<g transform="translate(0 1.02) scale(1 -1)">${crown(a)}</g>` +

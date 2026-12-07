@@ -325,9 +325,15 @@ Pour l'une comme pour l'autre, le bouton 🎯 à côté de la liste des côtés 
 
 > La piscine éventuellement dessinée dans Sweet Home 3D est gardée telle quelle.
 
+**Bulleurs** : *＋ Bulleur*, puis cliquez sur l'eau du bassin : un diffuseur d'air est posé au fond à cet endroit (📍 pour le reposer ailleurs d'un clic ; tant que le bassin est ouvert dans l'éditeur, son point se glisse aussi dans la vue comme un coin du contour, sans sortir de l'eau). Liez-le à la prise de sa pompe à air — ou à ce qui dit qu'elle tourne : un contact, la puissance de la prise — et réglez la largeur du bouillonnement. Il fait des bulles tant que son entité est active ; un clic sur ses bulles dans la vue l'allume ou l'éteint (une entité qui ne se commande pas ouvre sa fenêtre d'information). ▶ le montre en marche sans toucher à l'entité.
+
 **Îles** (étang) : *＋ Île (Rectangle)* ou *＋ Île (Forme libre)*, puis dessinez-la dans l'eau comme le contour. Le sol y est gardé, un peu au-dessus de l'eau, avec une berge de galets : on peut y planter un arbre (section **Arbres**) ou y poser des entités.
 
-**Poissons** (étang) : les poissons viennent du catalogue de la maison (la carpe koï pour commencer). Ajoutez un **groupe** par variété, avec son nombre et sa taille : pour 3 carpes rouges, 1 rouge et blanche et 2 jaunes, faites trois groupes (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Couleurs personnalisées* permet de choisir la couleur du corps, celle des taches, le motif (uni, grandes taches, taches moyennes, petites taches) et des écailles brillantes. Chaque poisson a sa propre robe, toujours la même ; il se promène dans l'eau en évitant les berges et les îles, prend la couleur de l'eau quand il descend, et reste au fond, presque immobile, quand il fait froid (moins de 8 °C).
+**Poissons** (étang) : les poissons viennent du catalogue de la maison (la carpe koï pour commencer). Ajoutez un **groupe** par variété, avec son nombre et sa taille : pour 3 carpes rouges, 1 rouge et blanche et 2 jaunes, faites trois groupes (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Couleurs personnalisées* permet de choisir la couleur du corps, celle des taches, le motif (uni, grandes taches, taches moyennes, petites taches) et des écailles brillantes. Chaque poisson a sa propre robe, toujours la même ; il se promène dans l'eau en évitant les berges et les îles, prend la couleur de l'eau quand il descend, et suit les saisons : vif tout l'été, il ralentit à l'automne et passe l'hiver au fond, presque immobile ; un coup de froid le ralentit aussi le reste de l'année.
+
+**Plantes aquatiques** : le **nénuphar** et le **lotus** se plantent depuis la section **Arbres**, d'un clic sur l'eau d'un bassin. Ils disparaissent en hiver, sortent de l'eau et grandissent au printemps, fleurissent en été et se réduisent en automne.
+
+**Gel** : quand il a fait moins de −2 °C pendant deux jours, l'eau des étangs et des piscines gèle (jamais celle d'un spa) : une glace craquelée la recouvre, plus rien ne bouge dessous, et un bulleur en marche y garde un trou d'eau libre. Elle fond quand le temps se radoucit. Les températures des sept derniers jours viennent de l'historique de Home Assistant : celles du thermomètre extérieur de la carte (`temperature_entity`), sinon celles de l'entité météo.
 
 ![Un étang avec son île, son cerisier et ses carpes koï](../images/36-etang-ile-carpes.jpg)
 
@@ -362,7 +368,7 @@ Pour chaque robot (liste *Robot*) :
 
 ### 6.11 Arbres, objets extérieurs et corrections du sol
 
-- **Arbres** : supprimer ceux détectés à tort, en planter (espèce du catalogue et hauteur), annuler, tout rétablir.
+- **Arbres** : supprimer ceux détectés à tort, en planter (espèce du catalogue et hauteur), annuler, tout rétablir. Une espèce à fleurs peut recevoir une couleur de fleurs à elle. Les plantes aquatiques (nénuphar, lotus) se posent d'un clic sur l'eau d'un bassin, avec leur étendue à la place de la hauteur.
 - **Objets extérieurs** (abri, portail…) : masquer, hauteur, décalage, rotation.
 - **Niveaux du plan** : une annexe dessinée avec ses propres murs (cabanon, local technique) se recale sur le terrain — altitude, position est-ouest et nord-sud —, le reste du plan ne bougeant pas. Le sol sous l'annexe et la hauteur de son plancher sont affichés pour les mettre d'accord. Ce qui a été posé sur la vue (entités, zones, tracés) ne suit pas.
 - **Terrasses** (*Terrasses*) : dessinez un rectangle ou une forme libre, puis choisissez son revêtement sur aperçu (bois, carrelage, pierre, béton, couleur unie), une couleur à vous, son altitude et son épaisseur. Le sol est aplani dessous, une piscine à l'intérieur y est découpée, et ses points restent modifiables (déplacer, ajouter, supprimer).
@@ -522,6 +528,7 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `weather_entity` | Entité météo | — |
 | `rain_entity` | Détecteur de pluie ou capteur de pluviométrie (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Capteurs de vent personnels | — |
+| `temperature_entity` | Thermomètre extérieur : remplace la température de l'entité météo, et dit si les bassins gèlent | — |
 | `view` | Vue de départ (son identifiant, ou son nom) | — |
 | `show_views`, `show_levels` | Boutons des vues, des niveaux | oui |
 | `show_entities` | Entités placées | oui |
@@ -540,7 +547,7 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `light_entities` | Restreindre les lumières prises en compte | toutes |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot aspirateur | — |
 
-En mode **simulation**, le panneau *Simulation* (menu ⋮) règle l'heure (avec défilement), la date, la météo, les nuages, la pluie, le vent, la température et la neige.
+En mode **simulation**, le panneau *Simulation* (menu ⋮) règle l'heure (avec défilement), la date, la météo, les nuages, la pluie, le vent, la température, la neige et la glace sur les bassins.
 
 ![Le panneau de simulation](../images/32-simulation.jpg)
 

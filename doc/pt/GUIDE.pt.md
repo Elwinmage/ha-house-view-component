@@ -325,9 +325,15 @@ Para ambos, o botão 🎯 ao lado da lista de lados acende-os no chão: o lado e
 
 > A piscina desenhada no Sweet Home 3D, se existir, é mantida tal como está.
 
+**Arejadores**: *＋ Aerator*, depois toque na água do tanque: é pousado aí, no fundo, um difusor de ar (📍 para o pousar noutro sítio com um toque; enquanto o tanque estiver aberto no editor, o seu ponto também se arrasta na vista como um canto do contorno, sem sair da água). Ligue-o à tomada da sua bomba de ar — ou ao que diz que ela trabalha: um contacto, a potência da tomada — e ajuste a largura do borbulhar. Borbulha enquanto a sua entidade estiver ativa; um toque nas suas bolhas na vista liga-o ou desliga-o (uma entidade que não se pode comutar abre a sua janela de informação). ▶ mostra-o a trabalhar sem tocar na entidade.
+
 **Ilhas** (lago): *＋ Island (Rectangle)* ou *＋ Island (Free shape)*, e depois desenhe-a na água como o contorno. O chão mantém-se ali, um pouco acima da água, com uma margem de seixos: pode plantar-se uma árvore (secção **Árvores**) e colocar entidades.
 
-**Peixes** (lago): os peixes vêm do catálogo da casa (a carpa koi para começar). Acrescente um **grupo** por variedade, com o seu número e tamanho: para 3 carpas vermelhas, 1 vermelha e branca e 2 amarelas, faça três grupos (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permite escolher a cor do corpo, a das manchas, o padrão (liso, manchas grandes, médias ou pequenas) e escamas brilhantes. Cada peixe tem o seu próprio padrão, sempre o mesmo; nada na água evitando as margens e as ilhas, ganha a cor da água quando desce e fica no fundo, quase imóvel, quando está frio (menos de 8 °C).
+**Peixes** (lago): os peixes vêm do catálogo da casa (a carpa koi para começar). Acrescente um **grupo** por variedade, com o seu número e tamanho: para 3 carpas vermelhas, 1 vermelha e branca e 2 amarelas, faça três grupos (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permite escolher a cor do corpo, a das manchas, o padrão (liso, manchas grandes, médias ou pequenas) e escamas brilhantes. Cada peixe tem o seu próprio padrão, sempre o mesmo; nada na água evitando as margens e as ilhas, ganha a cor da água quando desce e segue as estações: vivo durante todo o verão, abranda no outono e passa o inverno no fundo, quase imóvel; uma vaga de frio também o abranda no resto do ano.
+
+**Plantas aquáticas**: o **nenúfar** e o **lótus** plantam-se a partir da secção **Árvores**, com um toque na água de um tanque. Desaparecem no inverno, saem da água e crescem na primavera, florescem no verão e reduzem-se no outono.
+
+**Gelo**: quando esteve abaixo de −2 °C durante dois dias, a água dos lagos e das piscinas gela (nunca a de um spa): cobre-a uma camada de gelo rachada, por baixo já nada se mexe, e um arejador a trabalhar mantém um buraco de água livre. Derrete quando o tempo volta a amenizar. As temperaturas dos últimos sete dias vêm do histórico do Home Assistant: as do termómetro exterior do cartão (`temperature_entity`), ou então as da entidade meteorológica.
 
 ![Um lago com a sua ilha, a sua cerejeira e as suas carpas koi](../images/36-etang-ile-carpes.jpg)
 
@@ -362,7 +368,7 @@ Para cada robô (lista *Robot*):
 
 ### 6.11 Árvores, objetos exteriores e correções do chão
 
-- **Árvores**: apagar as detetadas por engano, plantar outras (espécie do catálogo e altura), anular, repor todas.
+- **Árvores**: apagar as detetadas por engano, plantar outras (espécie do catálogo e altura), anular, repor todas. Uma espécie que floresce pode receber uma cor de flores própria. As plantas aquáticas (nenúfar, lótus) pousam-se com um toque na água de um tanque, com a sua extensão em vez da altura.
 - **Objetos exteriores** (arrecadação, portão…): esconder, altura, deslocamento, rotação.
 - **Níveis da planta**: um anexo desenhado com as suas próprias paredes (abrigo, casa das máquinas) é reposicionado no terreno — altura, posição leste-oeste e norte-sul — sem que o resto da planta se mova. O solo sob o anexo e a altura do seu piso são indicados para os pôr de acordo. O que foi colocado na vista (entidades, zonas, traçados) não a acompanha.
 - **Terraços** (*Terraces*): desenhe um retângulo ou uma forma livre e escolha o revestimento pelas pré-visualizações (madeira, ladrilhos, pedra, betão, cor lisa), uma cor sua, a altitude e a espessura. O solo é nivelado por baixo, uma piscina no seu interior fica recortada e os seus pontos continuam editáveis (mover, acrescentar, remover).
@@ -508,6 +514,7 @@ Ajustam-se no editor visual do cartão (painel em modo de edição → *Editar* 
 | `weather_entity` | Entidade meteorológica | — |
 | `rain_entity` | Detetor de chuva ou sensor de intensidade de chuva (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Sensores de vento próprios | — |
+| `temperature_entity` | Termómetro exterior: substitui a temperatura da entidade meteorológica e diz se os tanques gelam | — |
 | `view` | Vista inicial (o seu identificador ou o seu nome) | — |
 | `show_views`, `show_levels` | Botões das vistas, dos níveis | sim |
 | `show_entities` | Entidades colocadas | sim |
@@ -526,7 +533,7 @@ Ajustam-se no editor visual do cartão (painel em modo de edição → *Editar* 
 | `light_entities` | Limitar as luzes tidas em conta | todas |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robô aspirador | — |
 
-Em modo de **simulação**, o painel *Simulation* (menu ⋮) ajusta a hora (com reprodução), a data, o tempo, as nuvens, a chuva, o vento, a temperatura e a neve.
+Em modo de **simulação**, o painel *Simulation* (menu ⋮) ajusta a hora (com reprodução), a data, o tempo, as nuvens, a chuva, o vento, a temperatura, a neve e o gelo nos tanques.
 
 ![O painel de simulação](../images/32-simulation.jpg)
 

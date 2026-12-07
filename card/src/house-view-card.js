@@ -5,7 +5,7 @@ import { defineCard } from './card-shell.js';
 import { sameStamps, stampsOf } from './scene-reserve.js';
 import { History, listSizes, resizedLists, syncInto, typingIn, undoKey } from './history.js';
 import { RELOAD_KEY, buildOf, isOtherBuild, shouldReload } from './card-update.js';
-import { WorldEditors, drawSection } from './editors.js';
+import { WorldEditors, drawSection, onWater } from './editors.js';
 import {
   FenceTools,
   GateTools,
@@ -89,6 +89,7 @@ import {
 import {
   weatherLive,
   windSensors,
+  tempSensor,
   rainSensor,
   applyRain,
   solarClock,
@@ -104,7 +105,7 @@ import { normalizeScene, viewLabel, legacyViewName } from './engine/scene-model.
 import { autoCalibrate, parseTerrain } from './engine/terrain.js';
 import { normalizeEdits, emptyEdits, levelEdit } from './engine/edits.js';
 import { WEATHER_PRESETS } from './engine/environment.js';
-import { SPECIES } from './engine/catalog.js';
+import { SPECIES, seasonBlend } from './engine/catalog.js';
 import { climateFor, seasonsOf, seasonKey, seasonDay, doyToDate, dateToDoy } from './climate.js';
 import { houseParcel } from './engine/terrain.js';
 import { compassIndex } from './wind.js';
@@ -118,7 +119,20 @@ import { normalizeFence } from './fences.js';
 import { renderOpenings, renderRoomOpenings, renderRoomOpeningWindow } from './ui-openings.js';
 import { renderSea } from './ui-sea.js';
 import { poolHandles, renderPools } from './ui-pools.js';
-import { POOL_ROOM, editTarget, robotRunning, poolLight, coverClosed, fallsOf, fallRunning } from './pools.js';
+import {
+  POOL_ROOM,
+  editTarget,
+  robotRunning,
+  poolLight,
+  coverClosed,
+  fallsOf,
+  fallRunning,
+  aeratorsOf,
+  aeratorRunning,
+  aeratorSwitched,
+} from './pools.js';
+import { pushFrost } from './frost-watch.js';
+import { BARE, flowerColor, flowering, treeLook, waterGrowth } from './catalog-lib.js';
 import { renderBuilder } from './ui-builder.js';
 import {
   addRoom,
@@ -714,6 +728,7 @@ class HouseViewCard extends LitElement {
       onApplianceClick: (hit) => openAppliance(this, hit),
       onVehicleClick: (hit) => openVehicle(this, hit),
       onPoolLampClick: (pool, lamp) => this._poolLampClick(pool, lamp),
+      onPoolAeratorClick: (pool, aerator) => this._poolAeratorClick(pool, aerator),
       onOpeningClick: (key) => this._openingClick(key),
       onOpeningHold: (key) => this._openingHold(key),
       openingActive: (key) => this._openingActive(key),
@@ -939,8 +954,9 @@ class HouseViewCard extends LitElement {
   }
 
   /**
-   * Pools: the cleaning robot runs while its entity is on, the lamps light the water, the cover follows its entity
-   * — and, in the editor, whatever is being previewed takes over (a lamp lit on its own, a cover cycle).
+   * Pools: the cleaning robot runs while its entity is on, the lamps light the water, the cover follows its entity,
+   * the aerators bubble while theirs is on — and, in the editor, whatever is being previewed takes over (a lamp lit
+   * on its own, a cover cycle, an aerator tried).
    */
   _pushPools() {
     const eng = this._engine;
@@ -951,6 +967,7 @@ class HouseViewCard extends LitElement {
     const lights = {};
     const covers = {};
     const falls = {};
+    const aerators = {};
     for (const p of this._data.edits.pools) {
       robots[p.id] = robotRunning(p.robot ? states[p.robot] : null);
       const mine = test && test.id === p.id ? test : null;
@@ -964,8 +981,13 @@ class HouseViewCard extends LitElement {
       else if (cover) covers[p.id] = cover;
       const pouring = fallsOf(p);
       if (pouring.length) falls[p.id] = Object.fromEntries(pouring.map((f) => [f.id, fallRunning(f, f.entity ? states[f.entity] : null)]));
+      const air = aeratorsOf(p);
+      if (air.length)
+        aerators[p.id] = Object.fromEntries(
+          air.map((a) => [a.id, (mine && mine.aerators.has(a.id)) || aeratorRunning(a, a.entity ? states[a.entity] : null)]),
+        );
     }
-    const sig = JSON.stringify([robots, lights, covers, falls]);
+    const sig = JSON.stringify([robots, lights, covers, falls, aerators]);
     if (sig === this._poolSig && eng.world === this._poolWorld) return;
     this._poolSig = sig;
     this._poolWorld = eng.world;
@@ -973,18 +995,20 @@ class HouseViewCard extends LitElement {
     eng.setPoolLights(lights, !!(test && test.lamps.size));
     eng.setPoolCovers(covers);
     eng.setPoolFalls(falls);
+    eng.setPoolAerators(aerators);
   }
 
   /**
-   * Previews of the pool editor, entities untouched: `lamp` lights one lamp on its own (whatever the hour), `cover`
-   * runs a cycle — the cover closes over the water, then opens again and the entity takes over. The same button
-   * pressed again stops the preview.
+   * Previews of the pool editor, entities untouched: `lamp` lights one lamp on its own (whatever the hour),
+   * `aerator` makes one bubble, `cover` runs a cycle — the cover closes over the water, then opens again and the
+   * entity takes over. The same button pressed again stops the preview. `partId`: the lamp or the aerator.
    */
-  _poolDemo(poolId, what, lampId = null) {
+  _poolDemo(poolId, what, partId = null) {
     if (this._poolTest && this._poolTest.id !== poolId) this._poolDemoStop(true);
-    const test = (this._poolTest = this._poolTest || { id: poolId, lamps: new Set(), cover: null });
-    if (what === 'lamp') {
-      if (!test.lamps.delete(lampId)) test.lamps.add(lampId);
+    const test = (this._poolTest = this._poolTest || { id: poolId, lamps: new Set(), aerators: new Set(), cover: null });
+    if (what === 'lamp' || what === 'aerator') {
+      const set = what === 'lamp' ? test.lamps : test.aerators;
+      if (!set.delete(partId)) set.add(partId);
     } else {
       clearInterval(this._poolTimer);
       this._poolTimer = null;
@@ -1003,7 +1027,7 @@ class HouseViewCard extends LitElement {
         }, 250);
       }
     }
-    if (!test.lamps.size && test.cover === null) this._poolTest = null;
+    if (!test.lamps.size && !test.aerators.size && test.cover === null) this._poolTest = null;
     this._pushPools();
     this.requestUpdate();
   }
@@ -1041,6 +1065,20 @@ class HouseViewCard extends LitElement {
     if (lamp && lamp.entity) this._toggleEntity(lamp.entity);
   }
 
+  /**
+   * A click where an aerator bubbles switches it on or off; one that is only read (a contact, the power of its
+   * plug) shows what it says, and one linked to nothing is water like the rest of the basin.
+   */
+  _poolAeratorClick(poolId, aeratorId) {
+    if (!this._hass) return;
+    if (this._editing) return this._poolPick(poolId, `aerator:${aeratorId}`);
+    const pool = this._poolOf(poolId);
+    const aerator = aeratorsOf(pool).find((a) => a.id === aeratorId);
+    if (this._vacMode || !aerator || !aerator.entity) return this._roomClick(`${POOL_ROOM}${poolId}`);
+    if (aeratorSwitched(aerator)) this._toggleEntity(aerator.entity);
+    else this._moreInfo(aerator.entity);
+  }
+
   _poolOf(id) {
     return (this._data && this._data.edits.pools ? this._data.edits.pools : []).find((p) => p.id === id) || null;
   }
@@ -1052,8 +1090,8 @@ class HouseViewCard extends LitElement {
   }
 
   /**
-   * A pool, one of its lamps or its cover clicked in the editor: the pool editor opens on it and the part is
-   * pointed out (`part` = 'cover', `lamp:<id>` or nothing for the water).
+   * A pool, one of its lamps, its cover or one of its aerators clicked in the editor: the pool editor opens on it
+   * and the part is pointed out (`part` = 'cover', `lamp:<id>`, `aerator:<id>` or nothing for the water).
    */
   _poolPick(poolId, part = null) {
     if (this._panel !== 'edit' || this._section !== 'pools') return this._roomClick(`${POOL_ROOM}${poolId}`);
@@ -1354,13 +1392,14 @@ class HouseViewCard extends LitElement {
     }
     const lon = (this._info && Number.isFinite(this._info.longitude) ? this._info.longitude : this._hass.config.longitude) ?? 0;
     this._engine.setLive({ ...solarClock(new Date(), lon), latitude: this._climate.lat });
+    pushFrost(this);
   }
 
   _pushSim() {
     const s = this._sim;
     const live = { hour: s.hour, doy: this._year ? this._year.doy : s.doy, latitude: this._climate.lat };
     if (s.weather) live.weather = s.weather;
-    for (const k of ['cloud', 'precip', 'wind', 'windBearing', 'temp', 'snowCover']) if (s[k] !== undefined) live[k] = s[k];
+    for (const k of ['cloud', 'precip', 'wind', 'windBearing', 'temp', 'snowCover', 'ice']) if (s[k] !== undefined) live[k] = s[k];
     this._engine.setLive(live);
   }
 
@@ -1388,7 +1427,10 @@ class HouseViewCard extends LitElement {
       : {
           ...applyRain(weatherLive(st(cfg.weather_entity), h.language), cfg.rain_entity ? rainSensor(st(cfg.rain_entity)) : null),
           ...windSensors(st(cfg.wind_speed_entity), st(cfg.wind_bearing_entity), h.language),
+          // a thermometer in the garden tells the temperature there better than the weather service does
+          ...tempSensor(st(cfg.temperature_entity)),
         };
+    pushFrost(this); // the ice on the basins: from the temperatures of the last days, not from the one of the moment
     const sig = JSON.stringify([lights, entLights, weather, temps]);
     if (sig === this._lastLive) return; // nothing relevant changed: skip the rebuild of the light volumes
     this._lastLive = sig;
@@ -1509,7 +1551,7 @@ class HouseViewCard extends LitElement {
     }
     if (!this._preview) {
       const env = this._engine.env;
-      this._beforePreview = { ...env.state, snowCover: env.snowCover };
+      this._beforePreview = { ...env.state, snowCover: env.snowCover, ice: env.ice };
     }
     this._preview = Object.keys(cur).length ? cur : null;
     clearTimeout(this._previewTimer);
@@ -1527,7 +1569,7 @@ class HouseViewCard extends LitElement {
     if (this._simMode) return this._setSim('at' in patch ? { hour: patch.at } : patch);
     if (!this._preview) {
       const env = this._engine.env;
-      this._beforePreview = { ...env.state, snowCover: env.snowCover };
+      this._beforePreview = { ...env.state, snowCover: env.snowCover, ice: env.ice };
     }
     this._preview = { ...(this._preview || {}), ...patch };
     clearTimeout(this._previewTimer);
@@ -1579,7 +1621,17 @@ class HouseViewCard extends LitElement {
     if (p.at != null) live.hour = p.at;
     if (p.weather) live.weather = p.weather;
     live.snowCover = p.weather === 'snow' ? 0.9 : p.season === 'winter' && b.snowCover > 0.3 ? b.snowCover : 0;
+    live.ice = this._iceOn(live.doy, b.doy, b.ice);
     this._engine.setLive(live);
+  }
+
+  /**
+   * The ice shown on the basins on another day than today's (a forced season, a year being played): the one of
+   * these days as long as the day shown is today's or a winter one, none in the other seasons — a pond frozen
+   * this week is not shown frozen under the water lilies of July.
+   */
+  _iceOn(doy, today, ice) {
+    return doy === today || seasonKey(doy, this._climate) === 'winter' ? (ice ?? 0) : 0;
   }
 
   _endPreview() {
@@ -1590,9 +1642,9 @@ class HouseViewCard extends LitElement {
     const b = this._beforePreview;
     this._beforePreview = null;
     if (b && this._engine && this._engine.world) {
-      const { snowCover, ...state } = b;
+      const { snowCover, ice, ...state } = b;
       this._engine.env.setState(state);
-      this._engine.setLive({ snowCover });
+      this._engine.setLive({ snowCover, ice });
     }
     this._lastLive = '';
     this._pushTime();
@@ -2333,7 +2385,7 @@ class HouseViewCard extends LitElement {
     if (this._year) return this._endYear();
     const eng = this._engine;
     const from = eng.env.state.doy;
-    const y = (this._year = { t0: performance.now(), dur: this._yearSeconds * 1000, from, doy: from });
+    const y = (this._year = { t0: performance.now(), dur: this._yearSeconds * 1000, from, doy: from, ice: eng.env.ice });
     const step = () => {
       if (this._year !== y) return;
       const k = (performance.now() - y.t0) / y.dur;
@@ -2341,7 +2393,7 @@ class HouseViewCard extends LitElement {
       const doy = ((from - 1 + Math.round(k * 365)) % 365) + 1;
       if (doy !== y.doy) {
         y.doy = doy;
-        eng.setLive({ doy });
+        eng.setLive({ doy, ice: this._iceOn(doy, from, y.ice) }); // (the ice of these days goes with the winter)
         this.requestUpdate();
       }
       y.raf = requestAnimationFrame(step);
@@ -2355,6 +2407,7 @@ class HouseViewCard extends LitElement {
     if (!y) return;
     cancelAnimationFrame(y.raf);
     this._year = null;
+    this._engine.setLive({ ice: y.ice });
     // back to the date of before: the live one, the simulated one, or the forced preview
     if (this._simMode) this._pushSim();
     else if (this._preview) this._applyPreview();
@@ -3565,6 +3618,15 @@ class HouseViewCard extends LitElement {
     const t = this._t;
     const ed = this._editors;
     const info = ed.treeInfo();
+    const sp = SPECIES[ed.treeAdd.species] || {};
+    // a plant of the water is sized by how wide it spreads on it, not by how high it stands
+    const wet = onWater(ed.treeAdd.species);
+    const wide = wet ? (2 * sp.crown) / sp.height : 1;
+    const size = (h) => Math.round(h * wide * 100) / 100;
+    // planted out of season it stays under the water: said here, or the click would seem to have done nothing
+    const dormant = wet && waterGrowth(treeLook(sp.tree, seasonBlend(this._engine.env.state.doy)).density) <= BARE;
+    // the blossom of a species of the catalog can take a colour of one's own, plant by plant
+    const bloom = sp.kind === 'catalog' && flowering(sp.tree) ? flowerColor(sp.tree) : null;
     return html` <select @change=${(e) => ed.setTreeMode(e.target.value)}>
         ${['off', 'delete', 'add', 'move'].map((m) => html`<option value=${m} ?selected=${ed.treeMode === m}>${t(`tree_${m}`)}</option>`)}
       </select>
@@ -3579,7 +3641,7 @@ class HouseViewCard extends LitElement {
                         class=${ed.treeAdd.species === k ? 'on' : ''}
                         title=${v.name}
                         @click=${() => {
-                          ed.setTreeParams({ species: k, h: v.height });
+                          ed.setTreeParams({ species: k, h: v.height, color: '' });
                           this._rev++;
                         }}
                       >
@@ -3589,19 +3651,53 @@ class HouseViewCard extends LitElement {
                   )}
               </div>
               <div class="row">
+                ${wet ? html`<span>${t('tree_spread')}</span>` : nothing}
                 <input
                   type="number"
-                  min=${(SPECIES[ed.treeAdd.species] || {}).minHeight ?? 1}
-                  max=${(SPECIES[ed.treeAdd.species] || {}).maxHeight ?? 30}
-                  step="0.5"
-                  .value=${String(ed.treeAdd.h)}
-                  @change=${(e) => ed.setTreeParams({ h: parseFloat(e.target.value) || 8 })}
+                  min=${size(sp.minHeight ?? 1)}
+                  max=${size(sp.maxHeight ?? 30)}
+                  step=${wet ? 0.1 : 0.5}
+                  .value=${String(size(ed.treeAdd.h))}
+                  @change=${(e) => {
+                    ed.setTreeParams({ h: (parseFloat(e.target.value) || size(sp.height || 8)) / wide });
+                    this._rev++;
+                  }}
                 />
                 m
-              </div>`
+              </div>
+              ${
+                bloom
+                  ? html`<div class="row">
+                      <label class="bnum"
+                        >${t('tree_flower_color')}<input
+                          type="color"
+                          .value=${ed.treeAdd.color || bloom}
+                          @change=${(e) => {
+                            ed.setTreeParams({ color: e.target.value === bloom ? '' : e.target.value });
+                            this._rev++;
+                          }}
+                      /></label>
+                      <button
+                        ?disabled=${!ed.treeAdd.color}
+                        title=${t('reset')}
+                        @click=${() => {
+                          ed.setTreeParams({ color: '' });
+                          this._rev++;
+                        }}
+                      >
+                        ↺
+                      </button>
+                    </div>`
+                  : nothing
+              }`
           : nothing
       }
-      ${ed.treeMode !== 'off' ? html`<div class="hint">${t(`tree_hint_${ed.treeMode}`)}</div>` : nothing}
+      ${
+        ed.treeMode !== 'off'
+          ? html`<div class="hint">${t(ed.treeMode === 'add' && wet ? 'tree_hint_water' : `tree_hint_${ed.treeMode}`)}</div>
+              ${ed.treeMode === 'add' && dormant ? html`<div class="hint">${t('tree_hint_dormant')}</div>` : nothing}`
+          : nothing
+      }
       <div class="row">
         <button ?disabled=${!this._canStep(true)} @click=${() => this._step(true)}>${t('undo')}</button>
         <button @click=${() => ed.treeReset()}>${t('tree_reset')}</button>
@@ -3931,6 +4027,7 @@ class HouseViewCard extends LitElement {
         true,
       )}
       ${this._range(t('sim_snow'), s.snowCover ?? (env ? env.snowCover : 0), 0, 1, 0.01, (v) => this._setSim({ snowCover: v }), pct, true)}
+      ${this._range(t('sim_ice'), s.ice ?? (env ? env.ice : 0), 0, 1, 0.01, (v) => this._setSim({ ice: v }), pct, true)}
     `;
   }
 

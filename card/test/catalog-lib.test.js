@@ -20,7 +20,20 @@ import {
   varietyId,
   varietyTree,
   words,
+  BARE,
+  SHAPES_OF_TREES,
+  WATER_DORMANT,
+  WATER_FLOWERS,
+  WATER_LEAVES,
+  WATER_PADS,
+  WATER_SHAPES,
+  flowerColor,
+  flowering,
+  isWaterPlant,
+  waterGrowth,
+  waterPlant,
 } from '../src/catalog-lib.js';
+import { climateFor, seasonBlend } from '../src/climate.js';
 
 // the built-in snapshot of the catalog: what the integration serves before the first download
 const BUILTIN = new URL('../../custom_components/house_view/', import.meta.url);
@@ -322,6 +335,204 @@ describe('varieties', () => {
     const tree = varietyTree(TREES['japanese-cherry'], kanzan);
     expect(tree.seasons.spring.flowers.color).toBe('#e87aa6');
     expect(tree.seasons.summer.flowers).toBeUndefined();
+  });
+});
+
+describe('plants of the water', () => {
+  const LILY = TREES['water-lily'];
+  const LOTUS = TREES.lotus;
+
+  it('ships a water lily and a lotus the engine can draw', () => {
+    expect(LILY.shape).toBe('floating');
+    expect(LOTUS.shape).toBe('emergent');
+    for (const tree of [LILY, LOTUS]) {
+      expect(drawableTree(tree)).toBe(true);
+      expect(isWaterPlant(tree)).toBe(true);
+      expect(Object.keys(tree.name).sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'nl', 'pl', 'pt']);
+      expect(tree.seasons.winter.density).toBe(0); // nothing in winter
+      expect(flowering(tree)).toBe(true);
+    }
+    expect(WATER_SHAPES.every((shape) => SHAPES_OF_TREES.includes(shape))).toBe(true);
+    expect(isWaterPlant(TREES.oak)).toBe(false);
+    expect(isWaterPlant(null)).toBe(false);
+  });
+
+  it('tells whether a tree flowers, and in which colour', () => {
+    expect(flowerColor(LILY)).toBe(LILY.seasons.summer.flowers.color);
+    expect(flowerColor(TREES['cherry-tree'])).toBe(TREES['cherry-tree'].seasons.spring.flowers.color); // no blossom in summer: the spring one
+    expect(flowering(TREES.yew)).toBe(false);
+    expect(flowerColor(TREES.yew)).toBeNull();
+    expect(flowering(null)).toBe(false);
+    expect(flowerColor(undefined)).toBeNull();
+    expect(flowering({ seasons: { summer: null } })).toBe(false);
+  });
+
+  it('keeps them under the water until their foliage is dense enough', () => {
+    expect(waterGrowth(0)).toBe(0);
+    expect(waterGrowth(WATER_DORMANT)).toBe(0);
+    expect(waterGrowth(1)).toBe(1);
+    expect(waterGrowth(2)).toBe(1);
+    expect(waterGrowth((1 + WATER_DORMANT) / 2)).toBeCloseTo(0.5);
+  });
+
+  it('shows nothing in winter, grows in spring and shrinks in autumn', () => {
+    const c = climateFor(45);
+    for (const tree of [LILY, LOTUS]) {
+      const on = (doy) => waterGrowth(treeLook(tree, seasonBlend(doy, c)).density);
+      // from the end of November to the beginning of March: nothing on the water
+      for (const doy of [335, 350, 365, 1, 15, 32, 59]) expect(on(doy)).toBeLessThanOrEqual(BARE);
+      // it comes out in spring and goes on growing until the summer
+      expect(on(90)).toBeGreaterThan(BARE);
+      expect(on(105)).toBeGreaterThan(on(90));
+      expect(on(150)).toBeGreaterThan(on(105));
+      expect(on(200)).toBe(1);
+      // and goes back in autumn
+      expect(on(250)).toBeLessThan(1);
+      expect(on(290)).toBeLessThan(on(250));
+      expect(on(310)).toBeLessThan(on(290));
+      // it flowers in summer only
+      expect(treeLook(tree, seasonBlend(200, c)).flowers).toBeTruthy();
+      expect(treeLook(tree, seasonBlend(15, c)).flowers).toBeNull();
+    }
+  });
+
+  it('lays a water lily on the water: pads around its heart, blossoms among them', () => {
+    const plant = waterPlant(LILY, 'water-lily');
+    expect(plant.pads).toHaveLength(WATER_PADS.floating);
+    expect(plant.leaves).toEqual([]);
+    expect(plant.flowers).toHaveLength(WATER_FLOWERS.floating);
+    const R = LILY.crown_radius;
+    for (const pad of plant.pads) {
+      expect(Math.hypot(pad.x, pad.z) + pad.r).toBeLessThanOrEqual(R * 1.1); // within the spread of the plant
+      expect(pad.r).toBeGreaterThan(0);
+    }
+    for (const f of plant.flowers) {
+      expect(f.y).toBeGreaterThan(0);
+      expect(f.y + f.r).toBeLessThanOrEqual(LILY.height.default * 1.01); // no higher than the plant
+      expect(Math.hypot(f.x, f.z)).toBeLessThan(R);
+    }
+    // from the middle outward, so that the first blossoms are in the heart of the plant
+    const reach = plant.pads.map((pad) => Math.hypot(pad.x, pad.z));
+    expect(reach[0]).toBeLessThan(reach[reach.length - 1]);
+    // the same text, the same plant; another one, another plant
+    expect(waterPlant(LILY, 'water-lily')).toEqual(plant);
+    expect(waterPlant(LILY, 'other')).not.toEqual(plant);
+    expect(waterPlant(LILY).pads).toHaveLength(WATER_PADS.floating);
+  });
+
+  it('holds the leaves and the blossoms of a lotus over the water, each on its stalk', () => {
+    const plant = waterPlant(LOTUS, 'lotus');
+    expect(plant.pads).toHaveLength(WATER_PADS.emergent);
+    expect(plant.leaves).toHaveLength(WATER_LEAVES);
+    expect(plant.flowers).toHaveLength(WATER_FLOWERS.emergent);
+    const H = LOTUS.height.default;
+    for (const leaf of plant.leaves) {
+      expect(leaf.y).toBeGreaterThan(H * 0.3);
+      expect(leaf.y).toBeLessThan(H);
+      // its stalk leaves the water nearer the heart of the plant than the leaf is
+      expect(Math.hypot(...leaf.foot)).toBeLessThanOrEqual(Math.hypot(leaf.x, leaf.z));
+    }
+    const top = Math.max(...plant.flowers.map((f) => f.y));
+    expect(top).toBeCloseTo(H); // the tallest blossom is the height of the plant
+    expect(Math.min(...plant.flowers.map((f) => f.y))).toBeGreaterThan(Math.max(...plant.leaves.map((l) => l.y)) * 0.9);
+  });
+});
+
+describe('plants of the water in the view', async () => {
+  const { setCatalog, createVegetation } = await import('../src/engine/catalog.js');
+  const day = { winter: 15, spring: 105, summer: 200, autumn: 290 };
+  const build = (placements) => {
+    setCatalog({ trees: TREES }, 'fr');
+    const surfaces = [];
+    const veg = createVegetation(placements, surfaces);
+    return { veg, surfaces };
+  };
+  const dots = (g, name) => g.children.find((c) => c.userData.dots === name);
+  const drawn = (mesh) => mesh.geometry.drawRange.count;
+
+  it('draws a water lily without a trunk, gone in winter and full in summer', () => {
+    const { veg } = build([{ species: 'water-lily', at: [2, 3], scale: 1 }]);
+    const g = veg.group.children[0];
+    const [trunk, leaves] = g.children;
+    expect(trunk.visible).toBe(false);
+    const flowers = dots(g, 'flowers');
+    const hearts = dots(g, 'hearts');
+    expect(flowers && hearts).toBeTruthy();
+    expect(dots(g, 'fallen')).toBeUndefined();
+
+    veg.apply(day.winter);
+    expect(leaves.visible).toBe(false);
+    expect(flowers.visible).toBe(false);
+    expect(hearts.visible).toBe(false);
+
+    veg.apply(day.summer);
+    expect(leaves.visible).toBe(true);
+    expect(flowers.visible).toBe(true);
+    expect(hearts.visible).toBe(true);
+    const thin = leaves.customDepthMaterial; // (thinned like the foliage, so that the shadow follows)
+    expect(thin).toBeTruthy();
+    // three blossoms of the five are open, each one whole, with its heart
+    const per = flowers.geometry.attributes.position.count / WATER_FLOWERS.floating;
+    expect(drawn(flowers)).toBe(3 * per);
+    expect(drawn(hearts)).toBe(3 * (hearts.geometry.attributes.position.count / WATER_FLOWERS.floating));
+    expect(flowers.material.color.getHexString()).toBe(TREES['water-lily'].seasons.summer.flowers.color.slice(1));
+    expect(hearts.material.color.getHexString()).toBe('f2c230'); // the heart keeps its own colour
+
+    // in spring the leaves are out, smaller, and nothing flowers yet
+    veg.apply(day.spring);
+    expect(leaves.visible).toBe(true);
+    expect(flowers.visible).toBe(false);
+    veg.apply(day.autumn);
+    expect(leaves.visible).toBe(true);
+    expect(flowers.visible).toBe(false);
+  });
+
+  it('grows the whole plant out of the water: every vertex shrinks toward its foot', () => {
+    const { veg } = build([{ species: 'lotus', at: [0, 0], scale: 1 }]);
+    const g = veg.group.children[0];
+    const leaves = g.children[1];
+    const centre = leaves.geometry.attributes.aCentre;
+    expect(centre.count).toBe(leaves.geometry.attributes.position.count);
+    for (let i = 0; i < centre.count; i += 37) expect([centre.getX(i), centre.getY(i), centre.getZ(i)]).toEqual([0, 0, 0]);
+    // the leaves stand over the water, up to about the height of the plant
+    leaves.geometry.computeBoundingBox();
+    const H = TREES.lotus.height.default;
+    expect(leaves.geometry.boundingBox.max.y).toBeGreaterThan(H * 0.8);
+    expect(leaves.geometry.boundingBox.max.y).toBeLessThan(H * 1.2);
+    expect(leaves.geometry.boundingBox.min.y).toBeGreaterThan(-0.02); // (the foot of a leaning stalk dips in the water)
+    // its seed heads follow its blossoms, in autumn
+    veg.apply(day.summer);
+    expect(dots(g, 'flowers').visible).toBe(true);
+    expect(dots(g, 'fruits').visible).toBe(false);
+    veg.apply(day.autumn);
+    expect(dots(g, 'flowers').visible).toBe(false);
+    expect(dots(g, 'fruits').visible).toBe(true);
+  });
+
+  it('paints the blossom of a plant in the colour chosen for it, the others keeping theirs', () => {
+    const { veg, surfaces } = build([
+      { species: 'water-lily', at: [0, 0], scale: 1 },
+      { species: 'water-lily', at: [3, 0], scale: 1, color: '#FF5FA2' },
+      { species: 'water-lily', at: [6, 0], scale: 1, color: '#ff5fa2' },
+      { species: 'water-lily', at: [9, 0], scale: 1, color: 'pink' }, // not a colour: the one of the species
+      { species: 'oak', at: [12, 0], scale: 1, color: '#ff0000' }, // nothing to paint on an oak without blossom
+      { species: 'cherry-tree', at: [15, 0], scale: 1, color: '#ffd24a' },
+    ]);
+    veg.apply(day.summer);
+    const colour = (i) => dots(veg.group.children[i], 'flowers').material.color.getHexString();
+    expect(colour(0)).toBe('f7f3ee');
+    expect(colour(1)).toBe('ff5fa2');
+    expect(dots(veg.group.children[2], 'flowers').material).toBe(dots(veg.group.children[1], 'flowers').material); // shared
+    expect(colour(3)).toBe('f7f3ee');
+    expect(dots(veg.group.children[3], 'flowers').material).toBe(dots(veg.group.children[0], 'flowers').material);
+    // they all share the foliage of the species: one surface for the snow, whatever the colours
+    expect(veg.group.children[1].children[1].material).toBe(veg.group.children[0].children[1].material);
+    expect(surfaces.filter((e) => e.key === 'leaf:water-lily')).toHaveLength(1);
+    // a tree of the catalog takes a colour too, where it has a blossom
+    veg.apply(day.spring);
+    expect(dots(veg.group.children[5], 'flowers').material.color.getHexString()).toBe('ffd24a');
+    expect(dots(veg.group.children[5], 'fallen').material.color.getHexString()).not.toBe('ffd24a'); // its fallen petals keep theirs
+    setCatalog();
   });
 });
 

@@ -325,9 +325,15 @@ Para ambos, el botón 🎯 junto a la lista de lados los enciende en el suelo: e
 
 > La piscina dibujada en Sweet Home 3D, si la hay, se conserva tal cual.
 
+**Aireadores**: *＋ Aerator*, luego toque el agua del vaso: allí se posa un difusor de aire en el fondo (📍 para colocarlo en otro sitio con un toque; mientras el vaso está abierto en el editor, su punto también se arrastra en la vista como una esquina del contorno, sin salir del agua). Vincúlelo al enchufe de su bomba de aire — o a lo que indica que funciona: un contacto, la potencia del enchufe — y ajuste la anchura del burbujeo. Burbujea mientras su entidad está activa; un toque en sus burbujas en la vista lo enciende o lo apaga (una entidad que no se puede conmutar abre su ventana de información). ▶ lo muestra en marcha sin tocar la entidad.
+
 **Islas** (estanque): *＋ Island (Rectangle)* o *＋ Island (Free shape)*, y dibújela en el agua como el contorno. El suelo se conserva allí, un poco por encima del agua, con una orilla de guijarros: se puede plantar un árbol (sección **Árboles**) y colocar entidades.
 
-**Peces** (estanque): los peces vienen del catálogo de la casa (la carpa koi para empezar). Añada un **grupo** por variedad, con su número y su tamaño: para 3 carpas rojas, 1 roja y blanca y 2 amarillas, haga tres grupos (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permite elegir el color del cuerpo, el de las manchas, el motivo (liso, manchas grandes, medianas o pequeñas) y escamas brillantes. Cada pez tiene su propio dibujo, siempre el mismo; nada por el agua evitando las orillas y las islas, toma el color del agua al bajar y se queda en el fondo, casi inmóvil, cuando hace frío (menos de 8 °C).
+**Peces** (estanque): los peces vienen del catálogo de la casa (la carpa koi para empezar). Añada un **grupo** por variedad, con su número y su tamaño: para 3 carpas rojas, 1 roja y blanca y 2 amarillas, haga tres grupos (Benigoi × 3, Kohaku × 1, Yamabuki ogon × 2). *Colours of my own* permite elegir el color del cuerpo, el de las manchas, el motivo (liso, manchas grandes, medianas o pequeñas) y escamas brillantes. Cada pez tiene su propio dibujo, siempre el mismo; nada por el agua evitando las orillas y las islas, toma el color del agua al bajar y sigue las estaciones: vivaz todo el verano, se vuelve más lento en otoño y pasa el invierno en el fondo, casi inmóvil; una ola de frío también lo frena el resto del año.
+
+**Plantas acuáticas**: el **nenúfar** y el **loto** se plantan desde la sección **Árboles**, con un toque en el agua de un estanque. Desaparecen en invierno, salen del agua y crecen en primavera, florecen en verano y se reducen en otoño.
+
+**Hielo**: cuando ha hecho menos de −2 °C durante dos días, el agua de los estanques y de las piscinas se hiela (nunca la de un spa): la cubre una capa de hielo agrietada, debajo ya nada se mueve, y un aireador en marcha mantiene un agujero de agua libre. Se deshiela cuando el tiempo se suaviza. Las temperaturas de los últimos siete días vienen del historial de Home Assistant: las del termómetro exterior de la tarjeta (`temperature_entity`), o si no las de la entidad meteorológica.
 
 ![Un estanque con su isla, su cerezo y sus carpas koi](../images/36-etang-ile-carpes.jpg)
 
@@ -362,7 +368,7 @@ Para cada robot (lista *Robot*):
 
 ### 6.11 Árboles, objetos exteriores y correcciones del suelo
 
-- **Árboles**: borrar los detectados por error, plantar otros (especie del catálogo y altura), deshacer, restablecer todos.
+- **Árboles**: borrar los detectados por error, plantar otros (especie del catálogo y altura), deshacer, restablecer todos. Una especie con flores puede recibir un color de flores propio. Las plantas acuáticas (nenúfar, loto) se colocan con un toque en el agua de un estanque, con su extensión en lugar de la altura.
 - **Objetos exteriores** (caseta, portón…): ocultar, altura, desplazamiento, rotación.
 - **Niveles del plano**: un anexo dibujado con sus propias paredes (cobertizo, cuarto técnico) se recoloca en el terreno —altura, posición este-oeste y norte-sur—, sin que el resto del plano se mueva. El suelo bajo el anexo y la altura de su piso se indican para ponerlos de acuerdo. Lo que se ha colocado en la vista (entidades, zonas, trazados) no lo sigue.
 - **Terrazas** (*Terraces*): dibuje un rectángulo o una forma libre y elija su revestimiento con vista previa (madera, baldosas, piedra, hormigón, color liso), un color propio, su altitud y su grosor. El suelo se nivela debajo, una piscina en su interior queda recortada y sus puntos siguen siendo modificables (mover, añadir, quitar).
@@ -508,6 +514,7 @@ Se ajustan en el editor visual de la tarjeta (panel en modo edición → *Editar
 | `weather_entity` | Entidad meteorológica | — |
 | `rain_entity` | Detector de lluvia o sensor de intensidad de lluvia (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Sensores de viento propios | — |
+| `temperature_entity` | Termómetro exterior: sustituye la temperatura de la entidad meteorológica e indica si los estanques se hielan | — |
 | `view` | Vista inicial (su identificador o su nombre) | — |
 | `show_views`, `show_levels` | Botones de vistas, de niveles | sí |
 | `show_entities` | Entidades colocadas | sí |
@@ -526,7 +533,7 @@ Se ajustan en el editor visual de la tarjeta (panel en modo edición → *Editar
 | `light_entities` | Limitar las luces tenidas en cuenta | todas |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot aspirador | — |
 
-En modo **simulación**, el panel *Simulation* (menú ⋮) ajusta la hora (con reproducción), la fecha, el tiempo, las nubes, la lluvia, el viento, la temperatura y la nieve.
+En modo **simulación**, el panel *Simulation* (menú ⋮) ajusta la hora (con reproducción), la fecha, el tiempo, las nubes, la lluvia, el viento, la temperatura, la nieve y el hielo en los estanques.
 
 ![El panel de simulación](../images/32-simulation.jpg)
 

@@ -1,6 +1,7 @@
 // Pools, spas and ponds drawn on the ground (top view): outline, colour, depth, height over the ground, a cleaning robot, the lamps,
-// a roller cover and the waterfalls pouring into the water. Pure helpers, no three / HA knowledge: polygon tests, outline of a rectangle, frame of a side
-// of the outline, the wandering of the robot on the bottom, and the reading of the entities of a pool.
+// a roller cover, the waterfalls pouring into the water and the aerators bubbling in it. Pure helpers, no three / HA knowledge: polygon
+// tests, outline of a rectangle, frame of a side of the outline, the wandering of the robot on the bottom, and the reading of the
+// entities of a pool.
 
 // `up`: how high the rim stands over the ground (m). 0 digs the basin in, as a pool is; a spa stands on the
 // ground by default, its whole height out, and a value in between sinks it part of the way.
@@ -264,6 +265,57 @@ export function fallsOf(p) {
 export function fallRunning(cfg, st) {
   if (!cfg || !cfg.entity) return true;
   return robotRunning(st);
+}
+
+// ---------------------------------------------------------------- aerators
+
+/**
+ * Domains offered for an aerator: what switches its air pump (a plug, a helper, a fan), or what only tells that it
+ * runs (a contact, the power its plug draws). The first ones are switched by a click on the bubbles.
+ */
+export const AERATOR_DOMAINS = ['switch', 'input_boolean', 'fan', 'light', 'binary_sensor', 'sensor'];
+/** Domains a click can switch: the others only say whether the aerator runs. */
+export const AERATOR_SWITCHED = ['switch', 'input_boolean', 'fan', 'light'];
+/** How wide the water boils over an aerator (m): an air stone .. the blower of a spa. */
+export const AERATOR_SIZE = [0.2, 2];
+
+/** Defaults of an aerator: an air stone on the bottom, not placed yet (`at`: its point, in the frame of the basin). */
+export function newAerator(id) {
+  return { id, entity: '', at: null, size: 0.6 };
+}
+
+/** One aerator, within its bounds; `at` stays null until it is placed. */
+export function normalizeAerator(a) {
+  const raw = a || {};
+  const at = Array.isArray(raw.at) && raw.at.length === 2 && raw.at.every((v) => Number.isFinite(v)) ? [raw.at[0], raw.at[1]] : null;
+  return { id: raw.id || '', entity: raw.entity ? String(raw.entity) : '', at, size: within(raw.size, AERATOR_SIZE, 0.6) };
+}
+
+/** The aerators of a basin, each within its bounds (placed or not). */
+export function aeratorsOf(p) {
+  return (p && Array.isArray(p.aerators) ? p.aerators : []).filter(Boolean).map(normalizeAerator);
+}
+
+/**
+ * Is an aerator bubbling? As for the cleaning robot: an `on`-like state, or a reading above zero (the power of
+ * its plug). One linked to nothing never does: it is drawn at rest until it is linked or tried in the editor.
+ */
+export function aeratorRunning(cfg, st) {
+  if (!cfg || !cfg.entity) return false;
+  return robotRunning(st);
+}
+
+/** Can a click switch this aerator (its entity is one that is switched, not one that is only read)? */
+export function aeratorSwitched(cfg) {
+  return !!cfg && !!cfg.entity && AERATOR_SWITCHED.includes(cfg.entity.split('.')[0]);
+}
+
+/**
+ * Does the water of a basin freeze over in a long frost? A pond and a pool do; a spa is kept warm, so it never
+ * does.
+ */
+export function freezes(p) {
+  return !!p && p.kind !== 'spa';
 }
 
 /** Defaults of the roller cover of a pool: rolled on the deck, at the side `side` of the outline. */

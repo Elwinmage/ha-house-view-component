@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
 import {
   editTarget,
   inPolygon,
@@ -36,8 +37,17 @@ import {
   fallsOf,
   fallRunning,
   FALL_COLOR,
+  AERATOR_DOMAINS,
+  AERATOR_SIZE,
+  newAerator,
+  normalizeAerator,
+  aeratorsOf,
+  aeratorRunning,
+  aeratorSwitched,
+  freezes,
 } from '../src/pools.js';
-import { buildPools, offsetOutline } from '../src/engine/pools-3d.js';
+import { FROZEN, buildPools, offsetOutline } from '../src/engine/pools-3d.js';
+import { MIN_ACTIVITY, pondFish } from '../src/fish.js';
 import { buildTerrain, syntheticTerrain } from '../src/engine/terrain.js';
 
 const square = rectFromCorners([0, 0], [4, 3]);
@@ -544,5 +554,251 @@ describe('waterfalls of a basin', () => {
     expect(second.sheet.visible).toBe(true); // not named: it keeps pouring
     p.setFalls(null);
     expect(first.sheet.visible).toBe(true);
+  });
+});
+
+describe('aerators of a basin', () => {
+  it('starts one unplaced, and keeps every value in its bounds', () => {
+    expect(newAerator('a1')).toEqual({ id: 'a1', entity: '', at: null, size: 0.6 });
+    expect(normalizeAerator({ id: 'a', entity: 'switch.air', at: [1, 2], size: 99 })).toEqual({
+      id: 'a',
+      entity: 'switch.air',
+      at: [1, 2],
+      size: AERATOR_SIZE[1],
+    });
+    expect(normalizeAerator({ size: 0 }).size).toBe(AERATOR_SIZE[0]);
+    expect(normalizeAerator({ size: 'wide' }).size).toBe(0.6);
+    // a point that is not one: not placed
+    for (const at of [undefined, 'here', [1], [1, 'z'], [1, 2, 3], [NaN, 0]]) expect(normalizeAerator({ at }).at).toBeNull();
+    expect(normalizeAerator(null)).toEqual({ id: '', entity: '', at: null, size: 0.6 });
+  });
+
+  it('reads several of them off a basin, and drops what is not one', () => {
+    expect(aeratorsOf(null)).toEqual([]);
+    expect(aeratorsOf({ aerators: 'no' })).toEqual([]);
+    const two = aeratorsOf({ aerators: [newAerator('a'), null, { id: 'b', at: [3, 1] }] });
+    expect(two.map((a) => a.id)).toEqual(['a', 'b']);
+    expect(two[1].at).toEqual([3, 1]);
+  });
+
+  it('bubbles while its entity is on, and is switched only by what can be', () => {
+    const air = { ...newAerator('a'), entity: 'switch.air' };
+    expect(aeratorRunning(air, { state: 'on' })).toBe(true);
+    expect(aeratorRunning(air, { state: 'off' })).toBe(false);
+    expect(aeratorRunning(air, null)).toBe(false);
+    expect(aeratorRunning({ ...air, entity: 'sensor.air_power' }, { state: '4.2' })).toBe(true); // the power of its plug
+    expect(aeratorRunning(newAerator('a'), { state: 'on' })).toBe(false); // linked to nothing: at rest
+    expect(aeratorRunning(null, { state: 'on' })).toBe(false);
+    expect(aeratorSwitched(air)).toBe(true);
+    expect(aeratorSwitched({ entity: 'input_boolean.air' })).toBe(true);
+    expect(aeratorSwitched({ entity: 'binary_sensor.air' })).toBe(false);
+    expect(aeratorSwitched({ entity: 'sensor.air_power' })).toBe(false);
+    expect(aeratorSwitched(newAerator('a'))).toBe(false);
+    expect(aeratorSwitched(null)).toBe(false);
+    expect(AERATOR_DOMAINS).toContain('switch');
+  });
+
+  const pond = (aerators, more = {}) =>
+    buildPools([
+      { id: 'p', kind: 'pond', poly: rectFromCorners([0, 0], [8, 6]), rim: 0.5, depth: 0.9, color: '#3d6b4a', aerators, ...more },
+    ]);
+
+  it('lays the air stone on the bottom, under the zone that takes the clicks', () => {
+    const p = pond([
+      { id: 'a1', entity: 'switch.air', at: [4, 3], size: 0.8 },
+      { id: 'a2', entity: '', at: null, size: 0.6 }, // not placed yet
+      { id: 'a3', entity: '', at: [20, 20], size: 0.6 }, // out of the water
+    ]);
+    const it0 = p.items[0];
+    expect(it0.aerators.map((a) => a.cfg.id)).toEqual(['a1']);
+    const a = it0.aerators[0];
+    expect(a.group.position.toArray()).toEqual([4, it0.surface, 3]);
+    expect(a.stone.position.y).toBeLessThan(-0.5); // down on the bottom of the pond
+    expect(a.stone.position.y).toBeGreaterThan(-0.95);
+    expect(p.aeratorMeshes()).toEqual([{ pool: 'p', aerator: 'a1', mesh: a.pick }]);
+    // the zone is at least wide enough to be aimed at, and stays marked on the water at rest
+    a.pick.geometry.computeBoundingSphere();
+    expect(a.pick.geometry.boundingSphere.radius).toBeGreaterThanOrEqual(0.4);
+    expect(a.mark.visible).toBe(true);
+    expect(a.bubbles.visible).toBe(false);
+    expect(a.foam.visible).toBe(false);
+    // on an island there is no water either
+    const island = rectFromCorners([3, 2], [5, 4]);
+    expect(pond([{ id: 'a1', at: [4, 3], size: 0.6 }], { islands: [island] }).items[0].aerators).toEqual([]);
+  });
+
+  it('bubbles when it is switched on, and comes to rest when it is switched off', () => {
+    const p = pond([{ id: 'a1', entity: 'switch.air', at: [4, 3], size: 0.8 }]);
+    const a = p.items[0].aerators[0];
+    p.tick(0.1, 1);
+    expect(a.level).toBe(0);
+    p.setAerators({ p: { a1: true } });
+    for (let i = 0; i < 5; i++) p.tick(0.1, 1 + i * 0.1);
+    expect(a.level).toBeCloseTo(0.5); // it starts over a second
+    expect(a.bubbles.visible).toBe(true);
+    expect(a.foam.visible).toBe(true);
+    for (let i = 0; i < 10; i++) p.tick(0.1, 2 + i * 0.1);
+    expect(a.level).toBe(1);
+    expect(a.foam.material.opacity).toBeGreaterThan(0.3);
+    expect(a.ripples.every((r) => r.visible && r.material.opacity >= 0 && r.scale.x > 0)).toBe(true);
+    // the bubbles are on their way up, between the stone and the surface, within the zone
+    const m = new THREE.Matrix4();
+    const at = new THREE.Vector3();
+    for (let i = 0; i < a.bubbles.count; i++) {
+      a.bubbles.getMatrixAt(i, m);
+      at.setFromMatrixPosition(m);
+      expect(at.y).toBeLessThanOrEqual(0);
+      expect(at.y).toBeGreaterThanOrEqual(-a.rise);
+      expect(Math.hypot(at.x, at.z)).toBeLessThan(0.4 + 0.02);
+    }
+    // and they move
+    a.bubbles.getMatrixAt(0, m);
+    const before = at.setFromMatrixPosition(m).y;
+    p.tick(0.1, 3.1);
+    a.bubbles.getMatrixAt(0, m);
+    expect(at.setFromMatrixPosition(m).y).not.toBe(before);
+    // switched off (not named any more): it rests again
+    p.setAerators({ p: {} });
+    for (let i = 0; i < 12; i++) p.tick(0.1, 4 + i * 0.1);
+    expect(a.level).toBe(0);
+    expect(a.bubbles.visible).toBe(false);
+    expect(a.mark.visible).toBe(true);
+    p.setAerators(null);
+    expect(a.on).toBe(false);
+  });
+
+  it('tells the level of the water under a point, for what floats on it', () => {
+    const island = rectFromCorners([3, 2], [5, 4]);
+    const p = buildPools([
+      { id: 'pond', kind: 'pond', poly: rectFromCorners([0, 0], [8, 6]), rim: 0.5, depth: 0.9, islands: [island] },
+      { id: 'pool', kind: 'pool', poly: rectFromCorners([10, 0], [14, 3]), rim: 1, depth: 1.4 },
+    ]);
+    expect(p.surfaceAt(1, 1)).toBeCloseTo(0.42); // a pond: 8 cm under its rim
+    expect(p.surfaceAt(12, 1)).toBeCloseTo(0.88); // a pool: 12 cm
+    expect(p.surfaceAt(4, 3)).toBeNull(); // on the island
+    expect(p.surfaceAt(9, 1)).toBeNull(); // on the ground
+  });
+});
+
+describe('ice on a basin', () => {
+  const KOI = {
+    length: { default: 0.5, min: 0.2, max: 0.9 },
+    body: { width: 0.2, height: 0.22, tail: 0.2 },
+    swim: { speed: 0.2, depth: 'middle' },
+    varieties: [{ id: 'kohaku', base: '#ffffff' }],
+  };
+  const build = () =>
+    buildPools([
+      {
+        id: 'pond',
+        kind: 'pond',
+        poly: rectFromCorners([0, 0], [8, 6]),
+        rim: 0.5,
+        depth: 0.9,
+        color: '#3d6b4a',
+        falls: [newFall('f1', 0)],
+        aerators: [{ id: 'a1', entity: 'switch.air', at: [4, 3], size: 0.8 }],
+        fishList: pondFish([{ id: 'g', species: 'koi', variety: 'kohaku', count: 3 }], { koi: KOI }),
+      },
+      { id: 'spa', kind: 'spa', poly: square, rim: 0.2, depth: 0.9, up: 0.9 },
+    ]);
+
+  it('says which basins freeze', () => {
+    expect(freezes({ kind: 'pond' })).toBe(true);
+    expect(freezes({ kind: 'pool' })).toBe(true);
+    expect(freezes({ kind: 'spa' })).toBe(false); // kept warm
+    expect(freezes(null)).toBe(false);
+  });
+
+  it('closes over the water as the frost lasts, never over a spa', () => {
+    const p = build();
+    const [pond, spa] = p.items;
+    expect(spa.ice).toBeNull();
+    expect(pond.ice.mesh.visible).toBe(false);
+    pond.ice.mesh.geometry.computeBoundingBox();
+    expect(pond.ice.mesh.geometry.boundingBox.min.y).toBeCloseTo(pond.surface + 0.012); // just over the water
+    p.setIce(1, true); // already frozen when the view is built: at once
+    expect(pond.ice.cur).toBe(1);
+    expect(pond.ice.mesh.visible).toBe(true);
+    expect(pond.ice.mat.opacity).toBeCloseTo(0.93);
+    expect(p.frozen('pond')).toBe(true);
+    expect(p.frozen('spa')).toBe(false);
+    expect(p.frozen('nowhere')).toBe(false);
+    // a thin ice first: nothing under a quarter, a veil over half, not taken yet
+    p.setIce(0.2, true);
+    expect(pond.ice.mesh.visible).toBe(false);
+    p.setIce(0.5, true);
+    expect(pond.ice.mesh.visible).toBe(true);
+    expect(pond.ice.mat.opacity).toBeLessThan(0.4);
+    expect(p.frozen('pond')).toBe(false);
+    p.setIce(FROZEN, true);
+    expect(p.frozen('pond')).toBe(true);
+    // out of bounds, or nothing: within them
+    p.setIce(7, true);
+    expect(pond.ice.cur).toBe(1);
+    p.setIce(undefined, true);
+    expect(pond.ice.cur).toBe(0);
+  });
+
+  it('shows and goes over a moment when its level changes at once', () => {
+    const p = build();
+    const pond = p.items[0];
+    p.setIce(1);
+    expect(pond.ice.cur).toBe(0);
+    p.tick(1, 1);
+    expect(pond.ice.cur).toBeCloseTo(0.5);
+    for (let i = 0; i < 3; i++) p.tick(1, 2 + i);
+    expect(pond.ice.cur).toBe(1);
+    p.setIce(0);
+    for (let i = 0; i < 3; i++) p.tick(1, 6 + i);
+    expect(pond.ice.cur).toBe(0);
+    expect(pond.ice.mesh.visible).toBe(false);
+  });
+
+  it('stills what moves on the water: the ripples, the waterfall and the fish', () => {
+    const p = build();
+    const pond = p.items[0];
+    const fall = pond.falls[0];
+    const fish = pond.fish.fish;
+    const where = () => fish.map((f) => [f.s.x, f.s.z]);
+    const moved = (from) => Math.max(...fish.map((f, i) => Math.hypot(f.s.x - from[i][0], f.s.z - from[i][1])));
+    let from = where();
+    for (let i = 0; i < 50; i++) p.tick(0.1, i * 0.1, 1);
+    const lively = moved(from);
+    expect(lively).toBeGreaterThan(0.3);
+    expect(fall.foam.visible).toBe(true);
+
+    p.setIce(1, true);
+    const bob = pond.water.position.y;
+    from = where();
+    for (let i = 0; i < 50; i++) p.tick(0.1, 5 + i * 0.1, 1);
+    expect(moved(from)).toBeLessThan(lively * MIN_ACTIVITY * 2); // numb under the ice, whatever the season says
+    expect(pond.water.position.y).toBe(bob); // the water does not rock any more
+    expect(fall.foam.visible).toBe(false); // nothing splashes on the ice
+    expect(fall.sheet.visible).toBe(true); // the sheet hangs there, still
+
+    // the thaw: it all moves again
+    p.setIce(0, true);
+    p.tick(0.1, 11, 1);
+    expect(fall.foam.visible).toBe(true);
+    expect(pond.water.position.y).not.toBe(bob);
+  });
+
+  it('keeps a hole open over an aerator that runs', () => {
+    const p = build();
+    const a = p.items[0].aerators[0];
+    p.setIce(1, true);
+    p.tick(0.1, 1);
+    expect(a.hole.visible).toBe(false); // at rest: the ice closes over it
+    p.setAerators({ pond: { a1: true } });
+    for (let i = 0; i < 12; i++) p.tick(0.1, 1 + i * 0.1);
+    expect(a.hole.visible).toBe(true);
+    expect(a.hole.material.opacity).toBeCloseTo(0.95);
+    expect(a.hole.material.color.getHexString()).toBe('3d6b4a'); // the water of the pond shows through
+    // no ice: no hole to show
+    p.setIce(0, true);
+    p.tick(0.1, 3);
+    expect(a.hole.visible).toBe(false);
+    expect(a.bubbles.visible).toBe(true);
   });
 });

@@ -21,6 +21,9 @@ export default {
   ed_wind_bearing_entity: 'Sensor de direção do vento',
   ed_wind_bearing_entity_help:
     'Opcional: de onde vem o vento, em graus (0 = norte, 90 = este) ou em pontos cardeais (N, NE, SO…). A chuva inclina-se nesse sentido, orientada pelo norte da planta. Vazio: a direção da entidade meteorológica.',
+  ed_temperature_entity: 'Termómetro exterior',
+  ed_temperature_entity_help:
+    'Opcional: um sensor de temperatura do jardim. Substitui a temperatura da entidade meteorológica, e as suas leituras dos últimos dias dizem se os tanques estão gelados (dois dias abaixo de −2 °C). Vazio: a temperatura da entidade meteorológica.',
   ed_view: 'Vista inicial',
   ed_view_help: 'Nome de uma vista da câmara, tal como no seu botão. Vazio: a primeira.',
   ed_show_views: 'Botões das vistas da câmara',
@@ -974,7 +977,7 @@ export default {
   fish_unknown: 'Peixe ausente do catálogo.',
   fish_none: 'Nenhum peixe no catálogo da casa.',
   fish_hint:
-    'Um grupo por variedade: por exemplo 3 Benigoi (vermelho), 1 Kohaku (vermelho e branco), 2 Yamabuki ogon (amarelo). Cada peixe tem a sua própria libré; descem ao fundo quando a água está fria.',
+    'Um grupo por variedade: por exemplo 3 Benigoi (vermelho), 1 Kohaku (vermelho e branco), 2 Yamabuki ogon (amarelo). Cada peixe tem a sua própria libré; vivos no verão, descem ao fundo quando a água está fria e quase não se mexem no inverno.',
   pool_robot: 'Robô limpa-fundos',
   pool_robot_hint:
     'O robô percorre o fundo enquanto esta entidade estiver ativa (um valor acima de zero também conta); senão, fica estacionado. Qualquer entidade serve, seja qual for o domínio: escreva o id dela para a encontrar.',
@@ -997,6 +1000,14 @@ export default {
   pool_fall_h: 'Altura de queda (m)',
   pool_falls_hint:
     'Uma cascata verte para o tanque a partir de um lábio colocado sobre o lado escolhido. Sem entidade corre sempre; ligada a uma bomba, corre enquanto a bomba trabalha. Um tanque pode ter várias.',
+  pool_aerators: 'Arejadores',
+  pool_aerator: 'Arejador',
+  pool_aerator_size: 'Largura do borbulhar (m)',
+  pool_aerator_place: 'Colocar com um toque na água',
+  pool_aerator_place_hint: 'Toque na água deste tanque para pousar aí o arejador.',
+  pool_aerator_out: 'Ainda não colocado, ou fora da água',
+  pool_aerators_hint:
+    'Um arejador é um difusor de ar pousado no fundo, onde tocar na água; o seu ponto arrasta-se depois na vista como um canto do tanque. Borbulha enquanto a sua entidade estiver ativa (a tomada da sua bomba de ar, ou o que diz que ela trabalha) e um toque nas suas bolhas liga-o ou desliga-o. Debaixo do gelo, mantém um buraco de água livre.',
   pool_cover: 'Cobertura de lâminas',
   pool_cover_color: 'Lâminas',
   pool_cover_invert: 'Inverter aberto / fechado',
@@ -1044,6 +1055,11 @@ export default {
   tree_move: 'Mover (arraste uma marca verde)',
   tree_hint_delete: 'Toque na marca vermelha sobre uma árvore para a eliminar.',
   tree_hint_add: 'Toque no solo para plantar a espécie escolhida.',
+  tree_hint_water: 'Toque na água de um tanque para pousar aí a planta.',
+  tree_hint_dormant:
+    'Nesta época a planta fica debaixo de água: nada se vê antes da primavera. Para a ver, force o verão na pré-visualização (botão de meteorologia).',
+  tree_spread: 'Extensão',
+  tree_flower_color: 'Cor das flores',
   undo: 'Anular',
   redo: 'Refazer',
   tree_reset: 'Restaurar todas as árvores',
@@ -1126,6 +1142,7 @@ export default {
   compass: 'N,NE,E,SE,S,SO,O,NO',
   sim_temp: 'Temperatura',
   sim_snow: 'Neve no solo e no telhado',
+  sim_ice: 'Gelo nos tanques',
   weather_clear: 'Limpo',
   weather_cloudy: 'Nublado',
   weather_rain: 'Chuva',

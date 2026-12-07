@@ -325,9 +325,15 @@ Für beide zeigt die Schaltfläche 🎯 neben der Seitenliste die Seiten auf dem
 
 > Ein in Sweet Home 3D gezeichneter Pool bleibt, wie er ist.
 
+**Belüfter**: *＋ Aerator*, dann auf das Wasser des Beckens tippen: Dort wird ein Sprudelstein auf den Grund gelegt (📍, um ihn mit einem Tipp woanders hinzulegen; solange das Becken im Editor geöffnet ist, lässt sich sein Punkt auch in der Ansicht ziehen wie eine Ecke des Umrisses, ohne das Wasser zu verlassen). Verknüpfen Sie ihn mit der Steckdose seiner Luftpumpe — oder mit dem, was meldet, dass sie läuft: ein Kontakt, die Leistung der Steckdose — und stellen Sie die Breite des Sprudelns ein. Er sprudelt, solange seine Entität aktiv ist; ein Tipp auf seine Blasen in der Ansicht schaltet ihn ein oder aus (eine Entität, die sich nicht schalten lässt, öffnet ihr Informationsfenster). ▶ zeigt ihn in Betrieb, ohne die Entität anzurühren.
+
 **Inseln** (Teich): *＋ Island (Rectangle)* oder *＋ Island (Free shape)*, dann wie den Umriss ins Wasser zeichnen. Der Boden bleibt dort erhalten, etwas über dem Wasser, mit einem Kieselufer: darauf lässt sich ein Baum pflanzen (Abschnitt **Bäume**) oder eine Entität platzieren.
 
-**Fische** (Teich): die Fische kommen aus dem Hauskatalog (zuerst der Koi-Karpfen). Fügen Sie pro Sorte eine **Gruppe** mit Anzahl und Größe hinzu: für 3 rote Koi, 1 rot-weißen und 2 gelbe sind es drei Gruppen (Benigoi × 3, Kohaku × 1, Yamabuki Ogon × 2). Mit *Colours of my own* wählen Sie die Farbe des Körpers, die der Flecken, das Muster (einfarbig, große, mittlere oder kleine Flecken) und glänzende Schuppen. Jeder Fisch hat seine eigene, immer gleiche Zeichnung; er schwimmt durchs Wasser, weicht Ufern und Inseln aus, nimmt beim Abtauchen die Farbe des Wassers an und bleibt bei Kälte (unter 8 °C) fast reglos am Grund.
+**Fische** (Teich): die Fische kommen aus dem Hauskatalog (zuerst der Koi-Karpfen). Fügen Sie pro Sorte eine **Gruppe** mit Anzahl und Größe hinzu: für 3 rote Koi, 1 rot-weißen und 2 gelbe sind es drei Gruppen (Benigoi × 3, Kohaku × 1, Yamabuki Ogon × 2). Mit *Colours of my own* wählen Sie die Farbe des Körpers, die der Flecken, das Muster (einfarbig, große, mittlere oder kleine Flecken) und glänzende Schuppen. Jeder Fisch hat seine eigene, immer gleiche Zeichnung; er schwimmt durchs Wasser, weicht Ufern und Inseln aus, nimmt beim Abtauchen die Farbe des Wassers an und folgt den Jahreszeiten: den ganzen Sommer lebhaft, wird er im Herbst langsamer und verbringt den Winter fast reglos am Grund; ein Kälteeinbruch bremst ihn auch im übrigen Jahr.
+
+**Wasserpflanzen**: Die **Seerose** und die **Lotosblume** werden im Abschnitt **Bäume** gepflanzt, mit einem Tipp auf das Wasser eines Beckens. Im Winter sind sie verschwunden, im Frühling wachsen sie aus dem Wasser, im Sommer blühen sie und im Herbst gehen sie zurück.
+
+**Eis**: War es zwei Tage lang kälter als −2 °C, friert das Wasser der Teiche und Pools zu (nie das eines Whirlpools): Eine rissige Eisschicht bedeckt es, darunter bewegt sich nichts mehr, und ein laufender Belüfter hält ein Loch offen. Es taut, wenn es wieder mild wird. Die Temperaturen der letzten sieben Tage stammen aus dem Verlauf von Home Assistant: die des Außenthermometers der Karte (`temperature_entity`), sonst die der Wetter-Entität.
 
 ![Ein Teich mit Insel, Kirschbaum und Koi](../images/36-etang-ile-carpes.jpg)
 
@@ -362,7 +368,7 @@ Für jeden Roboter (Liste *Robot*):
 
 ### 6.11 Bäume, Außenobjekte und Bodenkorrekturen
 
-- **Bäume**: fälschlich erkannte löschen, neue pflanzen (Art aus dem Katalog und Höhe), rückgängig machen, alle wiederherstellen.
+- **Bäume**: fälschlich erkannte löschen, neue pflanzen (Art aus dem Katalog und Höhe), rückgängig machen, alle wiederherstellen. Eine blühende Art kann eine eigene Blütenfarbe bekommen. Wasserpflanzen (Seerose, Lotosblume) werden mit einem Tipp auf das Wasser eines Beckens gesetzt, mit ihrer Ausdehnung statt der Höhe.
 - **Außenobjekte** (Gartenhaus, Tor…): ausblenden, Höhe, Versatz, Drehung.
 - **Ebenen des Plans**: ein mit eigenen Wänden gezeichneter Anbau (Gartenhaus, Technikraum) wird im Gelände neu gesetzt – Höhe, Lage in Ost-West- und Nord-Süd-Richtung –, während der übrige Plan stehen bleibt. Der Boden unter dem Anbau und die Höhe seines Fußbodens werden angezeigt, um beide in Übereinstimmung zu bringen. Was auf der Ansicht platziert wurde (Entitäten, Zonen, Linien), folgt nicht.
 - **Terrassen** (*Terraces*): ein Rechteck oder eine freie Form zeichnen, dann den Belag anhand von Vorschaubildern wählen (Holz, Fliesen, Stein, Beton, einfarbig), eine eigene Farbe, die Höhe und die Dicke. Der Boden wird darunter eingeebnet, ein Pool darin wird ausgespart, und die Punkte bleiben änderbar (verschieben, hinzufügen, entfernen).
@@ -508,6 +514,7 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `weather_entity` | Wetter-Entität | — |
 | `rain_entity` | Regendetektor oder Sensor der Regenintensität (mm/h) | — |
 | `wind_speed_entity`, `wind_bearing_entity` | Eigene Windsensoren | — |
+| `temperature_entity` | Außenthermometer: ersetzt die Temperatur der Wetter-Entität und sagt, ob die Becken zufrieren | — |
 | `view` | Startansicht (ihre Kennung oder ihr Name) | — |
 | `show_views`, `show_levels` | Schaltflächen der Ansichten, der Ebenen | ja |
 | `show_entities` | Platzierte Entitäten | ja |
@@ -526,7 +533,7 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `light_entities` | Die berücksichtigten Lichter einschränken | alle |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Saugroboter | — |
 
-Im **Simulationsmodus** stellt das Panel *Simulation* (Menü ⋮) Uhrzeit (mit Abspielen), Datum, Wetter, Wolken, Regen, Wind, Temperatur und Schnee ein.
+Im **Simulationsmodus** stellt das Panel *Simulation* (Menü ⋮) Uhrzeit (mit Abspielen), Datum, Wetter, Wolken, Regen, Wind, Temperatur, Schnee und Eis auf den Becken ein.
 
 ![Das Simulationspanel](../images/32-simulation.jpg)
 

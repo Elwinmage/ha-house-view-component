@@ -190,7 +190,8 @@ export function terrainSign(t, sd, cfg, rev = 0) {
     [cfg.base, cfg.rot, cfg.dx, cfg.dz, cfg.showMns, cfg.showVec, cfg.showRoads],
     photo,
     cfg.ops || [],
-    cfg.pools || [],
+    // (of a basin, only what digs the ground: its outline and its islands, not its lamps, its fish or its aerators)
+    (cfg.pools || []).map((p) => p && [p.id, p.frame, p.pts, (Array.isArray(p.islands) ? p.islands : []).map((i) => i && [i.frame, i.pts])]),
     cfg.terraces || [],
     // (a path only shapes the ground when it is a flight of steps)
     (cfg.paths || []).filter((p) => p && p.stairs),

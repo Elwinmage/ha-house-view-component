@@ -17,6 +17,7 @@ describe('card option editor', () => {
         'rain_entity',
         'wind_speed_entity',
         'wind_bearing_entity',
+        'temperature_entity',
         'view',
         'show_views',
         'show_levels',
@@ -56,6 +57,16 @@ describe('card option editor', () => {
   it('lets the rain sensor be a detector or a rate sensor', () => {
     const rain = flat(editorSchema(makeT('fr'))).find((s) => s.name === 'rain_entity');
     expect(rain.selector.entity.domain).toEqual(['binary_sensor', 'sensor']);
+  });
+
+  it('offers the temperature sensors for the outdoor thermometer, with a word on what it is for', () => {
+    const temp = flat(editorSchema(makeT('fr'))).find((s) => s.name === 'temperature_entity');
+    expect(temp.selector.entity).toEqual({ domain: 'sensor', device_class: 'temperature' });
+    for (const lang of ['fr', 'en', 'de', 'es', 'it', 'nl', 'pl', 'pt'])
+      expect(makeT(lang)('ed_temperature_entity_help'), lang).not.toBe('ed_temperature_entity_help');
+    // an option like the others: saved when chosen, left out when emptied
+    expect(cleanConfig({ temperature_entity: 'sensor.jardin' })).toEqual({ temperature_entity: 'sensor.jardin' });
+    expect(cleanConfig({ temperature_entity: '' })).toEqual({});
   });
 
   it('shows the defaults and the first names of the renamed options', () => {

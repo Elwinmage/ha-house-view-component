@@ -20,6 +20,9 @@ export default {
   ed_wind_bearing_entity: 'Windrichtingssensor',
   ed_wind_bearing_entity_help:
     'Optioneel: waar de wind vandaan komt, in graden (0 = noord, 90 = oost) of windstreken (N, NO, ZW…). De regen helt die kant op, georiënteerd op het noorden van de plattegrond. Leeg: de richting van de weerentiteit.',
+  ed_temperature_entity: 'Buitenthermometer',
+  ed_temperature_entity_help:
+    'Optioneel: een temperatuursensor in de tuin. Hij vervangt de temperatuur van de weerentiteit, en zijn metingen van de laatste dagen zeggen of de vijvers en baden bevroren zijn (twee dagen onder −2 °C). Leeg: de temperatuur van de weerentiteit.',
   ed_view: 'Beginweergave',
   ed_view_help: 'Naam van een camerastandpunt, zoals op de knop. Leeg: het eerste.',
   ed_show_views: 'Knoppen voor camerastandpunten',
@@ -977,7 +980,7 @@ export default {
   fish_unknown: 'Vis ontbreekt in de catalogus.',
   fish_none: 'Geen vissen in de huiscatalogus.',
   fish_hint:
-    'Eén groep per variëteit: bijvoorbeeld 3 Benigoi (rood), 1 Kohaku (rood en wit), 2 Yamabuki ogon (geel). Elke vis heeft zijn eigen tekening; ze zakken naar de bodem als het water koud is.',
+    'Eén groep per variëteit: bijvoorbeeld 3 Benigoi (rood), 1 Kohaku (rood en wit), 2 Yamabuki ogon (geel). Elke vis heeft zijn eigen tekening; in de zomer levendig, zakken ze naar de bodem als het water koud is en bewegen ze de hele winter nauwelijks.',
   pool_robot: 'Schoonmaakrobot',
   pool_robot_hint:
     'De robot rijdt over de bodem zolang deze entiteit aan is (een waarde boven nul telt ook), anders blijft hij geparkeerd. Elke entiteit kan, uit welk domein ook: typ het id om haar te vinden.',
@@ -1000,6 +1003,14 @@ export default {
   pool_fall_h: 'Valhoogte (m)',
   pool_falls_hint:
     'Een waterval stort in het bad vanaf een lip boven de gekozen zijde. Zonder entiteit stroomt hij altijd; gekoppeld aan een pomp stroomt hij zolang die pomp draait. Een bad kan er meerdere hebben.',
+  pool_aerators: 'Beluchters',
+  pool_aerator: 'Beluchter',
+  pool_aerator_size: 'Breedte van het borrelen (m)',
+  pool_aerator_place: 'Met een tik op het water plaatsen',
+  pool_aerator_place_hint: 'Tik op het water van dit bad om de beluchter daar te leggen.',
+  pool_aerator_out: 'Nog niet geplaatst, of buiten het water',
+  pool_aerators_hint:
+    'Een beluchter is een luchtsteen op de bodem, daar waar u op het water tikt; zijn punt sleept u daarna in de weergave zoals een hoek van het bad. Hij borrelt zolang zijn entiteit aan is (de stekker van zijn luchtpomp, of wat zegt dat die draait) en een tik op zijn bellen zet hem aan of uit. Onder het ijs houdt hij een wak open.',
   pool_cover: 'Rolluik',
   pool_cover_color: 'Lamellen',
   pool_cover_invert: 'Open / dicht omwisselen',
@@ -1047,6 +1058,11 @@ export default {
   tree_move: 'Verplaatsen (sleep een groene markering)',
   tree_hint_delete: 'Tik op de rode markering boven een boom om hem te verwijderen.',
   tree_hint_add: 'Tik op de grond om de gekozen soort te planten.',
+  tree_hint_water: 'Tik op het water van een vijver of bad om de plant daar te leggen.',
+  tree_hint_dormant:
+    'In deze tijd van het jaar blijft de plant onder water: vóór de lente is er niets te zien. Forceer de zomer in het voorbeeld (weerknop) om haar te zien.',
+  tree_spread: 'Spreiding',
+  tree_flower_color: 'Kleur van de bloemen',
   undo: 'Ongedaan maken',
   redo: 'Opnieuw',
   tree_reset: 'Alle bomen herstellen',
@@ -1130,6 +1146,7 @@ export default {
   compass: 'N,NO,O,ZO,Z,ZW,W,NW',
   sim_temp: 'Temperatuur',
   sim_snow: 'Sneeuw op de grond en het dak',
+  sim_ice: 'IJs op de vijvers en baden',
   weather_clear: 'Helder',
   weather_cloudy: 'Bewolkt',
   weather_rain: 'Regen',

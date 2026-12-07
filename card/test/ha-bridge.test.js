@@ -10,7 +10,35 @@ import {
   roomLights,
   roomTemps,
   entityLight,
+  toCelsius,
+  tempSensor,
 } from '../src/ha-bridge.js';
+
+describe('temperatures', () => {
+  it('brings a temperature to °C, whatever its unit', () => {
+    expect(toCelsius(12.5, '°C')).toBe(12.5);
+    expect(toCelsius('12.5')).toBe(12.5);
+    expect(toCelsius(32, '°F')).toBe(0);
+    expect(toCelsius('14', 'f')).toBeCloseTo(-10);
+    expect(toCelsius(273.15, 'K')).toBeCloseTo(0);
+    expect(toCelsius(-3, 'degrees')).toBe(-3); // a unit this module does not know: taken as °C
+    // what is not a reading
+    for (const v of [null, undefined, '', '  ', 'unavailable', 'unknown', NaN, true, false]) expect(toCelsius(v, '°C')).toBeNull();
+    expect(toCelsius(0, '°C')).toBe(0);
+  });
+
+  it('reads an outdoor thermometer, which says nothing when it cannot tell', () => {
+    expect(tempSensor({ state: '-4.5', attributes: { unit_of_measurement: '°C' } })).toEqual({ temp: -4.5 });
+    expect(tempSensor({ state: '23', attributes: { unit_of_measurement: '°F' } }).temp).toBeCloseTo(-5);
+    expect(tempSensor({ state: '3' })).toEqual({ temp: 3 });
+    expect(tempSensor({ state: 'unavailable', attributes: {} })).toEqual({});
+    expect(tempSensor(null)).toEqual({});
+    // it takes over the temperature of the weather entity, and nothing else of it
+    const weather = weatherLive({ state: 'snowy', attributes: { temperature: 1 } });
+    expect({ ...weather, ...tempSensor({ state: '-6' }) }).toEqual({ weather: 'snow', temp: -6 });
+    expect({ ...weather, ...tempSensor({ state: 'unknown' }) }).toEqual({ weather: 'snow', temp: 1 });
+  });
+});
 
 describe('weatherLive', () => {
   it('maps conditions and measured values', () => {
@@ -23,6 +51,13 @@ describe('weatherLive', () => {
     expect(weatherLive({ state: 'partlycloudy', attributes: {} })).toEqual({ weather: 'clear', cloud: 0.45 });
     expect(weatherLive(null)).toEqual({});
     expect(weatherLive({ state: 'unknown', attributes: {} })).toEqual({});
+  });
+
+  it('reads the temperature in the unit of the entity', () => {
+    const w = (attributes) => weatherLive({ state: 'cloudy', attributes }).temp;
+    expect(w({ temperature: 9, temperature_unit: '°C' })).toBe(9);
+    expect(w({ temperature: 23, temperature_unit: '°F' })).toBeCloseTo(-5);
+    expect(w({ temperature: 'mild' })).toBeUndefined();
   });
 
   it('reads the wind in the unit of the entity, and where it comes from', () => {

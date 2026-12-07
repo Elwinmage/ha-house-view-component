@@ -1,6 +1,6 @@
 // Editor of the pools, spas and ponds drawn from the top: outline (rectangle from two corners, or free), kind, colour,
-// depth, the entity of the cleaning robot, the lamps of the water, the waterfalls pouring into it, the roller cover
-// and, for a pond, its islands.
+// depth, the entity of the cleaning robot, the lamps of the water, the waterfalls pouring into it, the aerators
+// bubbling in it, the roller cover and, for a pond, its islands.
 // The ground is dug when the world is rebuilt (an island keeps its ground, a little above the water).
 import { html, nothing } from 'lit';
 import {
@@ -15,6 +15,12 @@ import {
   FALL_COLOR,
   FALL_H,
   FALL_L,
+  AERATOR_DOMAINS,
+  AERATOR_SIZE,
+  POOL_ROOM,
+  newAerator,
+  inPolygon,
+  islandsOf,
   rectFromCorners,
   poolValid,
   sideFrame,
@@ -36,6 +42,48 @@ const POOL_ICONS = { pool: 'mdi:pool', pond: 'mdi:fishbowl-outline', spa: 'mdi:h
 const uid = () => `pool${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 const lampId = () => `lamp${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 const fallId = () => `fall${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+const aeratorId = () => `air${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+
+/** The aerators of a basin that were given a place (the others wait for a click on the water). */
+const placedAerators = (pool) => (pool.aerators || []).filter((a) => a && Array.isArray(a.at));
+
+/** Is a point of the plan in the water of a basin: inside its outline, on none of its islands? */
+function inWaterOf(card, pool, x, z) {
+  const ed = card._editors;
+  const plan = (o) => {
+    const toPlan = ed.toPlan(o);
+    return o.pts.map(([px, pz]) => toPlan(px, pz));
+  };
+  return inPolygon(plan(pool), x, z) && !islandsOf(pool).some((isl) => inPolygon(plan({ ...isl, frame: isl.frame || pool.frame }), x, z));
+}
+
+/**
+ * An aerator is put where the water of its basin is clicked, as a placed entity is: the next click there, and the
+ * tool is left. A click anywhere else is not taken.
+ */
+function placeAerator(card, pool, aerator) {
+  const ed = card._editors;
+  ed.setClickTool({
+    key: 'pool-aerator',
+    aerator: aerator.id,
+    click: (hit) => {
+      if (!hit || hit.room !== `${POOL_ROOM}${pool.id}`) return;
+      aerator.at = ed.fromPlan(pool)(hit.point.x, hit.point.z);
+      ed.setClickTool(null);
+      card._edited(true);
+      ed.commit();
+      card._pushPools();
+      card.requestUpdate();
+    },
+  });
+  card.requestUpdate();
+}
+
+/** The aerator waiting for its place in the view, if any (its id). */
+const placingAerator = (card) => {
+  const tool = card._editors && card._editors.clickTool;
+  return tool && tool.key === 'pool-aerator' ? tool.aerator : null;
+};
 
 /**
  * Draw state of the card: { id, shape, pts (store frame), hover (plan point), island } while drawing an outline.
@@ -116,7 +164,27 @@ function moveTool(card, pool, island = null) {
 export function poolHandles(card) {
   const pool = (card._data.edits.pools || []).find((p) => p.id === card._poolSel);
   if (!pool || card._poolDraw || !poolValid(pool)) return null;
-  return { ...moveSpec(card, pool), key: `pool-pts:${pool.id}` };
+  const ed = card._editors;
+  const base = moveSpec(card, pool);
+  // its aerators are dragged like its corners: their handles come after the points of the outline, which the
+  // points tool goes on working on alone (`outline`)
+  const air = () => {
+    const toPlan = ed.toPlan(pool);
+    return placedAerators(pool).map((a) => toPlan(a.at[0], a.at[1]));
+  };
+  return {
+    ...base,
+    key: `pool-pts:${pool.id}`,
+    outline: base.points,
+    points: () => [...base.points(), ...air()],
+    move: (h, x, z, from) => {
+      const corners = pool.pts.length;
+      if (h.i < corners) return base.move(h, x, z, from);
+      // an aerator stays in the water: it stops at the bank, and at the shore of an island
+      const aerator = placedAerators(pool)[h.i - corners];
+      if (aerator && inWaterOf(card, pool, x, z)) aerator.at = ed.fromPlan(pool)(x, z);
+    },
+  };
 }
 
 /** The outline of a basin (or of one of its islands) as handles: what the move tool works on. */
@@ -141,9 +209,13 @@ function moveSpec(card, pool, island = null) {
     points: pts,
     move: (h, x, z, from) => {
       const store = ed.fromPlan(target);
+      // (where its aerators are now, before the outline moves)
+      const toPlan = ed.toPlan(pool);
+      const air = h.i === WHOLE && !island ? placedAerators(pool).map((a) => [a, toPlan(a.at[0], a.at[1])]) : [];
       target.pts = movedPts(pts(), h, x, z, from).map(([a, b]) => store(a, b));
-      // the whole basin moves with its islands, which are drawn in its water
+      // the whole basin moves with its islands, which are drawn in its water, and with the aerators lying in it
       if (h.i === WHOLE && !island) for (const isl of pool.islands || []) shift(isl, x - from[0], z - from[1]);
+      for (const [a, [px, pz]] of air) a.at = store(px + x - from[0], pz + z - from[1]);
     },
     // a point more on a side, or one less (editors.js, setPointsTool): the outline is then a free shape
     insert: (i, x, z) => {
@@ -183,10 +255,11 @@ function outlineTool(card, pool) {
         card.requestUpdate();
         return;
       }
-      // while a pool is open its editor takes every click of the view: a lamp, a cover or another pool clicked
-      // there opens the matching part of the editor
+      // while a pool is open its editor takes every click of the view: a lamp, a cover, an aerator or another
+      // pool clicked there opens the matching part of the editor
       const part = card._engine ? card._engine.pickPoolPart(ev) : null;
-      if (part) card._poolPick(part.pool, part.lamp ? `lamp:${part.lamp}` : part.cover ? 'cover' : null);
+      if (part)
+        card._poolPick(part.pool, part.lamp ? `lamp:${part.lamp}` : part.cover ? 'cover' : part.aerator ? `aerator:${part.aerator}` : null);
     },
     draft: (d) => {
       const toPlan = ed.toPlan(pool);
@@ -227,7 +300,7 @@ export function renderPools(card) {
           class=${`row-btn ${card._poolSel === p.id ? 'on' : ''}`}
           @click=${() => {
             card._poolSel = card._poolSel === p.id ? null : p.id;
-            if (!card._poolSel && ed.clickTool && ed.clickTool.key === 'pool-sel') ed.setClickTool(null);
+            if (!card._poolSel && ed.clickTool && ['pool-sel', 'pool-aerator'].includes(ed.clickTool.key)) ed.setClickTool(null);
             card.requestUpdate();
           }}
         >
@@ -244,7 +317,7 @@ export function renderPools(card) {
             card._poolSide = null;
             card._poolPart = null;
             card._poolDemoStop();
-            if (ed.clickTool && (ed.clickTool.key === 'pool-sel' || ed.clickTool.key === 'pool-draw')) ed.setClickTool(null);
+            if (ed.clickTool && ['pool-sel', 'pool-draw', 'pool-aerator'].includes(ed.clickTool.key)) ed.setClickTool(null);
             card._poolDraw = null;
           })
         : nothing
@@ -438,7 +511,8 @@ function renderPoolEditor(card, p) {
       '',
     )}
     <div class="hint">${t('pool_robot_hint')}</div>
-    ${renderLamps(card, p, commit)} ${renderFalls(card, p, commit)} ${p.kind === 'pond' ? nothing : renderCover(card, p, commit)}
+    ${renderLamps(card, p, commit)} ${renderFalls(card, p, commit)} ${renderAerators(card, p, commit)}
+    ${p.kind === 'pond' ? nothing : renderCover(card, p, commit)}
     <button
       class="danger"
       @click=${() => {
@@ -689,6 +763,80 @@ function renderFalls(card, p, commit) {
       ＋ ${t('pool_fall')}
     </button>
     <div class="hint">${t('pool_falls_hint')}</div>`;
+}
+
+/**
+ * Aerators: an air stone lying on the bottom, put where the water is clicked and then dragged in the view like a
+ * corner of the basin. It bubbles while its entity is on — what switches its air pump, or anything that tells the
+ * pump runs — and a click on its bubbles in the view switches it. Running under the ice, it keeps a hole open.
+ */
+function renderAerators(card, p, commit) {
+  const t = card._t;
+  const ed = card._editors;
+  const list = (p.aerators = p.aerators || []);
+  const placing = placingAerator(card);
+  const wet = (a) => {
+    if (!Array.isArray(a.at) || !poolValid(p)) return false;
+    const [x, z] = ed.toPlan(p)(a.at[0], a.at[1]);
+    return inWaterOf(card, p, x, z);
+  };
+  return html`<div class="sub">${t('pool_aerators')}</div>
+    ${list.map((a, i) => {
+      const set = (patch) => {
+        Object.assign(a, patch);
+        commit();
+      };
+      const seen = card._poolPart === `aerator:${a.id}`;
+      const tried = !!card._poolTest && card._poolTest.id === p.id && card._poolTest.aerators.has(a.id);
+      return html`<div class="bbox" style=${seen ? 'outline:2px solid var(--primary-color);outline-offset:2px' : ''}>
+        <div class="row">
+          <span class="grow">${t('pool_aerator')} ${i + 1}</span>
+          ${wet(a) ? nothing : html`<span class="badge" title=${t('pool_aerator_out')}>!</span>`}
+          <button
+            class=${placing === a.id ? 'on' : ''}
+            title=${t('pool_aerator_place')}
+            @click=${() => (placing === a.id ? ed.setClickTool(null) : placeAerator(card, p, a))}
+          >
+            📍
+          </button>
+          <button class=${tried ? 'on' : ''} title=${t('pool_test')} @click=${() => card._poolDemo(p.id, 'aerator', a.id)}>▶</button>
+          <button
+            title=${t('delete')}
+            @click=${() => {
+              list.splice(i, 1);
+              if (placing === a.id) ed.setClickTool(null);
+              card._poolDemoStop();
+              commit();
+            }}
+          >
+            🗑
+          </button>
+        </div>
+        ${placing === a.id ? html`<div class="hint">${t('pool_aerator_place_hint')}</div>` : nothing}
+        ${card._entityInput(a.entity || '', (v) => set({ entity: v }), AERATOR_DOMAINS, '')}
+        ${card._range(
+          t('pool_aerator_size'),
+          Math.min(Math.max(a.size ?? 0.6, AERATOR_SIZE[0]), AERATOR_SIZE[1]),
+          AERATOR_SIZE[0],
+          AERATOR_SIZE[1],
+          0.05,
+          (v) => set({ size: v }),
+          (v) => `${v.toFixed(2)} m`,
+        )}
+      </div>`;
+    })}
+    <button
+      ?disabled=${!poolValid(p)}
+      @click=${() => {
+        const a = newAerator(aeratorId());
+        list.push(a);
+        card._edited(true);
+        placeAerator(card, p, a);
+      }}
+    >
+      ＋ ${t('pool_aerator')}
+    </button>
+    <div class="hint">${t('pool_aerators_hint')}</div>`;
 }
 
 /**

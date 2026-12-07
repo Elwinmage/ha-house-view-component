@@ -1,13 +1,36 @@
 // Pools, spas and ponds drawn in the editor: basin dug in the ground (vertical walls and flat bottom for a pool,
 // sloping bottom for a pond) or standing over it on its shell (a spa), coping or pebble ring, moving water, the
-// cleaning robot wandering on the bottom, the lamps of the water and the roller cover sliding over the pool.
+// cleaning robot wandering on the bottom, the lamps of the water, the roller cover sliding over the pool, the
+// aerators bubbling in it and the ice that closes over it in a long frost.
 import * as THREE from 'three';
-import { polygonArea, centroidOf, robotStep, inPolygon, sideFrame, sideExtent, sidePoint, standsUp, shellOf, fallsOf } from '../pools.js';
+import {
+  polygonArea,
+  centroidOf,
+  robotStep,
+  inPolygon,
+  sideFrame,
+  sideExtent,
+  sidePoint,
+  standsUp,
+  shellOf,
+  fallsOf,
+  aeratorsOf,
+  freezes,
+} from '../pools.js';
 import { buildPondFish } from './fish-3d.js';
 
 const BLACK = new THREE.Color('#000000');
 const COVER_SPEED = 0.3; // travel of the cover over the water, in metres per second
 const ROLLER_R = 0.17; // radius of the roller the cover winds on
+const BUBBLES = 28; // bubbles on their way up over one aerator
+const BUBBLE_SPEED = 0.35; // how fast they rise, in metres per second
+const ICE_SPEED = 0.5; // how fast the ice shows or goes when its level is changed at once (a slider), per second
+/** Level of the ice (0..1, see iceLevel in frost.js) from which the water is taken: nothing moves on it any more. */
+export const FROZEN = 0.6;
+const smooth01 = (v) => {
+  const t = Math.min(Math.max(v, 0), 1);
+  return t * t * (3 - 2 * t);
+};
 
 let waterNormals = null;
 /** Small tiling normal map of ripples (shared; none outside a browser). */
@@ -333,6 +356,204 @@ function buildCover(poly, cfg, rim) {
   return { cfg, group: g, deck, mat, spin, roller: cyl, reach, cur: 0, to: 0 };
 }
 
+let frost = null;
+/**
+ * Tiling picture of a sheet of ice (shared; none outside a browser): frosted blotches and a few cracks, each drawn
+ * again across the edges so that two tiles join up.
+ */
+function iceTexture() {
+  if (frost !== null || typeof document === 'undefined') return frost;
+  const N = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  g.fillStyle = '#dcebf3';
+  g.fillRect(0, 0, N, N);
+  let seed = 4711;
+  const rand = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const tiled = (draw) => {
+    for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) draw(dx, dy);
+  };
+  for (let i = 0; i < 46; i++) {
+    const x = rand() * N;
+    const y = rand() * N;
+    const r = 14 + rand() * 46;
+    const a = 0.18 + rand() * 0.3;
+    tiled((dx, dy) => {
+      const grad = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+      grad.addColorStop(0, `rgba(255,255,255,${a})`);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
+    });
+  }
+  for (let i = 0; i < 9; i++) {
+    // a crack: a broken line wandering off in one direction
+    const pts = [[rand() * N, rand() * N]];
+    let dir = rand() * Math.PI * 2;
+    const n = 4 + Math.floor(rand() * 5);
+    for (let k = 0; k < n; k++) {
+      dir += (rand() - 0.5) * 1.1;
+      const len = 12 + rand() * 30;
+      const [px, py] = pts[pts.length - 1];
+      pts.push([px + Math.cos(dir) * len, py + Math.sin(dir) * len]);
+    }
+    g.lineWidth = 0.8 + rand() * 0.9;
+    g.strokeStyle = `rgba(118,150,172,${0.35 + rand() * 0.3})`;
+    tiled((dx, dy) => {
+      g.beginPath();
+      pts.forEach(([px, py], k) => g[k ? 'lineTo' : 'moveTo'](px + dx, py + dy));
+      g.stroke();
+    });
+  }
+  frost = new THREE.CanvasTexture(c);
+  frost.wrapS = frost.wrapT = THREE.RepeatWrapping;
+  frost.colorSpace = THREE.SRGBColorSpace;
+  frost.repeat.set(0.3, 0.3); // the outline is in metres: one tile every 3.3 m
+  return frost;
+}
+
+let boil = null;
+/** Foam of the water boiling over an aerator (shared; none outside a browser): white speckles, fading to the rim. */
+function foamTexture() {
+  if (boil !== null || typeof document === 'undefined') return boil;
+  const N = 96;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  const grad = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+  grad.addColorStop(0, 'rgba(255,255,255,0.85)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,0.4)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, N, N);
+  let seed = 977;
+  const rand = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for (let i = 0; i < 70; i++) {
+    const a = rand() * Math.PI * 2;
+    const d = Math.sqrt(rand()) * N * 0.42;
+    g.fillStyle = `rgba(255,255,255,${0.5 + rand() * 0.5})`;
+    g.beginPath();
+    g.arc(N / 2 + Math.cos(a) * d, N / 2 + Math.sin(a) * d, 0.8 + rand() * 2.4, 0, Math.PI * 2);
+    g.fill();
+  }
+  boil = new THREE.CanvasTexture(c);
+  return boil;
+}
+
+/** A flat disc or ring lying on the water, `lift` over its level, drawn after it. */
+function onWater(geometry, material, lift, order) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = lift;
+  mesh.renderOrder = order;
+  return mesh;
+}
+
+/**
+ * Aerators: an air stone lying on the bottom, the bubbles rising from it and the water they make boil at the
+ * surface while it runs. `list` = the aerators of the basin, their point `at` in the plan frame (see newAerator
+ * in pools.js); the ones out of the water are left out. `floorAt(x, z)`: height of the bottom, `surface`: level of
+ * the water, `water`: its colour.
+ */
+function buildAerators(list, poly, islands, floorAt, surface, water) {
+  const out = [];
+  let seed = 31;
+  const rand = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for (const cfg of list) {
+    if (!cfg.at || !inPolygon(poly, cfg.at[0], cfg.at[1]) || islands.some((i) => inPolygon(i, cfg.at[0], cfg.at[1]))) continue;
+    const [x, z] = cfg.at;
+    const r = cfg.size / 2;
+    const rise = Math.max(surface - floorAt(x, z), 0.15);
+    const g = new THREE.Group();
+    g.name = 'pool-aerator';
+    g.position.set(x, surface, z);
+    const flat = (color, opacity, map = null) =>
+      new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    const stone = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.09, 0.05, 12),
+      new THREE.MeshStandardMaterial({ color: '#3a4046', roughness: 0.9 }),
+    );
+    stone.position.y = 0.03 - rise;
+    // where it bubbles: a thin ring that stays on the water while the aerator rests, so that it is found and clicked
+    const mark = onWater(new THREE.RingGeometry(r * 0.9, r, 36), flat('#ffffff', 0.22), 0.02, 9);
+    // the hole its bubbles keep open in the ice
+    const hole = onWater(
+      new THREE.CircleGeometry(r * 1.2, 28),
+      new THREE.MeshStandardMaterial({ color: water, roughness: 0.1, metalness: 0.15, transparent: true, opacity: 0, depthWrite: false }),
+      0.016,
+      8,
+    );
+    hole.visible = false;
+    // the boil: the foam the bubbles raise where they break the surface, and the ripples leaving it
+    const foam = onWater(new THREE.CircleGeometry(r * 0.85, 24), flat('#ffffff', 0, foamTexture()), 0.024, 9);
+    const ripples = [0, 1, 2].map(() => onWater(new THREE.RingGeometry(0.93, 1, 40), flat('#ffffff', 0), 0.022, 9));
+    const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), flat('#eaf6ff', 0.7), BUBBLES);
+    bubbles.renderOrder = 9;
+    bubbles.frustumCulled = false; // they move every frame: not worth a bounding sphere each time
+    // each bubble: where in its climb it starts, the way it leans, how far from the axis it ends, its size and speed
+    const seeds = Array.from({ length: BUBBLES }, () => ({
+      phase: rand(),
+      angle: rand() * Math.PI * 2,
+      reach: Math.sqrt(rand()),
+      size: 0.012 + rand() * 0.02,
+      speed: BUBBLE_SPEED * (0.75 + rand() * 0.5),
+    }));
+    // the zone is easier to aim at than the bubbles: an invisible disc over it takes the clicks
+    const pick = onWater(new THREE.CircleGeometry(Math.max(r * 1.2, 0.4), 16), flat('#ffffff', 0), 0.03, 9);
+    g.add(stone, mark, hole, foam, ...ripples, bubbles, pick);
+    const A = { cfg, group: g, stone, mark, hole, foam, ripples, bubbles, pick, seeds, rise, r, on: false, level: 0 };
+    applyAerator(A, 0, 0);
+    out.push(A);
+  }
+  return out;
+}
+
+const bubbleAt = new THREE.Object3D();
+/**
+ * One aerator at time `t`, bubbling at `A.level` (0: at rest .. 1: in full swing): the bubbles climb from the stone
+ * and spread on their way up, the foam breathes and the ripples run off. `ice` (0..1): how much ice lies around the
+ * hole it keeps open.
+ */
+function applyAerator(A, t, ice) {
+  const k = A.level;
+  const live = k > 0.01;
+  A.bubbles.visible = live;
+  A.foam.visible = live;
+  for (const ring of A.ripples) ring.visible = live;
+  A.hole.material.opacity = 0.95 * ice * k;
+  A.hole.visible = A.hole.material.opacity > 0.01;
+  if (!live) return;
+  A.seeds.forEach((b, i) => {
+    const u = (((t * b.speed) / A.rise + b.phase) % 1 + 1) % 1; // 0: leaving the stone .. 1: breaking the surface
+    const d = A.r * 0.75 * b.reach * (0.12 + 0.88 * u);
+    const sway = Math.sin(t * 3 + b.phase * 40) * 0.015 * u;
+    bubbleAt.position.set(Math.cos(b.angle) * d + sway, (u - 1) * A.rise, Math.sin(b.angle) * d);
+    bubbleAt.scale.setScalar(b.size * (0.55 + 0.75 * u) * k);
+    bubbleAt.updateMatrix();
+    A.bubbles.setMatrixAt(i, bubbleAt.matrix);
+  });
+  A.bubbles.instanceMatrix.needsUpdate = true;
+  A.foam.material.opacity = (0.5 + 0.1 * Math.sin(t * 6.3 + A.r * 9)) * k;
+  A.foam.rotation.z = t * 0.7;
+  A.foam.scale.setScalar(1 + 0.06 * Math.sin(t * 4.1 + A.r * 5));
+  A.ripples.forEach((ring, i) => {
+    const u = (t * 0.55 + i / A.ripples.length) % 1;
+    ring.scale.setScalar(A.r * (0.5 + 1.1 * u));
+    ring.material.opacity = 0.45 * (1 - u) * k;
+  });
+}
+
+/** The ice of a basin at its level `I.cur` (0..1): nothing under a quarter, then a sheet that closes and whitens. */
+function applyIce(it) {
+  const I = it.ice;
+  const shown = smooth01((I.cur - 0.25) / 0.75);
+  I.mat.opacity = 0.93 * shown;
+  I.mesh.visible = shown > 0.01;
+}
+
 /** The sheet of a cover over `cur` (0..1) of the pool: its length, the size of its slats and whether it shows. */
 function applyCover(C) {
   const len = Math.max(C.cur * C.reach, 0.001);
@@ -464,10 +685,33 @@ export function buildPools(list) {
       wm.normalMap.repeat.set(0.45, 0.45);
       wm.normalScale.set(0.6, 0.6);
     }
-    const water = new THREE.Mesh(flatShape(p.poly, rim - (pond ? 0.08 : 0.12), islands), wm);
+    const surface = rim - (pond ? 0.08 : 0.12);
+    const water = new THREE.Mesh(flatShape(p.poly, surface, islands), wm);
     water.renderOrder = 4;
     water.name = 'water';
     g.add(water);
+    // the ice that closes over the water in a long frost (never over a spa, which is kept warm): drawn over the
+    // fish, which are then seen dimly through it
+    let ice = null;
+    if (freezes(p)) {
+      const map = iceTexture();
+      const mat = new THREE.MeshStandardMaterial({
+        color: map ? '#ffffff' : '#dcebf3',
+        map,
+        roughness: 0.38,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(flatShape(p.poly, surface + 0.012, islands), mat);
+      mesh.renderOrder = 7;
+      mesh.name = 'ice';
+      mesh.visible = false;
+      mesh.receiveShadow = true;
+      g.add(mesh);
+      ice = { mesh, mat, cur: 0, to: 0 };
+    }
     // cleaning robot, parked near the first corner until it runs
     let robot = null;
     if (p.robot) {
@@ -484,7 +728,7 @@ export function buildPools(list) {
     const lamps = buildLamps((p.lights || []).filter(Boolean), p.poly, rim, depth);
     for (const l of lamps) g.add(l.group);
     // waterfalls: drawn as soon as there is one, pouring until an entity says otherwise
-    const falls = buildFalls(fallsOf(p), p.poly, rim, rim - (pond ? 0.08 : 0.12), shell);
+    const falls = buildFalls(fallsOf(p), p.poly, rim, surface, shell);
     for (const fall of falls) g.add(fall.group);
     // roller cover: drawn as soon as there is one, linked to an entity or not (it is placed before it is linked)
     const cover = p.cover ? buildCover(p.poly, p.cover, rim) : null;
@@ -506,9 +750,13 @@ export function buildPools(list) {
       lamps,
       falls,
       cover,
+      ice,
+      aerators: [],
+      aeratorList: aeratorsOf(p),
       lit: false,
       pond,
       rim,
+      surface,
       depth,
       poly: p.poly,
       islands,
@@ -528,10 +776,12 @@ export function buildPools(list) {
     return it.rim - 0.05 - it.depth * Math.min(1, Math.sin((Math.min(1, u * 1.6) * Math.PI) / 2));
   };
 
-  // fish of the ponds, swimming over the sloping bottom (a pool: over its flat bottom)
+  // fish of the ponds, swimming over the sloping bottom (a pool: over its flat bottom), and the aerators lying on it
   for (const it of items) {
-    if (!it.fishList.length) continue;
     const floorAt = it.pond ? (x, z) => pondFloor(it, x, z) : () => it.rim - it.depth;
+    it.aerators = buildAerators(it.aeratorList, it.poly, it.islands, floorAt, it.surface, it.color);
+    for (const a of it.aerators) it.g.add(a.group);
+    if (!it.fishList.length) continue;
     it.fish = buildPondFish(it.fishList, { poly: it.poly, islands: it.islands, rim: it.rim, depth: it.depth, color: it.color }, floorAt);
     it.g.add(it.fish.group);
   }
@@ -540,6 +790,47 @@ export function buildPools(list) {
   return {
     group,
     items,
+    /**
+     * Level of the water at a point of the plan, or null out of the water (on the ground, on an island): what
+     * floats on a pond is put there.
+     */
+    surfaceAt(x, z) {
+      const it = items.find((o) => inPolygon(o.poly, x, z) && !o.islands.some((i) => inPolygon(i, x, z)));
+      return it ? it.surface : null;
+    },
+    /**
+     * Aerators of each basin: `map` = { poolId: { aeratorId: bubbling } } (see aeratorRunning in pools.js). One
+     * that is not named rests.
+     */
+    setAerators(map) {
+      for (const it of items) for (const a of it.aerators) a.on = !!(map && map[it.id] && map[it.id][a.cfg.id]);
+    },
+    /** What a click can take hold of on an aerator: [{ pool, aerator, mesh }] (the zone it bubbles in). */
+    aeratorMeshes() {
+      const out = [];
+      for (const it of items) for (const a of it.aerators) out.push({ pool: it.id, aerator: a.cfg.id, mesh: a.pick });
+      return out;
+    },
+    /**
+     * Ice on the basins that freeze: `level` from 0 (open water) to 1 (frozen over), see iceLevel in frost.js. It
+     * shows and goes over a couple of seconds; with `snap` it is there at once (the world has just been built).
+     */
+    setIce(level, snap = false) {
+      const to = Math.min(Math.max(Number(level) || 0, 0), 1);
+      for (const it of items) {
+        if (!it.ice) continue;
+        it.ice.to = to;
+        if (snap) {
+          it.ice.cur = to;
+          applyIce(it);
+        }
+      }
+    },
+    /** Is the water of a basin taken by the ice (nothing moves on it any more)? */
+    frozen(id) {
+      const it = items.find((o) => o.id === id);
+      return !!(it && it.ice && it.ice.cur >= FROZEN);
+    },
     setRobots(map) {
       for (const it of items) if (it.robot) it.robot.on = !!(map && map[it.id]);
     },
@@ -603,20 +894,42 @@ export function buildPools(list) {
       }
       return out;
     },
-    /** `cold`: the water is cold, the fish stay down and move little. */
-    tick(dt, t, cold = false) {
+    /**
+     * `activity`: how lively the fish are, from numb on the bottom to their cruising speed (see fishActivity in
+     * fish.js; `true` stands for cold water). Under the ice nothing moves: the fish lie on the bottom, the water
+     * and what falls into it stand still.
+     */
+    tick(dt, t, activity = 1) {
       for (const it of items) {
-        if (it.fish) it.fish.tick(dt, t, cold);
-        if (it.wm.normalMap) it.wm.normalMap.offset.set((t * 0.02) % 1, (t * 0.013) % 1);
-        it.water.position.y = Math.sin(t * 0.9 + it.rim) * 0.006;
+        const I = it.ice;
+        if (I && I.cur !== I.to) {
+          const d = I.to - I.cur;
+          I.cur += Math.sign(d) * Math.min(Math.abs(d), ICE_SPEED * dt);
+          applyIce(it);
+        }
+        const frozen = !!I && I.cur >= FROZEN;
+        if (it.fish) it.fish.tick(dt, t, frozen ? 0 : activity);
+        if (!frozen) {
+          if (it.wm.normalMap) it.wm.normalMap.offset.set((t * 0.02) % 1, (t * 0.013) % 1);
+          it.water.position.y = Math.sin(t * 0.9 + it.rim) * 0.006;
+        }
+        // an aerator starts and stops over a second; running under the ice, it keeps a hole open in it
+        for (const a of it.aerators) {
+          const to = a.on ? 1 : 0;
+          if (a.level === to && !a.on) continue;
+          a.level += Math.sign(to - a.level) * Math.min(Math.abs(to - a.level), dt);
+          applyAerator(a, t, I ? smooth01((I.cur - 0.25) / 0.75) : 0);
+        }
         // lit water: the glow breathes a little, as the ripples pass over the lamps
         if (it.lit) {
           it.wm.emissiveIntensity = 0.92 + 0.08 * Math.sin(t * 1.7 + it.rim);
           for (const l of it.lamps) l.group.scale.setScalar(1 + 0.03 * Math.sin(t * 2.3 + l.cfg.t));
         }
-        // the water pours: the streaks run down the sheet and the foam breathes where it lands
+        // the water pours: the streaks run down the sheet and the foam breathes where it lands (taken by the
+        // frost, the sheet hangs still over the ice)
         for (const fall of it.falls) {
-          if (!fall.on) continue;
+          fall.foam.visible = fall.on && !frozen;
+          if (!fall.on || frozen) continue;
           const map = fall.sheet.material.map;
           if (map) map.offset.y = -(t * 1.1) % 1;
           fall.foam.material.opacity = 0.22 + 0.12 * Math.sin(t * 3.1 + fall.cfg.t * 6);
