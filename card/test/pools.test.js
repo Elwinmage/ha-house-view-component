@@ -482,9 +482,12 @@ describe('where the editor opens', () => {
     expect(editTarget(null, pools)).toBeNull(); // nothing selected: the editor as it was left
     expect(editTarget('', pools)).toBeNull();
     expect(editTarget('room-3', pools)).toEqual({ section: 'entities' }); // the layer of the room
-    expect(editTarget(`${POOL_ROOM}p2`, pools)).toEqual({ section: 'pools', pool: 'p2' }); // the settings of the pond
-    expect(editTarget(`${POOL_ROOM}gone`, pools)).toEqual({ section: 'pools' });
-    expect(editTarget(`${POOL_ROOM}p1`, undefined)).toEqual({ section: 'pools' });
+    // a pool or a pond is a room like another: its layer of entities, and its settings ready in their section
+    expect(editTarget(`${POOL_ROOM}p2`, pools)).toEqual({ section: 'entities', pool: 'p2' });
+    // the pool the plan draws, or one deleted meanwhile, has no settings to unfold
+    expect(editTarget(`${POOL_ROOM}gone`, pools)).toEqual({ section: 'entities' });
+    expect(editTarget(`${POOL_ROOM}p1`, undefined)).toEqual({ section: 'entities' });
+    expect(editTarget(POOL_ROOM, pools)).toEqual({ section: 'entities' });
   });
 });
 

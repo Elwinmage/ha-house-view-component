@@ -122,15 +122,17 @@ export const POOL_ROOM = 'pool:';
 
 /**
  * Where the editor opens for what is zoomed on in the view (`focus`: the id of a room, of the room standing for a
- * pool, or nothing): { section, pool? }, or null when nothing is selected. A pool or pond opens on its settings, a
- * room on its layer of entities.
+ * pool, or nothing): { section, pool? }, or null when nothing is selected. A room opens on its layer of entities,
+ * and so does a pool or a pond, which counts as one: what is added most often to a basin that exists is an entity.
+ * `pool` names the basin zoomed on when it is one of the list (not the pool the plan draws): the section of the
+ * pools, one tap away, is then found unfolded on it.
  */
 export function editTarget(focus, pools) {
   if (!focus) return null;
-  if (!focus.startsWith(POOL_ROOM)) return { section: 'entities' };
-  const id = focus.slice(POOL_ROOM.length);
-  // a pool that is not in the list (drawn by the plan): the list of the pools
-  return (pools || []).some((p) => p && p.id === id) ? { section: 'pools', pool: id } : { section: 'pools' };
+  const target = { section: 'entities' };
+  const id = focus.startsWith(POOL_ROOM) ? focus.slice(POOL_ROOM.length) : '';
+  if (id && (pools || []).some((p) => p && p.id === id)) target.pool = id;
+  return target;
 }
 
 /** Defaults of a pool or pond of kind `kind`. */

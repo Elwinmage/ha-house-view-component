@@ -203,7 +203,8 @@ export function renderAlarmList(card) {
     return Number.isNaN(+d) ? '' : d.toLocaleString(hass.language || undefined, { dateStyle: 'short', timeStyle: 'short' });
   };
   const row = (st, left) =>
-    html`<div class=${`al ${left ? 'left' : ''}`}>
+    // (not `left`: the class of the left column of the card, held in its corner)
+    html`<div class=${`al ${left ? 'ignored' : ''}`}>
       <button class="name" @click=${() => card._moreInfo(st.entity_id)}>
         <ha-state-icon .hass=${hass} .stateObj=${st}></ha-state-icon>
         <span>${st.attributes.friendly_name || st.entity_id}<br /><small>${since(st)} · ${card._stateText(st)}</small></span>

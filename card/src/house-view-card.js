@@ -2225,8 +2225,9 @@ class HouseViewCard extends LitElement {
   }
 
   /**
-   * The editor opens on what is selected in the view: the settings of the pool or pond zoomed on, the layer of
-   * entities of the room zoomed on. Nothing selected: the editor is found as it was left.
+   * The editor opens on what is selected in the view: the layer of entities of the room zoomed on — a pool or a
+   * pond is one, and its settings are found unfolded on it in the section of the pools. Nothing selected: the
+   * editor is found as it was left.
    */
   _editSelected() {
     const target = editTarget(this._focus, this._data ? this._data.edits.pools : []);
@@ -3418,7 +3419,8 @@ class HouseViewCard extends LitElement {
       @value-changed=${(e) => add(e.detail.value)}
     ></house-view-entity-picker>`;
     // the doors and windows of the room being edited: this is where a tap on a room lands
-    const roomOpenings = layer ? renderRoomOpenings(this, layer) : nothing;
+    // (a pool or a pond has none)
+    const roomOpenings = layer && !layer.startsWith(POOL_ROOM) ? renderRoomOpenings(this, layer) : nothing;
     const iconPicker = (s) => this._iconInput(s.icon, (icon) => ed.editEntity(s.id, { icon }));
     const select = (s, key, values, def) =>
       html`<select @change=${(e) => ed.editEntity(s.id, { [key]: e.target.value })}>
@@ -4689,7 +4691,7 @@ class HouseViewCard extends LitElement {
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       padding: 4px 0;
     }
-    .alarm-list .al.left {
+    .alarm-list .al.ignored {
       opacity: 0.6;
     }
     .alarm-list button {
@@ -4709,7 +4711,7 @@ class HouseViewCard extends LitElement {
     .alarm-list .name ha-state-icon {
       color: #ff8a80;
     }
-    .alarm-list .al.left ha-state-icon {
+    .alarm-list .al.ignored ha-state-icon {
       color: inherit;
     }
     .alarm-list small {
