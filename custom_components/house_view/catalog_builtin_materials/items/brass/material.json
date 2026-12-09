@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Brass",
+    "fr": "Laiton",
+    "de": "Messing",
+    "es": "Latón",
+    "it": "Ottone",
+    "pl": "Mosiądz",
+    "pt": "Latão",
+    "nl": "Messing"
+  },
+  "category": "metal",
+  "icon": "mdi:trophy-outline",
+  "metalness": 0.9,
+  "surface": {
+    "color": "#b99545",
+    "roughness": 0.3,
+    "tile": 0.4,
+    "grain": 0.08
+  }
+}

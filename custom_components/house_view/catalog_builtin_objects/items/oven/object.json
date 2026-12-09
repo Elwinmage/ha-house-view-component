@@ -1,0 +1,59 @@
+{
+  "name": {
+    "en": "Built-in oven",
+    "fr": "Four encastrable",
+    "de": "Einbaubackofen",
+    "es": "Horno",
+    "it": "Forno",
+    "pl": "Piekarnik",
+    "pt": "Forno encastrável",
+    "nl": "Inbouwoven"
+  },
+  "category": "appliance",
+  "icon": "mdi:stove",
+  "keywords": [
+    "oven",
+    "four",
+    "backofen",
+    "horno",
+    "forno",
+    "piekarnik"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.6,
+      "depth": 0.56,
+      "z": -0.02,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.56,
+      "height": 0.4,
+      "depth": 0.02,
+      "z": 0.27,
+      "elevation": 0.04,
+      "color": "#3a4650"
+    },
+    {
+      "shape": "box",
+      "width": 0.44,
+      "height": 0.02,
+      "depth": 0.03,
+      "z": 0.285,
+      "elevation": 0.4,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.12,
+      "depth": 0.02,
+      "z": 0.27,
+      "elevation": 0.47,
+      "color": "#b6bcc2"
+    }
+  ]
+}

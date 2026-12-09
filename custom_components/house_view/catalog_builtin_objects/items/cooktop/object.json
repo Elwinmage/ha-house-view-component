@@ -1,0 +1,75 @@
+{
+  "name": {
+    "en": "Hob",
+    "fr": "Plaque de cuisson",
+    "de": "Kochfeld",
+    "es": "Placa de cocina",
+    "it": "Piano cottura",
+    "pl": "Płyta grzewcza",
+    "pt": "Placa",
+    "nl": "Kookplaat"
+  },
+  "category": "appliance",
+  "icon": "mdi:stove",
+  "keywords": [
+    "hob",
+    "cooktop",
+    "plaque",
+    "plaque de cuisson",
+    "induction",
+    "kochfeld",
+    "placa",
+    "piano cottura",
+    "plyta",
+    "kookplaat"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.006,
+      "depth": 0.52,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.2,
+      "height": 0.002,
+      "depth": 0.2,
+      "x": -0.14,
+      "z": -0.11,
+      "elevation": 0.006,
+      "color": "#4a4d52"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.15,
+      "height": 0.002,
+      "depth": 0.15,
+      "x": -0.14,
+      "z": 0.11,
+      "elevation": 0.006,
+      "color": "#4a4d52"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.15,
+      "height": 0.002,
+      "depth": 0.15,
+      "x": 0.14,
+      "z": -0.11,
+      "elevation": 0.006,
+      "color": "#4a4d52"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.2,
+      "height": 0.002,
+      "depth": 0.2,
+      "x": 0.14,
+      "z": 0.11,
+      "elevation": 0.006,
+      "color": "#4a4d52"
+    }
+  ]
+}

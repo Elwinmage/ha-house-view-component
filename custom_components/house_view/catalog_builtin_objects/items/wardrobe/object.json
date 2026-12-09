@@ -1,0 +1,76 @@
+{
+  "name": {
+    "en": "Wardrobe",
+    "fr": "Armoire",
+    "de": "Kleiderschrank",
+    "es": "Armario",
+    "it": "Armadio",
+    "pl": "Szafa",
+    "pt": "Roupeiro",
+    "nl": "Kledingkast"
+  },
+  "category": "storage",
+  "icon": "mdi:wardrobe-outline",
+  "keywords": [
+    "wardrobe",
+    "armoire",
+    "penderie",
+    "kleiderschrank",
+    "schrank",
+    "armario",
+    "armadio",
+    "szafa",
+    "roupeiro",
+    "guarda roupa",
+    "kledingkast",
+    "kast"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 1.2,
+      "height": 2.1,
+      "depth": 0.58,
+      "z": -0.01,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.005,
+      "height": 1.98,
+      "depth": 0.01,
+      "z": 0.285,
+      "elevation": 0.06,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.3,
+      "depth": 0.02,
+      "x": -0.05,
+      "z": 0.29,
+      "elevation": 0.95,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.3,
+      "depth": 0.02,
+      "x": 0.05,
+      "z": 0.29,
+      "elevation": 0.95,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 1.2,
+      "height": 0.06,
+      "depth": 0.56,
+      "z": -0.01,
+      "color": "#8a9099"
+    }
+  ]
+}

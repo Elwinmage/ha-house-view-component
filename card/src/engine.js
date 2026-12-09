@@ -14,8 +14,11 @@ import {
   setClimate,
   seasonBlend,
   catalogFish,
+  catalogObjects,
   SPECIES,
 } from './engine/catalog.js';
+import { buildPlacedObjects } from './engine/objects-3d.js';
+import { normalizePlaced } from './objects.js';
 import { normalizeEdits, outdoorEdit, shiftLevels, isDsmRemoved } from './engine/edits.js';
 import { LightSystem } from './engine/lighting.js';
 import { Environment, WEATHER_PRESETS } from './engine/environment.js';
@@ -45,7 +48,7 @@ import { SeaSound } from './engine/sea-sound.js';
 import { poolValid, islandsOf, poolRoomsOf, roomFocus, aeratorsOf } from './pools.js';
 import { pondFish, fishActivity } from './fish.js';
 import { isWaterPlant } from './catalog-lib.js';
-import { QUALITY, MotionScale, castersSign, qualityOf } from './engine/pace.js';
+import { QUALITY, MotionScale, RestScale, castersSign, qualityOf } from './engine/pace.js';
 
 const VIEW_H = 30; // world height visible at zoom 1
 const SHADOW_EVERY = 1000; // ms: the shadows are drawn again at least this often (safety net of _watchShadows)
@@ -112,7 +115,9 @@ export class HouseEngine {
     const q = QUALITY[qualityOf(this.opts.quality)];
     this.quality = q;
     this.renderer = new THREE.WebGLRenderer({ antialias: q.antialias, powerPreference: 'high-performance' });
-    this.pace = new MotionScale(this._restRatio(), q.move);
+    // the still picture follows what the display can draw (option adaptive_resolution), except in high quality
+    this.restScale = new RestScale(this._restRatio(), this.opts.adaptive !== false && q.move !== null);
+    this.pace = new MotionScale(this.restScale.ratio, q.move);
     this.renderer.setPixelRatio(this.pace.rest);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -140,6 +145,7 @@ export class HouseEngine {
     // z), tap(h), end(h) }. A press that misses every handle is left alone (the camera turns as usual).
     this.moveGrab = null;
     this.vehicleDrag = null;
+    this.objectDrag = null; // objects of the catalog taken with the pointer (ui-objects.js)
     this.treeMode = 'off'; // 'delete' and 'move' show crown markers in the world
     this.layer = 'none'; // 'none' | 'temp'
     this.onLoaded = null; // called after every (re)build of the world
@@ -194,6 +200,7 @@ export class HouseEngine {
     el.addEventListener('pointerup', (ev) => this._solarUp(ev), true);
     // the cars of the home dragged to another place while their section is open (ui-vehicles.js installs
     // `vehicleDrag`): the car follows the pointer on the floor or the ground under it
+    // (and so are the objects of the catalog while theirs is open: ui-objects.js installs `objectDrag`)
     el.addEventListener('pointerdown', (ev) => this._vehDown(ev), true);
     el.addEventListener('pointermove', (ev) => this._vehMove(ev), true);
     el.addEventListener('pointerup', (ev) => this._vehUp(ev), true);
@@ -247,15 +254,44 @@ export class HouseEngine {
     this.resize();
   }
 
-  /** Pixels of the still picture per pixel of the screen: those of the screen, up to what the quality allows. */
+  /**
+   * Most pixels of the still picture per pixel of the screen: those of the screen, up to what the quality allows and
+   * to the cap of the card (`max_pixel_ratio`, e.g. 0.75 on a wall tablet).
+   */
   _restRatio() {
-    return Math.min(window.devicePixelRatio || 1, this.quality.ratio);
+    const cap = Number(this.opts.maxRatio) > 0 ? Number(this.opts.maxRatio) : Infinity;
+    return Math.min(window.devicePixelRatio || 1, this.quality.ratio, cap);
+  }
+
+  /** Change the resolution options on the living view: `adaptive` (measure the frame rate) and `maxRatio`. */
+  setResolution({ adaptive, maxRatio } = {}) {
+    const adapt = adaptive !== false && this.quality.move !== null;
+    this.opts.adaptive = adaptive;
+    this.opts.maxRatio = maxRatio;
+    if (this.restScale.adapt !== adapt) {
+      const fps = this.fps;
+      this.restScale = new RestScale(this._restRatio(), adapt);
+      this.restScale.fps = fps;
+    } else this.restScale.setTop(this._restRatio());
+    this.pace.setRest(this.restScale.ratio);
+  }
+
+  /** Frames drawn per second, measured over the last ones (0 before the first). */
+  get fps() {
+    return this.restScale ? this.restScale.fps : 0;
+  }
+
+  /** Pixels per pixel of the screen of the last frame drawn. */
+  get pixelRatio() {
+    return this.renderer.getPixelRatio();
   }
 
   resize() {
     const w = this.container.clientWidth || 800;
     const h = this.container.clientHeight || 600;
-    this.pace.setRest(this._restRatio()); // the window may have moved to another screen, or the page been zoomed
+    // the window may have moved to another screen, or the page been zoomed
+    this.restScale.setTop(this._restRatio());
+    this.pace.setRest(this.restScale.ratio);
     this.renderer.setSize(w, h);
     const aspect = w / h;
     const c = this.camera;
@@ -538,6 +574,10 @@ export class HouseEngine {
     w.vehicles = buildVehicles((edits.vehicles || []).map(normalizeVehicle), w.groundAt);
     w.vehicles.setState(this._vehState);
     root.add(w.vehicles.group);
+    // the objects of the catalog placed by hand: on the floor they were put on, or on the ground outside
+    w.objects = buildPlacedObjects((edits.objects || []).map(normalizePlaced), catalogObjects(), w.groundAt);
+    w.objects.setState(this._objState);
+    root.add(w.objects.group);
     const fg = new THREE.Group();
     fg.name = 'fences';
     const fences = edits.fences || [];
@@ -758,6 +798,8 @@ export class HouseEngine {
     if (world.appliances) for (const it of world.appliances.items) it.group.visible = vis.levels[it.app.level] !== false;
     // (a car on the drive belongs to no level: it always shows)
     if (world.vehicles) for (const it of world.vehicles.items) it.group.visible = !it.v.level || vis.levels[it.v.level] !== false;
+    // (an object put outside, like a car, belongs to no level)
+    if (world.objects) for (const it of world.objects.items) it.group.visible = !it.o.level || vis.levels[it.o.level] !== false;
     world.lightSystem.updateVisibility(vis.levels);
     const ov = world.lightSystem.volumes.get('outdoor');
     if (world.terrain && ov) ov.mesh.visible = false; // flat outdoor light volume does not follow a sloped ground
@@ -1945,19 +1987,36 @@ export class HouseEngine {
     return { ...hit.object.userData };
   }
 
+  /** What the pointer can take in the editor: the cars, the placed objects — each one while its section is open. */
+  _takeable(ev) {
+    const w = this.world;
+    const car = this.vehicleDrag && this.pickVehicle(ev);
+    const it = car && w.vehicles.items.find((x) => x.id === car.vehicle);
+    if (it) return { kind: 'vehicle', ctl: this.vehicleDrag, it };
+    const obj = this.objectDrag && this.pickObject(ev);
+    const ob = obj && w.objects.items.find((x) => x.id === obj.object);
+    return ob ? { kind: 'object', ctl: this.objectDrag, it: ob } : null;
+  }
+
+  /** The controller of a kind of thing taken, as it is now (its section may have been left mid-drag). */
+  _takeCtl(kind) {
+    return kind === 'vehicle' ? this.vehicleDrag : this.objectDrag;
+  }
+
   /**
-   * A car taken under the pointer (vehicleDrag): it then follows the pointer over the floors and the ground —
-   * the point it was taken by stays under the pointer — the orbit controls held back until it is dropped. A
-   * press that does not move is a tap on that car.
+   * A car or an object taken under the pointer (vehicleDrag, objectDrag): it then follows the pointer over the
+   * floors and the ground — the point it was taken by stays under the pointer — the orbit controls held back until
+   * it is dropped. A press that does not move is a tap on it.
    */
   _vehDown(ev) {
-    if (!this.vehicleDrag || this.picker || ev.button !== 0 || !this.world) return;
-    const car = this.pickVehicle(ev);
-    const it = car && this.world.vehicles.items.find((x) => x.id === car.vehicle);
-    const under = it && this.pickPoint(ev, false);
-    if (!under || !this.vehicleDrag.start(it.id)) return;
+    if ((!this.vehicleDrag && !this.objectDrag) || this.picker || ev.button !== 0 || !this.world) return;
+    const taken = this._takeable(ev);
+    const under = taken && this.pickPoint(ev, false);
+    if (!under || !taken.ctl.start(taken.it.id)) return;
+    const it = taken.it;
     this._vd = {
       id: it.id,
+      kind: taken.kind,
       off: [it.group.position.x - under.point.x, it.group.position.z - under.point.z],
       down: [ev.clientX, ev.clientY],
       moved: false,
@@ -1974,10 +2033,11 @@ export class HouseEngine {
     ev.stopImmediatePropagation();
     if (!d.moved && Math.hypot(ev.clientX - d.down[0], ev.clientY - d.down[1]) <= 4) return; // not a drag yet
     d.moved = true;
-    // off every floor and off the ground (the sky over the horizon), the car stays where it was
-    const under = this.vehicleDrag && this.pickPoint(ev, false);
+    // off every floor and off the ground (the sky over the horizon), it stays where it was
+    const ctl = this._takeCtl(d.kind);
+    const under = ctl && this.pickPoint(ev, false);
     if (!under) return;
-    this.vehicleDrag.move(d.id, {
+    ctl.move(d.id, {
       x: under.point.x + d.off[0],
       z: under.point.z + d.off[1],
       y: under.floorY ?? under.point.y,
@@ -1991,13 +2051,50 @@ export class HouseEngine {
     if (!d) return;
     ev.stopImmediatePropagation();
     this._vd = null;
-    this._down = null; // not a click of the view: the car was taken
+    this._down = null; // not a click of the view: it was taken
     if (this.renderer.domElement.hasPointerCapture(ev.pointerId)) this.renderer.domElement.releasePointerCapture(ev.pointerId);
     this.renderer.domElement.style.cursor = '';
     this._updateControls();
-    if (!this.vehicleDrag) return; // the section was left mid-drag
-    if (d.moved) this.vehicleDrag.end(d.id);
-    else this.vehicleDrag.tap(d.id);
+    const ctl = this._takeCtl(d.kind);
+    if (!ctl) return; // the section was left mid-drag
+    if (d.moved) ctl.end(d.id);
+    else ctl.tap(d.id);
+  }
+
+  /** What every placed object shows: { id: { on, glow } } (objectStates of objects.js). */
+  setObjectState(map) {
+    this._objState = map || null;
+    if (this.world && this.world.objects) this.world.objects.setState(this._objState);
+  }
+
+  /** The placed objects built again (the editor adds one, or changes its entry, size or colour). */
+  refreshObjects(list) {
+    const w = this.world;
+    if (!w) return;
+    if (w.objects) {
+      w.root.remove(w.objects.group);
+      w.objects.dispose();
+    }
+    w.objects = buildPlacedObjects((list || []).map(normalizePlaced), catalogObjects(), w.groundAt);
+    w.objects.setState(this._objState);
+    w.root.add(w.objects.group);
+    this._applyVisibility();
+  }
+
+  /** The placed object under the pointer: { object } (its id) or null. */
+  pickObject(ev) {
+    const w = this.world;
+    if (!w || !w.objects || !w.objects.count) return null;
+    const hit = this.rayAt(ev).intersectObjects(w.objects.pickables, false)[0];
+    if (!hit) return null;
+    for (let o = hit.object; o && o !== w.objects.group; o = o.parent) if (!o.visible) return null;
+    return { ...hit.object.userData };
+  }
+
+  /** An object set where it is being dragged to, without building it again: `o` as it now is. */
+  moveObject(id, o) {
+    const w = this.world;
+    return !!(w && w.objects) && w.objects.place(id, normalizePlaced(o));
   }
 
   /** A car set where it is being dragged to, without building it again: `v` its vehicle as it now is. */
@@ -2374,11 +2471,19 @@ export class HouseEngine {
     return this._hotWas;
   }
 
+  /** Does a tap on the placed object under the pointer do something (opts.objectTappable)? */
+  _objectHot(ev) {
+    if (!this.opts.objectTappable) return false;
+    const obj = this.pickObject(ev);
+    return !!obj && !!this.opts.objectTappable(obj);
+  }
+
   _hover(ev, leave = false) {
     if (!this.world) return;
     if (this.picker && this.pickerMove) this.pickerMove(leave ? null : ev); // the tool of the editor shows its target
     // a car that can be taken shows the hand that takes it
-    if (!this.picker && this.vehicleDrag && !leave && !ev.buttons && this.pickVehicle(ev)) this.renderer.domElement.style.cursor = 'grab';
+    if (!this.picker && (this.vehicleDrag || this.objectDrag) && !leave && !ev.buttons && this._takeable(ev))
+      this.renderer.domElement.style.cursor = 'grab';
     else if (!this.picker)
       this.renderer.domElement.style.cursor =
         !leave &&
@@ -2386,6 +2491,7 @@ export class HouseEngine {
         (this.pickZone(ev) ||
           (this.opts.onApplianceClick && this.pickAppliance(ev)) ||
           (this.opts.onVehicleClick && this.pickVehicle(ev)) ||
+          this._objectHot(ev) ||
           (this.opts.onSolarClick && this.pickSolarPanel(ev)) ||
           (this.opts.onPoolLampClick && this.pickPoolLamp(ev)) ||
           (this.opts.onPoolCoverClick && this.pickPoolCover(ev)) ||
@@ -2422,6 +2528,9 @@ export class HouseEngine {
     if (machine) return this.opts.onApplianceClick(machine, ev);
     const car = this.opts.onVehicleClick ? this.pickVehicle(ev) : null;
     if (car) return this.opts.onVehicleClick(car, ev);
+    // an object linked to an entity: what a tap on it does (one that does nothing leaves the click to its room)
+    const obj = this.opts.onObjectClick ? this.pickObject(ev) : null;
+    if (obj && this.opts.onObjectClick(obj, ev)) return;
     // a door or a window linked to a cover: clicked, it opens or closes; anything else is left to the room behind it
     const opening = this.opts.onOpeningClick ? this.pickOpening(ev) : null;
     if (opening && this.opts.onOpeningClick(opening, ev)) return;
@@ -2481,7 +2590,11 @@ export class HouseEngine {
     if (this._slots) for (const s of this._slots.values()) this._animateRobot.call(s, realDt, now / 1000);
     this.controls.update();
     // a lighter picture while the camera moves, the full one as soon as it rests (pace.js)
-    const ratio = this.pace.next(now, this._cameraMoved(), sinceMs, minDt || 1000 / 60);
+    const moved = this._cameraMoved();
+    const wanted = minDt || 1000 / 60;
+    const rest = this.restScale.next(now, moved || now < this.pace.until, sinceMs, wanted);
+    if (rest !== this.pace.rest) this.pace.setRest(rest);
+    const ratio = this.pace.next(now, moved, sinceMs, wanted);
     if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio);
     this.renderer.render(this.scene, this.camera);
     this._watchShadows(now);

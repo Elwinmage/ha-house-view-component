@@ -1,0 +1,78 @@
+{
+  "name": {
+    "en": "Coffee table",
+    "fr": "Table basse",
+    "de": "Couchtisch",
+    "es": "Mesa de centro",
+    "it": "Tavolino",
+    "pl": "Stolik kawowy",
+    "pt": "Mesa de centro baixa",
+    "nl": "Salontafel"
+  },
+  "category": "table",
+  "icon": "mdi:table-furniture",
+  "keywords": [
+    "coffee table",
+    "table basse",
+    "couchtisch",
+    "mesa de centro",
+    "tavolino",
+    "stolik",
+    "salontafel"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.38,
+      "depth": 0.05,
+      "x": -0.495,
+      "z": -0.245,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.38,
+      "depth": 0.05,
+      "x": -0.495,
+      "z": 0.245,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.38,
+      "depth": 0.05,
+      "x": 0.495,
+      "z": -0.245,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.38,
+      "depth": 0.05,
+      "x": 0.495,
+      "z": 0.245,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 1.0,
+      "height": 0.02,
+      "depth": 0.5,
+      "elevation": 0.12,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 1.1,
+      "height": 0.04,
+      "depth": 0.6,
+      "elevation": 0.38,
+      "color": "#b8915f",
+      "tint": true
+    }
+  ]
+}

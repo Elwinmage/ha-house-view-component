@@ -158,6 +158,13 @@ auto_reload: false                    # true = the page reloads by itself when t
 year_seconds: 10                      # 📅 button: plays the seasons of a whole year in this many seconds (5 to 60)
 toolbar_buttons: [preview]            # tools kept in the toolbar (preview, year, camera, sim, edit, setup); the others are in the ⋮ menu
 hide_menu: false                      # true: no ⋮ menu for the users who are not administrators (wall screen)
+adaptive_resolution: true             # the still picture follows the measured frame rate (not in high quality)
+max_pixel_ratio: 0.75                 # cap of the resolution (pixels per screen pixel), e.g. on a wall tablet
+show_fps: false                       # frame rate, resolution and browser id in a corner of the view
+allow_edit: true                      # false: no editor ✎ nor setup ⚙, even for administrators (view only)
+hidden_tools: [demo]                  # tools taken out of the toolbar and of the ⋮ menu (preview, year, camera, sim, demo, edit, setup)
+browsers:                             # options per browser: id (or pattern with *) → options; name a browser with ?browser_id=… in the address or in the card editor
+  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.living, ...]   # optional: restricts the lights taken into account
 ```
 

@@ -1,0 +1,51 @@
+{
+  "name": {
+    "en": "Floor lamp",
+    "fr": "Lampadaire",
+    "de": "Stehlampe",
+    "es": "Lámpara de pie",
+    "it": "Lampada da terra",
+    "pl": "Lampa podłogowa",
+    "pt": "Candeeiro de pé",
+    "nl": "Staande lamp"
+  },
+  "category": "decoration",
+  "icon": "mdi:floor-lamp",
+  "keywords": [
+    "floor lamp",
+    "lampadaire",
+    "stehlampe",
+    "lampara de pie",
+    "lampada da terra",
+    "piantana",
+    "lampa podlogowa",
+    "candeeiro de pe",
+    "staande lamp"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.3,
+      "height": 0.03,
+      "depth": 0.3,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.025,
+      "height": 1.4,
+      "depth": 0.025,
+      "elevation": 0.03,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.4,
+      "height": 0.3,
+      "depth": 0.4,
+      "elevation": 1.38,
+      "color": "#d9cbb2",
+      "tint": true
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "name": {
+    "en": "Planter",
+    "fr": "Jardinière",
+    "de": "Pflanzkübel",
+    "es": "Jardinera",
+    "it": "Fioriera",
+    "pl": "Donica",
+    "pt": "Floreira",
+    "nl": "Plantenbak"
+  },
+  "category": "garden",
+  "icon": "mdi:flower",
+  "keywords": [
+    "planter",
+    "jardiniere",
+    "bac a fleurs",
+    "pflanzkubel",
+    "jardinera",
+    "fioriera",
+    "donica",
+    "floreira",
+    "plantenbak"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 1.0,
+      "height": 0.45,
+      "depth": 0.4,
+      "color": "#8a9099",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.94,
+      "height": 0.03,
+      "depth": 0.34,
+      "elevation": 0.42,
+      "color": "#4a3424"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.3,
+      "height": 0.3,
+      "depth": 0.3,
+      "x": -0.33,
+      "elevation": 0.38,
+      "color": "#4f7d3a"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.3,
+      "height": 0.3,
+      "depth": 0.3,
+      "x": -0.11,
+      "elevation": 0.38,
+      "color": "#c94b7a"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.3,
+      "height": 0.3,
+      "depth": 0.3,
+      "x": 0.11,
+      "elevation": 0.38,
+      "color": "#4f7d3a"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.3,
+      "height": 0.3,
+      "depth": 0.3,
+      "x": 0.33,
+      "elevation": 0.38,
+      "color": "#c94b7a"
+    }
+  ]
+}

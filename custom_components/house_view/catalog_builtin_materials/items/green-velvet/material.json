@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Green velvet",
+    "fr": "Velours vert",
+    "de": "Grüner Samt",
+    "es": "Terciopelo verde",
+    "it": "Velluto verde",
+    "pl": "Zielony welur",
+    "pt": "Veludo verde",
+    "nl": "Groen fluweel"
+  },
+  "category": "fabric",
+  "icon": "mdi:texture",
+  "surface": {
+    "color": "#2f5b46",
+    "roughness": 0.95,
+    "tile": 0.4,
+    "grain": 0.4,
+    "speckles": [
+      {
+        "color": "#34624c",
+        "amount": 0.2,
+        "size": 0.03
+      }
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import { setSprinklerCatalog } from '../irrigation.js';
 import { setLightCatalog } from '../leds.js';
 import { setSolarCatalog } from '../solar.js';
 import { setVehicleCatalog } from '../vehicles.js';
+import { setMaterialCatalog } from '../materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   BARE,
@@ -199,7 +200,7 @@ const CATALOG = { trees: {}, objects: {}, fish: {} };
 // `terraces` and `walls` what a terrace and a low wall are covered and faced with, `copings` what caps a wall,
 // `fences` the kinds of fences, `sprinklers` the models a watering head can be, `lights` the fittings a line of
 // spots is made of, `solar` the models of photovoltaic module a field of panels is made of, `vehicles` the
-// silhouettes a car of the home is drawn from
+// silhouettes a car of the home is drawn from, `materials` what the parts of a placed object may be covered with
 export function setCatalog(
   {
     trees = {},
@@ -214,9 +215,11 @@ export function setCatalog(
     lights = {},
     solar = {},
     vehicles = {},
+    materials = {},
   } = {},
   lang = 'en',
 ) {
+  setMaterialCatalog(materials, lang);
   setPathCatalog(paths, lang);
   setSprinklerCatalog(sprinklers, lang);
   setLightCatalog(lights, lang);
@@ -263,6 +266,8 @@ export function drawableFish(f) {
 
 /** Fish of the catalog, by id: what the ponds may hold. */
 export const catalogFish = () => CATALOG.fish;
+/** Objects of the catalog, by id: what can be placed in the view (furniture, appliances, decoration). */
+export const catalogObjects = () => CATALOG.objects;
 
 /** Species of the catalog a plant of the plan stands for, by its name (keywords of the entries), or null. */
 export const catalogTreeFor = (name) => (name ? matchEntry(name, CATALOG.trees) : null);
@@ -931,14 +936,17 @@ function painted(geo, color) {
  */
 export function objectGeometries(object, size, tint) {
   const fit = new THREE.Matrix4().makeScale(...fitScale(object.parts, size));
-  return object.parts.map((part) => {
-    const g = UNIT[part.shape]();
-    g.scale(part.width, part.height, part.depth);
-    const turn = new THREE.Euler((part.pitch || 0) * DEG, (part.yaw || 0) * DEG, (part.roll || 0) * DEG, 'YXZ');
-    const place = new THREE.Matrix4().makeTranslation(part.x || 0, (part.elevation || 0) + part.height / 2, part.z || 0);
-    g.applyMatrix4(fit.clone().multiply(place).multiply(new THREE.Matrix4().makeRotationFromEuler(turn)));
-    return painted(g, part.tint && tint ? tint : part.color);
-  });
+  return object.parts.map((part) => painted(partGeometry(part, fit), part.tint && tint ? tint : part.color));
+}
+
+/** One part of a catalog object, placed in the frame of its object (`fit`: the stretch of the whole object). */
+export function partGeometry(part, fit) {
+  const g = UNIT[part.shape]();
+  g.scale(part.width, part.height, part.depth);
+  const turn = new THREE.Euler((part.pitch || 0) * DEG, (part.yaw || 0) * DEG, (part.roll || 0) * DEG, 'YXZ');
+  const place = new THREE.Matrix4().makeTranslation(part.x || 0, (part.elevation || 0) + part.height / 2, part.z || 0);
+  g.applyMatrix4(fit.clone().multiply(place).multiply(new THREE.Matrix4().makeRotationFromEuler(turn)));
+  return g;
 }
 
 const decoded = new WeakMap();

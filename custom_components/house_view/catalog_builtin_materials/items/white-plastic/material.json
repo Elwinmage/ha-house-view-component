@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "White plastic",
+    "fr": "Plastique blanc",
+    "de": "Weißer Kunststoff",
+    "es": "Plástico blanco",
+    "it": "Plastica bianca",
+    "pl": "Biały plastik",
+    "pt": "Plástico branco",
+    "nl": "Wit kunststof"
+  },
+  "category": "plastic",
+  "icon": "mdi:cube-outline",
+  "surface": {
+    "color": "#eeeeec",
+    "roughness": 0.5,
+    "tile": 1,
+    "grain": 0.05
+  }
+}

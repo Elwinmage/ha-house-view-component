@@ -4,6 +4,7 @@
 // shell of the next card with the same configuration puts it back on the page as it was left.
 
 import { SceneReserve, keepMs, needsNewScene, sceneKey } from './scene-reserve.js';
+import { configForBrowser } from './browser-profile.js';
 
 export const SCENE_TAG = 'house-view-scene';
 
@@ -29,10 +30,11 @@ export function defineCard(tag, Scene) {
     setConfig(config) {
       if (!config || typeof config !== 'object') throw new Error('Invalid configuration');
       const before = this._config;
-      this._config = config;
+      // the options as this browser uses them (`browsers`): a quality changed for this browser rebuilds its scene
+      this._config = configForBrowser(config);
       if (!this._scene) return;
       if (needsNewScene(before, config)) this.renew();
-      else this._scene.setConfig(config);
+      else this._scene.setConfig(this._config);
     }
 
     set hass(h) {

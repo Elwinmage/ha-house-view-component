@@ -1,0 +1,152 @@
+{
+  "name": {
+    "en": "Sideboard",
+    "fr": "Buffet",
+    "de": "Sideboard",
+    "es": "Aparador",
+    "it": "Credenza",
+    "pl": "Kredens",
+    "pt": "Aparador baixo",
+    "nl": "Dressoir"
+  },
+  "category": "storage",
+  "icon": "mdi:dresser-outline",
+  "keywords": [
+    "sideboard",
+    "buffet",
+    "bahut",
+    "anrichte",
+    "aparador",
+    "credenza",
+    "kredens",
+    "dressoir"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.15,
+      "depth": 0.04,
+      "x": -0.74,
+      "z": -0.18,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.15,
+      "depth": 0.04,
+      "x": -0.74,
+      "z": 0.15,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.15,
+      "depth": 0.04,
+      "x": 0.74,
+      "z": -0.18,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.15,
+      "depth": 0.04,
+      "x": 0.74,
+      "z": 0.15,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 1.6,
+      "height": 0.65,
+      "depth": 0.45,
+      "z": -0.015,
+      "elevation": 0.15,
+      "color": "#b8915f",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.38,
+      "height": 0.6,
+      "depth": 0.02,
+      "x": -0.6,
+      "z": 0.215,
+      "elevation": 0.175,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.38,
+      "height": 0.6,
+      "depth": 0.02,
+      "x": -0.2,
+      "z": 0.215,
+      "elevation": 0.175,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.38,
+      "height": 0.6,
+      "depth": 0.02,
+      "x": 0.2,
+      "z": 0.215,
+      "elevation": 0.175,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.38,
+      "height": 0.6,
+      "depth": 0.02,
+      "x": 0.6,
+      "z": 0.215,
+      "elevation": 0.175,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": -0.43,
+      "z": 0.23,
+      "elevation": 0.42,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": -0.09,
+      "z": 0.23,
+      "elevation": 0.42,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": 0.37,
+      "z": 0.23,
+      "elevation": 0.42,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": 0.71,
+      "z": 0.23,
+      "elevation": 0.42,
+      "color": "#d4d8dc"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>house-view shorts</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0d1118;
+        font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: #e4e7ec;
+      }
+      house-view-card,
+      house-view-scene {
+        display: block;
+        height: 100%;
+      }
+      /* the title band of the short, above the card */
+      #head {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 340px;
+        box-sizing: border-box;
+        padding: 70px 64px 0;
+        background: linear-gradient(180deg, #0d1118 0%, #121a26 100%);
+      }
+      #brand {
+        font-size: 30px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #5fb4ea;
+        font-weight: 700;
+      }
+      #title {
+        margin-top: 18px;
+        font-size: 64px;
+        line-height: 1.08;
+        font-weight: 800;
+        color: #fff;
+      }
+      #app {
+        position: absolute;
+        left: 0;
+        top: 340px;
+        width: 1080px;
+        height: 1580px;
+        --card-background-color: #1c1f26;
+        --primary-text-color: #e4e7ec;
+        --secondary-text-color: #9aa3b2;
+        --primary-color: #3c9ad6;
+        --divider-color: #39404d;
+        --state-light-active-color: #fdd835;
+        --error-color: #e53935;
+      }
+      /* the caption of the moment, over the bottom of the card */
+      #caption {
+        position: absolute;
+        left: 50%;
+        bottom: 150px;
+        transform: translateX(-50%);
+        max-width: 900px;
+        padding: 22px 38px;
+        border-radius: 22px;
+        background: rgba(10, 14, 22, 0.78);
+        font-size: 44px;
+        font-weight: 700;
+        text-align: center;
+        line-height: 1.2;
+        color: #fff;
+        opacity: 0;
+        transition: none;
+      }
+      #caption.on {
+        opacity: 1;
+      }
+      /* the closing card */
+      #end {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 14, 22, 0.9);
+        text-align: center;
+      }
+      #end.on {
+        display: flex;
+      }
+      #end .n {
+        font-size: 92px;
+        font-weight: 800;
+        color: #fff;
+      }
+      #end .s {
+        margin-top: 24px;
+        font-size: 46px;
+        color: #c9d3e0;
+      }
+      #end .h {
+        margin-top: 70px;
+        padding: 20px 44px;
+        border-radius: 999px;
+        background: #3c9ad6;
+        font-size: 44px;
+        font-weight: 700;
+        color: #fff;
+      }
+      #end .u {
+        margin-top: 40px;
+        font-size: 34px;
+        color: #8fa0b5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="head">
+      <div id="brand">House View · Home Assistant</div>
+      <div id="title"></div>
+    </div>
+    <div id="app"></div>
+    <div id="caption"></div>
+    <div id="end">
+      <div class="n">House View</div>
+      <div class="s">Your home, live in 3D,<br />in Home Assistant</div>
+      <div class="h">Free on HACS</div>
+      <div class="u">github.com/Elwinmage/ha-house-view-component</div>
+    </div>
+    <script type="module" src="./harness.js"></script>
+  </body>
+</html>

@@ -1,0 +1,205 @@
+{
+  "name": {
+    "en": "Gaming chair",
+    "fr": "Fauteuil gaming",
+    "de": "Gaming-Stuhl",
+    "es": "Silla gaming",
+    "it": "Sedia gaming",
+    "pl": "Fotel gamingowy",
+    "pt": "Cadeira gamer",
+    "nl": "Gamestoel"
+  },
+  "category": "seating",
+  "icon": "mdi:seat-recline-extra",
+  "keywords": [
+    "gaming chair",
+    "fauteuil gaming",
+    "fauteuil gamer",
+    "chaise gamer",
+    "gaming stuhl",
+    "silla gaming",
+    "sedia gaming",
+    "fotel gamingowy",
+    "cadeira gamer",
+    "gamestoel"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.66,
+      "height": 0.03,
+      "depth": 0.07,
+      "z": 0.015,
+      "elevation": 0.04,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.07,
+      "height": 0.03,
+      "depth": 0.66,
+      "z": 0.015,
+      "elevation": 0.04,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "x": -0.31,
+      "z": 0.015,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "x": 0.31,
+      "z": 0.015,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "z": -0.295,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "z": 0.325,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.36,
+      "depth": 0.06,
+      "z": 0.015,
+      "elevation": 0.07,
+      "color": "#b6bcc2"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.1,
+      "depth": 0.52,
+      "z": 0.035,
+      "elevation": 0.43,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.08,
+      "height": 0.06,
+      "depth": 0.46,
+      "x": -0.25,
+      "z": 0.045,
+      "elevation": 0.5,
+      "color": "#c62828",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.08,
+      "height": 0.06,
+      "depth": 0.46,
+      "x": 0.25,
+      "z": 0.045,
+      "elevation": 0.5,
+      "color": "#c62828",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.52,
+      "height": 0.82,
+      "depth": 0.1,
+      "z": -0.235,
+      "elevation": 0.52,
+      "pitch": -10,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.1,
+      "height": 0.62,
+      "depth": 0.08,
+      "x": -0.24,
+      "z": -0.185,
+      "elevation": 0.62,
+      "pitch": -10,
+      "color": "#c62828",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.1,
+      "height": 0.62,
+      "depth": 0.08,
+      "x": 0.24,
+      "z": -0.185,
+      "elevation": 0.62,
+      "pitch": -10,
+      "color": "#c62828",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.28,
+      "height": 0.12,
+      "depth": 0.06,
+      "z": -0.245,
+      "elevation": 1.16,
+      "pitch": -10,
+      "color": "#c62828",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.2,
+      "depth": 0.06,
+      "x": -0.29,
+      "z": 0.035,
+      "elevation": 0.5,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.2,
+      "depth": 0.06,
+      "x": 0.29,
+      "z": 0.035,
+      "elevation": 0.5,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.08,
+      "height": 0.03,
+      "depth": 0.3,
+      "x": -0.29,
+      "z": 0.045,
+      "elevation": 0.7,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.08,
+      "height": 0.03,
+      "depth": 0.3,
+      "x": 0.29,
+      "z": 0.045,
+      "elevation": 0.7,
+      "color": "#2a2b2d"
+    }
+  ]
+}

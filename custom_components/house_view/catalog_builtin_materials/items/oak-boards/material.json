@@ -1,0 +1,43 @@
+{
+  "name": {
+    "en": "Oak boards",
+    "fr": "Lames de chêne",
+    "de": "Eichendielen",
+    "es": "Tablas de roble",
+    "it": "Doghe di rovere",
+    "pl": "Deski dębowe",
+    "pt": "Tábuas de carvalho",
+    "nl": "Eiken planken"
+  },
+  "category": "wood",
+  "icon": "mdi:view-sequential",
+  "surface": {
+    "color": "#bf9a63",
+    "roughness": 0.75,
+    "tile": 0.8,
+    "grain": 0.2,
+    "speckles": [
+      {
+        "color": "#a9844f",
+        "amount": 0.3,
+        "size": 0.004,
+        "stretch": 8
+      },
+      {
+        "color": "#d2b07a",
+        "amount": 0.2,
+        "size": 0.003,
+        "stretch": 8
+      }
+    ],
+    "joints": {
+      "color": "#8a6a40",
+      "cell": [
+        0.1,
+        0.8
+      ],
+      "width": 0.002,
+      "shade": 0.06
+    }
+  }
+}

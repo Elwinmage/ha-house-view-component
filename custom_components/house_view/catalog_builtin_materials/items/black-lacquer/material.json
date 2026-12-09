@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Black lacquer",
+    "fr": "Laqué noir",
+    "de": "Schwarzlack",
+    "es": "Lacado negro",
+    "it": "Laccato nero",
+    "pl": "Czarny lakier",
+    "pt": "Lacado preto",
+    "nl": "Zwart gelakt"
+  },
+  "category": "paint",
+  "icon": "mdi:format-paint",
+  "surface": {
+    "color": "#1d1e20",
+    "roughness": 0.25,
+    "tile": 1,
+    "grain": 0.04
+  }
+}

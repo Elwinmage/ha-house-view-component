@@ -1,0 +1,56 @@
+{
+  "name": {
+    "en": "Potted plant",
+    "fr": "Plante en pot",
+    "de": "Topfpflanze",
+    "es": "Planta en maceta",
+    "it": "Pianta in vaso",
+    "pl": "Roślina w doniczce",
+    "pt": "Planta em vaso",
+    "nl": "Kamerplant"
+  },
+  "category": "decoration",
+  "icon": "mdi:flower-pot",
+  "keywords": [
+    "plant",
+    "potted plant",
+    "plante",
+    "pot de fleur",
+    "plante verte",
+    "pflanze",
+    "topfpflanze",
+    "planta",
+    "maceta",
+    "pianta",
+    "roslina",
+    "doniczka",
+    "vaso",
+    "kamerplant"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.34,
+      "height": 0.36,
+      "depth": 0.34,
+      "color": "#b5653a",
+      "tint": true
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.3,
+      "depth": 0.03,
+      "elevation": 0.36,
+      "color": "#5b4a2e"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.62,
+      "height": 0.62,
+      "depth": 0.62,
+      "elevation": 0.56,
+      "color": "#4f7d3a"
+    }
+  ]
+}

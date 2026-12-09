@@ -1,0 +1,62 @@
+{
+  "name": {
+    "en": "Television",
+    "fr": "Télévision",
+    "de": "Fernseher",
+    "es": "Televisor",
+    "it": "Televisore",
+    "pl": "Telewizor",
+    "pt": "Televisão",
+    "nl": "Televisie"
+  },
+  "category": "appliance",
+  "icon": "mdi:television",
+  "keywords": [
+    "television",
+    "tv",
+    "tele",
+    "televiseur",
+    "fernseher",
+    "televisor",
+    "televisore",
+    "telewizor",
+    "televisao",
+    "televisie"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.4,
+      "height": 0.02,
+      "depth": 0.22,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.12,
+      "depth": 0.04,
+      "z": -0.02,
+      "elevation": 0.02,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 1.24,
+      "height": 0.72,
+      "depth": 0.05,
+      "z": -0.02,
+      "elevation": 0.1,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 1.2,
+      "height": 0.68,
+      "depth": 0.01,
+      "z": 0.01,
+      "elevation": 0.12,
+      "color": "#1b2430"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "name": {
+    "en": "Kitchen island",
+    "fr": "Îlot de cuisine",
+    "de": "Kücheninsel",
+    "es": "Isla de cocina",
+    "it": "Isola da cucina",
+    "pl": "Wyspa kuchenna",
+    "pt": "Ilha de cozinha",
+    "nl": "Kookeiland"
+  },
+  "category": "storage",
+  "icon": "mdi:countertop",
+  "keywords": [
+    "kitchen island",
+    "ilot",
+    "ilot central",
+    "kucheninsel",
+    "isla de cocina",
+    "isola",
+    "wyspa",
+    "ilha",
+    "kookeiland"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 1.76,
+      "height": 0.1,
+      "depth": 0.86,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 1.8,
+      "height": 0.8,
+      "depth": 0.9,
+      "elevation": 0.1,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 0.76,
+      "depth": 0.02,
+      "x": -0.6,
+      "z": 0.455,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 0.76,
+      "depth": 0.02,
+      "z": 0.455,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 0.76,
+      "depth": 0.02,
+      "x": 0.6,
+      "z": 0.455,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.015,
+      "depth": 0.02,
+      "x": -0.6,
+      "z": 0.47,
+      "elevation": 0.8,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.015,
+      "depth": 0.02,
+      "z": 0.47,
+      "elevation": 0.8,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.015,
+      "depth": 0.02,
+      "x": 0.6,
+      "z": 0.47,
+      "elevation": 0.8,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 2.0,
+      "height": 0.04,
+      "depth": 1.0,
+      "elevation": 0.9,
+      "color": "#5c5650"
+    }
+  ]
+}

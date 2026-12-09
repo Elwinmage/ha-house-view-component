@@ -1,0 +1,62 @@
+{
+  "name": {
+    "en": "Bathtub",
+    "fr": "Baignoire",
+    "de": "Badewanne",
+    "es": "Bañera",
+    "it": "Vasca da bagno",
+    "pl": "Wanna",
+    "pt": "Banheira",
+    "nl": "Ligbad"
+  },
+  "category": "sanitary",
+  "icon": "mdi:bathtub",
+  "keywords": [
+    "bathtub",
+    "bath",
+    "baignoire",
+    "badewanne",
+    "banera",
+    "vasca",
+    "wanna",
+    "banheira",
+    "ligbad",
+    "bad"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.75,
+      "height": 0.55,
+      "depth": 1.7,
+      "color": "#f7f7f5",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.62,
+      "height": 0.02,
+      "depth": 1.56,
+      "elevation": 0.54,
+      "color": "#dfe9ef"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.2,
+      "depth": 0.04,
+      "z": -0.78,
+      "elevation": 0.55,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.03,
+      "depth": 0.12,
+      "z": -0.73,
+      "elevation": 0.72,
+      "color": "#d4d8dc"
+    }
+  ]
+}

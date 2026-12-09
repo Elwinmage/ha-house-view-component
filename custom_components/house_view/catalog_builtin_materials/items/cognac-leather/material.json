@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Cognac leather",
+    "fr": "Cuir cognac",
+    "de": "Cognacfarbenes Leder",
+    "es": "Cuero coñac",
+    "it": "Pelle cognac",
+    "pl": "Skóra koniakowa",
+    "pt": "Couro conhaque",
+    "nl": "Cognac leer"
+  },
+  "category": "leather",
+  "icon": "mdi:sofa",
+  "surface": {
+    "color": "#8b4f27",
+    "roughness": 0.55,
+    "tile": 0.3,
+    "grain": 0.25,
+    "speckles": [
+      {
+        "color": "#9a5c31",
+        "amount": 0.35,
+        "size": 0.003
+      },
+      {
+        "color": "#77411f",
+        "amount": 0.2,
+        "size": 0.003
+      }
+    ]
+  }
+}

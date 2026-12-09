@@ -57,6 +57,9 @@ export function emptyEdits() {
     // catalog), color, at, base, lift, rot, level, room, presence, problem, energy, energy_min, energy_kind,
     // lights, lock, roof, image } (see vehicles.js)
     vehicles: [],
+    // objects of the house catalog placed by hand (furniture, appliances, decoration): { id, object (its id in the
+    // catalog), name, at, base, level, room, rot, size, color, entity, tap, glow, hidden } (see objects.js)
+    objects: [],
     room_views: {}, // room id -> camera view used when the room is tapped ({ pos, target, zoom, levels, roof })
     pool: { dy: 0 }, // vertical offset of the pool (basin, water, coping) from the ground
     // false: the roof the card invents over the top storey when the plan carries none is left out altogether
@@ -102,6 +105,7 @@ export function normalizeEdits(raw) {
   if (Array.isArray(raw.solar)) e.solar = raw.solar.filter((f) => f && typeof f === 'object' && f.id);
   if (Array.isArray(raw.appliances)) e.appliances = raw.appliances.filter((a) => a && typeof a === 'object' && a.id);
   if (Array.isArray(raw.vehicles)) e.vehicles = raw.vehicles.filter((v) => v && typeof v === 'object' && v.id);
+  if (Array.isArray(raw.objects)) e.objects = raw.objects.filter((o) => o && typeof o === 'object' && o.id);
   if (raw.alarms && typeof raw.alarms === 'object') {
     const a = raw.alarms;
     e.alarms = {

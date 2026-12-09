@@ -1,0 +1,55 @@
+{
+  "name": {
+    "en": "Microwave",
+    "fr": "Micro-ondes",
+    "de": "Mikrowelle",
+    "es": "Microondas",
+    "it": "Microonde",
+    "pl": "Mikrofalówka",
+    "pt": "Micro-ondas",
+    "nl": "Magnetron"
+  },
+  "category": "appliance",
+  "icon": "mdi:microwave",
+  "keywords": [
+    "microwave",
+    "micro onde",
+    "micro ondes",
+    "mikrowelle",
+    "microondas",
+    "microonde",
+    "mikrofalowka",
+    "magnetron"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.48,
+      "height": 0.28,
+      "depth": 0.36,
+      "z": -0.005,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.32,
+      "height": 0.22,
+      "depth": 0.02,
+      "x": -0.06,
+      "z": 0.175,
+      "elevation": 0.03,
+      "color": "#3a4650"
+    },
+    {
+      "shape": "box",
+      "width": 0.1,
+      "height": 0.22,
+      "depth": 0.02,
+      "x": 0.17,
+      "z": 0.175,
+      "elevation": 0.03,
+      "color": "#2a2b2d"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Matt black metal",
+    "fr": "Métal noir mat",
+    "de": "Mattschwarzes Metall",
+    "es": "Metal negro mate",
+    "it": "Metallo nero opaco",
+    "pl": "Czarny matowy metal",
+    "pt": "Metal preto mate",
+    "nl": "Mat zwart metaal"
+  },
+  "category": "metal",
+  "icon": "mdi:square",
+  "metalness": 0.6,
+  "surface": {
+    "color": "#262729",
+    "roughness": 0.7,
+    "tile": 0.5,
+    "grain": 0.1
+  }
+}

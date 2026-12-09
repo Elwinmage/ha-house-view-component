@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MotionScale, QUALITY, castersSign, qualityOf } from '../src/engine/pace.js';
+import { MotionScale, QUALITY, RestScale, castersSign, qualityOf } from '../src/engine/pace.js';
 
 describe('quality of the picture', () => {
   it('falls back to automatic for an unknown name', () => {
@@ -219,5 +219,77 @@ describe('what casts a shadow', () => {
     // hidden with its parent: the renderer skips it too
     w.root.children.push(node({ visible: false, children: [node({ at: [7, 0, 7], cast: true, geometry: shape(21) })] }));
     expect(castersSign(w.root)).toBe(before);
+  });
+});
+
+describe('resolution of the still picture', () => {
+  /** Frames of `dt` ms for `ms` ms from `t0`, the camera `moving` or not; returns the time reached. */
+  const run = (s, t0, ms, dt, moving = false) => {
+    let t = t0;
+    while (t < t0 + ms) {
+      t += dt;
+      s.next(t, moving, dt, 1000 / 30);
+    }
+    return t;
+  };
+
+  it('keeps the full picture on a display that keeps up, and measures the frame rate', () => {
+    const s = new RestScale(2);
+    run(s, 0, 10000, 1000 / 30);
+    expect(s.ratio).toBe(2);
+    expect(Math.round(s.fps)).toBe(30);
+  });
+
+  it('steps down while the display is slow, never below the floor', () => {
+    const s = new RestScale(2);
+    let t = run(s, 0, 2100, 80);
+    expect(s.ratio).toBeCloseTo(1.6);
+    t = run(s, t, 30000, 80);
+    expect(s.ratio).toBeCloseTo(0.6);
+    expect(Math.round(s.fps)).toBe(13);
+  });
+
+  it('tries a higher resolution later, and keeps it when it holds', () => {
+    const s = new RestScale(2);
+    let t = run(s, 0, 2100, 80); // 1.6
+    t = run(s, t, 30500, 1000 / 30); // the display copes again: a try after the delay
+    expect(s.ratio).toBe(2);
+    t = run(s, t, 5000, 1000 / 30);
+    expect(s.ratio).toBe(2);
+    expect(s.trying).toBe(false);
+  });
+
+  it('waits longer after a try that failed', () => {
+    const s = new RestScale(1);
+    let t = run(s, 0, 2100, 80); // 0.8
+    t = run(s, t, 30000, 1000 / 45); // fast enough at 0.8: the try comes
+    expect(s.ratio).toBe(1);
+    t = run(s, t, 2100, 80); // too slow at 1: back down, next try in 60 s
+    expect(s.ratio).toBeCloseTo(0.8);
+    expect(s.wait).toBe(60000);
+  });
+
+  it('leaves the frames of a move and the pauses of the view out', () => {
+    const s = new RestScale(2);
+    run(s, 0, 5000, 80, true);
+    expect(s.ratio).toBe(2);
+    s.next(6000, false, 5000, 33);
+    expect(s.ratio).toBe(2);
+  });
+
+  it('does nothing when not adapting, and follows a new top', () => {
+    const s = new RestScale(1.5, false);
+    run(s, 0, 10000, 80);
+    expect(s.ratio).toBe(1.5);
+    s.setTop(0.75);
+    expect(s.ratio).toBe(0.75);
+    const a = new RestScale(2);
+    run(a, 0, 2100, 80);
+    a.setTop(1.8); // lowered (1.6): stays where it was learnt
+    expect(a.ratio).toBeCloseTo(1.6);
+    a.setTop(1); // capped: at the top now, it follows it
+    expect(a.ratio).toBe(1);
+    a.setTop(3);
+    expect(a.ratio).toBe(3);
   });
 });

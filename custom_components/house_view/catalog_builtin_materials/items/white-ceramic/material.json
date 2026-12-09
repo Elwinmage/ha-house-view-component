@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "White ceramic",
+    "fr": "Céramique blanche",
+    "de": "Weiße Keramik",
+    "es": "Cerámica blanca",
+    "it": "Ceramica bianca",
+    "pl": "Biała ceramika",
+    "pt": "Cerâmica branca",
+    "nl": "Wit keramiek"
+  },
+  "category": "ceramic",
+  "icon": "mdi:toilet",
+  "surface": {
+    "color": "#f6f6f3",
+    "roughness": 0.15,
+    "tile": 1,
+    "grain": 0.02
+  }
+}

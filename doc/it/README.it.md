@@ -158,6 +158,13 @@ auto_reload: false                    # true = la pagina si ricarica da sola qua
 year_seconds: 10                      # 📅 : fa scorrere le stagioni di un anno intero in questi secondi (da 5 a 60)
 toolbar_buttons: [preview]            # strumenti lasciati nella barra (preview, year, camera, sim, edit, setup); gli altri sono nel menu ⋮
 hide_menu: false                      # true: nessun menu ⋮ per gli utenti non amministratori (schermo a parete)
+adaptive_resolution: true             # l'immagine ferma segue la fluidità misurata (non in qualità alta)
+max_pixel_ratio: 0.75                 # tetto di risoluzione (pixel per pixel dello schermo), es. tablet a parete
+show_fps: false                       # fluidità, risoluzione e identificativo del browser in un angolo della vista
+allow_edit: true                      # false: né editor ✎ né configurazione ⚙, neanche per gli amministratori (solo vista)
+hidden_tools: [demo]                  # strumenti tolti dalla barra e dal menu ⋮ (preview, year, camera, sim, demo, edit, setup)
+browsers:                             # opzioni per browser: identificativo (o modello con *) → opzioni; nominare un browser con ?browser_id=… nell'indirizzo o nell'editor della scheda
+  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.salotto, ...]  # facoltativo: limita le luci considerate
 ```
 

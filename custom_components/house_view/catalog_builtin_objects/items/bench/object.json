@@ -1,0 +1,68 @@
+{
+  "name": {
+    "en": "Bench",
+    "fr": "Banc",
+    "de": "Bank",
+    "es": "Banco corrido",
+    "it": "Panca",
+    "pl": "Ławka",
+    "pt": "Banco corrido",
+    "nl": "Bankje"
+  },
+  "category": "seating",
+  "icon": "mdi:bench-back",
+  "keywords": [
+    "bench",
+    "banc",
+    "panca",
+    "lawka",
+    "bankje"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.42,
+      "depth": 0.05,
+      "x": -0.615,
+      "z": -0.095,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.42,
+      "depth": 0.05,
+      "x": -0.615,
+      "z": 0.095,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.42,
+      "depth": 0.05,
+      "x": 0.615,
+      "z": -0.095,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.42,
+      "depth": 0.05,
+      "x": 0.615,
+      "z": 0.095,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 1.4,
+      "height": 0.05,
+      "depth": 0.36,
+      "elevation": 0.42,
+      "color": "#b8915f",
+      "tint": true
+    }
+  ]
+}

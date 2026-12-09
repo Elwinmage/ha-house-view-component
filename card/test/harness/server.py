@@ -21,6 +21,7 @@ STAMPS = {}  # documents of a home -> when each was last written ({key: ISO time
 BUILTIN = {
     "trees": ("catalog_builtin", "tree.json"),
     "objects": ("catalog_builtin_objects", "object.json"),
+    "materials": ("catalog_builtin_materials", "material.json"),
     "pond_fish": ("catalog_builtin_pond_fish", "pond_fish.json"),
     "paths": ("catalog_builtin_paths", "path.json"),
     "terraces": ("catalog_builtin_terraces", "terrace.json"),

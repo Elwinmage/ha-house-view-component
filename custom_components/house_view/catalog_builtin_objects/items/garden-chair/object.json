@@ -1,0 +1,101 @@
+{
+  "name": {
+    "en": "Garden chair",
+    "fr": "Chaise de jardin",
+    "de": "Gartenstuhl",
+    "es": "Silla de jardín",
+    "it": "Sedia da giardino",
+    "pl": "Krzesło ogrodowe",
+    "pt": "Cadeira de jardim",
+    "nl": "Tuinstoel"
+  },
+  "category": "garden",
+  "icon": "mdi:chair-school",
+  "keywords": [
+    "garden chair",
+    "chaise de jardin",
+    "gartenstuhl",
+    "silla de jardin",
+    "sedia da giardino",
+    "krzeslo ogrodowe",
+    "cadeira de jardim",
+    "tuinstoel"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.42,
+      "depth": 0.03,
+      "x": -0.215,
+      "z": -0.215,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.42,
+      "depth": 0.03,
+      "x": -0.215,
+      "z": 0.215,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.42,
+      "depth": 0.03,
+      "x": 0.215,
+      "z": -0.215,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.42,
+      "depth": 0.03,
+      "x": 0.215,
+      "z": 0.215,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.5,
+      "height": 0.03,
+      "depth": 0.5,
+      "elevation": 0.42,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.44,
+      "depth": 0.03,
+      "x": -0.225,
+      "z": -0.235,
+      "elevation": 0.45,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.44,
+      "depth": 0.03,
+      "x": 0.225,
+      "z": -0.235,
+      "elevation": 0.45,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.48,
+      "height": 0.3,
+      "depth": 0.02,
+      "z": -0.24,
+      "elevation": 0.57,
+      "color": "#f1efea",
+      "tint": true
+    }
+  ]
+}

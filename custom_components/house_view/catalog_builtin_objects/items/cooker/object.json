@@ -1,0 +1,179 @@
+{
+  "name": {
+    "en": "Cooker",
+    "fr": "Cuisinière",
+    "de": "Herd",
+    "es": "Cocina",
+    "it": "Cucina a gas",
+    "pl": "Kuchenka",
+    "pt": "Fogão",
+    "nl": "Fornuis"
+  },
+  "category": "appliance",
+  "icon": "mdi:stove",
+  "keywords": [
+    "cooker",
+    "stove",
+    "range",
+    "cuisiniere",
+    "herd",
+    "cocina de gas",
+    "cucina",
+    "kuchenka",
+    "fogao",
+    "fornuis",
+    "gaz",
+    "gasherd"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.85,
+      "depth": 0.6,
+      "z": -0.018,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.52,
+      "height": 0.42,
+      "depth": 0.02,
+      "z": 0.287,
+      "elevation": 0.2,
+      "color": "#3a4650"
+    },
+    {
+      "shape": "box",
+      "width": 0.4,
+      "height": 0.02,
+      "depth": 0.03,
+      "z": 0.302,
+      "elevation": 0.66,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.1,
+      "depth": 0.02,
+      "z": 0.287,
+      "elevation": 0.72,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.02,
+      "depth": 0.02,
+      "x": -0.21,
+      "z": 0.297,
+      "elevation": 0.75,
+      "pitch": 90,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.02,
+      "depth": 0.02,
+      "x": -0.105,
+      "z": 0.297,
+      "elevation": 0.75,
+      "pitch": 90,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.02,
+      "depth": 0.02,
+      "z": 0.297,
+      "elevation": 0.75,
+      "pitch": 90,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.02,
+      "depth": 0.02,
+      "x": 0.105,
+      "z": 0.297,
+      "elevation": 0.75,
+      "pitch": 90,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.02,
+      "depth": 0.02,
+      "x": 0.21,
+      "z": 0.297,
+      "elevation": 0.75,
+      "pitch": 90,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.02,
+      "depth": 0.6,
+      "z": -0.018,
+      "elevation": 0.85,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.14,
+      "height": 0.012,
+      "depth": 0.14,
+      "x": -0.14,
+      "z": -0.148,
+      "elevation": 0.87,
+      "color": "#55585c"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.18,
+      "height": 0.012,
+      "depth": 0.18,
+      "x": -0.14,
+      "z": 0.112,
+      "elevation": 0.87,
+      "color": "#55585c"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.14,
+      "height": 0.012,
+      "depth": 0.14,
+      "x": 0.14,
+      "z": -0.148,
+      "elevation": 0.87,
+      "color": "#55585c"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.18,
+      "height": 0.012,
+      "depth": 0.18,
+      "x": 0.14,
+      "z": 0.112,
+      "elevation": 0.87,
+      "color": "#55585c"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.1,
+      "depth": 0.03,
+      "z": -0.302,
+      "elevation": 0.85,
+      "color": "#f1efea",
+      "tint": true
+    }
+  ]
+}

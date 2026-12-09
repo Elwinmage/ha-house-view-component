@@ -1,0 +1,82 @@
+{
+  "name": {
+    "en": "Shower",
+    "fr": "Douche",
+    "de": "Dusche",
+    "es": "Ducha",
+    "it": "Doccia",
+    "pl": "Prysznic",
+    "pt": "Duche",
+    "nl": "Douche cabine"
+  },
+  "category": "sanitary",
+  "icon": "mdi:shower-head",
+  "keywords": [
+    "shower",
+    "douche",
+    "dusche",
+    "ducha",
+    "doccia",
+    "prysznic",
+    "duche",
+    "douchecabine"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.9,
+      "height": 0.06,
+      "depth": 0.9,
+      "color": "#f7f7f5"
+    },
+    {
+      "shape": "box",
+      "width": 0.01,
+      "height": 1.95,
+      "depth": 0.9,
+      "x": 0.445,
+      "elevation": 0.06,
+      "color": "#cfe0ea"
+    },
+    {
+      "shape": "box",
+      "width": 0.9,
+      "height": 1.95,
+      "depth": 0.01,
+      "z": 0.445,
+      "elevation": 0.06,
+      "color": "#cfe0ea"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.025,
+      "height": 1.4,
+      "depth": 0.025,
+      "x": -0.38,
+      "z": -0.38,
+      "elevation": 0.8,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.22,
+      "height": 0.02,
+      "depth": 0.22,
+      "x": -0.28,
+      "z": -0.28,
+      "elevation": 2.1,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.025,
+      "depth": 0.16,
+      "x": -0.38,
+      "z": -0.32,
+      "elevation": 2.11,
+      "yaw": 45,
+      "color": "#d4d8dc"
+    }
+  ]
+}

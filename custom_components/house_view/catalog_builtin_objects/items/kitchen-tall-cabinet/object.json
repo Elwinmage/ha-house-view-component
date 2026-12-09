@@ -1,0 +1,84 @@
+{
+  "name": {
+    "en": "Kitchen tall cabinet",
+    "fr": "Colonne de cuisine",
+    "de": "Küchenhochschrank",
+    "es": "Columna de cocina",
+    "it": "Colonna da cucina",
+    "pl": "Słupek kuchenny",
+    "pt": "Coluna de cozinha",
+    "nl": "Keukenkolomkast"
+  },
+  "category": "storage",
+  "icon": "mdi:fridge-outline",
+  "keywords": [
+    "tall cabinet",
+    "colonne",
+    "hochschrank",
+    "columna",
+    "colonna",
+    "slupek",
+    "coluna",
+    "kolomkast"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.56,
+      "height": 0.1,
+      "depth": 0.54,
+      "z": -0.028,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 2.05,
+      "depth": 0.58,
+      "z": -0.018,
+      "elevation": 0.1,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 1.0,
+      "depth": 0.02,
+      "z": 0.282,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 1.0,
+      "depth": 0.02,
+      "z": 0.282,
+      "elevation": 1.14,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.2,
+      "depth": 0.02,
+      "x": 0.25,
+      "z": 0.297,
+      "elevation": 0.9,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.2,
+      "depth": 0.02,
+      "x": 0.25,
+      "z": 0.297,
+      "elevation": 1.2,
+      "color": "#d4d8dc"
+    }
+  ]
+}

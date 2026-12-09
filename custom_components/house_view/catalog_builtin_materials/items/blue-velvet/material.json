@@ -1,0 +1,27 @@
+{
+  "name": {
+    "en": "Blue velvet",
+    "fr": "Velours bleu",
+    "de": "Blauer Samt",
+    "es": "Terciopelo azul",
+    "it": "Velluto blu",
+    "pl": "Niebieski welur",
+    "pt": "Veludo azul",
+    "nl": "Blauw fluweel"
+  },
+  "category": "fabric",
+  "icon": "mdi:texture",
+  "surface": {
+    "color": "#2f4a78",
+    "roughness": 0.95,
+    "tile": 0.4,
+    "grain": 0.4,
+    "speckles": [
+      {
+        "color": "#36507f",
+        "amount": 0.2,
+        "size": 0.03
+      }
+    ]
+  }
+}

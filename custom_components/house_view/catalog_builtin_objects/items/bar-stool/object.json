@@ -1,0 +1,57 @@
+{
+  "name": {
+    "en": "Bar stool",
+    "fr": "Tabouret de bar",
+    "de": "Barhocker",
+    "es": "Taburete de bar",
+    "it": "Sgabello da bar",
+    "pl": "Hoker",
+    "pt": "Banco de bar",
+    "nl": "Barkruk"
+  },
+  "category": "seating",
+  "icon": "mdi:stool",
+  "keywords": [
+    "bar stool",
+    "tabouret de bar",
+    "barhocker",
+    "taburete",
+    "sgabello",
+    "hoker",
+    "barkruk"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.42,
+      "height": 0.02,
+      "depth": 0.42,
+      "color": "#b6bcc2"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.05,
+      "height": 0.66,
+      "depth": 0.05,
+      "elevation": 0.02,
+      "color": "#b6bcc2"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.36,
+      "height": 0.02,
+      "depth": 0.36,
+      "elevation": 0.28,
+      "color": "#b6bcc2"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.38,
+      "height": 0.08,
+      "depth": 0.38,
+      "elevation": 0.68,
+      "color": "#2a2b2d",
+      "tint": true
+    }
+  ]
+}

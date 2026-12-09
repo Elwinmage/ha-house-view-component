@@ -1,0 +1,137 @@
+{
+  "name": {
+    "en": "Kitchen sink unit",
+    "fr": "Meuble évier",
+    "de": "Spülenschrank",
+    "es": "Mueble fregadero",
+    "it": "Mobile lavello",
+    "pl": "Szafka zlewozmywakowa",
+    "pt": "Móvel lava-loiça",
+    "nl": "Spoelkast"
+  },
+  "category": "storage",
+  "icon": "mdi:countertop",
+  "keywords": [
+    "sink unit",
+    "evier",
+    "meuble evier",
+    "spule",
+    "spulenschrank",
+    "fregadero",
+    "lavello",
+    "zlewozmywak",
+    "lava loica",
+    "spoelbak"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 1.16,
+      "height": 0.12,
+      "depth": 0.54,
+      "z": -0.023,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 1.2,
+      "height": 0.76,
+      "depth": 0.58,
+      "z": -0.013,
+      "elevation": 0.1,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 0.72,
+      "depth": 0.02,
+      "x": -0.3,
+      "z": 0.287,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 0.72,
+      "depth": 0.02,
+      "x": 0.3,
+      "z": 0.287,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": -0.04,
+      "z": 0.302,
+      "elevation": 0.7,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": 0.04,
+      "z": 0.302,
+      "elevation": 0.7,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 1.2,
+      "height": 0.04,
+      "depth": 0.62,
+      "z": -0.003,
+      "elevation": 0.86,
+      "color": "#5c5650"
+    },
+    {
+      "shape": "box",
+      "width": 0.5,
+      "height": 0.012,
+      "depth": 0.4,
+      "x": -0.25,
+      "z": -0.003,
+      "elevation": 0.9,
+      "color": "#b6bcc2"
+    },
+    {
+      "shape": "box",
+      "width": 0.44,
+      "height": 0.01,
+      "depth": 0.34,
+      "x": -0.25,
+      "z": -0.003,
+      "elevation": 0.902,
+      "color": "#7d848b"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.25,
+      "depth": 0.04,
+      "x": -0.25,
+      "z": -0.242,
+      "elevation": 0.9,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.03,
+      "depth": 0.18,
+      "x": -0.25,
+      "z": -0.163,
+      "elevation": 1.13,
+      "color": "#d4d8dc"
+    }
+  ]
+}

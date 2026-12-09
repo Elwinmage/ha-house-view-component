@@ -1,0 +1,62 @@
+{
+  "name": {
+    "en": "Toilet",
+    "fr": "WC",
+    "de": "Toilette",
+    "es": "Inodoro",
+    "it": "WC a pavimento",
+    "pl": "Toaleta",
+    "pt": "Sanita",
+    "nl": "Toilet"
+  },
+  "category": "sanitary",
+  "icon": "mdi:toilet",
+  "keywords": [
+    "toilet",
+    "wc",
+    "toilette",
+    "cuvette",
+    "inodoro",
+    "toaleta",
+    "sanita",
+    "sanitario"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.36,
+      "height": 0.4,
+      "depth": 0.18,
+      "z": -0.2,
+      "elevation": 0.4,
+      "color": "#f7f7f5"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.3,
+      "height": 0.38,
+      "depth": 0.4,
+      "z": 0.08,
+      "color": "#f7f7f5"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.36,
+      "height": 0.03,
+      "depth": 0.48,
+      "z": 0.05,
+      "elevation": 0.38,
+      "color": "#f7f7f5",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.02,
+      "depth": 0.04,
+      "z": -0.2,
+      "elevation": 0.8,
+      "color": "#d4d8dc"
+    }
+  ]
+}

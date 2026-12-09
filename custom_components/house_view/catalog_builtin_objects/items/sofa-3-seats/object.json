@@ -1,0 +1,107 @@
+{
+  "name": {
+    "en": "Three-seat sofa",
+    "fr": "Canapé 3 places",
+    "de": "Dreisitzer-Sofa",
+    "es": "Sofá de 3 plazas",
+    "it": "Divano 3 posti",
+    "pl": "Sofa 3-osobowa",
+    "pt": "Sofá de 3 lugares",
+    "nl": "Driezitsbank"
+  },
+  "category": "seating",
+  "icon": "mdi:sofa",
+  "keywords": [
+    "sofa",
+    "canape",
+    "couch",
+    "divano",
+    "kanapa",
+    "3 seater",
+    "sofa 3",
+    "canape 3"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 2.1,
+      "height": 0.12,
+      "depth": 0.9,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 1.8,
+      "height": 0.06,
+      "depth": 0.62,
+      "z": 0.08,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 2.1,
+      "height": 0.46,
+      "depth": 0.2,
+      "z": -0.35,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.15,
+      "height": 0.3,
+      "depth": 0.7,
+      "x": -0.975,
+      "z": 0.1,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.15,
+      "height": 0.3,
+      "depth": 0.7,
+      "x": 0.975,
+      "z": 0.1,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.58,
+      "height": 0.12,
+      "depth": 0.6,
+      "x": -0.6,
+      "z": 0.09,
+      "elevation": 0.18,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.58,
+      "height": 0.12,
+      "depth": 0.6,
+      "z": 0.09,
+      "elevation": 0.18,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.58,
+      "height": 0.12,
+      "depth": 0.6,
+      "x": 0.6,
+      "z": 0.09,
+      "elevation": 0.18,
+      "color": "#7d8590",
+      "tint": true
+    }
+  ]
+}

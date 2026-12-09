@@ -1,0 +1,50 @@
+{
+  "name": {
+    "en": "Round table",
+    "fr": "Table ronde",
+    "de": "Runder Tisch",
+    "es": "Mesa redonda",
+    "it": "Tavolo rotondo",
+    "pl": "Okrągły stół",
+    "pt": "Mesa redonda",
+    "nl": "Ronde tafel"
+  },
+  "category": "table",
+  "icon": "mdi:table-chair",
+  "keywords": [
+    "round table",
+    "table ronde",
+    "runder tisch",
+    "rundtisch",
+    "mesa redonda",
+    "tavolo rotondo",
+    "okragly stol",
+    "ronde tafel"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.5,
+      "height": 0.03,
+      "depth": 0.5,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.08,
+      "height": 0.7,
+      "depth": 0.08,
+      "elevation": 0.03,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "cylinder",
+      "width": 1.1,
+      "height": 0.04,
+      "depth": 1.1,
+      "elevation": 0.73,
+      "color": "#b8915f",
+      "tint": true
+    }
+  ]
+}

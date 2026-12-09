@@ -77,6 +77,7 @@ def test_the_specs_read_the_house_catalog():
         "lights",
         "solar",
         "vehicles",
+        "materials",
     ]
     # every section house-catalog publishes is read, in the order it lists them
     assert [spec.section for spec in catalog.CATALOGS] == list(house_catalog_sections.SECTIONS)
@@ -119,6 +120,11 @@ def test_the_specs_read_the_house_catalog():
         frozenset({"vehicle"}),
     )
     assert (BUILTIN / "catalog_builtin_vehicles/items/suv/vehicle.json").is_file()
+    assert (catalog.MATERIALS.suffix, catalog_pack.SECTION_KINDS["materials"]) == (
+        "_materials",
+        frozenset({"material"}),
+    )
+    assert (BUILTIN / "catalog_builtin_materials/items/light-oak/material.json").is_file()
 
 
 async def test_offline_the_builtin_catalog_is_served(hass, hass_ws_client, hass_client):
@@ -190,7 +196,18 @@ async def test_a_release_and_the_entries_of_the_user_are_merged(hass, hass_ws_cl
     _release(aioclient_mock, "trees", "tree", "2026.12.0", {"birch": birch})
     _release(aioclient_mock, "objects", "object", "2026.12.0", {"table": {"name": {"en": "Table"}, "parts": []}})
     aioclient_mock.get(f"{HOUSE_RELEASES}/pond_fish-latest/manifest.json", status=404)
-    for section in ("paths", "terraces", "walls", "copings", "fences", "sprinklers", "lights", "solar", "vehicles"):
+    for section in (
+        "paths",
+        "terraces",
+        "walls",
+        "copings",
+        "fences",
+        "sprinklers",
+        "lights",
+        "solar",
+        "vehicles",
+        "materials",
+    ):
         aioclient_mock.get(f"{HOUSE_RELEASES}/{section}-latest/manifest.json", status=404)
     # an entry saved with the catalog editor: the shared user layer
     mine = Path(hass.config.path("reeftech_catalog/user/trees/items/my-fig/tree.json"))
@@ -205,7 +222,9 @@ async def test_a_release_and_the_entries_of_the_user_are_merged(hass, hass_ws_cl
     # three layers, the later one winning on an id: built-in snapshot, release, entries of the user
     assert [items[name]["source"] for name in ("oak", "birch", "my-fig")] == ["builtin", "pack", "user"]
     objects = await _catalog(ws, "objects")
-    assert sorted(objects["data"]["items"]) == ["chair", "table"]
+    # the built-in snapshot, and the table of the release over it
+    assert {"chair", "table"} <= set(objects["data"]["items"])
+    assert objects["data"]["items"]["table"]["name"] == {"en": "Table"}
     # the fish: no release yet, the built-in snapshot serves
     fish = await _catalog(ws, "pond_fish")
     assert fish["data"]["items"]["koi"]["source"] == "builtin"

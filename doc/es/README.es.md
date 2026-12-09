@@ -158,6 +158,13 @@ auto_reload: false                    # true = la página se recarga sola cuando
 year_seconds: 10                      # 📅 : recorre las estaciones de un año entero en estos segundos (5 a 60)
 toolbar_buttons: [preview]            # herramientas que quedan en la barra (preview, year, camera, sim, edit, setup); las demás están en el menú ⋮
 hide_menu: false                      # true: sin menú ⋮ para los usuarios que no son administradores (pantalla de pared)
+adaptive_resolution: true             # la imagen quieta sigue la fluidez medida (salvo en calidad alta)
+max_pixel_ratio: 0.75                 # tope de resolución (píxeles por píxel de pantalla), p. ej. tableta de pared
+show_fps: false                       # fluidez, resolución e identificador del navegador en una esquina de la vista
+allow_edit: true                      # false: ni editor ✎ ni configuración ⚙, ni siquiera para administradores (solo vista)
+hidden_tools: [demo]                  # herramientas quitadas de la barra y del menú ⋮ (preview, year, camera, sim, demo, edit, setup)
+browsers:                             # opciones por navegador: identificador (o patrón con *) → opciones; nombrar un navegador con ?browser_id=… en la dirección o en el editor de la tarjeta
+  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.salon, ...]    # opcional: limita las luces que se tienen en cuenta
 ```
 

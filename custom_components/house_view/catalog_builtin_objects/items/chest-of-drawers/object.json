@@ -1,0 +1,126 @@
+{
+  "name": {
+    "en": "Chest of drawers",
+    "fr": "Commode",
+    "de": "Kommode",
+    "es": "Cómoda",
+    "it": "Cassettiera",
+    "pl": "Komoda",
+    "pt": "Cómoda de gavetas",
+    "nl": "Ladekast"
+  },
+  "category": "storage",
+  "icon": "mdi:dresser",
+  "keywords": [
+    "chest of drawers",
+    "dresser",
+    "commode",
+    "kommode",
+    "comoda",
+    "cassettiera",
+    "komoda",
+    "ladekast"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.1,
+      "depth": 0.04,
+      "x": -0.41,
+      "z": -0.2,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.1,
+      "depth": 0.04,
+      "x": -0.41,
+      "z": 0.17,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.1,
+      "depth": 0.04,
+      "x": 0.41,
+      "z": -0.2,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.1,
+      "depth": 0.04,
+      "x": 0.41,
+      "z": 0.17,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.9,
+      "height": 0.75,
+      "depth": 0.45,
+      "z": -0.015,
+      "elevation": 0.1,
+      "color": "#b8915f",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.86,
+      "height": 0.22,
+      "depth": 0.02,
+      "z": 0.215,
+      "elevation": 0.13,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.86,
+      "height": 0.22,
+      "depth": 0.02,
+      "z": 0.215,
+      "elevation": 0.37,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.86,
+      "height": 0.22,
+      "depth": 0.02,
+      "z": 0.215,
+      "elevation": 0.61,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.16,
+      "height": 0.015,
+      "depth": 0.02,
+      "z": 0.23,
+      "elevation": 0.23,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.16,
+      "height": 0.015,
+      "depth": 0.02,
+      "z": 0.23,
+      "elevation": 0.47,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.16,
+      "height": 0.015,
+      "depth": 0.02,
+      "z": 0.23,
+      "elevation": 0.71,
+      "color": "#d4d8dc"
+    }
+  ]
+}

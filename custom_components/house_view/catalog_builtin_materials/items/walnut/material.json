@@ -1,0 +1,34 @@
+{
+  "name": {
+    "en": "Walnut",
+    "fr": "Noyer",
+    "de": "Nussbaum",
+    "es": "Nogal",
+    "it": "Noce",
+    "pl": "Orzech",
+    "pt": "Nogueira",
+    "nl": "Notenhout"
+  },
+  "category": "wood",
+  "icon": "mdi:tree",
+  "surface": {
+    "color": "#5e3f28",
+    "roughness": 0.7,
+    "tile": 0.6,
+    "grain": 0.2,
+    "speckles": [
+      {
+        "color": "#4a3020",
+        "amount": 0.35,
+        "size": 0.004,
+        "stretch": 8
+      },
+      {
+        "color": "#73513a",
+        "amount": 0.25,
+        "size": 0.003,
+        "stretch": 8
+      }
+    ]
+  }
+}

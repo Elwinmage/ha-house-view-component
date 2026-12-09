@@ -1,0 +1,82 @@
+{
+  "name": {
+    "en": "Wall shelf",
+    "fr": "Étagère murale",
+    "de": "Wandregal",
+    "es": "Estante de pared",
+    "it": "Mensola",
+    "pl": "Półka ścienna",
+    "pt": "Prateleira de parede",
+    "nl": "Wandplank"
+  },
+  "category": "storage",
+  "icon": "mdi:wall",
+  "keywords": [
+    "wall shelf",
+    "etagere murale",
+    "wandregal",
+    "estante de pared",
+    "mensola",
+    "polka scienna",
+    "prateleira",
+    "wandplank"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 1.0,
+      "height": 0.03,
+      "depth": 0.25,
+      "elevation": 1.5,
+      "color": "#b8915f",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.15,
+      "depth": 0.2,
+      "x": -0.35,
+      "z": -0.02,
+      "elevation": 1.35,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.15,
+      "depth": 0.2,
+      "x": 0.35,
+      "z": -0.02,
+      "elevation": 1.35,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.18,
+      "height": 0.2,
+      "depth": 0.15,
+      "x": -0.25,
+      "elevation": 1.53,
+      "color": "#2f5d8c"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.1,
+      "height": 0.16,
+      "depth": 0.1,
+      "x": 0.2,
+      "elevation": 1.53,
+      "color": "#b5653a"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.18,
+      "height": 0.14,
+      "depth": 0.18,
+      "x": 0.2,
+      "elevation": 1.66,
+      "color": "#4f7d3a"
+    }
+  ]
+}

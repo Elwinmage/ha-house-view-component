@@ -1,0 +1,71 @@
+{
+  "name": {
+    "en": "Garden table",
+    "fr": "Table de jardin",
+    "de": "Gartentisch",
+    "es": "Mesa de jardín",
+    "it": "Tavolo da giardino",
+    "pl": "Stół ogrodowy",
+    "pt": "Mesa de jardim",
+    "nl": "Tuintafel"
+  },
+  "category": "garden",
+  "icon": "mdi:table-picnic",
+  "keywords": [
+    "garden table",
+    "table de jardin",
+    "gartentisch",
+    "mesa de jardin",
+    "tavolo da giardino",
+    "stol ogrodowy",
+    "mesa de jardim",
+    "tuintafel"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.71,
+      "depth": 0.05,
+      "x": -0.685,
+      "z": -0.385,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.71,
+      "depth": 0.05,
+      "x": -0.685,
+      "z": 0.385,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.71,
+      "depth": 0.05,
+      "x": 0.685,
+      "z": -0.385,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.71,
+      "depth": 0.05,
+      "x": 0.685,
+      "z": 0.385,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "box",
+      "width": 1.5,
+      "height": 0.03,
+      "depth": 0.9,
+      "elevation": 0.71,
+      "color": "#f1efea",
+      "tint": true
+    }
+  ]
+}

@@ -146,3 +146,84 @@ export function castersSign(root) {
   }
   return sum + n * 1000003;
 }
+
+const REST_FLOOR = 0.6; // the still picture is never drawn below this many pixels per pixel of the screen
+const REST_WINDOW = 2000; // ms of still frames looked at before the resolution changes
+const REST_SLOW = 0.5; // share of slow frames in a window that steps the resolution down
+const REST_OK = 0.1; // share of slow frames below which a window counts as a success when a higher ratio is tried
+const REST_RETRY = 30000; // ms before a higher resolution is tried again, doubled each time the try fails
+const REST_RETRY_MAX = 480000;
+const FPS_SMOOTH = 0.9; // weight of the past in the measured frame rate
+
+/**
+ * Pixel ratio of the still picture, measured (option `adaptive_resolution`). The view keeps drawing while nothing
+ * moves (rain, water, fish, lights): when the display cannot keep the frame rate of the card over a few seconds, the
+ * resolution steps down; a higher one is tried again now and then, less and less often when it fails. The frames drawn
+ * while the camera moves are left to MotionScale. Also measures the frame rate (shown with `show_fps`).
+ */
+export class RestScale {
+  /**
+   * @param {number} top    the most pixels per pixel of the screen (screen, quality, `max_pixel_ratio`)
+   * @param {boolean} adapt measure and adapt (false: always `top`)
+   */
+  constructor(top, adapt = true, floor = REST_FLOOR) {
+    this.adapt = adapt;
+    this.floor = floor;
+    this.fps = 0;
+    this.wait = REST_RETRY;
+    this.tryAt = Infinity;
+    this.trying = false;
+    this.setTop(top);
+    this._open(0);
+  }
+
+  /** The highest ratio changed (another screen, the zoom of the browser, the options). */
+  setTop(top) {
+    // a ratio at the top follows it; a lowered one stays where it was learnt
+    const atTop = this.ratio === undefined || !this.adapt || this.ratio >= this.top;
+    this.top = top;
+    this.low = Math.min(this.floor, top);
+    this.ratio = atTop ? top : Math.min(top, Math.max(this.low, this.ratio));
+  }
+
+  _open(now) {
+    this.start = now;
+    this.n = 0;
+    this.slow = 0;
+  }
+
+  /**
+   * @param {number} now     ms
+   * @param {boolean} moving the camera moves (the frame is not measured for the still picture)
+   * @param {number} dt      ms since the previous drawn frame
+   * @param {number} wanted  ms between two frames when the display keeps up (the cap of the card)
+   * @returns {number} the ratio of the still picture
+   */
+  next(now, moving, dt, wanted) {
+    if (dt > 0 && dt < 1000) this.fps = this.fps ? this.fps * FPS_SMOOTH + (1000 / dt) * (1 - FPS_SMOOTH) : 1000 / dt;
+    if (!this.adapt) return this.ratio;
+    if (moving || dt >= 1000) {
+      this._open(now); // a move, or a pause of the view (hidden tab): the window starts again
+      return this.ratio;
+    }
+    this.n++;
+    if (dt > Math.max(wanted * 1.4, 40)) this.slow++;
+    if (now - this.start < REST_WINDOW || this.n < 10) return this.ratio;
+    const share = this.slow / this.n;
+    if (share > REST_SLOW && this.ratio > this.low) {
+      this.ratio = Math.max(this.low, this.ratio * STEP);
+      if (this.trying) this.wait = Math.min(REST_RETRY_MAX, this.wait * 2); // the try failed: the next one comes later
+      this.trying = false;
+      this.tryAt = now + this.wait;
+    } else if (this.trying && share <= REST_OK) {
+      this.trying = false; // the higher ratio holds
+      this.wait = REST_RETRY;
+      this.tryAt = this.ratio < this.top ? now + this.wait : Infinity;
+    } else if (!this.trying && this.ratio < this.top && now >= this.tryAt) {
+      this.ratio = Math.min(this.top, this.ratio / STEP);
+      this.trying = true;
+    }
+    this._open(now);
+    return this.ratio;
+  }
+}

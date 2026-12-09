@@ -228,6 +228,13 @@ Z integracją [Window Airing](https://github.com/Elwinmage/ha-window-airing) **o
 
 Dotknięcie przycisku robota otwiera wybór pomieszczeń: wybierz je na planie, potem *Clean* (także *Start*, *Pause*, *Dock*). Podczas sprzątania porusza się robot 3D, bieżące pomieszczenie jest kolorowane wraz z procentem, pomieszczenia oczekujące są lekko zabarwione, skończone pomieszczenie migocze, a pierścień wokół przycisku pokazuje ogólny postęp. Przy błędzie pomieszczenie i robot migają na czerwono. W ustawieniach robota *View the rooms are picked from* przenosi mapę na wybrany widok — na przykład z góry — na czas wyboru, a potem wraca tam, gdzie była.
 
+> **Przed sprzątaniem według pomieszczeń**: karta wysyła robotowi **obszary** Home Assistant wybranych pomieszczeń (akcja `vacuum.clean_area`). Muszą więc istnieć trzy powiązania, inaczej robot odrzuci polecenie, nic nie posprząta albo posprząta złe pomieszczenie:
+> 1. pomieszczenia są **zadeklarowane w integracji robota** (nazwane pomieszczenia jego mapy, utworzone w aplikacji producenta i odczytane przez integrację);
+> 2. każde z tych pomieszczeń jest **powiązane z obszarem Home Assistant** w ustawieniach encji odkurzacza (*Ustawienia → Urządzenia i usługi*, encja robota, przypisanie jego pomieszczeń do obszarów);
+> 3. każde pomieszczenie planu jest **powiązane z tym samym obszarem** (§ 6.5).
+>
+> Pomieszczenia planu bez obszaru nie można wybrać; pomieszczenie powiązane z obszarem, którego robot nie zna, zostaje odrzucone przez integrację, a jej komunikat pojawia się pod przyciskami.
+
 ![Robot w trakcie sprzątania](../images/15-aspirateur.jpg)
 
 <p align="center"><img src="../images/anim-aspirateur.webp" alt="Robot odkurzający" width="440"></p>
@@ -463,6 +470,19 @@ Gdy samochód jest **poza domem** (jego tracker opuścił strefę *home*), model
 
 ![Samochód zgłasza awarię, a w jego baku jest mało](../images/demo-voiture-alerte.jpg)
 
+### 6.17 Meble i przedmioty
+
+Oprócz mebli z planu przedmioty z [katalogu domu](https://github.com/Elwinmage/house-catalog) (siedziska, stoły, łóżka, przechowywanie, meble kuchenne, AGD, łazienka, dekoracje, meble ogrodowe) stawia się gdziekolwiek, na podłodze lub na zewnątrz na terenie.
+
+- **Dodaj przedmiot**: wybierz go z listy obrazków (wyszukiwanie zna nazwy we wszystkich językach, *krzesło*, *kuchenka*…), potem kliknij podłogę lub teren w jego miejscu.
+- **Przesuń go**: przy otwartej sekcji przeciągnij go w widoku; dotknięcie rozwija go w panelu. **Kopiuj** stawia drugi taki sam (rząd krzeseł).
+- **Rozmiar i obrót**: każdy bok w cm (*Rozmiar z katalogu* przywraca jego własny), obrót w stopniach.
+- **Materiały**: części jednego koloru tworzą materiał (drewno nóg, tkanina siedziska…); każdy dostaje własny kolor i/lub teksturę z sekcji `materials` katalogu (drewno, tkaniny, skóry, kamienie, metale…). Kolor barwi teksturę: welur w dowolnym kolorze. ↺ wraca do katalogu.
+- **Powiązana encja** (opcjonalnie): dotknięcie przedmiotu otwiera wtedy okno encji lub ją przełącza; gdy jest włączona, przedmiot świeci kolorem jej światła (lampa, telewizor…).
+- Przedmiot, którego wpisu nie ma już w katalogu, jest rysowany jako szare pudełko, a jego okno o tym mówi.
+
+Przedmioty katalogu zastępują też meble planu Sweet Home 3D, których nazwa zawiera jedno z ich słów kluczowych, gdy plan rysuje je jako pudełka (§ 6.12).
+
 ## 7. Konfiguracja (⚙)
 
 ![Konfiguracja](../images/33-configuration.jpg)
@@ -532,6 +552,12 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `year_seconds` | Czas trwania „Simulate a year” (5 do 60 s) | 10 |
 | `toolbar_buttons` | Narzędzia pozostające na pasku (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | brak |
 | `hide_menu` | Ukrycie menu ⋮ przed osobami niebędącymi administratorami | nie |
+| `adaptive_resolution` | Mierzy płynność i obniża rozdzielczość nieruchomego obrazu, gdy ekran nie nadąża (poza `quality: high`) | tak |
+| `max_pixel_ratio` | Limit rozdzielczości w pikselach na piksel ekranu (np. `0.75` na tablecie ściennym) | ekran |
+| `show_fps` | Płynność, rozdzielczość i identyfikator przeglądarki w rogu widoku | nie |
+| `allow_edit` | `false`: ani edytora ✎, ani konfiguracji ⚙, nawet dla administratorów: z widoku można tylko korzystać | tak |
+| `hidden_tools` | Narzędzia usunięte z paska i menu ⋮ (`preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | brak |
+| `browsers` | Opcje dla przeglądarki: identyfikator lub wzorzec z `*`, przypisany do zmienianych opcji. Przeglądarkę nazywa się raz przez `?browser_id=<nazwa>` w adresie pulpitu lub w edytorze karty (który pokazuje też zastosowane wpisy); bez nazwy używany jest identyfikator browser_mod lub wygenerowany | brak |
 | `light_entities` | Ograniczenie uwzględnianych świateł | wszystkie |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot sprzątający | — |
 

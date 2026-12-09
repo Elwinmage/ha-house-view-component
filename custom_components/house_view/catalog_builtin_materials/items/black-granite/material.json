@@ -1,0 +1,37 @@
+{
+  "name": {
+    "en": "Black granite",
+    "fr": "Granit noir",
+    "de": "Schwarzer Granit",
+    "es": "Granito negro",
+    "it": "Granito nero",
+    "pl": "Czarny granit",
+    "pt": "Granito preto",
+    "nl": "Zwart graniet"
+  },
+  "category": "stone",
+  "icon": "mdi:diamond-stone",
+  "surface": {
+    "color": "#2a2b2d",
+    "roughness": 0.25,
+    "tile": 0.5,
+    "grain": 0.2,
+    "speckles": [
+      {
+        "color": "#4a4c50",
+        "amount": 0.25,
+        "size": 0.004
+      },
+      {
+        "color": "#8a8c90",
+        "amount": 0.06,
+        "size": 0.003
+      },
+      {
+        "color": "#151617",
+        "amount": 0.2,
+        "size": 0.004
+      }
+    ]
+  }
+}

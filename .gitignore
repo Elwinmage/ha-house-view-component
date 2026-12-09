@@ -8,6 +8,8 @@ reports/
 .coverage
 # work folder of `npm run shots` in card/ (the page the browser without a window opens)
 card/.shots/
+# work folder of `npm run shorts` in card/ (the page, the pictures of each film, the films)
+card/.shorts/
 # pages built by `npm run drop` / `npm run sea` in card/
 card/drop/house-drop.html
 card/sea/sea.html

@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "White lacquer",
+    "fr": "Laqué blanc",
+    "de": "Weißlack",
+    "es": "Lacado blanco",
+    "it": "Laccato bianco",
+    "pl": "Biały lakier",
+    "pt": "Lacado branco",
+    "nl": "Wit gelakt"
+  },
+  "category": "paint",
+  "icon": "mdi:format-paint",
+  "surface": {
+    "color": "#f3f2ee",
+    "roughness": 0.25,
+    "tile": 1,
+    "grain": 0.03
+  }
+}

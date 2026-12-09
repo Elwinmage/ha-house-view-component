@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { HouseEngine } from './engine.js';
 import { HouseViewApi, errorReason, githubState, saveCleared, saveFailure } from './api.js';
 import { defineCard } from './card-shell.js';
+import { configForBrowser } from './browser-profile.js';
 import { sameStamps, stampsOf } from './scene-reserve.js';
 import { History, listSizes, resizedLists, syncInto, typingIn, undoKey } from './history.js';
 import { RELOAD_KEY, buildOf, isOtherBuild, shouldReload } from './card-update.js';
@@ -64,6 +65,7 @@ import {
   vehicleWatched,
   vehiclesOf,
 } from './ui-vehicles.js';
+import { objectAction, objectWatched, objectsOf, pushObjects, renderObjectsEditor, tapObject } from './ui-objects.js';
 import { treeThumb } from './tree-art.js';
 import {
   renderGeneral,
@@ -188,6 +190,7 @@ const SECTION_ICONS = {
   cameras: 'mdi:cctv',
   appliances: 'mdi:washing-machine',
   vehicles: 'mdi:car',
+  objects: 'mdi:sofa-single-outline',
   rooms: 'mdi:floor-plan',
   openings: 'mdi:window-closed-variant',
   pools: 'mdi:pool',
@@ -219,6 +222,7 @@ const CATALOG_SECTIONS = [
   'lights',
   'solar',
   'vehicles',
+  'materials',
 ];
 const OP_FIELDS = {
   wall: [
@@ -325,7 +329,10 @@ class HouseViewCard extends LitElement {
       show_entities: true, // labels of the entities placed in the editor
       height: 'fill',
       min_height: 320,
-      ...config,
+      adaptive_resolution: true, // the still picture follows the measured frame rate
+      allow_edit: true, // false: the editor and the setup are not offered, even to administrators (wall tablet)
+      // the overrides of this browser (`browsers`, browser-profile.js) are laid over the options
+      ...configForBrowser(config),
     };
     // `interactive` was the first name of the option
     c.movable_camera = c.movable_camera ?? c.interactive ?? true;
@@ -334,7 +341,10 @@ class HouseViewCard extends LitElement {
     if (this._engine) {
       this._engine.opts.fpsCap = c.fps_cap;
       this._engine.setMovable(this._movable);
+      this._engine.setResolution({ adaptive: c.adaptive_resolution, maxRatio: c.max_pixel_ratio });
     }
+    // an editor left open on an option that now forbids it
+    if (!this._canEdit && ['edit', 'setup', 'builder'].includes(this._panel)) this._togglePanel(this._panel);
     // another home chosen in the editor of the card: its plan, terrain and corrections
     if (this._api && this._api.home !== (c.home || '')) {
       this._api.home = c.home || '';
@@ -389,6 +399,7 @@ class HouseViewCard extends LitElement {
       pushSolar(this);
       pushAppliances(this);
       pushVehicles(this);
+      pushObjects(this);
       scheduleCameraTick(this);
       this._syncVacs();
     }
@@ -402,6 +413,7 @@ class HouseViewCard extends LitElement {
       ...cameraWatched(this),
       ...applianceWatched(this),
       ...vehicleWatched(this),
+      ...objectWatched(this),
     ].filter(Boolean);
     // raised alarms: the badge and its list follow them
     const alarms = ed && this._config.show_alarms !== false ? alarmsOf(this).raised.map((st) => `${st.entity_id}:${st.last_changed}`) : [];
@@ -424,6 +436,17 @@ class HouseViewCard extends LitElement {
 
   get _isAdmin() {
     return !!(this._hass && this._hass.user && this._hass.user.is_admin);
+  }
+
+  /** Can the view be changed here: an administrator, on a browser whose options allow it (`allow_edit`). */
+  get _canEdit() {
+    return this._isAdmin && !(this._config && this._config.allow_edit === false);
+  }
+
+  /** Tools taken away on this browser (`hidden_tools`): the toolbar, the ⋮ menu and their shortcuts. */
+  _toolHidden(key) {
+    const list = this._config && this._config.hidden_tools;
+    return Array.isArray(list) && list.includes(key);
   }
 
   connectedCallback() {
@@ -553,6 +576,8 @@ class HouseViewCard extends LitElement {
     if (this._editors) this._editors.setHandles(this._handlesOf());
     // the cars are drawn at their place while they are being parked, away or not (their section of the editor)
     pushVehicles(this);
+    // the placed objects are taken with the pointer while their section is open
+    pushObjects(this);
     // the plants of the water are drawn at their best while the view is edited, whatever the season
     if (this._engine) this._engine.setPlantPreview(this._editing);
   }
@@ -726,12 +751,16 @@ class HouseViewCard extends LitElement {
       movable: this._movable,
       fpsCap: this._config.fps_cap,
       quality: this._config.quality,
+      adaptive: this._config.adaptive_resolution,
+      maxRatio: this._config.max_pixel_ratio,
       onRoomClick: (roomId) => this._roomClick(roomId),
       onZoneClick: (id) => openZone(this, id),
       onPoolCoverClick: (id) => this._poolCoverClick(id),
       onSolarClick: (hit) => openSolarPanel(this, hit),
       onApplianceClick: (hit) => openAppliance(this, hit),
       onVehicleClick: (hit) => openVehicle(this, hit),
+      onObjectClick: (hit) => tapObject(this, hit),
+      objectTappable: (hit) => !!objectAction(this, hit.object),
       onPoolLampClick: (pool, lamp) => this._poolLampClick(pool, lamp),
       onPoolAeratorClick: (pool, aerator) => this._poolAeratorClick(pool, aerator),
       onOpeningClick: (key) => this._openingClick(key),
@@ -741,6 +770,7 @@ class HouseViewCard extends LitElement {
       onHover: (info, ev) => this._hover(info, ev),
     });
     this._engine.onFrame = () => {
+      this._showFps();
       this._placeAnchors();
       placeZones(this);
       placeVehicleChips(this);
@@ -934,6 +964,7 @@ class HouseViewCard extends LitElement {
     pushSolar(this);
     pushAppliances(this);
     pushVehicles(this);
+    pushObjects(this);
     scheduleCameraTick(this);
     this._syncVacs();
     for (const v of this._vacs.values()) v.refresh();
@@ -2337,7 +2368,7 @@ class HouseViewCard extends LitElement {
         label: t('editor'),
         on: this._panel === 'edit',
         action: () => this._guardedPanel('edit'),
-        show: ready && this._isAdmin,
+        show: ready && this._canEdit,
       },
       {
         key: 'setup',
@@ -2346,9 +2377,22 @@ class HouseViewCard extends LitElement {
         label: t('setup'),
         on: this._panel === 'setup',
         action: () => this._guardedPanel('setup'),
-        show: this._isAdmin,
+        show: this._canEdit,
       },
-    ];
+    ].map((it) => (this._toolHidden(it.key) ? { ...it, show: false } : it));
+  }
+
+  /** Frame rate and resolution in a corner of the view (`show_fps`), to tune a screen: written twice a second. */
+  _showFps() {
+    if (!this._config.show_fps || !this._engine) return;
+    const el = this.renderRoot && this.renderRoot.querySelector('.fps');
+    if (!el) return;
+    const now = performance.now();
+    if (now - (this._fpsAt || 0) < 500) return;
+    this._fpsAt = now;
+    const e = this._engine;
+    const id = this._config.browser ? this._config.browser.id : '';
+    el.textContent = `${Math.round(e.fps)} fps · ×${e.pixelRatio.toFixed(2)}${id ? ` · ${id}` : ''}`;
   }
 
   /** Tools the card puts in the toolbar itself (`toolbar_buttons`), the others go to the menu. */
@@ -4047,6 +4091,7 @@ class HouseViewCard extends LitElement {
     ${this._sec('cameras', `${t('cameras')} (${camerasOf(this).length})`, () => renderCamerasEditor(this))}
     ${this._sec('appliances', `${t('appliances')} (${appliancesOf(this).length})`, () => renderAppliancesEditor(this))}
     ${this._sec('vehicles', `${t('vehicles')} (${vehiclesOf(this).length})`, () => renderVehiclesEditor(this))}
+    ${this._sec('objects', `${t('objects')} (${objectsOf(this).length})`, () => renderObjectsEditor(this))}
     ${this._sec('rooms', t('rooms'), () => renderRooms(this))}
     ${this._sec('roofs', `${t('roofs')} (${this._data.edits.roofs.length})`, () => renderRoofs(this))}
     ${this._sec('solar', `${t('solar')} (${(this._data.edits.solar || []).length})`, () => renderSolarEditor(this))}
@@ -4317,6 +4362,7 @@ class HouseViewCard extends LitElement {
     return html` <ha-card>
       <div class="wrap">
         <div id="view"></div>
+        ${this._config.show_fps ? html`<div class="fps"></div>` : nothing}
         ${this._status === 'empty' || this._status === 'error' ? html`<img class="picture back" src=${PREVIEW_IMG} alt="" />` : nothing}
         ${this._renderAnchors()} ${renderZoneThumbs(this)} ${this._renderTags()} ${renderRoomAlarms(this)} ${renderWindowAlerts(this)}
         ${renderVehicleChips(this)} ${this._renderLeft()}
@@ -4343,7 +4389,7 @@ class HouseViewCard extends LitElement {
               : nothing
           }
           ${
-            this._isAdmin && githubState(this._info && this._info.github_sync) === 'differs'
+            this._canEdit && githubState(this._info && this._info.github_sync) === 'differs'
               ? html`<button
                   class="tb ghsign"
                   title=${t('github_differs')}
@@ -4380,8 +4426,8 @@ class HouseViewCard extends LitElement {
           this._status === 'empty'
             ? html`<div class="overlay">
                 <div>
-                  ${t('empty')}<br />${this._isAdmin ? t('empty_admin') : ''}
-                  ${this._isAdmin ? html`<br /><button class="open-setup" @click=${() => this._guardedPanel('setup')}>⚙ ${t('setup')}</button>` : nothing}
+                  ${t('empty')}<br />${this._canEdit ? t('empty_admin') : ''}
+                  ${this._canEdit ? html`<br /><button class="open-setup" @click=${() => this._guardedPanel('setup')}>⚙ ${t('setup')}</button>` : nothing}
                 </div>
               </div>`
             : nothing
@@ -4438,6 +4484,18 @@ class HouseViewCard extends LitElement {
     #view {
       position: absolute;
       inset: 0;
+    }
+    .fps {
+      position: absolute;
+      right: 6px;
+      bottom: 6px; /* the buttons of the views take the bottom left */
+      z-index: 3;
+      pointer-events: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font: 11px/1.4 monospace;
     }
     #view canvas {
       display: block;
@@ -5704,6 +5762,41 @@ class HouseViewCard extends LitElement {
     .vehthumb {
       border-radius: 5px;
       background: linear-gradient(#e3e8ee, #b4bdc8);
+    }
+    /* objects of the catalog: their picture in the list, larger in their window; a family over its tiles */
+    .objthumb {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+    .objthumb.big {
+      width: 72px;
+      height: 72px;
+    }
+    .objmat {
+      align-items: center;
+    }
+    .objmat .grow {
+      flex: 1;
+    }
+    .objmats {
+      margin-bottom: 6px;
+    }
+    .pathpick .objcat,
+    .treepick .objcat {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+    .objsize label {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .objsize input {
+      width: 58px;
     }
     /* search of the list of the trees: the whole width, over the tiles */
     :is(.panel, .win) .treesearch {

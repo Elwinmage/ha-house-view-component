@@ -228,6 +228,13 @@ With the [Window Airing](https://github.com/Elwinmage/ha-window-airing) integrat
 
 A tap on the button of the robot opens the room selection: choose the rooms on the plan, then *Clean* (also *Start*, *Pause*, *Dock*). While it cleans, a 3D robot moves, the room being cleaned is coloured with its percentage, the rooms still to do are tinted, a finished room sparkles, and a ring around the button gives the overall progress. On an error, the room and the robot blink in red. In the settings of the robot, *View the rooms are picked from* takes the map to a view of your choice — from above, say — while they are being chosen, and brings it back afterwards.
 
+> **Before cleaning by room**: the card sends the robot the Home Assistant **areas** of the rooms chosen (`vacuum.clean_area` action). Three links must therefore be in place, otherwise the robot refuses the order, cleans nothing or cleans the wrong room:
+> 1. the rooms are **declared in the integration of the robot** (named rooms of its map, made in the app of the maker then read by the integration);
+> 2. each of these rooms is **linked to a Home Assistant area** in the settings of the vacuum entity (*Settings → Devices & services*, entity of the robot, mapping of its rooms to areas);
+> 3. each room of the plan is **linked to that same area** (§ 6.5).
+>
+> A room of the plan with no area cannot be chosen (*This room is not linked to any HA area*); a room linked to an area the robot does not know is refused by the integration, whose message is shown under the buttons.
+
 ![The robot cleaning](../images/15-aspirateur.jpg)
 
 <p align="center"><img src="../images/anim-aspirateur.webp" alt="Robot vacuum" width="440"></p>
@@ -477,6 +484,19 @@ When the car is **away** (its tracker has left the *home* zone), the model gives
 
 ![The car reports a problem and its tank is low](../images/demo-voiture-alerte.jpg)
 
+### 6.18 Furniture and objects
+
+Besides the furniture of the plan, the objects of the [house catalog](https://github.com/Elwinmage/house-catalog) (seats, tables, beds, storage, kitchen units, appliances, bathroom, decoration, garden furniture) are put wherever you like, on a floor or outside on the ground.
+
+- **Add an object**: choose it in the list of pictures (the search field takes the names in every language, *chair*, *cooker*…), then click on a floor or on the ground where it goes.
+- **Move it**: while the section is open, drag it in the view; a tap on it unfolds it in the panel. **Copy** puts down another one of the same (a row of chairs).
+- **Size and rotation**: each side in cm (*Size of the catalog* goes back to its own), the rotation in degrees.
+- **Materials**: the parts of one colour of the object form a material (the wood of the legs, the fabric of the seat…); each one takes a colour of your own and/or a texture of the `materials` section of the catalog (woods, fabrics, leathers, stones, metals…). A colour tints the texture: a velvet can be had in any colour. ↺ goes back to the catalog.
+- **Linked entity** (optional): a tap on the object then opens the window of the entity, or switches it; while it is on, the object lights up in the colour of its light (a lamp, a television…).
+- An object whose entry has left the catalog is drawn as a grey box, and says so in its window.
+
+The objects of the catalog also stand for the pieces of furniture of a Sweet Home 3D plan whose name holds one of their keywords, when the plan draws them as boxes (§ 6.12).
+
 ## 7. The setup (⚙)
 
 ![The setup](../images/33-configuration.jpg)
@@ -546,6 +566,12 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `year_seconds` | Length of "Simulate a year" (5 to 60 s) | 10 |
 | `toolbar_buttons` | Tools kept in the toolbar (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | none |
 | `hide_menu` | Hide the ⋮ menu from non-administrators | no |
+| `adaptive_resolution` | Measure the frame rate and lower the resolution of the still picture when the display cannot keep up (not with `quality: high`) | yes |
+| `max_pixel_ratio` | Cap of the resolution, in pixels per screen pixel (e.g. `0.75` on a wall tablet) | screen |
+| `show_fps` | Frame rate, resolution and browser id in a corner of the view | no |
+| `allow_edit` | `false`: no editor ✎ nor setup ⚙, even for administrators: the view can only be used | yes |
+| `hidden_tools` | Tools taken out of the toolbar and of the ⋮ menu (`preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | none |
+| `browsers` | Options per browser: an id, or a pattern with `*`, mapped to the options it changes. A browser is named once with `?browser_id=<name>` in the address of the dashboard, or in the editor of the card (which also shows which entries apply); without a name, the browser_mod id or a made-up one is used | none |
 | `light_entities` | Restrict the lights taken into account | all |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot vacuum | — |
 

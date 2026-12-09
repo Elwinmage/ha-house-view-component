@@ -1,0 +1,77 @@
+{
+  "name": {
+    "en": "Tumble dryer",
+    "fr": "Sèche-linge",
+    "de": "Wäschetrockner",
+    "es": "Secadora",
+    "it": "Asciugatrice",
+    "pl": "Suszarka",
+    "pt": "Máquina de secar",
+    "nl": "Droger"
+  },
+  "category": "appliance",
+  "icon": "mdi:tumble-dryer",
+  "keywords": [
+    "dryer",
+    "tumble dryer",
+    "seche linge",
+    "trockner",
+    "secadora",
+    "asciugatrice",
+    "suszarka",
+    "maquina de secar",
+    "droger",
+    "droogkast"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.85,
+      "depth": 0.6,
+      "z": -0.028,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.42,
+      "height": 0.04,
+      "depth": 0.42,
+      "z": 0.292,
+      "elevation": 0.4,
+      "pitch": 90,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.34,
+      "height": 0.03,
+      "depth": 0.34,
+      "z": 0.312,
+      "elevation": 0.405,
+      "pitch": 90,
+      "color": "#6d7680"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.12,
+      "depth": 0.02,
+      "z": 0.277,
+      "elevation": 0.7,
+      "color": "#8a9099"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.03,
+      "depth": 0.06,
+      "x": 0.18,
+      "z": 0.302,
+      "elevation": 0.73,
+      "pitch": 90,
+      "color": "#d4d8dc"
+    }
+  ]
+}

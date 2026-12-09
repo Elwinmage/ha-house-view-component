@@ -14,7 +14,8 @@
     "demo": "node scripts/make-demo.mjs",
     "drop": "node scripts/build-drop.mjs",
     "sea": "node scripts/build-sea.mjs",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "shorts": "node scripts/shorts.mjs"
   },
   "devDependencies": {
     "@mdi/svg": "^7.4.47",

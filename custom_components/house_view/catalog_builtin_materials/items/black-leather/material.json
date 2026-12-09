@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Black leather",
+    "fr": "Cuir noir",
+    "de": "Schwarzes Leder",
+    "es": "Cuero negro",
+    "it": "Pelle nera",
+    "pl": "Czarna skóra",
+    "pt": "Couro preto",
+    "nl": "Zwart leer"
+  },
+  "category": "leather",
+  "icon": "mdi:sofa",
+  "surface": {
+    "color": "#232222",
+    "roughness": 0.55,
+    "tile": 0.3,
+    "grain": 0.25,
+    "speckles": [
+      {
+        "color": "#2f2d2c",
+        "amount": 0.35,
+        "size": 0.003
+      },
+      {
+        "color": "#181818",
+        "amount": 0.2,
+        "size": 0.003
+      }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "name": {
+    "en": "Bedside table",
+    "fr": "Table de chevet",
+    "de": "Nachttisch",
+    "es": "Mesita de noche",
+    "it": "Comodino",
+    "pl": "Szafka nocna",
+    "pt": "Mesa de cabeceira",
+    "nl": "Nachtkastje"
+  },
+  "category": "storage",
+  "icon": "mdi:dresser-outline",
+  "keywords": [
+    "bedside",
+    "nightstand",
+    "chevet",
+    "nachttisch",
+    "mesita",
+    "comodino",
+    "szafka nocna",
+    "cabeceira",
+    "nachtkastje"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.12,
+      "depth": 0.03,
+      "x": -0.21,
+      "z": -0.2,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.12,
+      "depth": 0.03,
+      "x": -0.21,
+      "z": 0.17,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.12,
+      "depth": 0.03,
+      "x": 0.21,
+      "z": -0.2,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.12,
+      "depth": 0.03,
+      "x": 0.21,
+      "z": 0.17,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.45,
+      "height": 0.42,
+      "depth": 0.4,
+      "z": -0.015,
+      "elevation": 0.12,
+      "color": "#b8915f",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.41,
+      "height": 0.18,
+      "depth": 0.02,
+      "z": 0.19,
+      "elevation": 0.33,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.41,
+      "height": 0.18,
+      "depth": 0.02,
+      "z": 0.19,
+      "elevation": 0.14,
+      "color": "#c9a36b"
+    },
+    {
+      "shape": "box",
+      "width": 0.1,
+      "height": 0.015,
+      "depth": 0.02,
+      "z": 0.205,
+      "elevation": 0.42,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.1,
+      "height": 0.015,
+      "depth": 0.02,
+      "z": 0.205,
+      "elevation": 0.23,
+      "color": "#d4d8dc"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "name": {
+    "en": "Desk",
+    "fr": "Bureau",
+    "de": "Schreibtisch",
+    "es": "Escritorio",
+    "it": "Scrivania",
+    "pl": "Biurko",
+    "pt": "Secretária",
+    "nl": "Bureau"
+  },
+  "category": "table",
+  "icon": "mdi:desk",
+  "keywords": [
+    "desk",
+    "bureau",
+    "schreibtisch",
+    "escritorio",
+    "scrivania",
+    "biurko",
+    "secretaria"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.72,
+      "depth": 0.7,
+      "x": -0.68,
+      "z": -0.01,
+      "color": "#f1efea"
+    },
+    {
+      "shape": "box",
+      "width": 0.42,
+      "height": 0.72,
+      "depth": 0.68,
+      "x": 0.48,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.4,
+      "height": 0.2,
+      "depth": 0.02,
+      "x": 0.48,
+      "z": 0.345,
+      "elevation": 0.48,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.4,
+      "height": 0.22,
+      "depth": 0.02,
+      "x": 0.48,
+      "z": 0.345,
+      "elevation": 0.25,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.4,
+      "height": 0.22,
+      "depth": 0.02,
+      "x": 0.48,
+      "z": 0.345,
+      "elevation": 0.02,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.12,
+      "height": 0.015,
+      "depth": 0.02,
+      "x": 0.48,
+      "z": 0.36,
+      "elevation": 0.6,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.12,
+      "height": 0.015,
+      "depth": 0.02,
+      "x": 0.48,
+      "z": 0.36,
+      "elevation": 0.38,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.12,
+      "height": 0.015,
+      "depth": 0.02,
+      "x": 0.48,
+      "z": 0.36,
+      "elevation": 0.15,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 1.0,
+      "height": 0.4,
+      "depth": 0.02,
+      "x": -0.2,
+      "z": -0.33,
+      "elevation": 0.3,
+      "color": "#f1efea"
+    },
+    {
+      "shape": "box",
+      "width": 1.4,
+      "height": 0.03,
+      "depth": 0.72,
+      "z": -0.01,
+      "elevation": 0.72,
+      "color": "#b8915f"
+    }
+  ]
+}

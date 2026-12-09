@@ -15,6 +15,8 @@ export const DEFAULTS = {
   min_height: 320,
   fps_cap: 30,
   quality: 'auto',
+  adaptive_resolution: true,
+  show_fps: false,
   keep_scene: 10,
   auto_reload: false,
   year_seconds: 10,
@@ -22,7 +24,11 @@ export const DEFAULTS = {
   vacuum_poll: 15,
   vacuum_rate: 1,
   vacuum_show_floor: false,
+  allow_edit: true,
 };
+
+/** Tools of the toolbar and of the ⋮ menu, as `toolbar_buttons` and `hidden_tools` name them. */
+export const TOOLS = ['preview', 'year', 'camera', 'sim', 'demo', 'edit', 'setup'];
 
 /**
  * ha-form schema of the options, grouped in foldable sections (the keys stay at the top level of the config).
@@ -90,6 +96,9 @@ export function editorSchema(t, homes = []) {
       number('min_height', 100, 2000, 10, 'px'),
       number('fps_cap', 5, 60, 1),
       { name: 'quality', selector: { select: { mode: 'dropdown', options: choices('quality', ['auto', 'low', 'high']) } } },
+      { name: 'adaptive_resolution', selector: { boolean: {} } },
+      number('max_pixel_ratio', 0.25, 3, 0.05),
+      { name: 'show_fps', selector: { boolean: {} } },
       number('keep_scene', 0, 1440, 1, 'min'),
       { name: 'auto_reload', selector: { boolean: {} } },
       number('year_seconds', 5, 60, 1, 's'),
@@ -104,6 +113,14 @@ export function editorSchema(t, homes = []) {
         },
       },
       { name: 'hide_menu', selector: { boolean: {} } },
+    ]),
+    // what this dashboard lets do; per browser in YAML (`browsers`, shown under the form)
+    section('access', [
+      { name: 'allow_edit', selector: { boolean: {} } },
+      {
+        name: 'hidden_tools',
+        selector: { select: { multiple: true, mode: 'list', options: choices('hidden_tools', TOOLS) } },
+      },
     ]),
     section('lights', [{ name: 'light_entities', selector: { entity: { domain: 'light', multiple: true } } }]),
     section('vacuum', [
@@ -139,5 +156,6 @@ export function cleanConfig(config) {
   // the options renamed since the first versions are saved under their current name only
   if ('movable_camera' in config) delete out.interactive;
   if ('show_entities' in config) delete out.show_sensors;
+  delete out.browser; // which overrides of `browsers` applied: worked out on each browser, never saved
   return out;
 }

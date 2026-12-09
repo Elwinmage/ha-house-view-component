@@ -1,0 +1,40 @@
+{
+  "name": {
+    "en": "Light oak",
+    "fr": "Chêne clair",
+    "de": "Helle Eiche",
+    "es": "Roble claro",
+    "it": "Rovere chiaro",
+    "pl": "Jasny dąb",
+    "pt": "Carvalho claro",
+    "nl": "Licht eiken"
+  },
+  "category": "wood",
+  "icon": "mdi:tree",
+  "surface": {
+    "color": "#c9a46c",
+    "roughness": 0.75,
+    "tile": 0.6,
+    "grain": 0.22,
+    "speckles": [
+      {
+        "color": "#b38c55",
+        "amount": 0.35,
+        "size": 0.004,
+        "stretch": 8
+      },
+      {
+        "color": "#d8b882",
+        "amount": 0.25,
+        "size": 0.003,
+        "stretch": 8
+      },
+      {
+        "color": "#9c7643",
+        "amount": 0.08,
+        "size": 0.003,
+        "stretch": 6
+      }
+    ]
+  }
+}

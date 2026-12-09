@@ -1,0 +1,68 @@
+{
+  "name": {
+    "en": "Stool",
+    "fr": "Tabouret",
+    "de": "Hocker",
+    "es": "Banqueta",
+    "it": "Sgabello basso",
+    "pl": "Taboret",
+    "pt": "Banco",
+    "nl": "Kruk"
+  },
+  "category": "seating",
+  "icon": "mdi:stool-outline",
+  "keywords": [
+    "stool",
+    "tabouret",
+    "hocker",
+    "taboret",
+    "kruk"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.035,
+      "height": 0.42,
+      "depth": 0.035,
+      "x": -0.133,
+      "z": -0.133,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.035,
+      "height": 0.42,
+      "depth": 0.035,
+      "x": -0.133,
+      "z": 0.133,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.035,
+      "height": 0.42,
+      "depth": 0.035,
+      "x": 0.133,
+      "z": -0.133,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.035,
+      "height": 0.42,
+      "depth": 0.035,
+      "x": 0.133,
+      "z": 0.133,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.34,
+      "height": 0.04,
+      "depth": 0.34,
+      "elevation": 0.42,
+      "color": "#b8915f",
+      "tint": true
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "name": {
+    "en": "Standing mirror",
+    "fr": "Miroir sur pied",
+    "de": "Standspiegel",
+    "es": "Espejo de pie",
+    "it": "Specchio da terra",
+    "pl": "Lustro stojące",
+    "pt": "Espelho de pé",
+    "nl": "Staande spiegel"
+  },
+  "category": "decoration",
+  "icon": "mdi:mirror",
+  "keywords": [
+    "mirror",
+    "miroir",
+    "psyche",
+    "spiegel",
+    "espejo",
+    "specchio",
+    "lustro",
+    "espelho"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 1.7,
+      "depth": 0.04,
+      "z": 0.191,
+      "pitch": -8,
+      "color": "#b8915f",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.52,
+      "height": 1.6,
+      "depth": 0.01,
+      "z": 0.216,
+      "elevation": 0.05,
+      "pitch": -8,
+      "color": "#cfe0ea"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 1.2,
+      "depth": 0.04,
+      "z": -0.109,
+      "pitch": 20,
+      "color": "#b8915f",
+      "tint": true
+    }
+  ]
+}

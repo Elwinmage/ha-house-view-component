@@ -1,0 +1,35 @@
+{
+  "name": {
+    "en": "Brushed steel",
+    "fr": "Inox brossé",
+    "de": "Gebürsteter Edelstahl",
+    "es": "Acero cepillado",
+    "it": "Acciaio spazzolato",
+    "pl": "Szczotkowana stal",
+    "pt": "Aço escovado",
+    "nl": "Geborsteld staal"
+  },
+  "category": "metal",
+  "icon": "mdi:silverware",
+  "metalness": 0.85,
+  "surface": {
+    "color": "#b4b9be",
+    "roughness": 0.35,
+    "tile": 0.3,
+    "grain": 0.12,
+    "speckles": [
+      {
+        "color": "#c5cacf",
+        "amount": 0.3,
+        "size": 0.002,
+        "stretch": 8
+      },
+      {
+        "color": "#a2a7ac",
+        "amount": 0.3,
+        "size": 0.002,
+        "stretch": 8
+      }
+    ]
+  }
+}

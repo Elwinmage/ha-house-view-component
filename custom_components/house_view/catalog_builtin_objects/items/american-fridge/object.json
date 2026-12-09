@@ -1,0 +1,73 @@
+{
+  "name": {
+    "en": "American fridge",
+    "fr": "Réfrigérateur américain",
+    "de": "Side-by-Side-Kühlschrank",
+    "es": "Frigorífico americano",
+    "it": "Frigorifero americano",
+    "pl": "Lodówka side by side",
+    "pt": "Frigorífico americano duplo",
+    "nl": "Amerikaanse koelkast"
+  },
+  "category": "appliance",
+  "icon": "mdi:fridge-industrial",
+  "keywords": [
+    "american fridge",
+    "frigo americain",
+    "refrigerateur americain",
+    "side by side",
+    "frigorifico americano",
+    "frigorifero americano",
+    "amerikaanse koelkast"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.91,
+      "height": 1.78,
+      "depth": 0.72,
+      "z": -0.015,
+      "color": "#b6bcc2",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.005,
+      "height": 1.7,
+      "depth": 0.01,
+      "z": 0.345,
+      "elevation": 0.05,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.7,
+      "depth": 0.03,
+      "x": -0.04,
+      "z": 0.36,
+      "elevation": 0.7,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.7,
+      "depth": 0.03,
+      "x": 0.04,
+      "z": 0.36,
+      "elevation": 0.7,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.3,
+      "depth": 0.01,
+      "x": -0.22,
+      "z": 0.35,
+      "elevation": 1.1,
+      "color": "#2a2b2d"
+    }
+  ]
+}

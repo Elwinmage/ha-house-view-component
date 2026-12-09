@@ -228,6 +228,13 @@ Mit der Integration [Window Airing](https://github.com/Elwinmage/ha-window-airin
 
 Ein Tippen auf die Schaltfläche des Roboters öffnet die Raumauswahl: Räume auf dem Plan wählen, dann *Clean* (außerdem *Start*, *Pause*, *Dock*). Während der Reinigung fährt ein 3D-Roboter, der aktuelle Raum wird mit seinem Prozentsatz eingefärbt, die noch anstehenden Räume werden getönt, ein fertiger Raum funkelt, und ein Ring um die Schaltfläche zeigt den Gesamtfortschritt. Bei einem Fehler blinken Raum und Roboter rot. In den Einstellungen des Roboters bringt *View the rooms are picked from* die Karte für die Auswahl in eine gewählte Ansicht – etwa von oben – und danach wieder zurück.
 
+> **Vor der Reinigung nach Räumen**: Die Karte schickt dem Roboter die Home-Assistant-**Bereiche** der gewählten Räume (Aktion `vacuum.clean_area`). Drei Verknüpfungen müssen daher stehen, sonst lehnt der Roboter den Auftrag ab, reinigt nichts oder den falschen Raum:
+> 1. die Räume sind **in der Integration des Roboters angelegt** (benannte Räume seiner Karte, in der Hersteller-App erstellt und von der Integration gelesen);
+> 2. jeder dieser Räume ist in den Einstellungen der Staubsauger-Entität **mit einem Home-Assistant-Bereich verknüpft** (*Einstellungen → Geräte & Dienste*, Entität des Roboters, Zuordnung seiner Räume zu Bereichen);
+> 3. jeder Raum des Plans ist **mit demselben Bereich verknüpft** (§ 6.5).
+>
+> Ein Raum des Plans ohne Bereich kann nicht gewählt werden; ein Raum, dessen Bereich der Roboter nicht kennt, wird von der Integration abgelehnt, deren Meldung unter den Schaltflächen erscheint.
+
 ![Der Roboter bei der Reinigung](../images/15-aspirateur.jpg)
 
 <p align="center"><img src="../images/anim-aspirateur.webp" alt="Saugroboter" width="440"></p>
@@ -463,6 +470,19 @@ Ist das Auto **unterwegs** (sein Tracker hat die Zone *home* verlassen), weicht 
 
 ![Das Auto meldet eine Störung und sein Tank ist fast leer](../images/demo-voiture-alerte.jpg)
 
+### 6.17 Möbel und Gegenstände
+
+Neben den Möbeln des Plans werden die Gegenstände des [Hauskatalogs](https://github.com/Elwinmage/house-catalog) (Sitzmöbel, Tische, Betten, Stauraum, Küchenmöbel, Haushaltsgeräte, Bad, Dekoration, Gartenmöbel) frei platziert, auf einem Boden oder draußen auf dem Gelände.
+
+- **Gegenstand hinzufügen**: in der Bilderliste wählen (die Suche kennt die Namen in allen Sprachen, *Stuhl*, *Herd*…), dann auf einen Boden oder das Gelände klicken, wo er hin soll.
+- **Verschieben**: bei geöffnetem Abschnitt in der Ansicht ziehen; ein Tippen klappt ihn im Panel auf. **Kopieren** stellt einen gleichen ab (eine Reihe Stühle).
+- **Größe und Drehung**: jede Seite in cm (*Größe des Katalogs* stellt seine eigene wieder her), die Drehung in Grad.
+- **Materialien**: die Teile einer Farbe bilden ein Material (das Holz der Beine, der Stoff des Sitzes…); jedes erhält eine eigene Farbe und/oder eine Textur aus dem Abschnitt `materials` des Katalogs (Hölzer, Stoffe, Leder, Steine, Metalle…). Eine Farbe tönt die Textur: ein Samt in jeder Farbe. ↺ stellt den Katalog wieder her.
+- **Verknüpfte Entität** (optional): ein Tippen auf den Gegenstand öffnet dann das Fenster der Entität oder schaltet sie; solange sie an ist, leuchtet der Gegenstand in der Farbe ihres Lichts (Lampe, Fernseher…).
+- Ein Gegenstand, dessen Eintrag nicht mehr im Katalog ist, wird als graue Box gezeichnet, und sein Fenster sagt es.
+
+Die Gegenstände des Katalogs ersetzen auch Möbel eines Sweet-Home-3D-Plans, deren Name eines ihrer Schlüsselwörter enthält, wenn der Plan sie als Boxen zeichnet (§ 6.12).
+
 ## 7. Die Einrichtung (⚙)
 
 ![Die Einrichtung](../images/33-configuration.jpg)
@@ -532,6 +552,12 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `year_seconds` | Dauer von „Simulate a year“ (5 bis 60 s) | 10 |
 | `toolbar_buttons` | Werkzeuge, die in der Leiste bleiben (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | keine |
 | `hide_menu` | Das Menü ⋮ vor Nicht-Administratoren verbergen | nein |
+| `adaptive_resolution` | Misst die Bildrate und senkt die Auflösung des ruhenden Bildes, wenn der Bildschirm nicht mitkommt (nicht mit `quality: high`) | ja |
+| `max_pixel_ratio` | Obergrenze der Auflösung in Pixeln pro Bildschirmpixel (z. B. `0.75` auf einem Wandtablet) | Bildschirm |
+| `show_fps` | Bildrate, Auflösung und Browser-Kennung in einer Ecke der Ansicht | nein |
+| `allow_edit` | `false`: weder Editor ✎ noch Einrichtung ⚙, auch nicht für Administratoren: die Ansicht kann nur bedient werden | ja |
+| `hidden_tools` | Aus Leiste und Menü ⋮ entfernte Werkzeuge (`preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | keine |
+| `browsers` | Optionen pro Browser: eine Kennung oder ein Muster mit `*`, zugeordnet zu den geänderten Optionen. Ein Browser wird einmal mit `?browser_id=<Name>` in der Adresse des Dashboards benannt, oder im Karteneditor (der auch die angewendeten Einträge zeigt); ohne Namen gilt die browser_mod-Kennung oder eine erzeugte | keine |
 | `light_entities` | Die berücksichtigten Lichter einschränken | alle |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Saugroboter | — |
 

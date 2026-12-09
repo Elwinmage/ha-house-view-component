@@ -185,7 +185,7 @@ export function renderAlarmList(card) {
   const hass = card._hass;
   const cfg = card._data.edits.alarms;
   let { raised, ignored } = alarmsOf(card);
-  const admin = card._isAdmin;
+  const admin = card._canEdit;
   // opened from the badge of a room: the alarms of its area only
   const room = card._alarmRoom && card._engine && card._engine.rooms.find((r) => r.id === card._alarmRoom);
   const area = room && card._areas && card._areas[room.id];

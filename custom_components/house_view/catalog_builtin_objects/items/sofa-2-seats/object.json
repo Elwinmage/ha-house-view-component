@@ -1,0 +1,93 @@
+{
+  "name": {
+    "en": "Two-seat sofa",
+    "fr": "Canapé 2 places",
+    "de": "Zweisitzer-Sofa",
+    "es": "Sofá de 2 plazas",
+    "it": "Divano 2 posti",
+    "pl": "Sofa 2-osobowa",
+    "pt": "Sofá de 2 lugares",
+    "nl": "Tweezitsbank"
+  },
+  "category": "seating",
+  "icon": "mdi:sofa",
+  "keywords": [
+    "loveseat",
+    "sofa 2",
+    "canape 2",
+    "2 seater"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 1.5,
+      "height": 0.12,
+      "depth": 0.9,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 1.2,
+      "height": 0.06,
+      "depth": 0.62,
+      "z": 0.08,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 1.5,
+      "height": 0.46,
+      "depth": 0.2,
+      "z": -0.35,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.15,
+      "height": 0.3,
+      "depth": 0.7,
+      "x": -0.675,
+      "z": 0.1,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.15,
+      "height": 0.3,
+      "depth": 0.7,
+      "x": 0.675,
+      "z": 0.1,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.58,
+      "height": 0.12,
+      "depth": 0.6,
+      "x": -0.3,
+      "z": 0.09,
+      "elevation": 0.18,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.58,
+      "height": 0.12,
+      "depth": 0.6,
+      "x": 0.3,
+      "z": 0.09,
+      "elevation": 0.18,
+      "color": "#7d8590",
+      "tint": true
+    }
+  ]
+}

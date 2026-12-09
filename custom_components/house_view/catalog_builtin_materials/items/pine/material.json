@@ -1,0 +1,34 @@
+{
+  "name": {
+    "en": "Pine",
+    "fr": "Pin",
+    "de": "Kiefer",
+    "es": "Pino",
+    "it": "Pino",
+    "pl": "Sosna",
+    "pt": "Pinho",
+    "nl": "Grenen"
+  },
+  "category": "wood",
+  "icon": "mdi:pine-tree",
+  "surface": {
+    "color": "#ddb983",
+    "roughness": 0.8,
+    "tile": 0.6,
+    "grain": 0.18,
+    "speckles": [
+      {
+        "color": "#c49a5e",
+        "amount": 0.3,
+        "size": 0.005,
+        "stretch": 8
+      },
+      {
+        "color": "#a97a3e",
+        "amount": 0.03,
+        "size": 0.012,
+        "stretch": 1.4
+      }
+    ]
+  }
+}

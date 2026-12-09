@@ -166,8 +166,12 @@ function fetchWithAuth(url, init = {}) {
   return Promise.resolve(new Response('', { status: 404 }));
 }
 
+// the shorts (scripts/shorts.mjs) set the language and options of the card before the harness runs
+const OPTIONS = window.HARNESS || {};
+const CATALOG = OPTIONS.catalog ? await (await fetch('./catalog.json')).json() : {};
+
 const hass = {
-  language: 'fr',
+  language: OPTIONS.language || 'fr',
   user: { is_admin: true, name: 'Demo' },
   config: { latitude: 43.46, longitude: 1.35, elevation: 180, country: 'FR', unit_system: { temperature: '°C' } },
   states: {},
@@ -177,7 +181,8 @@ const hass = {
   hassUrl: (p = '') => p,
   fetchWithAuth,
   callService: async () => {},
-  callWS: async () => [],
+  // the house catalog (trees, fish, sprinklers...) when the page is given one (the shorts: the built-in catalog)
+  callWS: async (msg) => (msg && msg.type === 'house_view/catalog' ? { data: { items: CATALOG[msg.section] || {} } } : []),
   formatEntityState: (st) =>
     `${st.state}${st.attributes && st.attributes.unit_of_measurement ? ` ${st.attributes.unit_of_measurement}` : ''}`,
 };
@@ -186,7 +191,7 @@ const hass = {
 
 await loadDemo();
 const shell = document.createElement('house-view-card');
-shell.setConfig({ type: 'custom:house-view-card', height: '100%', quality: 'low' });
+shell.setConfig({ type: 'custom:house-view-card', height: '100%', quality: 'low', ...(OPTIONS.config || {}) });
 shell.hass = hass;
 document.getElementById('app').append(shell);
 // Home Assistant holds a shell around the card itself (card-shell.js): the shots drive the card inside it

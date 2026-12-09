@@ -1,0 +1,143 @@
+{
+  "name": {
+    "en": "Office chair",
+    "fr": "Chaise de bureau",
+    "de": "Bürostuhl",
+    "es": "Silla de oficina",
+    "it": "Sedia da ufficio",
+    "pl": "Krzesło biurowe",
+    "pt": "Cadeira de escritório",
+    "nl": "Bureaustoel"
+  },
+  "category": "seating",
+  "icon": "mdi:chair-rolling",
+  "keywords": [
+    "office chair",
+    "chaise de bureau",
+    "fauteuil de bureau",
+    "burostuhl",
+    "silla de oficina",
+    "sedia da ufficio",
+    "krzeslo biurowe",
+    "bureaustoel"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.62,
+      "height": 0.03,
+      "depth": 0.06,
+      "elevation": 0.04,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.03,
+      "depth": 0.62,
+      "elevation": 0.04,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "x": -0.29,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "x": 0.29,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "z": -0.29,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.06,
+      "z": 0.29,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.05,
+      "height": 0.36,
+      "depth": 0.05,
+      "elevation": 0.07,
+      "color": "#b6bcc2"
+    },
+    {
+      "shape": "box",
+      "width": 0.5,
+      "height": 0.08,
+      "depth": 0.48,
+      "z": 0.02,
+      "elevation": 0.43,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.46,
+      "height": 0.55,
+      "depth": 0.07,
+      "z": -0.24,
+      "elevation": 0.55,
+      "pitch": -8,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.2,
+      "depth": 0.04,
+      "x": -0.23,
+      "z": 0.02,
+      "elevation": 0.5,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.2,
+      "depth": 0.04,
+      "x": 0.23,
+      "z": 0.02,
+      "elevation": 0.5,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.03,
+      "depth": 0.3,
+      "x": -0.23,
+      "z": 0.02,
+      "elevation": 0.7,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.03,
+      "depth": 0.3,
+      "x": 0.23,
+      "z": 0.02,
+      "elevation": 0.7,
+      "color": "#2a2b2d"
+    }
+  ]
+}

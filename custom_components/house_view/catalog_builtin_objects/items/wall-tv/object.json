@@ -1,0 +1,56 @@
+{
+  "name": {
+    "en": "Wall-mounted TV",
+    "fr": "TV murale",
+    "de": "Wand-TV",
+    "es": "TV de pared",
+    "it": "TV a parete",
+    "pl": "Telewizor ścienny",
+    "pt": "TV de parede",
+    "nl": "Tv aan de muur"
+  },
+  "category": "appliance",
+  "icon": "mdi:television",
+  "keywords": [
+    "wall tv",
+    "tv murale",
+    "television murale",
+    "wand tv",
+    "wandfernseher",
+    "tv de pared",
+    "tv a parete",
+    "telewizor scienny",
+    "tv de parede",
+    "tv aan de muur"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.3,
+      "height": 0.2,
+      "depth": 0.04,
+      "z": -0.023,
+      "elevation": 1.15,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 1.44,
+      "height": 0.82,
+      "depth": 0.04,
+      "z": 0.017,
+      "elevation": 0.9,
+      "color": "#2a2b2d",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 1.4,
+      "height": 0.78,
+      "depth": 0.005,
+      "z": 0.04,
+      "elevation": 0.92,
+      "color": "#1b2430"
+    }
+  ]
+}

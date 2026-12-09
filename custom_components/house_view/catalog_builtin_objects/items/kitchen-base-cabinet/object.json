@@ -1,0 +1,115 @@
+{
+  "name": {
+    "en": "Kitchen base cabinet",
+    "fr": "Meuble bas de cuisine",
+    "de": "Küchenunterschrank",
+    "es": "Mueble bajo de cocina",
+    "it": "Base da cucina",
+    "pl": "Szafka dolna kuchenna",
+    "pt": "Móvel baixo de cozinha",
+    "nl": "Keukenonderkast"
+  },
+  "category": "storage",
+  "icon": "mdi:countertop-outline",
+  "keywords": [
+    "base cabinet",
+    "meuble bas",
+    "element bas",
+    "unterschrank",
+    "mueble bajo",
+    "base cucina",
+    "szafka dolna",
+    "movel baixo",
+    "onderkast"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.56,
+      "height": 0.12,
+      "depth": 0.54,
+      "z": -0.023,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.76,
+      "depth": 0.58,
+      "z": -0.013,
+      "elevation": 0.1,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.29,
+      "height": 0.56,
+      "depth": 0.02,
+      "x": -0.15,
+      "z": 0.287,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.29,
+      "height": 0.56,
+      "depth": 0.02,
+      "x": 0.15,
+      "z": 0.287,
+      "elevation": 0.12,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 0.15,
+      "depth": 0.02,
+      "z": 0.287,
+      "elevation": 0.69,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.015,
+      "depth": 0.02,
+      "z": 0.302,
+      "elevation": 0.8,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": -0.04,
+      "z": 0.302,
+      "elevation": 0.5,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.015,
+      "height": 0.12,
+      "depth": 0.02,
+      "x": 0.04,
+      "z": 0.302,
+      "elevation": 0.5,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.04,
+      "depth": 0.62,
+      "z": -0.003,
+      "elevation": 0.86,
+      "color": "#5c5650"
+    }
+  ]
+}

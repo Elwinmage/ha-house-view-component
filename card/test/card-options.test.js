@@ -30,11 +30,16 @@ describe('card option editor', () => {
         'min_height',
         'fps_cap',
         'quality',
+        'adaptive_resolution',
+        'max_pixel_ratio',
+        'show_fps',
         'keep_scene',
         'auto_reload',
         'year_seconds',
         'toolbar_buttons',
         'hide_menu',
+        'allow_edit',
+        'hidden_tools',
         'light_entities',
         'vacuum_entity',
         'vacuum_progress_entity',
@@ -48,7 +53,7 @@ describe('card option editor', () => {
         expect(s.title).not.toMatch(/^ed_/);
       }
       const options = flat(schema).flatMap((s) => (s.selector.select ? s.selector.select.options : []));
-      expect(options.length).toBe(16);
+      expect(options.length).toBe(23);
       for (const o of options) expect(o.label).not.toMatch(/^ed_/);
     }
     for (const key of Object.keys(DEFAULTS)) expect(flat(editorSchema(makeT('en'))).map((s) => s.name)).toContain(key);
@@ -75,6 +80,18 @@ describe('card option editor', () => {
     expect(data.height).toBe('600');
     expect(formData({ movable_camera: true, interactive: false }).movable_camera).toBe(true);
     expect(formData({}).height).toBe('fill');
+  });
+
+  it('keeps the browser overrides and leaves out what each browser works out', () => {
+    const browsers = { 'tablet-*': { allow_edit: false } };
+    expect(cleanConfig({ browsers, browser: { id: 'tablet-1', keys: ['tablet-*'] }, allow_edit: true, hidden_tools: [] })).toEqual({
+      browsers,
+    });
+    expect(cleanConfig({ hidden_tools: ['demo'], adaptive_resolution: false, max_pixel_ratio: 0.75 })).toEqual({
+      hidden_tools: ['demo'],
+      adaptive_resolution: false,
+      max_pixel_ratio: 0.75,
+    });
   });
 
   it('saves a tidy configuration', () => {

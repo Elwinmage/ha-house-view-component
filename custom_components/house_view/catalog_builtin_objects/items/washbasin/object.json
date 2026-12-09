@@ -1,0 +1,70 @@
+{
+  "name": {
+    "en": "Washbasin",
+    "fr": "Lavabo",
+    "de": "Waschbecken",
+    "es": "Lavabo de pie",
+    "it": "Lavabo a colonna",
+    "pl": "Umywalka",
+    "pt": "Lavatório",
+    "nl": "Wastafel"
+  },
+  "category": "sanitary",
+  "icon": "mdi:faucet",
+  "keywords": [
+    "washbasin",
+    "sink",
+    "basin",
+    "lavabo",
+    "waschbecken",
+    "lavamanos",
+    "umywalka",
+    "lavatorio",
+    "wastafel"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.18,
+      "height": 0.66,
+      "depth": 0.16,
+      "z": -0.06,
+      "color": "#f7f7f5"
+    },
+    {
+      "shape": "box",
+      "width": 0.56,
+      "height": 0.18,
+      "depth": 0.44,
+      "elevation": 0.68,
+      "color": "#f7f7f5"
+    },
+    {
+      "shape": "box",
+      "width": 0.44,
+      "height": 0.01,
+      "depth": 0.3,
+      "z": 0.03,
+      "elevation": 0.86,
+      "color": "#dfe3e6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.18,
+      "depth": 0.03,
+      "z": -0.16,
+      "elevation": 0.86,
+      "color": "#d4d8dc"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.03,
+      "depth": 0.1,
+      "z": -0.11,
+      "elevation": 1.01,
+      "color": "#d4d8dc"
+    }
+  ]
+}

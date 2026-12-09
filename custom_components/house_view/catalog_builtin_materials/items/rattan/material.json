@@ -1,0 +1,29 @@
+{
+  "name": {
+    "en": "Rattan",
+    "fr": "Rotin",
+    "de": "Rattan",
+    "es": "Ratán",
+    "it": "Rattan",
+    "pl": "Rattan",
+    "pt": "Vime",
+    "nl": "Rotan"
+  },
+  "category": "wood",
+  "icon": "mdi:basket-outline",
+  "surface": {
+    "color": "#c89f63",
+    "roughness": 0.85,
+    "tile": 0.3,
+    "grain": 0.25,
+    "joints": {
+      "color": "#8f6c3c",
+      "cell": [
+        0.03,
+        0.03
+      ],
+      "width": 0.004,
+      "shade": 0.04
+    }
+  }
+}

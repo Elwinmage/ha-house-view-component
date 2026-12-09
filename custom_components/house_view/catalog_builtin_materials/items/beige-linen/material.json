@@ -1,0 +1,34 @@
+{
+  "name": {
+    "en": "Beige linen",
+    "fr": "Lin beige",
+    "de": "Beiges Leinen",
+    "es": "Lino beige",
+    "it": "Lino beige",
+    "pl": "Beżowy len",
+    "pt": "Linho bege",
+    "nl": "Beige linnen"
+  },
+  "category": "fabric",
+  "icon": "mdi:texture",
+  "surface": {
+    "color": "#d6c8ad",
+    "roughness": 1,
+    "tile": 0.25,
+    "grain": 0.3,
+    "speckles": [
+      {
+        "color": "#c4b597",
+        "amount": 0.3,
+        "size": 0.002,
+        "stretch": 3
+      },
+      {
+        "color": "#e2d6bf",
+        "amount": 0.2,
+        "size": 0.002,
+        "stretch": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "name": {
+    "en": "Armchair",
+    "fr": "Fauteuil",
+    "de": "Sessel",
+    "es": "Sillón",
+    "it": "Poltrona",
+    "pl": "Fotel",
+    "pt": "Poltrona",
+    "nl": "Fauteuil"
+  },
+  "category": "seating",
+  "icon": "mdi:sofa-single",
+  "keywords": [
+    "armchair",
+    "fauteuil",
+    "sessel",
+    "sillon",
+    "poltrona",
+    "fotel"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.84,
+      "height": 0.12,
+      "depth": 0.84,
+      "color": "#6b4a2b"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.18,
+      "depth": 0.66,
+      "z": 0.07,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.84,
+      "height": 0.48,
+      "depth": 0.18,
+      "z": -0.33,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.12,
+      "height": 0.3,
+      "depth": 0.66,
+      "x": -0.36,
+      "z": 0.09,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.12,
+      "height": 0.3,
+      "depth": 0.66,
+      "x": 0.36,
+      "z": 0.09,
+      "elevation": 0.12,
+      "color": "#7d8590",
+      "tint": true
+    }
+  ]
+}
