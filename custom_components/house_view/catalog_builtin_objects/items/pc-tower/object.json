@@ -1,0 +1,59 @@
+{
+  "name": {
+    "en": "PC tower",
+    "fr": "Tour de PC",
+    "de": "PC-Gehäuse",
+    "es": "Torre de PC",
+    "it": "Case PC",
+    "pl": "Obudowa PC",
+    "pt": "Torre de PC",
+    "nl": "Pc-kast"
+  },
+  "category": "appliance",
+  "icon": "mdi:desktop-tower",
+  "keywords": [
+    "pc tower",
+    "tour de pc",
+    "tour pc",
+    "unite centrale",
+    "pc gehause",
+    "torre de pc",
+    "case pc",
+    "obudowa pc",
+    "pc kast"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.45,
+      "depth": 0.44,
+      "x": -0.002,
+      "z": -0.002,
+      "color": "#2a2b2d",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.005,
+      "height": 0.35,
+      "depth": 0.3,
+      "x": 0.1,
+      "z": -0.002,
+      "elevation": 0.05,
+      "color": "#5b8cff"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.02,
+      "height": 0.005,
+      "depth": 0.02,
+      "x": 0.048,
+      "z": 0.219,
+      "elevation": 0.4,
+      "pitch": 90,
+      "color": "#7fd3ff",
+      "glow": "led"
+    }
+  ]
+}

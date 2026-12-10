@@ -1,0 +1,77 @@
+{
+  "name": {
+    "en": "Nintendo Switch",
+    "fr": "Nintendo Switch",
+    "de": "Nintendo Switch",
+    "es": "Nintendo Switch",
+    "it": "Nintendo Switch",
+    "pl": "Nintendo Switch",
+    "pt": "Nintendo Switch",
+    "nl": "Nintendo Switch"
+  },
+  "category": "appliance",
+  "icon": "mdi:nintendo-switch",
+  "keywords": [
+    "nintendo switch"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.17,
+      "height": 0.105,
+      "depth": 0.05,
+      "z": -0.007,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.17,
+      "height": 0.035,
+      "depth": 0.035,
+      "z": -0.002,
+      "elevation": 0.105,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.135,
+      "height": 0.07,
+      "depth": 0.012,
+      "z": 0.024,
+      "elevation": 0.06,
+      "color": "#111111"
+    },
+    {
+      "shape": "box",
+      "width": 0.035,
+      "height": 0.1,
+      "depth": 0.014,
+      "x": -0.09,
+      "z": 0.025,
+      "elevation": 0.055,
+      "color": "#00a8d8",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.035,
+      "height": 0.1,
+      "depth": 0.014,
+      "x": 0.09,
+      "z": 0.025,
+      "elevation": 0.055,
+      "color": "#e60012"
+    },
+    {
+      "shape": "box",
+      "width": 0.012,
+      "height": 0.003,
+      "depth": 0.003,
+      "x": 0.07,
+      "z": 0.019,
+      "elevation": 0.01,
+      "color": "#5dff7a",
+      "glow": "led"
+    }
+  ]
+}

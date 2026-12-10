@@ -10,8 +10,12 @@ import {
   CATEGORIES,
   SIZE,
   TAPS,
+  LIFT,
+  SCREENS,
+  carryAlong,
   entryMaterials,
   entrySize,
+  glowRoles,
   newPlaced,
   normalizePlaced,
   objectStates,
@@ -20,6 +24,7 @@ import {
   placedName,
   searchObjects,
   sizeOf,
+  standingOn,
 } from './objects.js';
 import { surfaceSwatch } from './surface-art.js';
 import { recolorSurface } from './surface-lib.js';
@@ -28,6 +33,22 @@ const newId = () => `ob${Date.now().toString(36)}${Math.random().toString(36).sl
 const r2 = (v) => Math.round(v * 100) / 100;
 
 const listOf = (card) => (card._data.edits.objects ||= []);
+
+/** Where an object stands now: what carryAlong compares. */
+const spotOf = (o) => ({ at: o.at ? [...o.at] : null, base: o.base, rot: o.rot, lift: o.lift, level: o.level, room: o.room });
+
+/**
+ * An object moved, turned or raised: `change` applied to it, and what stands on it carried along. Returns the ids
+ * of everything moved, itself first.
+ */
+function moveWithLoad(list, raw, change) {
+  const from = spotOf(raw);
+  Object.assign(raw, change);
+  return [raw.id, ...carryAlong(list, raw.id, from, raw)];
+}
+
+/** Where an object can be put down: on a floor, on the ground, or on a placed object that is neither it nor on it. */
+const pickFor = (card, list, id) => (ev) => card._engine.pickSurface(ev, new Set([id, ...standingOn(list, id)]));
 export const objectsOf = (card) => ((card._data && card._data.edits.objects) || []).map(normalizePlaced);
 const langOf = (card) => (card._hass && card._hass.language) || 'en';
 const nameOf = (card, o) => placedName(o, catalogObjects(), langOf(card));
@@ -60,7 +81,9 @@ export function pushObjects(card) {
   const eng = card._engine;
   if (eng) eng.objectDrag = arranging(card) && card._data ? objectDrag(card) : null;
   if (!eng || !eng.world || !eng.world.objects || !card._data || !card._hass) return;
-  const out = objectStates(objectsOf(card), card._hass.states);
+  const h = card._hass;
+  const url = (path) => (/^https?:/.test(path) || !h.hassUrl ? path : h.hassUrl(path));
+  const out = objectStates(objectsOf(card), h.states, catalogObjects(), url);
   const sig = JSON.stringify(out);
   if (sig === card._objSig && eng.world === card._objWorld) return;
   card._objSig = sig;
@@ -77,11 +100,19 @@ function objectDrag(card) {
   const find = (id) => listOf(card).find((o) => o.id === id);
   return {
     start: (id) => !!find(id),
+    // (it lands on the top of another object, never on itself or on what stands on it)
+    pick: (ev, id) => pickFor(card, listOf(card), id)(ev),
     move(id, to) {
       const o = find(id);
       if (!o) return;
-      Object.assign(o, { at: [r2(to.x), r2(to.z)], base: r2(to.y), level: to.level, room: to.room });
-      card._engine.moveObject(id, o);
+      const moved = moveWithLoad(listOf(card), o, {
+        at: [r2(to.x), r2(to.z)],
+        base: r2(to.y),
+        level: to.level,
+        room: to.room,
+        on: to.on || '',
+      });
+      for (const m of moved) card._engine.moveObject(m, find(m));
     },
     end() {
       card._edited(true);
@@ -239,13 +270,15 @@ export function renderObjectsEditor(card) {
   const place = (raw) =>
     ed.setClickTool({
       key: `object-${raw.id}`,
-      pick: (ev) => eng.pickPoint(ev, false),
+      // a click on a desk, a table, a shelf puts it on its top; on a floor or the ground, there
+      pick: pickFor(card, list, raw.id),
       click: (hit) => {
-        Object.assign(raw, {
+        moveWithLoad(list, raw, {
           at: [r2(hit.point.x), r2(hit.point.z)],
           base: r2(hit.floorY ?? hit.point.y),
           level: hit.level || null,
           room: hit.room || null,
+          on: hit.object || '',
         });
         ed.setClickTool(null);
         save();
@@ -260,7 +293,7 @@ export function renderObjectsEditor(card) {
     place(o); // the next click in the view puts it down
   };
   const copy = (raw) => {
-    const o = { ...normalizePlaced(raw), id: newId(), at: null };
+    const o = { ...normalizePlaced(raw), id: newId(), at: null, on: '' };
     list.push(o);
     card._objSel = o.id;
     save(false);
@@ -278,6 +311,8 @@ export function renderObjectsEditor(card) {
     const own = entrySize(entry);
     const size = sizeOf(o, catalog);
     const placing = tool === `object-${o.id}`;
+    const under = o.on ? list.find((x) => x.id === o.on) : null;
+    const roles = glowRoles(entry);
     const setSide = (axis, cm) => {
       const next = [...size];
       next[axis] = Math.min(SIZE[1], Math.max(SIZE[0], (parseFloat(cm) || 0) / 100));
@@ -345,10 +380,34 @@ export function renderObjectsEditor(card) {
         0,
         359,
         1,
-        (x) => patch(raw, { rot: x }),
+        (x) => {
+          moveWithLoad(list, raw, { rot: x });
+          save();
+        },
         (x) => `${Math.round(x)}°`,
         true,
       )}
+      ${card._range(
+        t('objects_lift'),
+        o.lift * 100,
+        LIFT[0] * 100,
+        LIFT[1] * 100,
+        1,
+        (x) => {
+          moveWithLoad(list, raw, { lift: Math.round(x) / 100 });
+          save();
+        },
+        (x) => `${Math.round(x)} cm`,
+        true,
+      )}
+      ${
+        under
+          ? html`<div class="row">
+              <span class="grow">${t('objects_on').replace('{name}', nameOf(card, normalizePlaced(under)))}</span>
+              <button title=${t('objects_on_hint')} @click=${() => patch(raw, { on: '' })}>${t('objects_unlink')}</button>
+            </div>`
+          : nothing
+      }
       <div class="sub">${t('objects_entity')}</div>
       <div class="grid">
         <span>${t('objects_entity_pick')}</span>${card._entityInput(o.entity, (id) => patch(raw, { entity: id || '' }), null, '')}
@@ -358,15 +417,32 @@ export function renderObjectsEditor(card) {
                 <select @change=${(e) => patch(raw, { tap: e.target.value })}>
                   ${TAPS.map((k) => html`<option value=${k} ?selected=${k === o.tap}>${t(`objects_tap_${k}`)}</option>`)}
                 </select>
+                ${
+                  roles.has('screen')
+                    ? html`<span>${t('objects_screen')}</span>
+                        <select @change=${(e) => patch(raw, { screen: e.target.value })}>
+                          ${SCREENS.map((k) => html`<option value=${k} ?selected=${k === o.screen}>${t(`objects_screen_${k}`)}</option>`)}
+                        </select>`
+                    : nothing
+                }
                 <span></span>
-                <label
-                  ><input type="checkbox" .checked=${o.glow} @change=${(e) => patch(raw, { glow: e.target.checked })} />
-                  ${t('objects_glow')}</label
-                >`
+                ${
+                  !roles.size
+                    ? html`<label
+                        ><input type="checkbox" .checked=${o.glow} @change=${(e) => patch(raw, { glow: e.target.checked })} />
+                        ${t('objects_glow')}</label
+                      >`
+                    : roles.has('screen') || roles.has('lamp')
+                      ? html`<label
+                          ><input type="checkbox" .checked=${o.room_light} @change=${(e) => patch(raw, { room_light: e.target.checked })} />
+                          ${t('objects_room_light')}</label
+                        >`
+                      : nothing
+                }`
             : nothing
         }
       </div>
-      <div class="hint">${t('objects_entity_hint')}</div>
+      <div class="hint">${t(roles.has('screen') ? 'objects_screen_hint' : 'objects_entity_hint')}</div>
       <div class="row">
         <button class=${placing ? 'on' : ''} @click=${() => (placing ? ed.setClickTool(null) : place(raw))}>${t('objects_place')}</button>
         <button @click=${() => copy(raw)}>${t('objects_copy')}</button>
@@ -381,6 +457,8 @@ export function renderObjectsEditor(card) {
         <button
           @click=${() => {
             list.splice(list.indexOf(raw), 1);
+            // what stood on it stays where it is, on nothing
+            for (const x of list) if (x.on === raw.id) x.on = '';
             card._objSel = null;
             ed.setClickTool(null);
             save();

@@ -13,6 +13,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![codecov](https://codecov.io/gh/Elwinmage/ha-house-view-component/branch/main/graph/badge.svg?flag=integration)](https://codecov.io/gh/Elwinmage/ha-house-view-component)
 [![Active Installs](https://img.shields.io/badge/dynamic/json?label=Active%20Installs&query=estimated&cacheSeconds=3600&url=https%3A%2F%2Fraw.githubusercontent.com%2FElwinmage%2Fha-house-view-component%2Fmain%2Fbadges%2Fstats.json&color=CE1126&logo=home-assistant)](https://analytics.home-assistant.io/custom_integrations)
+[![Discussions](https://img.shields.io/github/discussions/Elwinmage/ha-house-view-component?style=flat-square&logo=github)](https://github.com/Elwinmage/ha-house-view-component/discussions)
+[![Issues](https://img.shields.io/github/issues/Elwinmage/ha-house-view-component?style=flat-square)](https://github.com/Elwinmage/ha-house-view-component/issues)
 
 **Idiomas disponíveis:**
 [<img src="https://flagcdn.com/48x36/fr.png" width="24" height="18" alt="Français" />](../fr/README.fr.md)
@@ -25,6 +27,11 @@
 [<img src="https://flagcdn.com/48x36/nl.png" width="24" height="18" alt="Nederlands" />](../nl/README.nl.md)
 
 📘 **Guia completo** (instalação, configuração, utilização, com imagens): [GUIDE.pt.md](GUIDE.pt.md)
+
+> [!TIP]
+> **Encontrou um erro? Tem uma ideia?** O House View cresce com as suas sugestões.
+>
+> 🐞 [Reportar um erro](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Sugerir uma funcionalidade](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Fazer uma pergunta ou mostrar a sua casa](https://github.com/Elwinmage/ha-house-view-component/discussions)
 
 Vista pseudo-3D em direto da sua casa para o Home Assistant: a sua planta (**Sweet Home 3D**, IFC ou SVG) assente num modelo digital do terreno, com luzes, meteorologia, sol e estações em tempo real, e ainda um robô aspirador, a rega do jardim e as vedações. Um único repositório contém:
 
@@ -158,13 +165,6 @@ auto_reload: false                    # true = a página recarrega sozinha quand
 year_seconds: 10                      # 📅 : percorre as estações de um ano inteiro neste número de segundos (5 a 60)
 toolbar_buttons: [preview]            # ferramentas que ficam na barra (preview, year, camera, sim, edit, setup); as outras estão no menu ⋮
 hide_menu: false                      # true: sem menu ⋮ para os utilizadores que não são administradores (ecrã de parede)
-adaptive_resolution: true             # a imagem parada segue a fluidez medida (exceto em qualidade alta)
-max_pixel_ratio: 0.75                 # limite de resolução (píxeis por píxel do ecrã), p. ex. tablet de parede
-show_fps: false                       # fluidez, resolução e identificador do navegador num canto da vista
-allow_edit: true                      # false: nem editor ✎ nem configuração ⚙, mesmo para administradores (só vista)
-hidden_tools: [demo]                  # ferramentas retiradas da barra e do menu ⋮ (preview, year, camera, sim, demo, edit, setup)
-browsers:                             # opções por navegador: identificador (ou padrão com *) → opções; nomear um navegador com ?browser_id=… no endereço ou no editor do cartão
-  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.sala, ...]     # opcional: restringe as luzes consideradas
 ```
 

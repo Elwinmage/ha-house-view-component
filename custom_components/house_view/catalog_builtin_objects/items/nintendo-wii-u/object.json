@@ -1,0 +1,50 @@
+{
+  "name": {
+    "en": "Nintendo Wii U",
+    "fr": "Nintendo Wii U",
+    "de": "Nintendo Wii U",
+    "es": "Nintendo Wii U",
+    "it": "Nintendo Wii U",
+    "pl": "Nintendo Wii U",
+    "pt": "Nintendo Wii U",
+    "nl": "Nintendo Wii U"
+  },
+  "category": "appliance",
+  "icon": "mdi:nintendo-wiiu",
+  "keywords": [
+    "nintendo wii u",
+    "wii u",
+    "wiiu"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.27,
+      "height": 0.046,
+      "depth": 0.172,
+      "z": -0.002,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.25,
+      "height": 0.01,
+      "depth": 0.004,
+      "z": 0.085,
+      "elevation": 0.018,
+      "color": "#c9ced3"
+    },
+    {
+      "shape": "box",
+      "width": 0.01,
+      "height": 0.004,
+      "depth": 0.003,
+      "x": 0.11,
+      "z": 0.085,
+      "elevation": 0.035,
+      "color": "#5aa9ff",
+      "glow": "led"
+    }
+  ]
+}

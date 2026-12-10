@@ -8,6 +8,76 @@
   "showTrees": true,
   "showRoads": true
  },
+ "levels": {
+  "level2": {
+   "dx": -46,
+   "dz": 39.5,
+   "dy": -2.5
+  }
+ },
+ "roofs": [
+  {
+   "id": "roof1",
+   "name": "Maison",
+   "frame": "plan",
+   "pts": [
+    [
+     -0.4,
+     -0.4
+    ],
+    [
+     14.4,
+     -0.4
+    ],
+    [
+     14.4,
+     3.6
+    ],
+    [
+     21.36,
+     3.6
+    ],
+    [
+     22.4,
+     10.4
+    ],
+    [
+     2.336,
+     10.4
+    ],
+    [
+     -0.4,
+     7.664
+    ]
+   ],
+   "dy": 0
+  },
+  {
+   "id": "roof2",
+   "name": "Pool house",
+   "frame": "plan",
+   "shape": "gable",
+   "pts": [
+    [
+     -6.3,
+     29.2
+    ],
+    [
+     -1.2,
+     29.2
+    ],
+    [
+     -1.2,
+     33.3
+    ],
+    [
+     -6.3,
+     33.3
+    ]
+   ],
+   "dy": 0
+  }
+ ],
  "views": [],
  "outdoor": {},
  "terrain": [],
@@ -145,7 +215,7 @@
    "entity": "cover.sejour_volet_ouest",
    "at": [
     0.43,
-    7
+    5.8
    ],
    "base": 0,
    "level": "level0",
@@ -158,7 +228,7 @@
     "p": [
      0.13,
      2.35,
-     7
+     5.8
     ],
     "n": [
      1,
@@ -280,11 +350,11 @@
    "lightAuto": true,
    "window": 5,
    "at": [
-    9.5,
+    9,
     -0.15
    ],
-   "base": 0,
-   "level": "level0",
+   "base": 2.72,
+   "level": "level1",
    "room": null,
    "scope": "general",
    "mount": "free",
@@ -294,11 +364,11 @@
  ],
  "room_areas": {},
  "openings": {
-  "level0:40:100": {
+  "level0:52:100": {
    "contact": "binary_sensor.sejour_baie",
    "shutter": "cover.sejour_volet_baie"
   },
-  "level0:0:70": {
+  "level0:0:58": {
    "contact": "binary_sensor.sejour_fenetre",
    "shutter": "cover.sejour_volet_ouest"
   },
@@ -308,10 +378,16 @@
   "level1:140:70": {
    "shutter": "cover.chambre_parentale_volet_est"
   },
-  "level0:95:0": {
+  "level1:90:0": {
    "contact": "binary_sensor.entree_porte"
   },
-  "level0:170:100": {
+  "level0:110:100": {
+   "contact": "binary_sensor.cuisine_fenetre"
+  },
+  "level1:13:88": {
+   "contact": "binary_sensor.chambre_1_fenetre"
+  },
+  "level0:175:100": {
    "contact": "binary_sensor.garage_porte"
   }
  },
@@ -640,12 +716,12 @@
    "color": "#ffffff",
    "dock": {
     "at": [
-     16.9,
-     4.45
+     12.6,
+     9.6
     ],
     "level": "level0",
     "base": 0,
-    "dir": 180
+    "dir": 0
    }
   }
  ],
@@ -745,14 +821,14 @@
    "model": "half-cells-120",
    "anchor": {
     "p": [
-     5.3,
-     6.51,
+     5.4,
+     6.5,
      8
     ],
     "n": [
      0,
-     0.873,
-     0.489
+     0.866,
+     0.5
     ]
    },
    "rot": 0,
@@ -836,14 +912,14 @@
    "model": "half-cells-120",
    "anchor": {
     "p": [
-     11.2,
-     6.51,
+     10.5,
+     6.5,
      8
     ],
     "n": [
      0,
-     0.873,
-     0.489
+     0.866,
+     0.5
     ]
    },
    "rot": 0,

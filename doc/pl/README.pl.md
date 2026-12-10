@@ -13,6 +13,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![codecov](https://codecov.io/gh/Elwinmage/ha-house-view-component/branch/main/graph/badge.svg?flag=integration)](https://codecov.io/gh/Elwinmage/ha-house-view-component)
 [![Active Installs](https://img.shields.io/badge/dynamic/json?label=Active%20Installs&query=estimated&cacheSeconds=3600&url=https%3A%2F%2Fraw.githubusercontent.com%2FElwinmage%2Fha-house-view-component%2Fmain%2Fbadges%2Fstats.json&color=CE1126&logo=home-assistant)](https://analytics.home-assistant.io/custom_integrations)
+[![Discussions](https://img.shields.io/github/discussions/Elwinmage/ha-house-view-component?style=flat-square&logo=github)](https://github.com/Elwinmage/ha-house-view-component/discussions)
+[![Issues](https://img.shields.io/github/issues/Elwinmage/ha-house-view-component?style=flat-square)](https://github.com/Elwinmage/ha-house-view-component/issues)
 
 **Dostępne języki:**
 [<img src="https://flagcdn.com/48x36/fr.png" width="24" height="18" alt="Français" />](../fr/README.fr.md)
@@ -25,6 +27,11 @@
 [<img src="https://flagcdn.com/48x36/nl.png" width="24" height="18" alt="Nederlands" />](../nl/README.nl.md)
 
 📘 **Pełny przewodnik** (instalacja, konfiguracja, użytkowanie, z ilustracjami): [GUIDE.pl.md](GUIDE.pl.md)
+
+> [!TIP]
+> **Znalazłeś błąd? Masz pomysł?** House View rozwija się dzięki Twoim opiniom.
+>
+> 🐞 [Zgłoś błąd](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Zaproponuj funkcję](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Zadaj pytanie lub pokaż swój dom](https://github.com/Elwinmage/ha-house-view-component/discussions)
 
 Widok pseudo-3D Twojego domu na żywo dla Home Assistant: plan (**Sweet Home 3D**, IFC lub SVG) położony na numerycznym modelu terenu, ze światłami, pogodą, słońcem i porami roku w czasie rzeczywistym, a do tego robot odkurzający, podlewanie ogrodu i ogrodzenia. Jedno repozytorium zawiera:
 
@@ -158,13 +165,6 @@ auto_reload: false                    # true = strona przeładowuje się sama po
 year_seconds: 10                      # 📅 : odtwarza pory roku całego roku w tylu sekundach (od 5 do 60)
 toolbar_buttons: [preview]            # narzędzia zostawione na pasku (preview, year, camera, sim, edit, setup); pozostałe są w menu ⋮
 hide_menu: false                      # true: brak menu ⋮ dla użytkowników niebędących administratorami (ekran ścienny)
-adaptive_resolution: true             # nieruchomy obraz podąża za zmierzoną płynnością (poza wysoką jakością)
-max_pixel_ratio: 0.75                 # limit rozdzielczości (pikseli na piksel ekranu), np. tablet ścienny
-show_fps: false                       # płynność, rozdzielczość i identyfikator przeglądarki w rogu widoku
-allow_edit: true                      # false: ani edytora ✎, ani konfiguracji ⚙, nawet dla administratorów (tylko widok)
-hidden_tools: [demo]                  # narzędzia usunięte z paska i menu ⋮ (preview, year, camera, sim, demo, edit, setup)
-browsers:                             # opcje dla przeglądarki: identyfikator (lub wzorzec z *) → opcje; nazwij przeglądarkę przez ?browser_id=… w adresie lub w edytorze karty
-  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.salon, ...]    # opcjonalnie: ogranicza uwzględniane światła
 ```
 

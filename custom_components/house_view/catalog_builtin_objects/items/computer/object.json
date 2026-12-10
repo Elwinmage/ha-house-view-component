@@ -59,7 +59,8 @@
       "x": -0.145,
       "z": -0.074,
       "elevation": 0.135,
-      "color": "#24384f"
+      "color": "#24384f",
+      "glow": "screen"
     },
     {
       "shape": "box",
@@ -108,7 +109,8 @@
       "z": 0.219,
       "elevation": 0.4,
       "pitch": 90,
-      "color": "#7fd3ff"
+      "color": "#7fd3ff",
+      "glow": "led"
     }
   ]
 }

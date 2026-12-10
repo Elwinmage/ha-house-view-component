@@ -1,0 +1,41 @@
+{
+  "name": {
+    "en": "Keyboard",
+    "fr": "Clavier",
+    "de": "Tastatur",
+    "es": "Teclado",
+    "it": "Tastiera",
+    "pl": "Klawiatura",
+    "pt": "Teclado de computador",
+    "nl": "Toetsenbord"
+  },
+  "category": "appliance",
+  "icon": "mdi:keyboard",
+  "keywords": [
+    "keyboard",
+    "clavier",
+    "tastatur",
+    "teclado",
+    "tastiera",
+    "klawiatura",
+    "toetsenbord"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.44,
+      "height": 0.02,
+      "depth": 0.14,
+      "color": "#3a3c40",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.42,
+      "height": 0.006,
+      "depth": 0.12,
+      "elevation": 0.02,
+      "color": "#25272a"
+    }
+  ]
+}

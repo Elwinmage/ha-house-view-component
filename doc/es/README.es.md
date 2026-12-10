@@ -13,6 +13,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![codecov](https://codecov.io/gh/Elwinmage/ha-house-view-component/branch/main/graph/badge.svg?flag=integration)](https://codecov.io/gh/Elwinmage/ha-house-view-component)
 [![Active Installs](https://img.shields.io/badge/dynamic/json?label=Active%20Installs&query=estimated&cacheSeconds=3600&url=https%3A%2F%2Fraw.githubusercontent.com%2FElwinmage%2Fha-house-view-component%2Fmain%2Fbadges%2Fstats.json&color=CE1126&logo=home-assistant)](https://analytics.home-assistant.io/custom_integrations)
+[![Discussions](https://img.shields.io/github/discussions/Elwinmage/ha-house-view-component?style=flat-square&logo=github)](https://github.com/Elwinmage/ha-house-view-component/discussions)
+[![Issues](https://img.shields.io/github/issues/Elwinmage/ha-house-view-component?style=flat-square)](https://github.com/Elwinmage/ha-house-view-component/issues)
 
 **Idiomas disponibles:**
 [<img src="https://flagcdn.com/48x36/fr.png" width="24" height="18" alt="Français" />](../fr/README.fr.md)
@@ -25,6 +27,11 @@
 [<img src="https://flagcdn.com/48x36/nl.png" width="24" height="18" alt="Nederlands" />](../nl/README.nl.md)
 
 📘 **Guía completa** (instalación, configuración, uso, con imágenes): [GUIDE.es.md](GUIDE.es.md)
+
+> [!TIP]
+> **¿Un fallo? ¿Una idea?** House View mejora gracias a sus comentarios.
+>
+> 🐞 [Informar de un fallo](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Proponer una función](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Hacer una pregunta o mostrar su casa](https://github.com/Elwinmage/ha-house-view-component/discussions)
 
 Vista pseudo-3D en directo de su casa para Home Assistant: su plano (**Sweet Home 3D**, IFC o SVG) colocado sobre un modelo digital del terreno, con luces, meteorología, sol y estaciones en tiempo real, además de un robot aspirador, el riego del jardín y las vallas. Un único repositorio contiene:
 
@@ -158,13 +165,6 @@ auto_reload: false                    # true = la página se recarga sola cuando
 year_seconds: 10                      # 📅 : recorre las estaciones de un año entero en estos segundos (5 a 60)
 toolbar_buttons: [preview]            # herramientas que quedan en la barra (preview, year, camera, sim, edit, setup); las demás están en el menú ⋮
 hide_menu: false                      # true: sin menú ⋮ para los usuarios que no son administradores (pantalla de pared)
-adaptive_resolution: true             # la imagen quieta sigue la fluidez medida (salvo en calidad alta)
-max_pixel_ratio: 0.75                 # tope de resolución (píxeles por píxel de pantalla), p. ej. tableta de pared
-show_fps: false                       # fluidez, resolución e identificador del navegador en una esquina de la vista
-allow_edit: true                      # false: ni editor ✎ ni configuración ⚙, ni siquiera para administradores (solo vista)
-hidden_tools: [demo]                  # herramientas quitadas de la barra y del menú ⋮ (preview, year, camera, sim, demo, edit, setup)
-browsers:                             # opciones por navegador: identificador (o patrón con *) → opciones; nombrar un navegador con ?browser_id=… en la dirección o en el editor de la tarjeta
-  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.salon, ...]    # opcional: limita las luces que se tienen en cuenta
 ```
 

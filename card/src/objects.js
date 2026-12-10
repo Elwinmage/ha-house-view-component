@@ -3,7 +3,8 @@
 // by ui-objects.js.
 //
 // A placed object: { id, object (id in the catalog), name, at: [x, z] | null (not placed yet), base (height of the
-// floor it stands on), level, room, rot (degrees, the front of the object toward +z at 0), size: [w, h, d] | null
+// floor it stands on, or the top of the object it was put on), level, room, on (the id of the placed object it stands
+// on: it follows that one when it moves), lift (raised over what it stands on, m), rot (degrees, the front of the object toward +z at 0), size: [w, h, d] | null
 // (the size of the catalog), color ('' : the colours of the catalog; the parts marked `tint`, first versions), looks:
 // { <colour of the catalog>: { color, material } } (what the parts of one colour of the entry are drawn with: a
 // colour of the user's own, a material of the catalog, or both: the material recoloured), entity, tap:
@@ -11,10 +12,14 @@
 
 import { objectSize } from './catalog-lib.js';
 
+/** What the screen of a placed object shows: chosen from its entity (auto), or one of the pictures of screen-art.js. */
+export const SCREENS = ['auto', 'tv', 'terminal', 'game', 'desktop', 'cycle'];
 /** What a tap on a placed object does, when it follows an entity. */
 export const TAPS = ['more-info', 'toggle', 'none'];
 /** Families of the catalog (object.schema.json of house-catalog), in the order the lists show them. */
 export const CATEGORIES = ['seating', 'table', 'bed', 'storage', 'appliance', 'sanitary', 'decoration', 'garden', 'vehicle', 'other'];
+/** Lowest and highest an object is raised over what it stands on (m): a shelf on a wall, a television on a bracket. */
+export const LIFT = [-0.5, 3];
 /** Smallest and largest side of a placed object (m). */
 export const SIZE = [0.05, 6];
 /** Light of a lit object whose entity gives no colour. */
@@ -61,12 +66,16 @@ export function normalizePlaced(raw = {}) {
     level: raw.level || null,
     room: raw.room || null,
     rot: ((finite(raw.rot, 0) % 360) + 360) % 360,
+    lift: Math.min(LIFT[1], Math.max(LIFT[0], finite(raw.lift, 0))),
+    on: typeof raw.on === 'string' ? raw.on : '',
     size: cleanSize(raw.size),
     color: color(raw.color),
     looks: cleanLooks(raw.looks),
     entity: typeof raw.entity === 'string' ? raw.entity : '',
     tap: TAPS.includes(raw.tap) ? raw.tap : 'more-info',
     glow: raw.glow !== false,
+    screen: SCREENS.includes(raw.screen) ? raw.screen : 'auto',
+    room_light: raw.room_light !== false,
     hidden: !!raw.hidden,
   };
 }
@@ -180,17 +189,99 @@ export function glowOf(st) {
   return WARM;
 }
 
+/** The parts of an entry that light up (`glow` of the catalog): a set of 'screen', 'led', 'lamp'. */
+export function glowRoles(entry) {
+  const out = new Set();
+  for (const p of (entry && entry.parts) || []) if (['screen', 'led', 'lamp'].includes(p && p.glow)) out.add(p.glow);
+  return out;
+}
+
 /**
- * What every placed object shows: { id: { on, glow } } — `glow` the colour it is lit in, null when it is not lit.
- * `states`: the states of Home Assistant.
+ * Where a device stands: 'off', 'standby', 'on', 'playing' or 'paused'. A media player says it; anything else is on
+ * or off (a switch, a plug, a sensor), or on standby when its state says so.
  */
-export function objectStates(list, states) {
+export function deviceMode(entityId, st) {
+  if (!st || ['unavailable', 'unknown'].includes(st.state)) return 'off';
+  if (String(entityId).startsWith('media_player.')) {
+    if (['off', 'standby', 'playing', 'paused'].includes(st.state)) return st.state;
+    return 'on'; // idle, on, buffering
+  }
+  if (isActive(st)) return 'on';
+  return st.state === 'standby' ? 'standby' : 'off';
+}
+
+/** The picture a screen shows: the one chosen, else a television for a media player and the three of a computer in turn. */
+export const screenKind = (o) => (o.screen !== 'auto' ? o.screen : String(o.entity).startsWith('media_player.') ? 'tv' : 'cycle');
+
+/**
+ * What every placed object shows: { id: { on, mode, glow, lamp, screen, light } } — `mode` where its device stands
+ * (deviceMode); `glow` the colour the whole object is lit in, for an object without parts that light up (null when
+ * it is not lit); `lamp` the colour of its shade; `screen` what its screen shows ({ kind, label (the app, else the
+ * input), title, picture (address of the picture of what plays) }); `light` whether it throws light in the room.
+ * `states`: the states of Home Assistant; `catalog`: the objects of the catalog; `url(path)`: the full address of a
+ * picture of Home Assistant.
+ */
+export function objectStates(list, states, catalog = {}, url = (path) => path) {
   const out = {};
   for (const o of list || []) {
     if (!o.entity) continue;
     const st = states && states[o.entity];
-    const on = isActive(st);
-    out[o.id] = { on, glow: on && o.glow ? glowOf(st) : null };
+    const mode = deviceMode(o.entity, st);
+    const on = mode !== 'off' && mode !== 'standby';
+    const roles = glowRoles(catalog && catalog[o.object]);
+    const one = { on, mode, glow: on && o.glow && !roles.size ? glowOf(st) : null };
+    if (roles.has('lamp')) one.lamp = on ? glowOf(st) : null;
+    if (roles.has('screen')) {
+      const a = (st && st.attributes) || {};
+      const picture = typeof a.entity_picture === 'string' && a.entity_picture ? url(a.entity_picture) : '';
+      one.screen = { kind: screenKind(o), label: String(a.app_name || a.source || ''), title: String(a.media_title || ''), picture };
+    }
+    if (roles.has('screen') || roles.has('lamp')) one.light = o.room_light;
+    out[o.id] = one;
   }
   return out;
+}
+
+/**
+ * The ids of what stands on a placed object, and on those, and so on (never the object itself, even when a broken
+ * list goes round in a circle). `list`: the raw objects of the edits.
+ */
+export function standingOn(list, id) {
+  const out = new Set();
+  const next = [id];
+  while (next.length) {
+    const under = next.pop();
+    for (const o of list || []) {
+      if (o && o.on === under && o.id !== id && !out.has(o.id)) {
+        out.add(o.id);
+        next.push(o.id);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * What stands on an object follows it: `from` and `to` its place before and after ({ at, base, rot, level, room }).
+ * Each of them is moved by as much, turned with it about its middle, and takes its level and room. Mutates the raw
+ * objects of `list`; returns the ids moved.
+ */
+export function carryAlong(list, id, from, to) {
+  const moved = standingOn(list, id);
+  if (!moved.size || !Array.isArray(from.at) || !Array.isArray(to.at)) return [];
+  const turn = (((to.rot || 0) - (from.rot || 0)) * Math.PI) / 180;
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  const r2 = (v) => Math.round(v * 100) / 100;
+  for (const o of list) {
+    if (!moved.has(o.id) || !Array.isArray(o.at)) continue;
+    // (three.js turns about y counter-clockwise seen from above: x' = x cos + z sin, z' = -x sin + z cos)
+    const dx = o.at[0] - from.at[0];
+    const dz = o.at[1] - from.at[1];
+    o.at = [r2(to.at[0] + dx * c + dz * s), r2(to.at[1] - dx * s + dz * c)];
+    o.base = r2((o.base || 0) + (to.base || 0) - (from.base || 0) + (to.lift || 0) - (from.lift || 0));
+    o.rot = ((Math.round((o.rot || 0) + (to.rot || 0) - (from.rot || 0)) % 360) + 360) % 360;
+    o.level = to.level || null;
+    o.room = to.room || null;
+  }
+  return [...moved];
 }

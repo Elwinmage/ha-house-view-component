@@ -45,7 +45,8 @@
       "depth": 0.4,
       "elevation": 1.38,
       "color": "#d9cbb2",
-      "tint": true
+      "tint": true,
+      "glow": "lamp"
     }
   ]
 }

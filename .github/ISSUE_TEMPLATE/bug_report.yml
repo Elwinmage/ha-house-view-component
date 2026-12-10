@@ -1,0 +1,79 @@
+name: 🐞 Bug report
+description: Something in the card or the integration does not work as it should
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report it! You can write in English or in French.
+        For an idea or a question, please use the [Discussions](https://github.com/Elwinmage/ha-house-view-component/discussions) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what you got instead.
+      placeholder: "I tap a room of the upper floor, the view zooms on the ground floor instead."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the editor, section …
+        2. Click …
+        3. See …
+  - type: input
+    id: card
+    attributes:
+      label: Version of House View
+      description: In the menu ⋮ of the card, or in Settings → Devices & services → House View.
+      placeholder: "1.6.0"
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Version of Home Assistant
+      description: Settings → About.
+      placeholder: "2026.12.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: plan
+    attributes:
+      label: Kind of plan
+      options:
+        - Sweet Home 3D (.sh3d)
+        - IFC
+        - SVG
+        - Plan drawn in the card
+        - Demo home
+        - Not related to the plan
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Chrome 143 on Windows, Home Assistant app on Android, wall tablet (Fully Kiosk)…"
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Messages of the browser console
+      description: F12 (or Ctrl+Shift+I) → Console tab, then copy the red lines. Leave empty if there are none.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs of Home Assistant
+      description: Settings → System → Logs, the lines that mention house_view. Leave empty if there are none.
+      render: text
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshots or video
+      description: Drag and drop them here. Feel free to blur anything private about your house.

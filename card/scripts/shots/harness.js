@@ -110,6 +110,8 @@ async function loadDemo() {
   ]);
   const { scene } = await importSh3d(house);
   Object.assign(docs, { terrain, edits, scene });
+  // the shorts change the demo for a film (a waterfall in the pond, no neighbouring houses...): their own code
+  for (const code of OPTIONS.tweaks || []) new Function('docs', `(${code})(docs);`)(docs);
 }
 
 const INFO = {
@@ -182,7 +184,15 @@ const hass = {
   fetchWithAuth,
   callService: async () => {},
   // the house catalog (trees, fish, sprinklers...) when the page is given one (the shorts: the built-in catalog)
-  callWS: async (msg) => (msg && msg.type === 'house_view/catalog' ? { data: { items: CATALOG[msg.section] || {} } } : []),
+  // a dashboard a link of the card may open (the shorts: one made up, drawn by the stand-in of `hui-view`)
+  panels: OPTIONS.dashboard
+    ? { [OPTIONS.dashboard.url_path]: { component_name: 'lovelace', config: { mode: 'storage' }, ...OPTIONS.dashboard } }
+    : {},
+  callWS: async (msg) => {
+    if (msg && msg.type === 'house_view/catalog') return { data: { items: CATALOG[msg.section] || {} } };
+    if (msg && msg.type === 'lovelace/config' && OPTIONS.dashboard) return OPTIONS.dashboard.lovelace;
+    return [];
+  },
   formatEntityState: (st) =>
     `${st.state}${st.attributes && st.attributes.unit_of_measurement ? ` ${st.attributes.unit_of_measurement}` : ''}`,
 };

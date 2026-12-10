@@ -6,6 +6,11 @@ Todas as imagens deste guia foram tiradas na **habitação de demonstração** f
 
 ![Vista geral da casa de demonstração](../images/06-vue-generale.jpg)
 
+> [!TIP]
+> **Encontrou um erro? Tem uma ideia?** O House View cresce com as suas sugestões.
+>
+> 🐞 [Reportar um erro](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Sugerir uma funcionalidade](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Fazer uma pergunta ou mostrar a sua casa](https://github.com/Elwinmage/ha-house-view-component/discussions)
+
 ## Índice
 
 1. [O que é preciso](#1-o-que-é-preciso)
@@ -19,6 +24,7 @@ Todas as imagens deste guia foram tiradas na **habitação de demonstração** f
 9. [O modo demo](#9-o-modo-demo)
 10. [Opções do cartão](#10-opções-do-cartão)
 11. [Perguntas frequentes](#11-perguntas-frequentes)
+12. [Sugestões e ideias](#12-sugestões-e-ideias)
 
 ---
 
@@ -227,13 +233,6 @@ Com a integração [Window Airing](https://github.com/Elwinmage/ha-window-airing
 ### 5.8 O robô aspirador
 
 Um toque no botão do robô abre a seleção das divisões: escolha-as na planta e depois *Clean* (também *Start*, *Pause*, *Dock*). Durante a limpeza, um robô 3D desloca-se, a divisão em curso é colorida com a sua percentagem, as divisões por fazer ficam tingidas, uma divisão terminada cintila e um anel à volta do botão dá o progresso global. Em caso de erro, a divisão e o robô piscam a vermelho. Nas definições do robô, *View the rooms are picked from* leva o mapa a uma vista à escolha — de cima, por exemplo — enquanto as escolhe, e depois traz-lo de volta.
-
-> **Antes de limpar por divisão**: o cartão envia ao robô as **áreas** do Home Assistant das divisões escolhidas (ação `vacuum.clean_area`). Têm por isso de existir três ligações; caso contrário o robô recusa a ordem, não limpa nada ou limpa a divisão errada:
-> 1. as divisões estão **declaradas na integração do robô** (divisões com nome do seu mapa, criadas na app do fabricante e lidas pela integração);
-> 2. cada uma dessas divisões está **ligada a uma área do Home Assistant** nas definições da entidade aspirador (*Definições → Dispositivos e serviços*, entidade do robô, correspondência das suas divisões com as áreas);
-> 3. cada divisão da planta está **ligada a essa mesma área** (§ 6.5).
->
-> Uma divisão da planta sem área não pode ser escolhida; uma divisão ligada a uma área que o robô não conhece é recusada pela integração, cuja mensagem aparece por baixo dos botões.
 
 ![O robô em plena limpeza](../images/15-aspirateur.jpg)
 
@@ -470,19 +469,6 @@ Com o carro **fora** (o seu localizador saiu da zona *home*), o modelo dá lugar
 
 ![O carro assinala uma anomalia e o seu depósito está baixo](../images/demo-voiture-alerte.jpg)
 
-### 6.17 Móveis e objetos
-
-Além dos móveis da planta, os objetos do [catálogo da casa](https://github.com/Elwinmage/house-catalog) (assentos, mesas, camas, arrumação, móveis de cozinha, eletrodomésticos, casa de banho, decoração, mobiliário de jardim) colocam-se onde quiser, num chão ou lá fora no terreno.
-
-- **Adicionar um objeto**: escolha-o na lista de imagens (a pesquisa aceita os nomes em todas as línguas, *cadeira*, *fogão*…), depois clique num chão ou no terreno onde fica.
-- **Movê-lo**: com a secção aberta, arraste-o na vista; um toque abre-o no painel. **Copiar** coloca outro igual (uma fila de cadeiras).
-- **Tamanho e rotação**: cada lado em cm (*Tamanho do catálogo* volta ao seu), a rotação em graus.
-- **Materiais**: as partes de uma mesma cor formam um material (a madeira dos pés, o tecido do assento…); cada um recebe uma cor à escolha e/ou uma textura da secção `materials` do catálogo (madeiras, tecidos, couros, pedras, metais…). Uma cor tinge a textura: um veludo em qualquer cor. ↺ volta ao catálogo.
-- **Entidade ligada** (opcional): um toque no objeto abre então a janela da entidade, ou comuta-a; enquanto está ligada, o objeto acende-se na cor da sua luz (candeeiro, televisor…).
-- Um objeto cuja entrada saiu do catálogo é desenhado como uma caixa cinzenta, e a sua janela indica-o.
-
-Os objetos do catálogo também substituem os móveis de uma planta Sweet Home 3D cujo nome contém uma das suas palavras-chave, quando a planta os desenha como caixas (§ 6.12).
-
 ## 7. A configuração (⚙)
 
 ![A configuração](../images/33-configuration.jpg)
@@ -552,12 +538,6 @@ Ajustam-se no editor visual do cartão (painel em modo de edição → *Editar* 
 | `year_seconds` | Duração de «Simulate a year» (5 a 60 s) | 10 |
 | `toolbar_buttons` | Ferramentas que ficam na barra (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | nenhuma |
 | `hide_menu` | Esconder o menu ⋮ de quem não é administrador | não |
-| `adaptive_resolution` | Mede a fluidez e baixa a resolução da imagem parada quando o ecrã não acompanha (exceto com `quality: high`) | sim |
-| `max_pixel_ratio` | Limite de resolução, em píxeis por píxel do ecrã (p. ex. `0.75` num tablet de parede) | ecrã |
-| `show_fps` | Fluidez, resolução e identificador do navegador num canto da vista | não |
-| `allow_edit` | `false`: nem editor ✎ nem configuração ⚙, mesmo para administradores: a vista só pode ser usada | sim |
-| `hidden_tools` | Ferramentas retiradas da barra e do menu ⋮ (`preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | nenhuma |
-| `browsers` | Opções por navegador: um identificador, ou um padrão com `*`, associado às opções que muda. Um navegador nomeia-se uma vez com `?browser_id=<nome>` no endereço do painel, ou no editor do cartão (que mostra também as entradas aplicadas); sem nome, usa-se o identificador do browser_mod ou um gerado | nenhuma |
 | `light_entities` | Limitar as luzes tidas em conta | todas |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robô aspirador | — |
 
@@ -596,3 +576,9 @@ A cena fica pronta durante dez minutos depois de sair do ecrã, e depois a sua m
 
 **Depois de uma atualização, o cartão no ecrã é o novo?**
 Sim: o cartão é sempre carregado sob a impressão digital do ficheiro que está no servidor, por isso basta atualizar o navegador (sem limpar a cache). As páginas que ficaram abertas mostram na barra um botão azul *Nova versão do cartão*; com a opção `auto_reload`, um tablet de parede recarrega sozinho quando ninguém o está a usar. Reinicie o Home Assistant quando ele o pedir após uma atualização da integração; um cartão apenas recompilado (desenvolvimento) não precisa.
+
+## 12. Sugestões e ideias
+
+Cada contributo conta. Ao reportar um erro, o formulário pede as versões do cartão e do Home Assistant, o navegador e o tipo de planta; uma captura de ecrã e as mensagens da consola do navegador (F12) permitem corrigi-lo muito mais depressa. As ideias e as perguntas vão para as Discussions, onde todos as podem comentar e votar nelas.
+
+🐞 [Reportar um erro](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Sugerir uma funcionalidade](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Fazer uma pergunta ou mostrar a sua casa](https://github.com/Elwinmage/ha-house-view-component/discussions)

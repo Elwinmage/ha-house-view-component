@@ -1,0 +1,52 @@
+{
+  "name": {
+    "en": "Xbox Series S",
+    "fr": "Xbox Series S",
+    "de": "Xbox Series S",
+    "es": "Xbox Series S",
+    "it": "Xbox Series S",
+    "pl": "Xbox Series S",
+    "pt": "Xbox Series S",
+    "nl": "Xbox Series S"
+  },
+  "category": "appliance",
+  "icon": "mdi:microsoft-xbox",
+  "keywords": [
+    "xbox series s"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.065,
+      "height": 0.275,
+      "depth": 0.15,
+      "x": -0.002,
+      "z": -0.002,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.11,
+      "height": 0.004,
+      "depth": 0.11,
+      "x": 0.032,
+      "z": -0.002,
+      "elevation": 0.18,
+      "roll": 90,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.01,
+      "height": 0.004,
+      "depth": 0.01,
+      "x": -0.017,
+      "z": 0.075,
+      "elevation": 0.245,
+      "pitch": 90,
+      "color": "#f1efea",
+      "glow": "led"
+    }
+  ]
+}

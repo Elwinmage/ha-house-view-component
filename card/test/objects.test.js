@@ -15,12 +15,17 @@ import {
   isActive,
   newPlaced,
   normalizePlaced,
+  deviceMode,
+  glowRoles,
+  carryAlong,
   objectStates,
   partLook,
+  screenKind,
   placed,
   placedName,
   searchObjects,
   sizeOf,
+  standingOn,
   tintable,
 } from '../src/objects.js';
 
@@ -53,12 +58,16 @@ describe('a placed object', () => {
       level: null,
       room: null,
       rot: 0,
+      lift: 0,
+      on: '',
       size: null,
       color: '',
       looks: {},
       entity: '',
       tap: 'more-info',
       glow: true,
+      screen: 'auto',
+      room_light: true,
       hidden: false,
     });
     const o = normalizePlaced({
@@ -168,13 +177,13 @@ describe('what an entity makes an object show', () => {
       'light.b': { state: 'off', attributes: {} },
     };
     expect(objectStates(list, states)).toEqual({
-      lamp: { on: true, glow: '#0000ff' },
-      tv: { on: true, glow: null },
-      off: { on: false, glow: null },
-      gone: { on: false, glow: null },
+      lamp: { on: true, mode: 'on', glow: '#0000ff' },
+      tv: { on: true, mode: 'playing', glow: null },
+      off: { on: false, mode: 'off', glow: null },
+      gone: { on: false, mode: 'off', glow: null },
     });
     expect(objectStates(null, states)).toEqual({});
-    expect(objectStates(list, null).lamp).toEqual({ on: false, glow: null });
+    expect(objectStates(list, null).lamp).toEqual({ on: false, mode: 'off', glow: null });
   });
 });
 
@@ -221,5 +230,128 @@ describe('the materials of a placed object', () => {
     expect(partLook(dressed, back)).toEqual({ color: '#123456', material: 'velvet', recolored: false });
     expect(partLook(dressed, leg)).toEqual({ color: '#000000', material: '', recolored: true });
     expect(partLook(normalizePlaced({}), { color: 'x' }).color).toBe('#999999');
+  });
+});
+
+describe('the parts that light up', () => {
+  const tv = {
+    name: { en: 'TV' },
+    category: 'appliance',
+    parts: [
+      { shape: 'box', width: 1, height: 0.6, depth: 0.05, color: '#111111' },
+      { shape: 'box', width: 0.9, height: 0.5, depth: 0.01, z: 0.03, color: '#1b2430', glow: 'screen' },
+      { shape: 'box', width: 0.01, height: 0.01, depth: 0.01, color: '#5aa9ff', glow: 'led' },
+    ],
+  };
+  const lampEntry = {
+    name: { en: 'Lamp' },
+    parts: [{ shape: 'cylinder', width: 0.3, height: 0.2, depth: 0.3, color: '#d9cbb2', glow: 'lamp' }],
+  };
+
+  it('are found in the entry', () => {
+    expect([...glowRoles(tv)].sort()).toEqual(['led', 'screen']);
+    expect([...glowRoles({ parts: [{ glow: 'sparkle' }, null] })]).toEqual([]);
+    expect(glowRoles(null).size).toBe(0);
+  });
+
+  it('follow where the device stands', () => {
+    const mp = (state) => deviceMode('media_player.tv', { state });
+    expect(['off', 'standby', 'playing', 'paused', 'idle', 'on', 'buffering'].map(mp)).toEqual([
+      'off',
+      'standby',
+      'playing',
+      'paused',
+      'on',
+      'on',
+      'on',
+    ]);
+    expect(deviceMode('switch.pc', { state: 'on' })).toBe('on');
+    expect(deviceMode('switch.pc', { state: 'off' })).toBe('off');
+    expect(deviceMode('select.pc', { state: 'standby' })).toBe('standby');
+    expect(deviceMode('media_player.tv', { state: 'unavailable' })).toBe('off');
+    expect(deviceMode('switch.pc', undefined)).toBe('off');
+  });
+
+  it('show a television for a media player and the pictures of a computer in turn, unless one is chosen', () => {
+    expect(screenKind(normalizePlaced({ entity: 'media_player.tv' }))).toBe('tv');
+    expect(screenKind(normalizePlaced({ entity: 'switch.pc' }))).toBe('cycle');
+    expect(screenKind(normalizePlaced({ entity: 'switch.pc', screen: 'terminal' }))).toBe('terminal');
+    expect(normalizePlaced({ screen: 'cinema', room_light: false })).toMatchObject({ screen: 'auto', room_light: false });
+  });
+
+  it('say what the screen shows, the shade glows, and the light thrown in the room', () => {
+    const list = [
+      normalizePlaced({ id: 'tv', object: 'tv', entity: 'media_player.tv' }),
+      normalizePlaced({ id: 'pc', object: 'tv', entity: 'switch.pc', screen: 'game', room_light: false }),
+      normalizePlaced({ id: 'lamp', object: 'lamp', entity: 'light.a' }),
+    ];
+    const states = {
+      'media_player.tv': {
+        state: 'playing',
+        attributes: { app_name: 'Netflix', source: 'HDMI 1', media_title: 'A film', entity_picture: '/api/pic?x' },
+      },
+      'switch.pc': { state: 'on', attributes: {} },
+      'light.a': { state: 'on', attributes: { rgb_color: [255, 0, 0] } },
+    };
+    const out = objectStates(list, states, { tv, lamp: lampEntry }, (p) => `http://ha${p}`);
+    expect(out.tv).toEqual({
+      on: true,
+      mode: 'playing',
+      glow: null,
+      screen: { kind: 'tv', label: 'Netflix', title: 'A film', picture: 'http://ha/api/pic?x' },
+      light: true,
+    });
+    expect(out.pc).toEqual({ on: true, mode: 'on', glow: null, screen: { kind: 'game', label: '', title: '', picture: '' }, light: false });
+    expect(out.lamp).toEqual({ on: true, mode: 'on', glow: null, lamp: '#ff0000', light: true });
+    // the input when no app is told; the default address of a picture
+    states['media_player.tv'].attributes = { source: 'HDMI 1', entity_picture: '/p' };
+    expect(objectStates(list, states, { tv }).tv.screen).toMatchObject({ label: 'HDMI 1', picture: '/p' });
+    states['light.a'].state = 'off';
+    expect(objectStates(list, states, { lamp: lampEntry }).lamp.lamp).toBeNull();
+  });
+});
+
+describe('objects standing on others', () => {
+  it('keeps how high an object is raised, and what it stands on', () => {
+    expect(normalizePlaced({ lift: 9, on: 'desk' })).toMatchObject({ lift: 3, on: 'desk' });
+    expect(normalizePlaced({ lift: -2, on: 4 })).toMatchObject({ lift: -0.5, on: '' });
+    expect(normalizePlaced({})).toMatchObject({ lift: 0, on: '' });
+  });
+
+  it('finds what stands on an object, and on those, never going round in circles', () => {
+    const list = [
+      { id: 'desk' },
+      { id: 'pc', on: 'desk' },
+      { id: 'cup', on: 'pc' },
+      { id: 'chair' },
+      { id: 'a', on: 'b' },
+      { id: 'b', on: 'a' },
+      null,
+    ];
+    expect([...standingOn(list, 'desk')].sort()).toEqual(['cup', 'pc']);
+    expect([...standingOn(list, 'chair')]).toEqual([]);
+    expect([...standingOn(list, 'a')]).toEqual(['b']);
+    expect([...standingOn(null, 'a')]).toEqual([]);
+  });
+
+  it('carries what stands on an object when it moves, turns or rises', () => {
+    const list = [
+      { id: 'desk', at: [0, 0], base: 0, rot: 0, lift: 0, level: 'l0', room: 'r0' },
+      { id: 'pc', at: [1, 0], base: 0.75, rot: 10, on: 'desk', level: 'l0', room: 'r0' },
+      { id: 'mouse', at: [1, 0.5], base: 0.75, rot: 0, on: 'desk', level: 'l0', room: 'r0' },
+      { id: 'cup', at: null, on: 'desk' },
+      { id: 'chair', at: [5, 5], base: 0, rot: 0 },
+    ];
+    const desk = list[0];
+    const from = { ...desk, at: [...desk.at] };
+    Object.assign(desk, { at: [2, 3], base: 1, rot: 90, lift: 0.1, level: 'l1', room: 'r1' });
+    expect(carryAlong(list, 'desk', from, desk).sort()).toEqual(['cup', 'mouse', 'pc']);
+    // a quarter turn: what was 1 m to the right (+x) is now 1 m toward -z
+    expect(list[1]).toMatchObject({ at: [2, 2], base: 1.85, rot: 100, level: 'l1', room: 'r1' });
+    expect(list[2]).toMatchObject({ at: [2.5, 2], base: 1.85, rot: 90 });
+    expect(list[3].at).toBeNull();
+    expect(list[4]).toMatchObject({ at: [5, 5], base: 0 });
+    expect(carryAlong(list, 'chair', { at: [5, 5] }, list[4])).toEqual([]);
+    expect(carryAlong(list, 'desk', { at: null }, desk)).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@
 // without a window, as for the screenshots of the documentation (scripts/shots.mjs), but filmed. The time of the page
 // is driven by the recorder (shorts/clock.js): every picture is 1/FPS after the previous one however slow the
 // software rendering is, then ffmpeg puts the pictures together. Nothing of a real home is involved.
-// `npm run shorts` films them all; `SHORTS_ONLY=koi npm run shorts` only those whose file name holds that text.
+// `npm run shorts` films them all; `SHORTS_ONLY=koi,pool npm run shorts` only those whose file name holds one of these texts.
 // Written to card/.shorts/out/ (MP4, H.264, no sound).
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync, existsSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 import puppeteer from 'puppeteer-core';
 
-import { SHORTS, HELPERS } from './shorts/list.mjs';
+import { SHORTS, HELPERS, TWEAK } from './shorts/list.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const CARD = join(HERE, '..');
@@ -36,6 +36,7 @@ async function prepare() {
     logOverride: { 'duplicate-class-member': 'error', 'duplicate-object-key': 'error' },
   });
   copyFileSync(join(HERE, 'shorts', 'page.html'), join(WORK, 'site', 'page.html'));
+  copyFileSync(join(HERE, 'shorts', 'fakes.js'), join(WORK, 'site', 'fakes.js'));
   for (const name of readdirSync(join(ROOT, 'custom_components', 'house_view', 'demo'))) {
     copyFileSync(join(ROOT, 'custom_components', 'house_view', 'demo', name), join(WORK, 'site', 'demo', name));
   }
@@ -84,7 +85,8 @@ async function openCard(browser, port, short) {
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.log('  page error:', e.message));
   page.on('console', (m) => m.type() === 'error' && console.log('  console:', m.text()));
-  await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
+  // laid out at 720x1280, drawn at 1.5: 1080x1920 pictures, the text of the card big enough for a phone
+  await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1.5 });
   await page.evaluateOnNewDocument(readFileSync(join(HERE, 'shorts', 'clock.js'), 'utf8'));
   await page.evaluateOnNewDocument(
     (opts) => {
@@ -93,6 +95,10 @@ async function openCard(browser, port, short) {
     {
       language: 'en',
       catalog: true,
+      keepShade: !!short.keepShade,
+      keepCar: !!short.keepCar,
+      dashboard: short.dashboard || null,
+      tweaks: [TWEAK, short.docs].filter(Boolean).map((f) => f.toString()),
       config: {
         quality: 'high',
         fps_cap: 0,
@@ -115,15 +121,70 @@ async function openCard(browser, port, short) {
   }
   await wait(2000); // the first frames of the scene (the trees and the ground settle)
   await page.evaluate(HELPERS);
-  // the film shows the scene: the list of the general entities and the toolbar are left out unless asked for
-  if (!short.chrome)
-    await page.evaluate(() => {
+  // the film shows the scene: the list of the general entities is left out, the toolbar too unless asked for
+  await page.evaluate(
+    ([chrome, toolbar, top]) => {
       const style = document.createElement('style');
-      style.textContent = '.left, .toolbar { display: none !important; }';
+      // the editing films lay the window of the editor out as on a phone: a sheet over the bottom of the view
+      style.textContent = chrome
+        ? '.left, .panel { display: none !important; } .win { top: auto !important; left: 8px !important; right: 8px !important; width: auto !important; height: 44% !important; }'
+        : toolbar
+          ? '.left { display: none !important; }'
+          : '.left, .toolbar { display: none !important; }';
+      document.getElementById('caption').classList.toggle('top', chrome || top);
       window.card.renderRoot.appendChild(style);
-    });
+    },
+    [!!short.chrome, !!short.toolbar, !!short.captionTop],
+  );
   await page.evaluate(() => window.__clock.manual());
   return page;
+}
+
+/**
+ * The actions of an editing film, on a timeline: a click on a button of the card or on a point of the world, done
+ * with the mouse of the browser (the editor of the card takes them as it takes those of a user), the pointer
+ * gliding there just before; or a step done in the page (`page`), the pointer pointing at a button meanwhile.
+ */
+function plan(actions) {
+  const out = [];
+  for (const a of actions) {
+    const glide = a.glide ?? 0.5;
+    if (a.button || a.ground || a.point || a.marker) {
+      out.push({ ...a, t: a.t - glide, kind: 'aim', glide });
+      out.push({ ...a, kind: a.page ? 'page' : 'click' });
+    } else out.push({ ...a, kind: a.page ? 'page' : 'aim', glide });
+  }
+  return out.sort((x, y) => x.t - y.t);
+}
+
+/** Where an action lands on the page: a button of the card, a point of the world, or a page point. */
+function target(page, a) {
+  if (a.point) return a.point;
+  if (a.marker) return page.evaluate(([x, z]) => window.reel.marker(x, z), a.marker);
+  if (a.button) return page.evaluate((spec) => window.reel.button(spec), a.button);
+  return page.evaluate(([x, z, up]) => window.reel.screen(x, window.reel.ground(x, z) + up, z), [a.ground[0], a.ground[1], a.up || 0]);
+}
+
+async function act(page, a, t) {
+  if (a.kind === 'page') {
+    if (a.button || a.ground || a.point || a.marker) {
+      const at = await target(page, a);
+      if (at) await page.evaluate(([x, y, tt]) => window.reel.ring(x, y, tt), [at[0], at[1], t]);
+    }
+    await page.evaluate(a.page, a.args || {});
+    return;
+  }
+  const at = await target(page, a);
+  if (!at) {
+    console.log('  action target not found:', JSON.stringify(a.button || a.ground || a.point || a.marker));
+    return;
+  }
+  if (a.kind === 'aim') {
+    await page.evaluate(([x, y, tt, d]) => window.reel.pointTo(x, y, tt, d), [at[0], at[1], t, a.glide]);
+    return;
+  }
+  await page.mouse.click(at[0], at[1]);
+  await page.evaluate(([x, y, tt]) => window.reel.ring(x, y, tt), [at[0], at[1], t]);
 }
 
 async function film(browser, port, short) {
@@ -138,11 +199,14 @@ async function film(browser, port, short) {
   await page.evaluate(short.play);
   const total = Math.round((short.seconds + END) * FPS);
   const t0 = Date.now();
+  const acts = plan(short.actions || []);
   for (let i = 0; i < total; i++) {
     const t = i / FPS;
+    while (acts.length && acts[0].t <= t + 1e-6) await act(page, acts.shift(), t);
     await page.evaluate(
       (t, dt, film, captions) => {
         window.reel.end(t >= film);
+        window.reel.tickPointer(t);
         const c = captions.find((x) => t >= x[0] && t < x[1]);
         window.reel.caption(c ? c[2] : '');
         if (t < film && window.__short) window.__short.frame(t);
@@ -206,7 +270,9 @@ async function main() {
     ],
   });
   const only = process.env.SHORTS_ONLY || '';
-  for (const short of SHORTS.filter((s) => s.file.includes(only))) {
+  // several names separated by commas: the films whose name holds any of them
+  const wanted = only.split(',').filter(Boolean);
+  for (const short of SHORTS.filter((s) => !wanted.length || wanted.some((w) => s.file.includes(w)))) {
     if (process.env.SHORTS_SKIP_DONE && existsSync(join(OUT, `${short.file}.mp4`))) continue;
     await film(browser, port, short);
   }

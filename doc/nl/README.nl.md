@@ -13,6 +13,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![codecov](https://codecov.io/gh/Elwinmage/ha-house-view-component/branch/main/graph/badge.svg?flag=integration)](https://codecov.io/gh/Elwinmage/ha-house-view-component)
 [![Active Installs](https://img.shields.io/badge/dynamic/json?label=Active%20Installs&query=estimated&cacheSeconds=3600&url=https%3A%2F%2Fraw.githubusercontent.com%2FElwinmage%2Fha-house-view-component%2Fmain%2Fbadges%2Fstats.json&color=CE1126&logo=home-assistant)](https://analytics.home-assistant.io/custom_integrations)
+[![Discussions](https://img.shields.io/github/discussions/Elwinmage/ha-house-view-component?style=flat-square&logo=github)](https://github.com/Elwinmage/ha-house-view-component/discussions)
+[![Issues](https://img.shields.io/github/issues/Elwinmage/ha-house-view-component?style=flat-square)](https://github.com/Elwinmage/ha-house-view-component/issues)
 
 **Beschikbare talen:**
 [<img src="https://flagcdn.com/48x36/fr.png" width="24" height="18" alt="Français" />](../fr/README.fr.md)
@@ -25,6 +27,11 @@
 [<img src="https://flagcdn.com/48x36/nl.png" width="24" height="18" alt="Nederlands" />](README.nl.md)
 
 📘 **Volledige handleiding** (installatie, configuratie, gebruik, met afbeeldingen; in het Engels): [GUIDE.en.md](../en/GUIDE.en.md)
+
+> [!TIP]
+> **Een bug gevonden? Een idee?** House View groeit met uw feedback.
+>
+> 🐞 [Een bug melden](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Een functie voorstellen](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Een vraag stellen of uw huis laten zien](https://github.com/Elwinmage/ha-house-view-component/discussions)
 
 Een pseudo-3D-weergave van je huis in realtime voor Home Assistant: je plattegrond (**Sweet Home 3D**, IFC of SVG) op een digitaal terreinmodel, met verlichting, weer, zon en seizoenen in realtime, plus een robotstofzuiger, tuinbesproeiing en hekken. Eén repository bevat:
 
@@ -158,13 +165,6 @@ auto_reload: false                    # true = de pagina herlaadt vanzelf wannee
 year_seconds: 10                      # 📅-knop: speelt de seizoenen van een heel jaar af in zoveel seconden (5 tot 60)
 toolbar_buttons: [preview]            # in de werkbalk gehouden hulpmiddelen (preview, year, camera, sim, edit, setup); de andere staan in het ⋮-menu
 hide_menu: false                      # true: geen ⋮-menu voor gebruikers die geen beheerder zijn (wandscherm)
-adaptive_resolution: true             # het stilstaande beeld volgt de gemeten vloeiendheid (niet bij hoge kwaliteit)
-max_pixel_ratio: 0.75                 # bovengrens van de resolutie (pixels per schermpixel), bijv. wandtablet
-show_fps: false                       # vloeiendheid, resolutie en browser-id in een hoek van de weergave
-allow_edit: true                      # false: geen editor ✎ en geen instellingen ⚙, ook niet voor beheerders (alleen weergave)
-hidden_tools: [demo]                  # uit de werkbalk en het ⋮-menu gehaalde hulpmiddelen (preview, year, camera, sim, demo, edit, setup)
-browsers:                             # opties per browser: id (of patroon met *) → opties; een browser benoemen met ?browser_id=… in het adres of in de kaarteditor
-  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.living, ...]   # optioneel: beperkt de meegenomen lichten
 ```
 

@@ -1,0 +1,99 @@
+{
+  "name": {
+    "en": "Nintendo Switch 2",
+    "fr": "Nintendo Switch 2",
+    "de": "Nintendo Switch 2",
+    "es": "Nintendo Switch 2",
+    "it": "Nintendo Switch 2",
+    "pl": "Nintendo Switch 2",
+    "pt": "Nintendo Switch 2",
+    "nl": "Nintendo Switch 2"
+  },
+  "category": "appliance",
+  "icon": "mdi:nintendo-switch",
+  "keywords": [
+    "nintendo switch 2",
+    "switch 2"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.12,
+      "depth": 0.055,
+      "z": -0.009,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.04,
+      "depth": 0.04,
+      "z": -0.003,
+      "elevation": 0.12,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.16,
+      "height": 0.085,
+      "depth": 0.012,
+      "z": 0.025,
+      "elevation": 0.065,
+      "color": "#111111"
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.115,
+      "depth": 0.014,
+      "x": -0.105,
+      "z": 0.026,
+      "elevation": 0.06,
+      "color": "#26282c",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.04,
+      "height": 0.115,
+      "depth": 0.014,
+      "x": 0.105,
+      "z": 0.026,
+      "elevation": 0.06,
+      "color": "#26282c",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.004,
+      "height": 0.09,
+      "depth": 0.004,
+      "x": -0.085,
+      "z": 0.034,
+      "elevation": 0.072,
+      "color": "#2fa3ff"
+    },
+    {
+      "shape": "box",
+      "width": 0.004,
+      "height": 0.09,
+      "depth": 0.004,
+      "x": 0.085,
+      "z": 0.034,
+      "elevation": 0.072,
+      "color": "#ff4a4a"
+    },
+    {
+      "shape": "box",
+      "width": 0.014,
+      "height": 0.003,
+      "depth": 0.003,
+      "x": 0.08,
+      "z": 0.02,
+      "elevation": 0.012,
+      "color": "#5dff7a",
+      "glow": "led"
+    }
+  ]
+}

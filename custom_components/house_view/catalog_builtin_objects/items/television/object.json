@@ -56,7 +56,8 @@
       "depth": 0.01,
       "z": 0.01,
       "elevation": 0.12,
-      "color": "#1b2430"
+      "color": "#1b2430",
+      "glow": "screen"
     }
   ]
 }

@@ -13,6 +13,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![codecov](https://codecov.io/gh/Elwinmage/ha-house-view-component/branch/main/graph/badge.svg?flag=integration)](https://codecov.io/gh/Elwinmage/ha-house-view-component)
 [![Active Installs](https://img.shields.io/badge/dynamic/json?label=Active%20Installs&query=estimated&cacheSeconds=3600&url=https%3A%2F%2Fraw.githubusercontent.com%2FElwinmage%2Fha-house-view-component%2Fmain%2Fbadges%2Fstats.json&color=CE1126&logo=home-assistant)](https://analytics.home-assistant.io/custom_integrations)
+[![Discussions](https://img.shields.io/github/discussions/Elwinmage/ha-house-view-component?style=flat-square&logo=github)](https://github.com/Elwinmage/ha-house-view-component/discussions)
+[![Issues](https://img.shields.io/github/issues/Elwinmage/ha-house-view-component?style=flat-square)](https://github.com/Elwinmage/ha-house-view-component/issues)
 
 **Lingue disponibili:**
 [<img src="https://flagcdn.com/48x36/fr.png" width="24" height="18" alt="Français" />](../fr/README.fr.md)
@@ -25,6 +27,11 @@
 [<img src="https://flagcdn.com/48x36/nl.png" width="24" height="18" alt="Nederlands" />](../nl/README.nl.md)
 
 📘 **Guida completa** (installazione, configurazione, utilizzo, con immagini): [GUIDE.it.md](GUIDE.it.md)
+
+> [!TIP]
+> **Trovato un bug? Avete un'idea?** House View cresce grazie ai vostri riscontri.
+>
+> 🐞 [Segnalare un bug](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Proporre una funzionalità](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Fare una domanda o mostrare la vostra casa](https://github.com/Elwinmage/ha-house-view-component/discussions)
 
 Vista pseudo-3D in tempo reale della vostra casa per Home Assistant: la vostra pianta (**Sweet Home 3D**, IFC o SVG) posata su un modello digitale del terreno, con luci, meteo, sole e stagioni in diretta, più un robot aspirapolvere, l'irrigazione del giardino e le recinzioni. Un unico repository contiene:
 
@@ -158,13 +165,6 @@ auto_reload: false                    # true = la pagina si ricarica da sola qua
 year_seconds: 10                      # 📅 : fa scorrere le stagioni di un anno intero in questi secondi (da 5 a 60)
 toolbar_buttons: [preview]            # strumenti lasciati nella barra (preview, year, camera, sim, edit, setup); gli altri sono nel menu ⋮
 hide_menu: false                      # true: nessun menu ⋮ per gli utenti non amministratori (schermo a parete)
-adaptive_resolution: true             # l'immagine ferma segue la fluidità misurata (non in qualità alta)
-max_pixel_ratio: 0.75                 # tetto di risoluzione (pixel per pixel dello schermo), es. tablet a parete
-show_fps: false                       # fluidità, risoluzione e identificativo del browser in un angolo della vista
-allow_edit: true                      # false: né editor ✎ né configurazione ⚙, neanche per gli amministratori (solo vista)
-hidden_tools: [demo]                  # strumenti tolti dalla barra e dal menu ⋮ (preview, year, camera, sim, demo, edit, setup)
-browsers:                             # opzioni per browser: identificativo (o modello con *) → opzioni; nominare un browser con ?browser_id=… nell'indirizzo o nell'editor della scheda
-  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.salotto, ...]  # facoltativo: limita le luci considerate
 ```
 

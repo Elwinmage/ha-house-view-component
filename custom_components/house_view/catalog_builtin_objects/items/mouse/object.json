@@ -1,0 +1,42 @@
+{
+  "name": {
+    "en": "Mouse",
+    "fr": "Souris",
+    "de": "Maus",
+    "es": "Ratón",
+    "it": "Mouse",
+    "pl": "Myszka",
+    "pt": "Rato",
+    "nl": "Muis"
+  },
+  "category": "appliance",
+  "icon": "mdi:mouse",
+  "keywords": [
+    "mouse",
+    "souris",
+    "maus",
+    "raton",
+    "myszka",
+    "rato",
+    "muis"
+  ],
+  "parts": [
+    {
+      "shape": "sphere",
+      "width": 0.062,
+      "height": 0.035,
+      "depth": 0.105,
+      "color": "#3a3c40",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.004,
+      "height": 0.004,
+      "depth": 0.035,
+      "z": 0.03,
+      "elevation": 0.03,
+      "color": "#1a1a1a"
+    }
+  ]
+}

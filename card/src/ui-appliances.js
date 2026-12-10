@@ -223,7 +223,7 @@ export function renderAppliancesEditor(card) {
   const place = (app) =>
     ed.setClickTool({
       key: `appliance-${app.id}`,
-      pick: (ev) => eng.pickPoint(ev, false),
+      pick: (ev) => eng.pickSurface(ev), // (on a desk, a table: the top of a placed object)
       click: (hit) => {
         app.at = [r2(hit.point.x), r2(hit.point.z)];
         app.base = r2(hit.floorY ?? hit.point.y);

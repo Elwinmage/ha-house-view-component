@@ -13,6 +13,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![codecov](https://codecov.io/gh/Elwinmage/ha-house-view-component/branch/main/graph/badge.svg?flag=integration)](https://codecov.io/gh/Elwinmage/ha-house-view-component)
 [![Active Installs](https://img.shields.io/badge/dynamic/json?label=Active%20Installs&query=estimated&cacheSeconds=3600&url=https%3A%2F%2Fraw.githubusercontent.com%2FElwinmage%2Fha-house-view-component%2Fmain%2Fbadges%2Fstats.json&color=CE1126&logo=home-assistant)](https://analytics.home-assistant.io/custom_integrations)
+[![Discussions](https://img.shields.io/github/discussions/Elwinmage/ha-house-view-component?style=flat-square&logo=github)](https://github.com/Elwinmage/ha-house-view-component/discussions)
+[![Issues](https://img.shields.io/github/issues/Elwinmage/ha-house-view-component?style=flat-square)](https://github.com/Elwinmage/ha-house-view-component/issues)
 
 **Supported languages:**
 [<img src="https://flagcdn.com/48x36/fr.png" width="24" height="18" alt="Français" />](doc/fr/README.fr.md)
@@ -25,6 +27,11 @@
 [<img src="https://flagcdn.com/48x36/nl.png" width="24" height="18" alt="Nederlands" />](doc/nl/README.nl.md)
 
 📘 **Full user guide** (installation, configuration, usage, with pictures): [GUIDE.en.md](doc/en/GUIDE.en.md)
+
+> [!TIP]
+> **Found a bug? Have an idea?** House View grows with your feedback.
+>
+> 🐞 [Report a bug](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Suggest a feature](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Ask a question or share your house](https://github.com/Elwinmage/ha-house-view-component/discussions)
 
 A live pseudo-3D view of your house for Home Assistant: your plan (**Sweet Home 3D**, IFC or SVG) on a digital terrain model, with lights, weather, sun and seasons in real time, plus a robot vacuum, garden watering and fences. One repository holds:
 
@@ -158,13 +165,6 @@ auto_reload: false                    # true = the page reloads by itself when t
 year_seconds: 10                      # 📅 button: plays the seasons of a whole year in this many seconds (5 to 60)
 toolbar_buttons: [preview]            # tools kept in the toolbar (preview, year, camera, sim, edit, setup); the others are in the ⋮ menu
 hide_menu: false                      # true: no ⋮ menu for the users who are not administrators (wall screen)
-adaptive_resolution: true             # the still picture follows the measured frame rate (not in high quality)
-max_pixel_ratio: 0.75                 # cap of the resolution (pixels per screen pixel), e.g. on a wall tablet
-show_fps: false                       # frame rate, resolution and browser id in a corner of the view
-allow_edit: true                      # false: no editor ✎ nor setup ⚙, even for administrators (view only)
-hidden_tools: [demo]                  # tools taken out of the toolbar and of the ⋮ menu (preview, year, camera, sim, demo, edit, setup)
-browsers:                             # options per browser: id (or pattern with *) → options; name a browser with ?browser_id=… in the address or in the card editor
-  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 light_entities: [light.living, ...]   # optional: restricts the lights taken into account
 ```
 

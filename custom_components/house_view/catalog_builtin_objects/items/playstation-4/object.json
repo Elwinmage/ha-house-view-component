@@ -1,0 +1,48 @@
+{
+  "name": {
+    "en": "PlayStation 4",
+    "fr": "PlayStation 4",
+    "de": "PlayStation 4",
+    "es": "PlayStation 4",
+    "it": "PlayStation 4",
+    "pl": "PlayStation 4",
+    "pt": "PlayStation 4",
+    "nl": "PlayStation 4"
+  },
+  "category": "appliance",
+  "icon": "mdi:controller",
+  "keywords": [
+    "playstation 4",
+    "ps4"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.26,
+      "height": 0.02,
+      "depth": 0.26,
+      "z": -0.002,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.28,
+      "height": 0.035,
+      "depth": 0.3,
+      "z": -0.002,
+      "elevation": 0.02,
+      "color": "#2a2b2d",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.27,
+      "height": 0.004,
+      "depth": 0.004,
+      "z": 0.149,
+      "elevation": 0.036,
+      "color": "#5aa9ff",
+      "glow": "led"
+    }
+  ]
+}

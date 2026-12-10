@@ -1,0 +1,46 @@
+{
+  "name": {
+    "en": "Nintendo Wii",
+    "fr": "Nintendo Wii",
+    "de": "Nintendo Wii",
+    "es": "Nintendo Wii",
+    "it": "Nintendo Wii",
+    "pl": "Nintendo Wii",
+    "pt": "Nintendo Wii",
+    "nl": "Nintendo Wii"
+  },
+  "category": "appliance",
+  "icon": "mdi:nintendo-wii",
+  "keywords": [
+    "nintendo wii",
+    "wii"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.09,
+      "height": 0.012,
+      "depth": 0.16,
+      "color": "#d9dde1"
+    },
+    {
+      "shape": "box",
+      "width": 0.045,
+      "height": 0.16,
+      "depth": 0.215,
+      "elevation": 0.012,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.004,
+      "height": 0.004,
+      "depth": 0.16,
+      "x": -0.006,
+      "elevation": 0.172,
+      "color": "#6ad3ff",
+      "glow": "led"
+    }
+  ]
+}

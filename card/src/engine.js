@@ -823,7 +823,7 @@ export class HouseEngine {
       for (const l of w.lights)
         if (l.kind === 'led' && l.id.startsWith(`led:${s.led.id}:`)) Object.assign(l, { on: true, color: s.led.c, brightness: 1 });
     }
-    const rs = w.lightSystem.setLights(w.lights);
+    const rs = w.lightSystem.setLights(this._allLights());
     w.lightSystem.setGlow(env.glow);
     for (const f of w.fixtures) {
       f.material.emissive.copy(f.light.on ? new THREE.Color(f.light.color) : black);
@@ -1271,6 +1271,28 @@ export class HouseEngine {
    * Point under the pointer: { point, room, level, floorY, normal? }. With `wall`, the walls of the visible levels are
    * tried first (normal = horizontal [nx, nz] of the wall face, turned towards the camera); then room floors, then the ground.
    */
+  /**
+   * Where something put down by hand lands: on the top of a placed object under the pointer (a desk, a table, a
+   * shelf), else on a floor or on the ground (pickPoint). `exclude`: ids of the placed objects that cannot carry it
+   * (itself and what stands on it). Adds `object` (the id of the object it stands on) when it lands on one.
+   */
+  pickSurface(ev, exclude = null) {
+    const below = this.pickPoint(ev, false);
+    const w = this.world;
+    if (!w || !w.objects || !w.objects.count) return below;
+    const ray = this.rayAt(ev);
+    const skip = exclude instanceof Set ? exclude : new Set(exclude || []);
+    const meshes = w.objects.pickables.filter((m) => !skip.has(m.userData.object) && m.visible && m.parent.visible);
+    const hit = ray.intersectObjects(meshes, false)[0];
+    if (!hit || !hit.face) return below;
+    // the ground or a floor nearer to the eye than the object: what is under the pointer is not on it
+    if (below && below.point.distanceTo(ray.ray.origin) < hit.distance - 1e-3) return below;
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+    if (n.y < 0.7) return below; // a side: it does not carry anything
+    const it = w.objects.items.find((x) => x.id === hit.object.userData.object);
+    return { point: hit.point, floorY: hit.point.y, level: it.o.level || null, room: it.o.room || null, object: it.id, mesh: hit.object };
+  }
+
   pickPoint(ev, wall = false) {
     const ray = this.rayAt(ev);
     if (wall) {
@@ -2011,7 +2033,7 @@ export class HouseEngine {
   _vehDown(ev) {
     if ((!this.vehicleDrag && !this.objectDrag) || this.picker || ev.button !== 0 || !this.world) return;
     const taken = this._takeable(ev);
-    const under = taken && this.pickPoint(ev, false);
+    const under = taken && (taken.ctl.pick ? taken.ctl.pick(ev, taken.it.id) : this.pickPoint(ev, false));
     if (!under || !taken.ctl.start(taken.it.id)) return;
     const it = taken.it;
     this._vd = {
@@ -2035,7 +2057,7 @@ export class HouseEngine {
     d.moved = true;
     // off every floor and off the ground (the sky over the horizon), it stays where it was
     const ctl = this._takeCtl(d.kind);
-    const under = ctl && this.pickPoint(ev, false);
+    const under = ctl && (ctl.pick ? ctl.pick(ev, d.id) : this.pickPoint(ev, false));
     if (!under) return;
     ctl.move(d.id, {
       x: under.point.x + d.off[0],
@@ -2043,6 +2065,7 @@ export class HouseEngine {
       y: under.floorY ?? under.point.y,
       level: under.level || null,
       room: under.room || null,
+      on: under.object || '',
     });
   }
 
@@ -2061,10 +2084,28 @@ export class HouseEngine {
     else ctl.tap(d.id);
   }
 
-  /** What every placed object shows: { id: { on, glow } } (objectStates of objects.js). */
+  /** What every placed object shows (objectStates of objects.js): its screen, its lights, the light it throws. */
   setObjectState(map) {
     this._objState = map || null;
-    if (this.world && this.world.objects) this.world.objects.setState(this._objState);
+    if (this.world && this.world.objects) {
+      this.world.objects.setState(this._objState);
+      this._objectLights();
+    }
+  }
+
+  /** The lights of the plan, and those the placed objects throw in their rooms (a television, a lamp). */
+  _allLights() {
+    const w = this.world;
+    return w.objects ? [...w.lights, ...w.objects.lights()] : w.lights;
+  }
+
+  /** The rooms lit again after the light of an object changed (the rest of the lights is left as it is). */
+  _objectLights() {
+    const w = this.world;
+    if (!w || !w.lightSystem) return;
+    w.lightSystem.setLights(this._allLights());
+    w.lightSystem.setGlow(this.env.glow);
+    w.lightSystem.updateVisibility(this.visibility.levels);
   }
 
   /** The placed objects built again (the editor adds one, or changes its entry, size or colour). */
@@ -2079,6 +2120,7 @@ export class HouseEngine {
     w.objects.setState(this._objState);
     w.root.add(w.objects.group);
     this._applyVisibility();
+    this._objectLights();
   }
 
   /** The placed object under the pointer: { object } (its id) or null. */
@@ -2586,6 +2628,7 @@ export class HouseEngine {
     if (this.world.solar.count && this.visibility.roof) this.world.solar.tick(now / 1000, this.env.sunDir, this.camera);
     if (this.world.appliances.count) this.world.appliances.tick(now / 1000, realDt);
     if (this.world.vehicles.count) this.world.vehicles.tick(now / 1000);
+    if (this.world.objects && this.world.objects.animated && this.world.objects.tick(now / 1000)) this._objectLights();
     this._animateRobot(realDt, now / 1000);
     if (this._slots) for (const s of this._slots.values()) this._animateRobot.call(s, realDt, now / 1000);
     this.controls.update();

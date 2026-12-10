@@ -6,6 +6,11 @@ Toutes les images de ce guide ont été prises sur le **logement de démonstrati
 
 ![Vue générale de la maison de démonstration](../images/06-vue-generale.jpg)
 
+> [!TIP]
+> **Un bug ? Une idée ?** House View progresse grâce à vos retours.
+>
+> 🐞 [Signaler un bug](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Proposer une fonctionnalité](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Poser une question ou montrer votre maison](https://github.com/Elwinmage/ha-house-view-component/discussions)
+
 ## Sommaire
 
 1. [Ce qu'il faut](#1-ce-quil-faut)
@@ -19,6 +24,7 @@ Toutes les images de ce guide ont été prises sur le **logement de démonstrati
 9. [Le mode démo](#9-le-mode-démo)
 10. [Options de la carte](#10-options-de-la-carte)
 11. [Questions fréquentes](#11-questions-fréquentes)
+12. [Retours et idées](#12-retours-et-idées)
 
 ---
 
@@ -227,13 +233,6 @@ Avec l'intégration [Window Airing](https://github.com/Elwinmage/ha-window-airin
 ### 5.8 Le robot aspirateur
 
 Un clic sur le bouton du robot ouvre la sélection des pièces : choisissez-les sur le plan puis *Nettoyer* (ainsi que *Démarrer*, *Pause*, *Base*). Pendant le nettoyage, un robot 3D se déplace, la pièce en cours est colorée avec son pourcentage, les pièces à venir sont teintées, une pièce terminée scintille, et une jauge autour du bouton donne l'avancement global. En cas d'erreur, la pièce et le robot clignotent en rouge. Dans les réglages du robot, *Vue pour choisir les pièces* amène la carte à une vue donnée — de dessus, par exemple — le temps de la sélection, puis la ramène d'où elle venait.
-
-> **Avant de nettoyer par pièce** : la carte envoie au robot les **areas** Home Assistant des pièces choisies (action `vacuum.clean_area`). Trois liens doivent donc être en place, sinon le robot refuse l'ordre, ne nettoie rien ou nettoie la mauvaise pièce :
-> 1. les pièces sont **déclarées dans l'intégration du robot** (pièces nommées de sa carte, créées dans l'application du fabricant puis lues par l'intégration) ;
-> 2. chacune de ces pièces est **liée à une area Home Assistant** dans les réglages de l'entité aspirateur (*Paramètres → Appareils et services*, entité du robot, correspondance de ses pièces avec les areas) ;
-> 3. chaque pièce du plan est **liée à cette même area** (§ 6.5).
->
-> Une pièce du plan sans area ne peut pas être choisie (*Cette pièce n'est liée à aucune area HA*) ; une pièce liée à une area que le robot ne connaît pas est refusée par l'intégration, dont le message s'affiche sous les boutons.
 
 ![Le robot en plein nettoyage](../images/15-aspirateur.jpg)
 
@@ -484,19 +483,6 @@ Voiture **sortie** (son traceur a quitté la zone *home*), le modèle laisse pla
 
 ![La voiture signale une anomalie et son réservoir est bas](../images/demo-voiture-alerte.jpg)
 
-### 6.18 Meubles et objets
-
-En plus des meubles du plan, les objets du [catalogue de la maison](https://github.com/Elwinmage/house-catalog) (sièges, tables, lits, rangements, meubles de cuisine, électroménager, salle de bain, décoration, salon de jardin) se posent où vous voulez, sur un sol ou dehors sur le terrain.
-
-- **Ajouter un objet** : choisissez-le dans la liste d’images (la recherche prend les noms dans toutes les langues, *chaise*, *cuisinière*…), puis cliquez sur un sol ou sur le terrain à son emplacement.
-- **Le déplacer** : section ouverte, glissez-le dans la vue ; un appui le déplie dans le panneau. **Copier** en pose un autre identique (une rangée de chaises).
-- **Taille et rotation** : chaque côté en cm (*Taille du catalogue* revient à la sienne), la rotation en degrés.
-- **Matières** : les parties d’une même couleur de l’objet forment une matière (le bois des pieds, le tissu de l’assise…) ; chacune prend une couleur de votre choix et/ou une texture de la section `materials` du catalogue (bois, tissus, cuirs, pierres, métaux…). Une couleur teinte la texture : un velours se décline dans toutes les couleurs. ↺ revient au catalogue.
-- **Entité liée** (facultatif) : un appui sur l’objet ouvre alors la fenêtre de l’entité, ou la bascule ; quand elle est allumée, l’objet s’illumine de la couleur de sa lumière (lampe, télévision…).
-- Un objet dont l’entrée a quitté le catalogue est dessiné comme une boîte grise, et sa fenêtre le signale.
-
-Les objets du catalogue remplacent aussi les meubles d’un plan Sweet Home 3D dont le nom contient un de leurs mots-clés, quand le plan les dessine comme des boîtes (§ 6.12).
-
 ## 7. La configuration (⚙)
 
 ![La configuration](../images/33-configuration.jpg)
@@ -566,12 +552,6 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `year_seconds` | Durée de « Simuler une année » (5 à 60 s) | 10 |
 | `toolbar_buttons` | Outils gardés dans la barre (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | aucun |
 | `hide_menu` | Masquer le menu ⋮ aux non-administrateurs | non |
-| `adaptive_resolution` | Mesure la fluidité et baisse la résolution de l'image à l'arrêt quand l'écran ne suit pas (sauf avec `quality: high`) | oui |
-| `max_pixel_ratio` | Plafond de résolution, en pixels par pixel d'écran (ex. `0.75` sur une tablette murale) | écran |
-| `show_fps` | Fluidité, résolution et identifiant du navigateur dans un coin de la vue | non |
-| `allow_edit` | `false` : ni éditeur ✎ ni configuration ⚙, même pour les administrateurs : on ne peut qu'utiliser la vue | oui |
-| `hidden_tools` | Outils retirés de la barre et du menu ⋮ (`preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | aucun |
-| `browsers` | Options par navigateur : un identifiant, ou un motif avec `*`, associé aux options qu'il change. Un navigateur se nomme une fois avec `?browser_id=<nom>` dans l'adresse du tableau de bord, ou dans l'éditeur de la carte (qui montre aussi les entrées appliquées) ; sans nom, l'identifiant browser_mod ou un identifiant généré est utilisé | aucun |
 | `light_entities` | Restreindre les lumières prises en compte | toutes |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot aspirateur | — |
 
@@ -610,3 +590,9 @@ La scène reste prête dix minutes après avoir quitté l'écran, puis sa mémoi
 
 **Après une mise à jour, la carte affichée est-elle la nouvelle ?**
 Oui : la carte est toujours chargée sous l'empreinte du fichier présent sur le serveur, un simple rafraîchissement du navigateur suffit (pas de cache à vider). Les pages restées ouvertes affichent un bouton bleu *Nouvelle version de la carte* dans la barre ; avec l'option `auto_reload`, une tablette murale se recharge seule quand personne ne s'en sert. Redémarrez Home Assistant quand il le demande après une mise à jour de l'intégration ; une carte seulement recompilée (développement) n'en a pas besoin.
+
+## 12. Retours et idées
+
+Chaque retour compte. Quand vous signalez un bug, le formulaire demande les versions de la carte et de Home Assistant, le navigateur et le type de plan ; une capture d'écran et les messages de la console du navigateur (F12) permettent de le corriger bien plus vite. Les idées et les questions vont dans les Discussions, où chacun peut les commenter et voter pour elles.
+
+🐞 [Signaler un bug](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Proposer une fonctionnalité](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Poser une question ou montrer votre maison](https://github.com/Elwinmage/ha-house-view-component/discussions)

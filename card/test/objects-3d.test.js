@@ -125,3 +125,85 @@ describe('the materials of a placed object', () => {
     }
   });
 });
+
+describe('the parts of an object that light up', () => {
+  const tv = {
+    name: { en: 'TV' },
+    parts: [
+      { shape: 'box', width: 1, height: 0.6, depth: 0.05, color: '#111111' },
+      { shape: 'box', width: 0.9, height: 0.5, depth: 0.01, z: 0.03, elevation: 0.05, color: '#1b2430', glow: 'screen' },
+      { shape: 'box', width: 0.01, height: 0.01, depth: 0.01, z: 0.03, color: '#5aa9ff', glow: 'led' },
+    ],
+  };
+  const lamp = {
+    name: { en: 'Lamp' },
+    parts: [{ shape: 'cylinder', width: 0.3, height: 0.2, depth: 0.3, elevation: 1, color: '#d9cbb2', glow: 'lamp' }],
+  };
+  const place = (id, object, over = {}) => normalizePlaced({ id, object, at: [2, 3], room: 'r1', rot: 90, ...over });
+
+  it('light the screen, the power light and the shade with their entity', () => {
+    const built = buildPlacedObjects([place('t', 'tv'), place('l', 'lamp', { room: null })], { tv, lamp });
+    const [t, l] = built.items;
+    expect(t.screens).toHaveLength(1);
+    expect(t.leds).toHaveLength(1);
+    expect(l.lamps).toHaveLength(1);
+    expect(built.animated).toBe(false);
+    // on standby: the power light red, breathing; the screen dark
+    built.setState({ t: { on: false, mode: 'standby', glow: null, screen: { kind: 'tv' }, light: true } });
+    expect(t.leds[0].material.emissive.getHexString()).toBe('ff2a2a');
+    expect(t.screens[0].material.emissiveIntensity).toBe(0);
+    expect(built.animated).toBe(true);
+    built.tick(1);
+    expect(t.leds[0].material.emissiveIntensity).toBeGreaterThan(0.3);
+    expect(built.lights()).toEqual([]);
+    // playing: the screen glows (no canvas here: a plain colour), the light it throws is in front of it
+    built.setState({
+      t: { on: true, mode: 'playing', glow: null, screen: { kind: 'tv', label: 'HDMI 1' }, light: true },
+      l: { on: true, mode: 'on', glow: null, lamp: '#ff0000', light: true },
+    });
+    expect(t.screens[0].material.emissiveIntensity).toBe(1);
+    expect(t.leds[0].material.emissive.getHexString()).toBe('5aa9ff');
+    expect(l.lamps[0].material.emissive.getHexString()).toBe('ff0000');
+    expect(built.tick(2)).toBe(true);
+    expect(built.tick(2.1)).toBe(false); // the light follows the screen a few times a second
+    const lights = built.lights();
+    expect(lights.map((x) => [x.id, x.room])).toEqual([
+      ['object:t', 'r1'],
+      ['object:l', 'outdoor'],
+    ]);
+    // turned a quarter: the front of the screen (+z) looks toward +x
+    expect(lights[0].pos[0]).toBeGreaterThan(2.4);
+    expect(lights[0].pos[2]).toBeCloseTo(3, 1);
+    expect(lights[1].color).toBe('#ff0000');
+    // off: all dark, no light
+    built.setState({ t: { on: false, mode: 'off', glow: null, screen: { kind: 'tv' }, light: true } });
+    expect(t.screens[0].material.emissiveIntensity).toBe(0);
+    expect(t.leds[0].material.emissiveIntensity).toBe(0);
+    expect(built.lights()).toEqual([]);
+    // a screen without its light thrown in the room
+    built.setState({ t: { on: true, mode: 'on', glow: null, screen: { kind: 'tv' }, light: false } });
+    expect(built.tick(5)).toBe(false);
+    expect(built.lights()).toEqual([]);
+    built.setState({ t: { on: true, mode: 'paused', glow: null, screen: { kind: 'tv' }, light: true } });
+    built.tick(9);
+    expect(built.lights()[0].brightness).toBeCloseTo(0.25, 6);
+    built.dispose();
+  });
+
+  it('keep the light of a screen and of a lamp where they are', () => {
+    const t = buildPlacedObjects([place('t', 'tv')], { tv }).items[0];
+    expect(t.anchor.z).toBeGreaterThan(0.4);
+    const l = buildPlacedObjects([place('l', 'lamp')], { lamp }).items[0];
+    expect(l.anchor.y).toBeCloseTo(1.1, 5);
+    expect(buildPlacedObjects([place('c', 'chair')], catalog).items[0].anchor).toBeNull();
+  });
+});
+
+describe('an object on another', () => {
+  it('stands on the top it was put on, even outside, raised by its lift', () => {
+    const ground = () => 7;
+    expect(standY(normalizePlaced({ at: [0, 0], base: 0.75, on: 'desk' }), ground)).toBe(0.75);
+    expect(standY(normalizePlaced({ at: [0, 0], base: 0.75 }), ground)).toBe(7);
+    expect(standY(normalizePlaced({ at: [0, 0], base: 0.75, level: 'l0', lift: 1.2 }), ground)).toBeCloseTo(1.95, 6);
+  });
+});

@@ -1,0 +1,65 @@
+{
+  "name": {
+    "en": "PlayStation 5",
+    "fr": "PlayStation 5",
+    "de": "PlayStation 5",
+    "es": "PlayStation 5",
+    "it": "PlayStation 5",
+    "pl": "PlayStation 5",
+    "pt": "PlayStation 5",
+    "nl": "PlayStation 5"
+  },
+  "category": "appliance",
+  "icon": "mdi:controller",
+  "keywords": [
+    "playstation 5",
+    "ps5"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.16,
+      "height": 0.02,
+      "depth": 0.2,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.39,
+      "depth": 0.25,
+      "elevation": 0.015,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.39,
+      "depth": 0.26,
+      "x": -0.045,
+      "elevation": 0.015,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.39,
+      "depth": 0.26,
+      "x": 0.045,
+      "elevation": 0.015,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.004,
+      "height": 0.03,
+      "depth": 0.004,
+      "z": 0.128,
+      "elevation": 0.36,
+      "color": "#5aa9ff",
+      "glow": "led"
+    }
+  ]
+}

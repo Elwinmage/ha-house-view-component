@@ -1,0 +1,59 @@
+{
+  "name": {
+    "en": "Monitor",
+    "fr": "Écran d'ordinateur",
+    "de": "Monitor",
+    "es": "Monitor",
+    "it": "Monitor",
+    "pl": "Monitor",
+    "pt": "Monitor",
+    "nl": "Beeldscherm"
+  },
+  "category": "appliance",
+  "icon": "mdi:monitor",
+  "keywords": [
+    "monitor",
+    "ecran pc",
+    "ecran d ordinateur",
+    "bildschirm",
+    "beeldscherm"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.24,
+      "height": 0.015,
+      "depth": 0.18,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.16,
+      "depth": 0.04,
+      "z": -0.04,
+      "elevation": 0.015,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.62,
+      "height": 0.37,
+      "depth": 0.03,
+      "z": -0.02,
+      "elevation": 0.12,
+      "color": "#2a2b2d",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.59,
+      "height": 0.34,
+      "depth": 0.005,
+      "z": -0.003,
+      "elevation": 0.135,
+      "color": "#24384f",
+      "glow": "screen"
+    }
+  ]
+}

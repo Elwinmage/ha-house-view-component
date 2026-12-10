@@ -6,6 +6,11 @@ Tutte le immagini di questa guida sono state prese sull'**abitazione dimostrativ
 
 ![Vista generale della casa dimostrativa](../images/06-vue-generale.jpg)
 
+> [!TIP]
+> **Trovato un bug? Avete un'idea?** House View cresce grazie ai vostri riscontri.
+>
+> 🐞 [Segnalare un bug](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Proporre una funzionalità](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Fare una domanda o mostrare la vostra casa](https://github.com/Elwinmage/ha-house-view-component/discussions)
+
 ## Indice
 
 1. [Cosa serve](#1-cosa-serve)
@@ -19,6 +24,7 @@ Tutte le immagini di questa guida sono state prese sull'**abitazione dimostrativ
 9. [La modalità demo](#9-la-modalità-demo)
 10. [Opzioni della scheda](#10-opzioni-della-scheda)
 11. [Domande frequenti](#11-domande-frequenti)
+12. [Riscontri e idee](#12-riscontri-e-idee)
 
 ---
 
@@ -227,13 +233,6 @@ Con l'integrazione [Window Airing](https://github.com/Elwinmage/ha-window-airing
 ### 5.8 Il robot aspirapolvere
 
 Un tocco sul pulsante del robot apre la selezione delle stanze: sceglietele sulla pianta, poi *Clean* (anche *Start*, *Pause*, *Dock*). Durante la pulizia, un robot 3D si sposta, la stanza in corso è colorata con la sua percentuale, le stanze ancora da fare sono tinte, una stanza finita scintilla e un anello intorno al pulsante dà l'avanzamento globale. In caso di errore, la stanza e il robot lampeggiano in rosso. Nelle impostazioni del robot, *View the rooms are picked from* porta la mappa a una vista scelta — dall'alto, per esempio — durante la scelta, e poi la riporta dov'era.
-
-> **Prima di pulire per stanza**: la scheda invia al robot le **aree** di Home Assistant delle stanze scelte (azione `vacuum.clean_area`). Devono quindi esserci tre collegamenti, altrimenti il robot rifiuta l'ordine, non pulisce nulla o pulisce la stanza sbagliata:
-> 1. le stanze sono **dichiarate nell'integrazione del robot** (stanze con nome della sua mappa, create nell'app del produttore e lette dall'integrazione);
-> 2. ognuna di queste stanze è **collegata a un'area di Home Assistant** nelle impostazioni dell'entità aspirapolvere (*Impostazioni → Dispositivi e servizi*, entità del robot, corrispondenza delle sue stanze con le aree);
-> 3. ogni stanza della planimetria è **collegata alla stessa area** (§ 6.5).
->
-> Una stanza della planimetria senza area non si può scegliere; una stanza collegata a un'area che il robot non conosce viene rifiutata dall'integrazione, il cui messaggio compare sotto i pulsanti.
 
 ![Il robot in piena pulizia](../images/15-aspirateur.jpg)
 
@@ -470,19 +469,6 @@ Con l'auto **fuori** (il suo tracker ha lasciato la zona *home*), il modello las
 
 ![L'auto segnala un'anomalia e il suo serbatoio è basso](../images/demo-voiture-alerte.jpg)
 
-### 6.17 Mobili e oggetti
-
-Oltre ai mobili della planimetria, gli oggetti del [catalogo della casa](https://github.com/Elwinmage/house-catalog) (sedute, tavoli, letti, contenitori, mobili da cucina, elettrodomestici, bagno, decorazione, arredo da giardino) si posano dove si vuole, su un pavimento o fuori sul terreno.
-
-- **Aggiungere un oggetto**: sceglierlo nell’elenco di immagini (la ricerca accetta i nomi in tutte le lingue, *sedia*, *cucina*…), poi fare clic su un pavimento o sul terreno dove va.
-- **Spostarlo**: con la sezione aperta, trascinarlo nella vista; un tocco lo apre nel pannello. **Copia** ne posa un altro uguale (una fila di sedie).
-- **Dimensioni e rotazione**: ogni lato in cm (*Dimensioni del catalogo* torna alle sue), la rotazione in gradi.
-- **Materiali**: le parti di uno stesso colore formano un materiale (il legno delle gambe, il tessuto della seduta…); ognuno prende un colore a scelta e/o una texture della sezione `materials` del catalogo (legni, tessuti, pelli, pietre, metalli…). Un colore tinge la texture: un velluto in ogni colore. ↺ torna al catalogo.
-- **Entità collegata** (facoltativa): un tocco sull’oggetto apre allora la finestra dell’entità, o la commuta; quando è accesa, l’oggetto si illumina del colore della sua luce (lampada, televisore…).
-- Un oggetto la cui voce ha lasciato il catalogo è disegnato come una scatola grigia, e la sua finestra lo segnala.
-
-Gli oggetti del catalogo sostituiscono anche i mobili di una planimetria Sweet Home 3D il cui nome contiene una delle loro parole chiave, quando la planimetria li disegna come scatole (§ 6.12).
-
 ## 7. La configurazione (⚙)
 
 ![La configurazione](../images/33-configuration.jpg)
@@ -552,12 +538,6 @@ Si regolano nell'editor visuale della scheda (plancia in modalità modifica → 
 | `year_seconds` | Durata di «Simulate a year» (da 5 a 60 s) | 10 |
 | `toolbar_buttons` | Strumenti che restano nella barra (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | nessuno |
 | `hide_menu` | Nascondere il menu ⋮ a chi non è amministratore | no |
-| `adaptive_resolution` | Misura la fluidità e abbassa la risoluzione dell'immagine ferma quando lo schermo non regge (non con `quality: high`) | sì |
-| `max_pixel_ratio` | Tetto di risoluzione, in pixel per pixel dello schermo (es. `0.75` su un tablet a parete) | schermo |
-| `show_fps` | Fluidità, risoluzione e identificativo del browser in un angolo della vista | no |
-| `allow_edit` | `false`: né editor ✎ né configurazione ⚙, neanche per gli amministratori: la vista si può solo usare | sì |
-| `hidden_tools` | Strumenti tolti dalla barra e dal menu ⋮ (`preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | nessuno |
-| `browsers` | Opzioni per browser: un identificativo, o un modello con `*`, associato alle opzioni che cambia. Un browser si nomina una volta con `?browser_id=<nome>` nell'indirizzo della dashboard, o nell'editor della scheda (che mostra anche le voci applicate); senza nome, si usa l'identificativo di browser_mod o uno generato | nessuno |
 | `light_entities` | Limitare le luci prese in considerazione | tutte |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot aspirapolvere | — |
 
@@ -596,3 +576,9 @@ La scena resta pronta per dieci minuti dopo aver lasciato lo schermo, poi la sua
 
 **Dopo un aggiornamento, la scheda a schermo è quella nuova?**
 Sì: la scheda viene sempre caricata con l'impronta del file presente sul server, quindi basta aggiornare il browser (nessuna cache da svuotare). Le pagine rimaste aperte mostrano nella barra un pulsante blu *Nuova versione della scheda*; con l'opzione `auto_reload`, un tablet a parete si ricarica da solo quando nessuno lo usa. Riavviate Home Assistant quando lo chiede dopo un aggiornamento dell'integrazione; una scheda soltanto ricompilata (sviluppo) non ne ha bisogno.
+
+## 12. Riscontri e idee
+
+Ogni segnalazione è preziosa. Quando segnalate un bug, il modulo chiede le versioni della scheda e di Home Assistant, il browser e il tipo di planimetria; uno screenshot e i messaggi della console del browser (F12) permettono di correggerlo molto più in fretta. Le idee e le domande vanno nelle Discussions, dove tutti possono commentarle e votarle.
+
+🐞 [Segnalare un bug](https://github.com/Elwinmage/ha-house-view-component/issues/new?template=bug_report.yml) · 💡 [Proporre una funzionalità](https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas) · 💬 [Fare una domanda o mostrare la vostra casa](https://github.com/Elwinmage/ha-house-view-component/discussions)

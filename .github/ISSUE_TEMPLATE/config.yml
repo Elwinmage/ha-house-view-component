@@ -1,0 +1,9 @@
+# The form is kept for bugs; ideas and questions go to the Discussions, where everyone can comment and vote.
+blank_issues_enabled: false
+contact_links:
+  - name: 💡 Suggest a feature
+    url: https://github.com/Elwinmage/ha-house-view-component/discussions/new?category=ideas
+    about: An idea for the card or the integration? Share it in the Discussions, where others can vote for it.
+  - name: 💬 Ask a question or share your house
+    url: https://github.com/Elwinmage/ha-house-view-component/discussions
+    about: Help with the setup, tips, screenshots of your own view.

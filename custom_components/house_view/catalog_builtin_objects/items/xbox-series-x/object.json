@@ -1,0 +1,59 @@
+{
+  "name": {
+    "en": "Xbox Series X",
+    "fr": "Xbox Series X",
+    "de": "Xbox Series X",
+    "es": "Xbox Series X",
+    "it": "Xbox Series X",
+    "pl": "Xbox Series X",
+    "pt": "Xbox Series X",
+    "nl": "Xbox Series X"
+  },
+  "category": "appliance",
+  "icon": "mdi:microsoft-xbox",
+  "keywords": [
+    "xbox series x",
+    "xbox"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.15,
+      "height": 0.3,
+      "depth": 0.15,
+      "z": -0.002,
+      "color": "#2a2b2d",
+      "tint": true
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.12,
+      "height": 0.006,
+      "depth": 0.12,
+      "z": -0.002,
+      "elevation": 0.3,
+      "color": "#1a1a1a"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.11,
+      "height": 0.004,
+      "depth": 0.11,
+      "z": -0.002,
+      "elevation": 0.302,
+      "color": "#2e8b2e"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.012,
+      "height": 0.004,
+      "depth": 0.012,
+      "x": -0.05,
+      "z": 0.075,
+      "elevation": 0.254,
+      "pitch": 90,
+      "color": "#f1efea",
+      "glow": "led"
+    }
+  ]
+}
