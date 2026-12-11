@@ -13,6 +13,7 @@ import { camerasOf } from './ui-cameras.js';
 import { objectsOf } from './ui-objects.js';
 import { peopleOf, planRooms } from './ui-people.js';
 import { vehiclesOf } from './ui-vehicles.js';
+import { bleSpotOf } from './ui-ble.js';
 import { placedName } from './objects.js';
 import { catalogObjects } from './engine/catalog.js';
 import { isCamera } from './cameras.js';
@@ -66,14 +67,16 @@ export function findItems(card) {
   const roomOfArea = roomOfAreaFn(card);
   const byWord = (w) => roomOfWord(w, rooms, card._areas || {}, hass.areas);
   for (const f of findsOf(card)) {
-    const room = f.entity ? entityRoom(f.entity, states, (id) => areaOfEntity(hass, id), roomOfArea, byWord) : null;
+    // heard by the Bluetooth scanners lately: where they put it (ui-ble.js), else the room of its area
+    const heard = bleSpotOf(card, f.id);
+    const room = heard ? heard.room : f.entity ? entityRoom(f.entity, states, (id) => areaOfEntity(hass, id), roomOfArea, byWord) : null;
     items.push({
       kind: 'find',
       id: f.id,
       name: f.name || fname(f.entity),
       words: [f.entity],
       room,
-      pos: room ? centre(room) : null,
+      pos: heard ? [heard.pos[0], heard.pos[1] + 1.1, heard.pos[2]] : room ? centre(room) : null,
       ring: f.ring,
       entity: f.entity,
       icon: f.icon,

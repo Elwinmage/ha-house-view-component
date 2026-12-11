@@ -116,6 +116,16 @@ export function buildPeople(list) {
         f.g.add(dot);
       });
     }
+    // a place found by Bluetooth: the patch where it may be, as wide as the scanners disagree
+    if (Number.isFinite(p.radius) && p.radius > 0) {
+      const patch = new THREE.Mesh(
+        new THREE.CircleGeometry(p.radius, 48),
+        new THREE.MeshBasicMaterial({ color: p.color || '#64b5f6', transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      patch.rotation.x = -Math.PI / 2;
+      patch.position.y = 0.025;
+      f.g.add(patch);
+    }
     items.push({ id: p.id, level: p.level || null, group: f.g, phase: items.length * 1.7, ...f });
   }
   return {

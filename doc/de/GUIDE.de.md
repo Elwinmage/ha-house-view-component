@@ -320,6 +320,10 @@ Der Energiefluss (⚡) zeigt auch den **aktuellen Preis** und ob er günstig, mi
 
 👤 im Menü ⋮ (`guest` in `toolbar_buttons`) versetzt die Karte in diesem Browser in den **Gastmodus**: die Ansicht bleibt lebendig, aber nur was `guest_allow` erlaubt, lässt sich schalten — standardmäßig Lichter, Rollläden, Heizung, Fernseher und Szenen. **Schlösser, Alarm, Garage und Tor** nie, und Editor, Einrichtung, Sprachbefehle, Zeitreise, Tageszusammenfassung und Netz verschwinden. Zum Verlassen wird das **Editor-Passwort** verlangt, wenn eines gesetzt ist (⚙) — ohne Passwort kann ihn jeder verlassen. `guest_mode: true` (für ein Tablet, mit `browsers`) erzwingt ihn ohne Ausweg.
 
+### 5.23 Per Bluetooth orten
+
+Ein Ding aus „Wo ist…?“, dessen Entität ein **Telefon** von Private BLE Device (sein IRK-Schlüssel), das **iBeacon** der Companion-App oder ein **Bluetooth-Gerät** (Anhänger, Sensor) ist, wird danach auf dem Plan platziert, wie laut die Scanner es hören: die **Shellys** ab Gen2, die **ESPHome-Proxys**, der Adapter von Home Assistant. Jeder Scanner steht dort, wo sein Gerät platziert ist — ein Shelly hinter dem Lichtschalter oder am Rollladenmotor steht schon an seinem Platz. Mit drei oder mehr Scannern auf der Etage hat das Ding eine Position; der **Fleck** darum zeigt, wie weit es sein kann (das Bluetooth-Signal ist verrauscht: 2 bis 3 m rechnen); mit einem oder zwei ist es vor allem der Raum. „Wo ist…?“ führt dorthin. `show_ble: false` schaltet es ab.
+
 ## 6. Der Editor
 
 Nur für Administratoren: **Menü ⋮ → Editor**. Der Editor ist ein **Menü aus Abschnitten**. Ein Abschnitt öffnet sich in einem eigenen Fenster über dem Menü; ein Element einer Liste (eine Tropfleitung, eine Zone, eine Entität…) öffnet sich über dem Abschnitt. Der Pfeil **←** führt zum Fenster darunter zurück. Alles wird von selbst gespeichert; **Esc** bricht das laufende Zeichnen ab. Die Punkte dessen, was gerade bearbeitet wird, erscheinen als Punkte in der Ansicht: **Ziehen Sie einen, um ihn zu verschieben**. **Strg+Z** macht die letzte Änderung rückgängig, gleich in welchem Abschnitt, und **Strg+Y** stellt sie wieder her (beim Zeichnen nimmt Strg+Z zuerst den letzten Punkt zurück); auf einem Tablet tun die Pfeile **↶ ↷** oben in jedem Fenster dasselbe.
@@ -595,6 +599,10 @@ Die Integration legt einen Schalter **Anwesenheitssimulation** an. Eingeschaltet
 
 In ✎ → *Energiefluss*: der **Preissensor** (€/kWh; seine kommenden Preise werden aus seinen Attributen gelesen, wenn vorhanden: Nordpool, Octopus, EPEX Spot, Tibber…), die **Tempo-Farben** von heute und morgen (RTE-Tempo-Integration: blau, weiß, rot) und die **Nebenzeiten**: ein Sensor, der währenddessen an ist, oder Zeiten wie `22:00-06:00, 12:00-14:00`.
 
+### 6.28 Bluetooth
+
+Der Abschnitt *Bluetooth* listet jeden Scanner mit seinem Zustand: **aktiv**, **stumm** (seit 5 Minuten nichts gehört), **aus** — die Standardeinstellung eines Shelly in Home Assistant: *Einschalten (passiv)* stellt es ein, ohne über seine Optionen zu gehen, passiv genügt —, eingestellt, aber **läuft nicht**, Firmware zu alt oder **Gen1** (kein Bluetooth). Er zeigt auch, wo er steht: platziert (wo eine Entität seines Geräts platziert ist), in der Mitte des Raums seines Bereichs oder nicht platziert; 📍 platziert ihn von Hand. *Signal bei 1 m* und *Wanddämpfung* stimmen die Umrechnung des Signals in eine Entfernung ab: wirken die Dinge zu weit von den Scannern, die Dämpfung senken.
+
 ## 7. Die Einrichtung (⚙)
 
 ![Die Einrichtung](../images/33-configuration.jpg)
@@ -660,6 +668,7 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `show_people` | Verfolgte Gegenstände (Handys, Schlüssel…) und Haustiere | ja |
 | `show_frigate` | Von Frigate gesehene Personen und Tiere an ihrer Stelle auf dem Plan (kalibrierte Kameras) | ja |
 | `show_radar` | Ziele der Präsenzradare | ja |
+| `show_ble` | Wiederzufindende Dinge, von den Bluetooth-Scannern geortet (Shellys, Proxys) | ja |
 | `kiosk_idle`, `kiosk_orbit` | Wandtablet: nach so vielen Sekunden ohne Berührung zurück (0: nie); dann um das Haus kreisen | 0, nein |
 | `night_dim`, `night_from`, `night_to` | Nachts abdunkeln (%), von Sonnenuntergang bis -aufgang oder zwischen den zwei Zeiten | 0 |
 | `tap_action` | Tippen auf einen Raum: `zoom`, `toggle_lights`, `none` | `zoom` |

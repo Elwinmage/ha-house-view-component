@@ -320,6 +320,10 @@ The flow of energy (⚡) also shows the **price now** and whether it is cheap, a
 
 👤 in the ⋮ menu (`guest` in `toolbar_buttons`) puts the card in **guest mode** on this browser: the view stays alive, but only what `guest_allow` allows can be switched — lights, shutters, heating, TV and scenes by default. **Locks, the alarm, the garage and the gate** never can, and the editor, the setup, the voice commands, back in time, the summary of the day and the network go away. Leaving it asks the **password of the editor** when there is one (⚙) — without a password anyone can leave it. `guest_mode: true` (for a tablet, with `browsers`) forces it with no way out.
 
+### 5.23 Located by Bluetooth
+
+An equipment of “Where is…?” whose entity is a **phone** of Private BLE Device (its IRK key), the **iBeacon** of the Companion app or a **Bluetooth device** (tag, sensor) is placed on the plan from how loud the scanners hear it: the **Shellys** Gen2 and later, the **ESPHome proxies**, the adapter of Home Assistant. Each scanner stands where its device is placed — a Shelly behind the switch of a light or the motor of a shutter is already in place. With three scanners or more on the floor the thing has a position; the **patch** around it shows how far it may be (the Bluetooth signal is noisy: count 2 to 3 m); with one or two it is mostly the room. “Where is…?” leads there. `show_ble: false` turns it off.
+
 ## 6. The editor
 
 For administrators only: **⋮ menu → Editor**. The editor is a **menu of sections**. A section opens in its own window, over the menu; an item of a list (a drip line, a zone, an entity…) opens over the section. The **←** arrow goes back to the window below. Everything is saved on its own; **Esc** cancels the drawing in progress. The points of what is being edited show as dots in the view: **drag one to move it**. **Ctrl+Z** undoes the last change, whatever the section, and **Ctrl+Y** does it again (while a shape is being drawn, Ctrl+Z first takes back the last point); on a tablet, the **↶ ↷** arrows at the top of each window do the same.
@@ -609,6 +613,10 @@ The integration creates a **Presence simulation** switch. On, and as long as **n
 
 In ✎ → *Flow of energy*: the **price sensor** (€/kWh; its prices to come are read from its attributes when it has them: Nordpool, Octopus, EPEX Spot, Tibber…), the **Tempo colours** of today and tomorrow (RTE Tempo integration: blue, white, red), and the **off-peak hours**: a sensor on during them, or times such as `22:00-06:00, 12:00-14:00`.
 
+### 6.29 Bluetooth
+
+The *Bluetooth* section lists every scanner with its state: **working**, **silent** (nothing heard for 5 minutes), **off** — the default setting of a Shelly in Home Assistant: *Turn on (passive)* sets it without going through its options, passive is enough —, set but **not running**, firmware too old, or **Gen1** (no Bluetooth). It also tells where it stands: placed (where one of the entities of its device is placed), in the middle of the room of its area, or not placed; 📍 places it by hand. *Signal at 1 m* and *Wall attenuation* tune the conversion of the signal into a distance: if things seem too far from the scanners, lower the attenuation.
+
 ## 7. The setup (⚙)
 
 ![The setup](../images/33-configuration.jpg)
@@ -674,6 +682,7 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `show_people` | Followed objects (phones, keys…) and pets | yes |
 | `show_frigate` | People and animals seen by Frigate, at their place on the plan (calibrated cameras) | yes |
 | `show_radar` | Targets of the presence radars | yes |
+| `show_ble` | Equipment to find again located by the Bluetooth scanners (Shellys, proxies) | yes |
 | `kiosk_idle`, `kiosk_orbit` | Wall tablet: back to the view after so many seconds without a touch (0: never); then turn around the house | 0, no |
 | `night_dim`, `night_from`, `night_to` | Dim the view at night (%), at night from sunset to sunrise or between the two times | 0 |
 | `tap_action` | Tap on a room: `zoom`, `toggle_lights`, `none` | `zoom` |

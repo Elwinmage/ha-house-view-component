@@ -124,6 +124,7 @@ Tout ce qui suit est dessiné en direct d'après l'état de vos entités ; ces i
 - **Ce que voit Frigate, sur le plan** : une personne, un chat, un chien vus par une caméra Frigate sont posés à leur place sur le plan, avec leur trace de la dernière minute — à partir de la boîte de détection, après avoir cliqué 4 points du sol dans l'image et sur le plan.
 - **Le résumé de la journée** : qui est parti et rentré quand, combien de temps la maison est restée vide, les portes ouvertes, les alarmes, ce qu'ont vu les caméras — à lire tel quel ou raconté par Assist ; et « quand la porte du garage s'est-elle ouverte ? » répondu depuis l'historique.
 - **Le réseau Zigbee** : les appareils hors ligne marqués sur le plan, les plus instables de la semaine, et le maillage avec la qualité de chaque lien (ZHA), à afficher à la demande.
+- **Les objets localisés par Bluetooth** : un téléphone ou un porte-clés placé sur le plan d'après ce qu'entendent les Shelly, les proxys ESPHome et l'adaptateur de Home Assistant, avec une tache d'incertitude ; l'éditeur montre l'état Bluetooth de chaque Shelly (désactivé par défaut) et l'active d'un clic.
 - **Radars de présence, simulation de présence, mode invité** : les cibles des radars mmWave (LD2450…) qui bougent dans la pièce ; pendant une absence, les lumières et les volets qui refont ce qu'ils ont fait une semaine plus tôt ; et un mode invité qui ne laisse commander que ce qui est permis, le mot de passe de l'éditeur pour en sortir.
 - **Le prix de l'électricité** : le prix du moment (Nordpool, Octopus, EPEX Spot, Tibber…), les couleurs Tempo du jour et du lendemain, les heures creuses, et l'heure à laquelle lancer un gros appareil ; et l'image d'une caméra sur un écran du plan — la sonnette sur la télé du salon.
 - **Des caméras qui regardent quelque part** : le modèle du catalogue est trouvé d'après l'appareil (Reolink…), dessiné sur son mur avec son champ de vision, qui passe au rouge avec un picot de ce qui a été vu : une personne, une voiture, un camion, un chien, un chat, un colis…
@@ -173,6 +174,7 @@ room_power_domains: [light]           # ce que commande le bouton de la pièce (
 show_people: true                     # objets suivis (téléphones, clés…) et animaux
 show_frigate: true                    # personnes et animaux vus par Frigate, à leur place sur le plan
 show_radar: true                      # cibles des radars de présence placés dans l'éditeur
+show_ble: true                        # objets à retrouver localisés par les scanners Bluetooth
 vacuum_entity: vacuum.robot           # optionnel : par défaut le premier vacuum.* trouvé
 vacuum_poll: 15                       # secondes entre deux lectures de position (Roborock : action cloud, min 5)
 vacuum_show_floor: false              # true = pendant un nettoyage, montre l'étage du robot vu de dessus

@@ -20,6 +20,7 @@ import {
 import { renderRingFields } from './ui-find.js';
 import { PET_KINDS, ageText, lastSeen, normalizePet, petsAt } from './pets.js';
 import { camerasOf, openCamera } from './ui-cameras.js';
+import { blePlaced } from './ui-ble.js';
 import { frigatePlaced } from './ui-frigate.js';
 import { radarPlaced } from './ui-radar.js';
 
@@ -63,9 +64,9 @@ export function pushPeople(card) {
         card._camHeights || {},
         card._petSpots || {},
       );
-  const list = [...things, ...pets, ...seen, ...radarPlaced(card)];
+  const list = [...things, ...pets, ...seen, ...radarPlaced(card), ...blePlaced(card)];
   card._peopleNow = list;
-  eng.setPeople(list.map(({ id, kind, color, pos, level, trail }) => ({ id, kind, color, pos, level, trail })));
+  eng.setPeople(list.map(({ id, kind, color, pos, level, trail, radius }) => ({ id, kind, color, pos, level, trail, radius })));
   // how long ago a pet was seen goes on while nothing moves: the labels are written again every minute
   clearTimeout(card._petTimer);
   if (pets.length) card._petTimer = setTimeout(() => card.requestUpdate(), 60000);

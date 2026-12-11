@@ -1620,4 +1620,31 @@ export default {
     'Wählen Sie den X-Sensor des ersten Ziels: die anderen werden über ihre Namen gefunden. Entfernungen in mm oder cm werden erkannt.',
   radar_section_hint:
     'Ein mmWave-Radar (LD2450, Aqara FP2…) verfolgt mehrere Personen in einem Raum: platzieren Sie es an seiner Wand, zum Raum gerichtet, und seine Ziele bewegen sich auf dem Plan.',
+  ed_show_ble: 'Per Bluetooth geortete Dinge',
+  ed_show_ble_help:
+    'Die wiederzufindenden Dinge (Telefone, Schlüsselanhänger) nach dem platziert, was Shellys und Bluetooth-Proxys hören, mit einem Unsicherheitsfleck.',
+  ble_title: 'Bluetooth',
+  ble_hint:
+    'Die Shellys (ab Gen2), die ESPHome-Proxys und der Adapter von Home Assistant hören Telefone und Schlüsselanhänger. Jeder steht dort, wo sein Gerät auf dem Plan platziert ist, oder von Hand (📍). Drei oder mehr pro Etage ergeben eine Position; mit einem oder zwei den Raum.',
+  ble_demo: 'Kein Bluetooth in der Demo.',
+  ble_no_bluetooth: 'Die Bluetooth-Integration ist in Home Assistant nicht geladen (oder die House-View-Integration ist zu alt).',
+  ble_count: '{n} Scanner aktiv und platziert.',
+  ble_status_ok: 'aktiv',
+  ble_status_silent: 'seit über 5 Min. stumm',
+  ble_status_disabled: 'Bluetooth-Scanner aus (Shelly-Standard)',
+  ble_status_not_running: 'eingestellt, läuft aber nicht',
+  ble_status_firmware: 'Firmware zu alt für den aktiven Modus',
+  ble_status_offline: 'Shelly nicht erreichbar',
+  ble_status_no_ble: 'Gen1: kein Bluetooth',
+  ble_heard: '{n} Geräte gehört',
+  ble_place_ok: 'platziert',
+  ble_place_room: 'in der Mitte seines Raums',
+  ble_place_none: 'nicht platziert',
+  ble_place_hint: 'Diesen Scanner auf dem Plan platzieren',
+  ble_place_clear: 'Zurück zum Platz seines Geräts',
+  ble_enable: 'Einschalten (passiv)',
+  ble_tx: 'Signal bei 1 m (dBm)',
+  ble_n: 'Wanddämpfung (2 offen – 4 viele Wände)',
+  ble_targets_hint:
+    'Was geortet wird: die Dinge aus „Wo ist…?“, deren Entität ein Telefon von Private BLE Device, das iBeacon der Companion-App oder ein Bluetooth-Gerät (Anhänger, Sensor) ist.',
 };

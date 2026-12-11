@@ -320,6 +320,10 @@ O fluxo de energia (⚡) mostra também o **preço atual** e se é barato, médi
 
 👤 no menu ⋮ (`guest` em `toolbar_buttons`) põe o cartão em **modo convidado** neste navegador: a vista continua viva, mas só se comanda o que `guest_allow` permite — luzes, estores, aquecimento, televisão e cenas por omissão. **Fechaduras, alarme, garagem e portão** nunca, e desaparecem o editor, a configuração, os comandos de voz, o regresso no tempo, o resumo do dia e a rede. Sair pede a **palavra-passe do editor** quando existe (⚙) — sem palavra-passe, qualquer pessoa pode sair. `guest_mode: true` (para um tablet, com `browsers`) impõe-no sem saída.
 
+### 5.23 Localizar por Bluetooth
+
+Um objeto de «Onde está…?» cuja entidade é um **telemóvel** do Private BLE Device (a sua chave IRK), o **iBeacon** da app Companion ou um **dispositivo Bluetooth** (tag, sensor) é colocado na planta segundo a força com que os scanners o ouvem: os **Shelly** Gen2 e posteriores, os **proxies ESPHome**, o adaptador do Home Assistant. Cada scanner fica onde o seu dispositivo está colocado — um Shelly atrás do interruptor de uma luz ou do motor de um estore já está no lugar. Com três scanners ou mais no piso, o objeto tem uma posição; a **mancha** à volta mostra até onde pode estar (o sinal Bluetooth é ruidoso: conte 2 a 3 m); com um ou dois, é sobretudo a divisão. «Onde está…?» leva lá. `show_ble: false` desativa-o.
+
 ## 6. O editor
 
 Apenas para administradores: **menu ⋮ → Editor**. O editor é um **menu de secções**. Uma secção abre-se na sua própria janela, por cima do menu; um elemento de uma lista (uma linha de gota-a-gota, uma zona, uma entidade…) abre-se por cima da secção. A seta **←** volta à janela de baixo. Tudo é gravado sozinho; **Esc** cancela o traçado em curso. Os pontos do que está a ser editado aparecem como pontos na vista: **arraste um para o mover**. **Ctrl+Z** anula a última alteração, seja qual for a secção, e **Ctrl+Y** refá-la (durante um traçado, Ctrl+Z retira primeiro o último ponto); num tablet, as setas **↶ ↷** no topo de cada janela fazem o mesmo.
@@ -595,6 +599,10 @@ A integração cria um interruptor **Simulação de presença**. Ligado, e enqua
 
 Em ✎ → *Fluxo de energia*: o **sensor de preço** (€/kWh; os seus preços a vir são lidos nos atributos quando os tem: Nordpool, Octopus, EPEX Spot, Tibber…), as **cores Tempo** de hoje e amanhã (integração RTE Tempo: azul, branco, vermelho) e as **horas de vazio**: um sensor ligado durante elas, ou horários como `22:00-06:00, 12:00-14:00`.
 
+### 6.28 Bluetooth
+
+A secção *Bluetooth* lista cada scanner com o seu estado: **ativo**, **mudo** (nada ouvido há 5 minutos), **desativado** — a predefinição de um Shelly no Home Assistant: *Ativar (passivo)* configura-o sem passar pelas suas opções, o modo passivo basta —, configurado mas **não está a funcionar**, firmware demasiado antigo ou **Gen1** (sem Bluetooth). Diz também onde está: colocado (onde está uma das entidades do seu dispositivo), no meio da divisão da sua área, ou não colocado; 📍 coloca-o à mão. *Sinal a 1 m* e *Atenuação das paredes* ajustam a conversão do sinal em distância: se os objetos parecerem demasiado longe dos scanners, baixe a atenuação.
+
 ## 7. A configuração (⚙)
 
 ![A configuração](../images/33-configuration.jpg)
@@ -660,6 +668,7 @@ Ajustam-se no editor visual do cartão (painel em modo de edição → *Editar* 
 | `show_people` | Objetos seguidos (telemóveis, chaves…) e animais | sim |
 | `show_frigate` | Pessoas e animais vistos pelo Frigate, no seu lugar na planta (câmaras calibradas) | sim |
 | `show_radar` | Alvos dos radares de presença | sim |
+| `show_ble` | Objetos a encontrar localizados pelos scanners Bluetooth (Shelly, proxies) | sim |
 | `kiosk_idle`, `kiosk_orbit` | Tablet de parede: voltar à vista após tantos segundos sem toque (0: nunca); depois rodar à volta da casa | 0, não |
 | `night_dim`, `night_from`, `night_to` | Escurecer à noite (%), do pôr ao nascer do sol ou entre as duas horas | 0 |
 | `tap_action` | Toque numa divisão: `zoom`, `toggle_lights`, `none` | `zoom` |

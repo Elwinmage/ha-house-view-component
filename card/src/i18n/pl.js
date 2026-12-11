@@ -1597,4 +1597,31 @@ export default {
   radar_hint: 'Wybierz czujnik X pierwszego celu: pozostałe zostaną znalezione po nazwach. Odległości w mm lub cm są rozpoznawane.',
   radar_section_hint:
     'Radar mmWave (LD2450, Aqara FP2…) śledzi kilka osób w pokoju: umieść go na ścianie, skierowany do pokoju, a jego cele poruszają się na planie.',
+  ed_show_ble: 'Przedmioty zlokalizowane przez Bluetooth',
+  ed_show_ble_help:
+    'Przedmioty do odnalezienia (telefony, breloki) umieszczane według tego, co słyszą Shelly i proxy Bluetooth, z plamą niepewności.',
+  ble_title: 'Bluetooth',
+  ble_hint:
+    'Shelly (Gen2 i nowsze), proxy ESPHome i adapter Home Assistant słyszą telefony i breloki. Każdy stoi tam, gdzie jego urządzenie jest umieszczone na planie, lub ręcznie (📍). Trzy lub więcej na piętro dają pozycję; jeden lub dwa — pokój.',
+  ble_demo: 'Brak Bluetooth w demonstracji.',
+  ble_no_bluetooth: 'Integracja Bluetooth nie jest załadowana w Home Assistant (lub integracja House View jest zbyt stara).',
+  ble_count: '{n} skaner(y) aktywne i umieszczone.',
+  ble_status_ok: 'aktywny',
+  ble_status_silent: 'milczy od ponad 5 min',
+  ble_status_disabled: 'skaner Bluetooth wyłączony (domyślne ustawienie Shelly)',
+  ble_status_not_running: 'ustawiony, ale nie działa',
+  ble_status_firmware: 'firmware zbyt stary dla trybu aktywnego',
+  ble_status_offline: 'Shelly nieosiągalny',
+  ble_status_no_ble: 'Gen1: brak Bluetooth',
+  ble_heard: '{n} urządzeń słyszanych',
+  ble_place_ok: 'umieszczony',
+  ble_place_room: 'na środku swojego pokoju',
+  ble_place_none: 'nieumieszczony',
+  ble_place_hint: 'Umieść ten skaner na planie',
+  ble_place_clear: 'Wróć do miejsca jego urządzenia',
+  ble_enable: 'Włącz (pasywny)',
+  ble_tx: 'Sygnał przy 1 m (dBm)',
+  ble_n: 'Tłumienie ścian (2 otwarte – 4 wiele ścian)',
+  ble_targets_hint:
+    'Co jest lokalizowane: przedmioty z „Gdzie jest…?”, których encją jest telefon z Private BLE Device, iBeacon aplikacji Companion lub urządzenie Bluetooth (brelok, czujnik).',
 };

@@ -124,6 +124,7 @@ Tudo o que se segue é desenhado em direto a partir do estado das suas entidades
 - **O que o Frigate vê, na planta**: uma pessoa, um gato, um cão vistos por uma câmara Frigate ficam no seu lugar na planta, com o rasto do último minuto — a partir da caixa de deteção, depois de clicar 4 pontos do chão na imagem e na planta.
 - **O resumo do dia**: quem saiu e voltou e quando, quanto tempo a casa ficou vazia, as portas abertas, os alarmes, o que as câmaras viram — para ler tal como está ou contado pelo Assist; e «quando se abriu o portão da garagem?» respondido a partir do histórico.
 - **A rede Zigbee**: os dispositivos offline marcados na planta, os mais instáveis da semana e a malha com a qualidade de cada ligação (ZHA), mostrados a pedido.
+- **Objetos localizados por Bluetooth**: um telemóvel ou um porta-chaves colocado na planta segundo o que os Shelly, os proxies ESPHome e o adaptador do Home Assistant ouvem, com uma mancha de incerteza; o editor mostra o estado Bluetooth de cada Shelly (desativado por omissão) e ativa-o num clique.
 - **Radares de presença, simulação de presença, modo convidado**: os alvos dos radares mmWave (LD2450…) que se movem na divisão; durante uma ausência, as luzes e os estores repetem o que fizeram uma semana antes; e um modo convidado que só deixa comandar o que é permitido, com a palavra-passe do editor para sair.
 - **O preço da eletricidade**: o preço atual (Nordpool, Octopus, EPEX Spot, Tibber…), as cores Tempo de hoje e amanhã, as horas de vazio e quando ligar um eletrodoméstico grande; e a imagem de uma câmara num ecrã da planta — a campainha na televisão da sala.
 - **Câmaras que olham para algum lado**: o modelo do catálogo é encontrado pelo dispositivo (Reolink…), desenhado na sua parede com o seu campo de visão, que fica vermelho com um ícone do que foi visto: uma pessoa, um carro, um camião, um cão, um gato, uma encomenda…
@@ -173,6 +174,7 @@ room_power_domains: [light]           # o que o botão da divisão comanda (ligh
 show_people: true                     # objetos seguidos (telemóveis, chaves…) e animais
 show_frigate: true                    # pessoas e animais vistos pelo Frigate, no seu lugar na planta
 show_radar: true                      # alvos dos radares de presença colocados no editor
+show_ble: true                        # objetos a encontrar localizados pelos scanners Bluetooth
 vacuum_entity: vacuum.robot           # opcional: por omissão, o primeiro vacuum.* encontrado
 vacuum_poll: 15                       # segundos entre duas leituras de posição (Roborock: ação na nuvem, mín. 5)
 vacuum_show_floor: false              # true = durante uma limpeza, mostra o piso do robô visto de cima

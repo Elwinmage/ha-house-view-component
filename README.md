@@ -124,6 +124,7 @@ Everything below is drawn live from the state of your entities; these pictures c
 - **What Frigate sees, on the plan**: a person, a cat, a dog seen by a Frigate camera are set at their place on the plan, with their trail of the last minute — from the detection box, once 4 points of the ground are clicked in the picture and on the plan.
 - **The summary of the day**: who left and came back when, how long the home stayed empty, the doors opened, the alarms, what the cameras saw — to read as it is or told by Assist; and “when did the garage door open?” answered from the history.
 - **The Zigbee network**: the offline devices marked on the plan, the flakiest of the week, and the mesh with the quality of every link (ZHA), shown on demand.
+- **Things located by Bluetooth**: a phone or a key tag placed on the plan from what the Shellys, the ESPHome proxies and the adapter of Home Assistant hear, with a patch of uncertainty; the editor shows the Bluetooth state of every Shelly (off by default) and turns it on in a click.
 - **Presence radars, presence simulation, guest mode**: the targets of mmWave radars (LD2450…) moving in the room; while you are away, the lights and shutters doing again what they did a week earlier; and a guest mode that only lets switch what is allowed, the password of the editor to leave it.
 - **The price of electricity**: the price now (Nordpool, Octopus, EPEX Spot, Tibber…), the Tempo colours of today and tomorrow, off-peak hours, and when to start a big appliance; and the picture of a camera on a screen of the plan — the doorbell on the living-room TV.
 - **Cameras that look somewhere**: the model of the catalog is found from the device (Reolink…), drawn on its wall with its field of view, which turns red with a pin of what was seen: a person, a car, a truck, a dog, a cat, a parcel…
@@ -173,6 +174,7 @@ room_power_domains: [light]           # what the button of the room switches (li
 show_people: true                     # followed objects (phones, keys…) and pets
 show_frigate: true                    # people and animals seen by Frigate, at their place on the plan
 show_radar: true                      # targets of the presence radars placed in the editor
+show_ble: true                        # equipment to find again located by the Bluetooth scanners
 vacuum_entity: vacuum.robot           # optional: the first vacuum.* found by default
 vacuum_poll: 15                       # seconds between two position readings (Roborock: cloud action, min 5)
 vacuum_show_floor: false              # true = while cleaning, show the floor of the robot from above

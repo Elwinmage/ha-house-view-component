@@ -1608,4 +1608,31 @@ export default {
   radar_hint: 'Scegli il sensore X del primo bersaglio: gli altri vengono trovati dal nome. Le distanze in mm o cm sono riconosciute.',
   radar_section_hint:
     'Un radar mmWave (LD2450, Aqara FP2…) segue più persone in una stanza: posizionalo sulla sua parete, rivolto verso la stanza, e i suoi bersagli si muovono sulla pianta.',
+  ed_show_ble: 'Oggetti localizzati via Bluetooth',
+  ed_show_ble_help:
+    'Gli oggetti da ritrovare (telefoni, portachiavi) posizionati in base a ciò che sentono gli Shelly e i proxy Bluetooth, con una macchia di incertezza.',
+  ble_title: 'Bluetooth',
+  ble_hint:
+    'Gli Shelly (Gen2 e successivi), i proxy ESPHome e l’adattatore di Home Assistant sentono telefoni e portachiavi. Ognuno sta dove il suo dispositivo è posizionato sulla pianta, o a mano (📍). Tre o più per piano danno una posizione; uno o due, la stanza.',
+  ble_demo: 'Nessun Bluetooth nella demo.',
+  ble_no_bluetooth: 'L’integrazione Bluetooth non è caricata in Home Assistant (o l’integrazione House View è troppo vecchia).',
+  ble_count: '{n} scanner attivi e posizionati.',
+  ble_status_ok: 'attivo',
+  ble_status_silent: 'muto da oltre 5 min',
+  ble_status_disabled: 'scanner Bluetooth disattivato (impostazione predefinita di Shelly)',
+  ble_status_not_running: 'impostato ma non attivo',
+  ble_status_firmware: 'firmware troppo vecchio per la modalità attiva',
+  ble_status_offline: 'Shelly non raggiungibile',
+  ble_status_no_ble: 'Gen1: niente Bluetooth',
+  ble_heard: '{n} dispositivi sentiti',
+  ble_place_ok: 'posizionato',
+  ble_place_room: 'al centro della sua stanza',
+  ble_place_none: 'non posizionato',
+  ble_place_hint: 'Posiziona questo scanner sulla pianta',
+  ble_place_clear: 'Torna al posto del suo dispositivo',
+  ble_enable: 'Attiva (passivo)',
+  ble_tx: 'Segnale a 1 m (dBm)',
+  ble_n: 'Attenuazione dei muri (2 aperto – 4 molti muri)',
+  ble_targets_hint:
+    'Cosa viene localizzato: gli oggetti di «Dov’è…?» la cui entità è un telefono di Private BLE Device, l’iBeacon dell’app Companion o un dispositivo Bluetooth (tag, sensore).',
 };

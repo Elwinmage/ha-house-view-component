@@ -1600,4 +1600,31 @@ export default {
   radar_hint: 'Escolha o sensor X do primeiro alvo: os outros são encontrados pelo nome. Distâncias em mm ou cm são reconhecidas.',
   radar_section_hint:
     'Um radar mmWave (LD2450, Aqara FP2…) segue várias pessoas numa divisão: coloque-o na parede, virado para a divisão, e os seus alvos movem-se na planta.',
+  ed_show_ble: 'Objetos localizados por Bluetooth',
+  ed_show_ble_help:
+    'Os objetos a encontrar (telemóveis, porta-chaves) colocados segundo o que os Shelly e os proxies Bluetooth ouvem, com uma mancha de incerteza.',
+  ble_title: 'Bluetooth',
+  ble_hint:
+    'Os Shelly (Gen2 e posteriores), os proxies ESPHome e o adaptador do Home Assistant ouvem telemóveis e porta-chaves. Cada um fica onde o seu dispositivo está colocado na planta, ou à mão (📍). Três ou mais por piso dão uma posição; um ou dois, a divisão.',
+  ble_demo: 'Sem Bluetooth na demonstração.',
+  ble_no_bluetooth: 'A integração Bluetooth não está carregada no Home Assistant (ou a integração House View é demasiado antiga).',
+  ble_count: '{n} scanner(s) ativo(s) e colocado(s).',
+  ble_status_ok: 'ativo',
+  ble_status_silent: 'mudo há mais de 5 min',
+  ble_status_disabled: 'scanner Bluetooth desativado (predefinição do Shelly)',
+  ble_status_not_running: 'configurado mas não está a funcionar',
+  ble_status_firmware: 'firmware demasiado antigo para o modo ativo',
+  ble_status_offline: 'Shelly inacessível',
+  ble_status_no_ble: 'Gen1: sem Bluetooth',
+  ble_heard: '{n} dispositivos ouvidos',
+  ble_place_ok: 'colocado',
+  ble_place_room: 'no meio da sua divisão',
+  ble_place_none: 'não colocado',
+  ble_place_hint: 'Colocar este scanner na planta',
+  ble_place_clear: 'Voltar ao lugar do seu dispositivo',
+  ble_enable: 'Ativar (passivo)',
+  ble_tx: 'Sinal a 1 m (dBm)',
+  ble_n: 'Atenuação das paredes (2 aberto – 4 muitas paredes)',
+  ble_targets_hint:
+    'O que é localizado: os objetos de «Onde está…?» cuja entidade é um telemóvel do Private BLE Device, o iBeacon da app Companion ou um dispositivo Bluetooth (tag, sensor).',
 };

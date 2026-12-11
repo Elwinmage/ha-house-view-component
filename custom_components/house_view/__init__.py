@@ -15,6 +15,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
+from .ble_locate import async_setup_ble
 from .card_bundle import async_setup_card_bundle
 from .catalog import CATALOGS, PLATFORMS
 from .catalog_runtime import async_setup_catalog, async_unload_catalog
@@ -73,6 +74,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 hass.http.register_view(view)
             await _async_register_card(hass)
             async_setup_frigate(hass)  # the objects tracked by Frigate, for the cards that ask (frigate.py)
+            async_setup_ble(hass)  # the Bluetooth scanners, and what they hear (ble_locate.py)
         except Exception:
             hass.data[_VIEWS_REGISTERED] = False  # (the next home tries again)
             raise

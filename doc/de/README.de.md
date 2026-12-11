@@ -124,6 +124,7 @@ Alles Folgende wird live aus dem Zustand Ihrer Entitäten gezeichnet; die Bilder
 - **Was Frigate sieht, auf dem Plan**: eine Person, eine Katze, ein Hund, die eine Frigate-Kamera sieht, stehen an ihrer Stelle auf dem Plan, mit ihrer Spur der letzten Minute — aus dem Erkennungsrahmen, nachdem 4 Bodenpunkte im Bild und auf dem Plan angeklickt wurden.
 - **Die Zusammenfassung des Tages**: wer wann ging und zurückkam, wie lange das Haus leer war, geöffnete Türen, Alarme, was die Kameras sahen — so zu lesen oder von Assist erzählt; und „wann ging das Garagentor auf?“ aus dem Verlauf beantwortet.
 - **Das Zigbee-Netz**: Offline-Geräte auf dem Plan markiert, die instabilsten der Woche und die Vermaschung mit der Qualität jeder Verbindung (ZHA), auf Wunsch angezeigt.
+- **Per Bluetooth geortete Dinge**: ein Telefon oder ein Schlüsselanhänger auf dem Plan nach dem platziert, was Shellys, ESPHome-Proxys und der Adapter von Home Assistant hören, mit einem Unsicherheitsfleck; der Editor zeigt den Bluetooth-Zustand jedes Shelly (standardmäßig aus) und schaltet ihn mit einem Klick ein.
 - **Präsenzradare, Anwesenheitssimulation, Gastmodus**: die Ziele der mmWave-Radare (LD2450…) bewegen sich im Raum; bei Abwesenheit wiederholen Lichter und Rollläden, was sie eine Woche zuvor taten; und ein Gastmodus, der nur Erlaubtes schalten lässt, mit dem Editor-Passwort zum Verlassen.
 - **Der Strompreis**: der aktuelle Preis (Nordpool, Octopus, EPEX Spot, Tibber…), die Tempo-Farben von heute und morgen, Nebenzeiten und wann ein Großgerät zu starten ist; und das Bild einer Kamera auf einem Bildschirm des Plans — die Türklingel auf dem Wohnzimmerfernseher.
 - **Kameras, die irgendwohin schauen**: das Modell des Katalogs wird anhand des Geräts gefunden (Reolink …), an seiner Wand gezeichnet mit seinem Sichtfeld, das rot wird mit einem Symbol des Erkannten: Person, Auto, Lkw, Hund, Katze, Paket …
@@ -173,6 +174,7 @@ room_power_domains: [light]           # was die Taste des Raums schaltet (light,
 show_people: true                     # verfolgte Gegenstände (Handys, Schlüssel…) und Haustiere
 show_frigate: true                    # von Frigate gesehene Personen und Tiere an ihrer Stelle auf dem Plan
 show_radar: true                      # Ziele der im Editor platzierten Präsenzradare
+show_ble: true                        # wiederzufindende Dinge, von den Bluetooth-Scannern geortet
 vacuum_entity: vacuum.robot           # optional: standardmäßig der erste gefundene vacuum.*
 vacuum_poll: 15                       # Sekunden zwischen zwei Positionsabfragen (Roborock: Cloud-Aktion, min. 5)
 vacuum_show_floor: false              # true = während der Reinigung das Geschoss des Roboters von oben zeigen

@@ -124,6 +124,7 @@ Alles hieronder wordt live getekend op basis van de toestand van je entiteiten; 
 - **Wat Frigate ziet, op de plattegrond**: een persoon, een kat, een hond gezien door een Frigate-camera staan op hun plek op de plattegrond, met hun spoor van de laatste minuut — uit het detectiekader, na 4 punten op de grond in het beeld en op de plattegrond te hebben aangeklikt.
 - **Het dagoverzicht**: wie wanneer vertrok en terugkwam, hoe lang het huis leeg stond, geopende deuren, alarmen, wat de camera’s zagen — zo te lezen of verteld door Assist; en “wanneer ging de garagedeur open?” beantwoord uit de geschiedenis.
 - **Het Zigbee-netwerk**: offline apparaten gemarkeerd op de plattegrond, de meest onstabiele van de week en de mesh met de kwaliteit van elke verbinding (ZHA), op verzoek getoond.
+- **Via Bluetooth gelokaliseerde dingen**: een telefoon of sleutelhanger op de plattegrond geplaatst volgens wat de Shellys, de ESPHome-proxy’s en de adapter van Home Assistant horen, met een vlek van onzekerheid; de editor toont de Bluetooth-status van elke Shelly (standaard uit) en zet die met één klik aan.
 - **Aanwezigheidsradars, aanwezigheidssimulatie, gastmodus**: de doelen van mmWave-radars (LD2450…) die in de kamer bewegen; tijdens een afwezigheid doen lampen en rolluiken opnieuw wat ze een week eerder deden; en een gastmodus die alleen laat bedienen wat mag, met het wachtwoord van de editor om eruit te gaan.
 - **De stroomprijs**: de huidige prijs (Nordpool, Octopus, EPEX Spot, Tibber…), de Tempo-kleuren van vandaag en morgen, daluren en wanneer een groot apparaat te starten; en het beeld van een camera op een scherm van de plattegrond — de deurbel op de tv in de woonkamer.
 - **Camera's die ergens naar kijken**: het model uit de catalogus wordt gevonden via het apparaat (Reolink…), op zijn muur getekend met zijn gezichtsveld, dat rood wordt met een pictogram van wat gezien is: een persoon, een auto, een vrachtwagen, een hond, een kat, een pakket…
@@ -173,6 +174,7 @@ room_power_domains: [light]           # wat de knop van de kamer schakelt (light
 show_people: true                     # gevolgde voorwerpen (telefoons, sleutels…) en huisdieren
 show_frigate: true                    # personen en dieren gezien door Frigate, op hun plek op de plattegrond
 show_radar: true                      # doelen van de aanwezigheidsradars die in de editor geplaatst zijn
+show_ble: true                        # terug te vinden dingen, gelokaliseerd door de Bluetooth-scanners
 vacuum_entity: vacuum.robot           # optioneel: standaard de eerste gevonden vacuum.*
 vacuum_poll: 15                       # seconden tussen twee positiemetingen (Roborock: cloudactie, min. 5)
 vacuum_show_floor: false              # true = tijdens het schoonmaken de vloer van de robot van bovenaf tonen

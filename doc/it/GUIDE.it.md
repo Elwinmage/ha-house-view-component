@@ -320,6 +320,10 @@ Il flusso di energia (⚡) mostra anche il **prezzo attuale** e se è convenient
 
 👤 nel menu ⋮ (`guest` in `toolbar_buttons`) mette la scheda in **modalità ospite** su questo browser: la vista resta viva, ma si comanda solo ciò che permette `guest_allow` — luci, tapparelle, riscaldamento, TV e scene per impostazione predefinita. **Serrature, allarme, garage e cancello** mai, e spariscono l’editor, la configurazione, i comandi vocali, il ritorno nel tempo, il riepilogo della giornata e la rete. Uscirne chiede la **password dell’editor** quando c’è (⚙) — senza password, chiunque può uscirne. `guest_mode: true` (per un tablet, con `browsers`) la impone senza via d’uscita.
 
+### 5.23 Localizzare via Bluetooth
+
+Un oggetto di «Dov’è…?» la cui entità è un **telefono** di Private BLE Device (la sua chiave IRK), l’**iBeacon** dell’app Companion o un **dispositivo Bluetooth** (tag, sensore) viene posizionato sulla pianta in base a quanto forte lo sentono gli scanner: gli **Shelly** Gen2 e successivi, i **proxy ESPHome**, l’adattatore di Home Assistant. Ogni scanner sta dove è posizionato il suo dispositivo — uno Shelly dietro l’interruttore di una luce o il motore di una tapparella è già al suo posto. Con tre scanner o più al piano l’oggetto ha una posizione; la **macchia** intorno mostra fin dove può essere (il segnale Bluetooth è rumoroso: contate 2-3 m); con uno o due è soprattutto la stanza. «Dov’è…?» porta lì. `show_ble: false` lo disattiva.
+
 ## 6. L'editor
 
 Riservato agli amministratori: **menu ⋮ → Editor**. L'editor è un **menu di sezioni**. Una sezione si apre nella propria finestra, sopra il menu; un elemento di un elenco (una linea a goccia, una zona, un'entità…) si apre sopra la sezione. La freccia **←** torna alla finestra sottostante. Tutto viene salvato da solo; **Esc** annulla il tracciato in corso. I punti di ciò che si sta modificando appaiono come pallini nella vista: **trascinatene uno per spostarlo**. **Ctrl+Z** annulla l'ultima modifica, qualunque sia la sezione, e **Ctrl+Y** la ripete (durante un tracciato, Ctrl+Z toglie prima l'ultimo punto); su un tablet, le frecce **↶ ↷** in alto in ogni finestra fanno lo stesso.
@@ -595,6 +599,10 @@ L’integrazione crea un interruttore **Simulazione di presenza**. Acceso, e fin
 
 In ✎ → *Flusso di energia*: il **sensore di prezzo** (€/kWh; i suoi prezzi a venire sono letti nei suoi attributi quando ne ha: Nordpool, Octopus, EPEX Spot, Tibber…), i **colori Tempo** di oggi e domani (integrazione RTE Tempo: blu, bianco, rosso) e le **fasce fuori punta**: un sensore acceso durante esse, o orari come `22:00-06:00, 12:00-14:00`.
 
+### 6.28 Bluetooth
+
+La sezione *Bluetooth* elenca ogni scanner con il suo stato: **attivo**, **muto** (niente sentito da 5 minuti), **disattivato** — l’impostazione predefinita di uno Shelly in Home Assistant: *Attiva (passivo)* lo imposta senza passare dalle sue opzioni, il passivo basta —, impostato ma **non attivo**, firmware troppo vecchio o **Gen1** (niente Bluetooth). Dice anche dove si trova: posizionato (dove è posizionata una delle entità del suo dispositivo), al centro della stanza della sua area, o non posizionato; 📍 lo posiziona a mano. *Segnale a 1 m* e *Attenuazione dei muri* regolano la conversione del segnale in distanza: se gli oggetti sembrano troppo lontani dagli scanner, abbassate l’attenuazione.
+
 ## 7. La configurazione (⚙)
 
 ![La configurazione](../images/33-configuration.jpg)
@@ -660,6 +668,7 @@ Si regolano nell'editor visuale della scheda (plancia in modalità modifica → 
 | `show_people` | Oggetti seguiti (telefoni, chiavi…) e animali | sì |
 | `show_frigate` | Persone e animali visti da Frigate, al loro posto sulla pianta (telecamere calibrate) | sì |
 | `show_radar` | Bersagli dei radar di presenza | sì |
+| `show_ble` | Oggetti da ritrovare localizzati dagli scanner Bluetooth (Shelly, proxy) | sì |
 | `kiosk_idle`, `kiosk_orbit` | Tablet a parete: torna alla vista dopo tanti secondi senza tocchi (0: mai); poi ruota intorno alla casa | 0, no |
 | `night_dim`, `night_from`, `night_to` | Scurisci di notte (%), dal tramonto all'alba o tra i due orari | 0 |
 | `tap_action` | Tocco su una stanza: `zoom`, `toggle_lights`, `none` | `zoom` |

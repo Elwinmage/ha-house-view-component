@@ -1605,4 +1605,31 @@ export default {
   radar_hint: 'Kies de X-sensor van het eerste doel: de andere worden op naam gevonden. Afstanden in mm of cm worden herkend.',
   radar_section_hint:
     'Een mmWave-radar (LD2450, Aqara FP2…) volgt meerdere personen in een kamer: plaats hem aan zijn muur, gericht op de kamer, en zijn doelen bewegen op de plattegrond.',
+  ed_show_ble: 'Via Bluetooth gelokaliseerde dingen',
+  ed_show_ble_help:
+    'De terug te vinden dingen (telefoons, sleutelhangers) geplaatst volgens wat de Shellys en Bluetooth-proxy’s horen, met een vlek van onzekerheid.',
+  ble_title: 'Bluetooth',
+  ble_hint:
+    'De Shellys (Gen2 en later), de ESPHome-proxy’s en de adapter van Home Assistant horen telefoons en sleutelhangers. Elk staat waar zijn apparaat op de plattegrond staat, of met de hand (📍). Drie of meer per verdieping geven een positie; één of twee, de kamer.',
+  ble_demo: 'Geen Bluetooth in de demo.',
+  ble_no_bluetooth: 'De Bluetooth-integratie is niet geladen in Home Assistant (of de House View-integratie is te oud).',
+  ble_count: '{n} scanner(s) actief en geplaatst.',
+  ble_status_ok: 'actief',
+  ble_status_silent: 'al meer dan 5 min stil',
+  ble_status_disabled: 'Bluetooth-scanner uit (standaardinstelling van Shelly)',
+  ble_status_not_running: 'ingesteld maar draait niet',
+  ble_status_firmware: 'firmware te oud voor actieve modus',
+  ble_status_offline: 'Shelly onbereikbaar',
+  ble_status_no_ble: 'Gen1: geen Bluetooth',
+  ble_heard: '{n} apparaten gehoord',
+  ble_place_ok: 'geplaatst',
+  ble_place_room: 'midden in zijn kamer',
+  ble_place_none: 'niet geplaatst',
+  ble_place_hint: 'Deze scanner op de plattegrond plaatsen',
+  ble_place_clear: 'Terug naar de plek van zijn apparaat',
+  ble_enable: 'Inschakelen (passief)',
+  ble_tx: 'Signaal op 1 m (dBm)',
+  ble_n: 'Demping door muren (2 open – 4 veel muren)',
+  ble_targets_hint:
+    'Wat gelokaliseerd wordt: de dingen van “Waar is…?” waarvan de entiteit een telefoon van Private BLE Device is, het iBeacon van de Companion-app of een Bluetooth-apparaat (tag, sensor).',
 };

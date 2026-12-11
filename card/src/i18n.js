@@ -1623,6 +1623,33 @@ export const T = {
       'Choisissez le capteur X de la première cible : les autres sont trouvés par leur nom. Les distances en mm ou en cm sont reconnues.',
     radar_section_hint:
       'Un radar mmWave (LD2450, Aqara FP2…) suit plusieurs personnes dans une pièce : placez-le sur son mur, tourné vers la pièce, et ses cibles bougent sur le plan.',
+    ed_show_ble: 'Objets localisés par Bluetooth',
+    ed_show_ble_help:
+      'Les objets à retrouver (téléphones, porte-clés) placés d’après ce qu’entendent les Shelly et les proxys Bluetooth, avec une tache d’incertitude.',
+    ble_title: 'Bluetooth',
+    ble_hint:
+      'Les Shelly (Gen2 et plus), les proxys ESPHome et l’adaptateur de Home Assistant entendent les téléphones et les porte-clés. Chacun se place là où son appareil est placé sur le plan, ou à la main (📍). Il en faut trois ou plus par étage pour une position ; avec un ou deux, c’est la pièce.',
+    ble_demo: 'Pas de Bluetooth dans la démonstration.',
+    ble_no_bluetooth: 'L’intégration Bluetooth n’est pas chargée dans Home Assistant (ou l’intégration House View est trop ancienne).',
+    ble_count: '{n} scanner(s) actif(s) et placé(s).',
+    ble_status_ok: 'actif',
+    ble_status_silent: 'muet depuis plus de 5 min',
+    ble_status_disabled: 'scanner Bluetooth désactivé (réglage par défaut de Shelly)',
+    ble_status_not_running: 'réglé mais ne tourne pas',
+    ble_status_firmware: 'firmware trop ancien pour le mode actif',
+    ble_status_offline: 'Shelly non joignable',
+    ble_status_no_ble: 'Gen1 : pas de Bluetooth',
+    ble_heard: '{n} appareils entendus',
+    ble_place_ok: 'placé',
+    ble_place_room: 'au milieu de sa pièce',
+    ble_place_none: 'pas placé',
+    ble_place_hint: 'Placer ce scanner sur le plan',
+    ble_place_clear: 'Revenir à la place de son appareil',
+    ble_enable: 'Activer (passif)',
+    ble_tx: 'Signal à 1 m (dBm)',
+    ble_n: 'Atténuation des murs (2 dégagé – 4 beaucoup de murs)',
+    ble_targets_hint:
+      'Ce qui est localisé : les objets de « Où est… ? » dont l’entité est un téléphone de Private BLE Device, l’iBeacon de l’app Companion, ou un appareil Bluetooth (tag, capteur).',
   },
   en: {
     loading: 'Loading the view…',
@@ -3220,6 +3247,33 @@ export const T = {
     radar_hint: 'Choose the X sensor of the first target: the others are found by their names. Distances in mm or cm are understood.',
     radar_section_hint:
       'An mmWave radar (LD2450, Aqara FP2…) follows several people in a room: place it on its wall, facing the room, and its targets move on the plan.',
+    ed_show_ble: 'Things located by Bluetooth',
+    ed_show_ble_help:
+      'The equipment to find again (phones, key tags) placed from what the Shellys and Bluetooth proxies hear, with a patch of uncertainty.',
+    ble_title: 'Bluetooth',
+    ble_hint:
+      'The Shellys (Gen2 and later), the ESPHome proxies and the adapter of Home Assistant hear the phones and key tags. Each stands where its device is placed on the plan, or by hand (📍). Three or more per floor give a position; one or two, the room.',
+    ble_demo: 'No Bluetooth in the demo.',
+    ble_no_bluetooth: 'The Bluetooth integration is not loaded in Home Assistant (or the House View integration is too old).',
+    ble_count: '{n} scanner(s) working and placed.',
+    ble_status_ok: 'working',
+    ble_status_silent: 'silent for over 5 min',
+    ble_status_disabled: 'Bluetooth scanner off (default setting of Shelly)',
+    ble_status_not_running: 'set but not running',
+    ble_status_firmware: 'firmware too old for active mode',
+    ble_status_offline: 'Shelly unreachable',
+    ble_status_no_ble: 'Gen1: no Bluetooth',
+    ble_heard: '{n} devices heard',
+    ble_place_ok: 'placed',
+    ble_place_room: 'in the middle of its room',
+    ble_place_none: 'not placed',
+    ble_place_hint: 'Place this scanner on the plan',
+    ble_place_clear: 'Back to the place of its device',
+    ble_enable: 'Turn on (passive)',
+    ble_tx: 'Signal at 1 m (dBm)',
+    ble_n: 'Wall attenuation (2 open – 4 many walls)',
+    ble_targets_hint:
+      'What is located: the equipment of “Where is…?” whose entity is a phone of Private BLE Device, the iBeacon of the Companion app, or a Bluetooth device (tag, sensor).',
   },
 };
 

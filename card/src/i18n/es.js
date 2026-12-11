@@ -1607,4 +1607,31 @@ export default {
   radar_hint: 'Elija el sensor X del primer objetivo: los demás se encuentran por su nombre. Se reconocen distancias en mm o cm.',
   radar_section_hint:
     'Un radar mmWave (LD2450, Aqara FP2…) sigue a varias personas en una habitación: colóquelo en su pared, mirando a la habitación, y sus objetivos se mueven en el plano.',
+  ed_show_ble: 'Objetos localizados por Bluetooth',
+  ed_show_ble_help:
+    'Los objetos a encontrar (teléfonos, llaveros) colocados según lo que oyen los Shelly y los proxys Bluetooth, con una mancha de incertidumbre.',
+  ble_title: 'Bluetooth',
+  ble_hint:
+    'Los Shelly (Gen2 y posteriores), los proxys ESPHome y el adaptador de Home Assistant oyen los teléfonos y llaveros. Cada uno se sitúa donde está su dispositivo en el plano, o a mano (📍). Tres o más por planta dan una posición; uno o dos, la habitación.',
+  ble_demo: 'Sin Bluetooth en la demostración.',
+  ble_no_bluetooth: 'La integración Bluetooth no está cargada en Home Assistant (o la integración House View es demasiado antigua).',
+  ble_count: '{n} escáner(es) activo(s) y colocado(s).',
+  ble_status_ok: 'activo',
+  ble_status_silent: 'mudo desde hace más de 5 min',
+  ble_status_disabled: 'escáner Bluetooth desactivado (ajuste por defecto de Shelly)',
+  ble_status_not_running: 'configurado pero no funciona',
+  ble_status_firmware: 'firmware demasiado antiguo para el modo activo',
+  ble_status_offline: 'Shelly inaccesible',
+  ble_status_no_ble: 'Gen1: sin Bluetooth',
+  ble_heard: '{n} dispositivos oídos',
+  ble_place_ok: 'colocado',
+  ble_place_room: 'en el centro de su habitación',
+  ble_place_none: 'sin colocar',
+  ble_place_hint: 'Colocar este escáner en el plano',
+  ble_place_clear: 'Volver al lugar de su dispositivo',
+  ble_enable: 'Activar (pasivo)',
+  ble_tx: 'Señal a 1 m (dBm)',
+  ble_n: 'Atenuación de paredes (2 diáfano – 4 muchas paredes)',
+  ble_targets_hint:
+    'Lo que se localiza: los objetos de «¿Dónde está…?» cuya entidad es un teléfono de Private BLE Device, el iBeacon de la app Companion o un dispositivo Bluetooth (etiqueta, sensor).',
 };

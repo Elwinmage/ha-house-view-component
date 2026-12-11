@@ -15,6 +15,7 @@ export const DEFAULTS = {
   show_people: true,
   show_frigate: true,
   show_radar: true,
+  show_ble: true,
   show_airing: true,
   tap_action: 'zoom',
   movable_camera: true,
@@ -116,6 +117,7 @@ export function editorSchema(t, homes = []) {
       { name: 'show_people', selector: { boolean: {} } },
       { name: 'show_frigate', selector: { boolean: {} } },
       { name: 'show_radar', selector: { boolean: {} } },
+      { name: 'show_ble', selector: { boolean: {} } },
       {
         name: 'room_power_domains',
         selector: {

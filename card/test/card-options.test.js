@@ -30,6 +30,7 @@ describe('card option editor', () => {
         'show_people',
         'show_frigate',
         'show_radar',
+        'show_ble',
         'room_power_domains',
         'show_airing',
         'tap_action',

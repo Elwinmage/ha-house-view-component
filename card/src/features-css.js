@@ -818,4 +818,13 @@ export const featureStyles = css`
   .eh-price .warn {
     color: #ff8a80;
   }
+  .ble-row .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .ble-row small {
+    opacity: 0.75;
+  }
 `;

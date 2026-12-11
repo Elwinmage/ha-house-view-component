@@ -174,6 +174,7 @@ import { featureStyles } from './features-css.js';
 import { renderRoomPanel } from './ui-room-panel.js';
 import { renderKioskVeil, startKiosk, stopKiosk } from './ui-kiosk.js';
 import { ensureFrigate, renderCalibration, stopFrigate } from './ui-frigate.js';
+import { ensureBle, renderBleEditor, stopBle } from './ui-ble.js';
 import { peopleOf, peopleWatched, petsOf, pushPeople, renderPeopleEditor, renderPeopleLabels, renderPetsEditor } from './ui-people.js';
 import { placeFeatures } from './ui-features.js';
 import { hassAt } from './replay.js';
@@ -227,6 +228,7 @@ const SECTION_ICONS = {
   people: 'mdi:cellphone-marker',
   pets: 'mdi:paw',
   radars: 'mdi:radar',
+  ble: 'mdi:bluetooth',
   simulation: 'mdi:home-switch-outline',
   finds: 'mdi:map-marker-question',
   energy: 'mdi:transmission-tower',
@@ -593,6 +595,7 @@ class HouseViewCard extends LitElement {
     stopKiosk(this);
     stopReplay(this);
     stopFrigate(this);
+    stopBle(this);
     clearInterval(this._tick);
     clearInterval(this._playTimer);
     this._playTimer = null;
@@ -642,6 +645,7 @@ class HouseViewCard extends LitElement {
     pushCameraRigs(this);
     // what Frigate tracks: listened to while cameras of Frigate are placed (ui-frigate.js)
     ensureFrigate(this);
+    ensureBle(this); // what the Bluetooth scanners hear of the equipment to find again (ui-ble.js)
     // the network of the home, while its filter is on (ui-network.js)
     pushNetwork(this);
     // the people at home, in the room they are in
@@ -4246,6 +4250,7 @@ class HouseViewCard extends LitElement {
     ${this._sec('zones', `${t('zones')} (${this._data.edits.zones.length})`, () => renderZonesEditor(this))}
     ${this._sec('cameras', `${t('cameras')} (${camerasOf(this).length})`, () => renderCamerasEditor(this))}
     ${this._sec('radars', `${t('radars')} (${radarsOf(this).length})`, () => renderRadarsEditor(this))}
+    ${this._sec('ble', t('ble_title'), () => renderBleEditor(this))}
     ${this._sec('people', `${t('people')} (${peopleOf(this).length})`, () => renderPeopleEditor(this))}
     ${this._sec('pets', `${t('pets')} (${petsOf(this).length})`, () => renderPetsEditor(this))}
     ${this._sec('finds', `${t('finds')} (${(this._data.edits.finds || []).length})`, () => renderFindsEditor(this))}

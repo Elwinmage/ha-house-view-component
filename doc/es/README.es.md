@@ -124,6 +124,7 @@ Todo lo que sigue se dibuja en directo a partir del estado de sus entidades; est
 - **Lo que ve Frigate, en el plano**: una persona, un gato, un perro vistos por una cámara Frigate se colocan en su lugar en el plano, con su rastro del último minuto — a partir del cuadro de detección, tras pulsar 4 puntos del suelo en la imagen y en el plano.
 - **El resumen del día**: quién salió y volvió y cuándo, cuánto tiempo estuvo vacía la casa, las puertas abiertas, las alarmas, lo que vieron las cámaras — para leer tal cual o contado por Assist; y «¿cuándo se abrió la puerta del garaje?» respondido desde el historial.
 - **La red Zigbee**: los dispositivos sin conexión marcados en el plano, los más inestables de la semana y la malla con la calidad de cada enlace (ZHA), a mostrar a petición.
+- **Objetos localizados por Bluetooth**: un teléfono o un llavero colocado en el plano según lo que oyen los Shelly, los proxys ESPHome y el adaptador de Home Assistant, con una mancha de incertidumbre; el editor muestra el estado Bluetooth de cada Shelly (desactivado por defecto) y lo activa con un clic.
 - **Radares de presencia, simulación de presencia, modo invitado**: los objetivos de los radares mmWave (LD2450…) que se mueven en la habitación; durante una ausencia, las luces y persianas repiten lo que hicieron una semana antes; y un modo invitado que solo deja accionar lo permitido, con la contraseña del editor para salir.
 - **El precio de la electricidad**: el precio actual (Nordpool, Octopus, EPEX Spot, Tibber…), los colores Tempo de hoy y mañana, las horas valle y cuándo poner un electrodoméstico grande; y la imagen de una cámara en una pantalla del plano — el timbre en la tele del salón.
 - **Cámaras que miran a algún sitio**: el modelo del catálogo se encuentra según el dispositivo (Reolink…), se dibuja en su pared con su campo de visión, que se vuelve rojo con un icono de lo detectado: una persona, un coche, un camión, un perro, un gato, un paquete…
@@ -173,6 +174,7 @@ room_power_domains: [light]           # qué conmuta el botón de la estancia (l
 show_people: true                     # objetos seguidos (teléfonos, llaves…) y mascotas
 show_frigate: true                    # personas y animales vistos por Frigate, en su lugar en el plano
 show_radar: true                      # objetivos de los radares de presencia colocados en el editor
+show_ble: true                        # objetos a encontrar localizados por los escáneres Bluetooth
 vacuum_entity: vacuum.robot           # opcional: por defecto, el primer vacuum.* encontrado
 vacuum_poll: 15                       # segundos entre dos lecturas de posición (Roborock: acción en la nube, mín. 5)
 vacuum_show_floor: false              # true = durante una limpieza, muestra la planta del robot vista desde arriba

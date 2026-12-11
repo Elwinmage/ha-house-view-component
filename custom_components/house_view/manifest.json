@@ -2,6 +2,7 @@
   "domain": "house_view",
   "name": "House View",
   "after_dependencies": [
+    "bluetooth",
     "frontend",
     "mqtt",
     "recorder"
