@@ -8,16 +8,54 @@
 // (the size of the catalog), color ('' : the colours of the catalog; the parts marked `tint`, first versions), looks:
 // { <colour of the catalog>: { color, material } } (what the parts of one colour of the entry are drawn with: a
 // colour of the user's own, a material of the catalog, or both: the material recoloured), entity, tap:
-// more-info|toggle|none, glow (lit in the colour of its light while the entity is on), hidden }
+// more-info|toggle|none, glow (lit in the colour of its light while the entity is on), cold (the watch of a fridge or a
+// freezer: cold.js), hidden }
 
 import { objectSize } from './catalog-lib.js';
+import { cleanCold, coldState, isCold } from './cold.js';
+
+/** When a screen shows its camera, and for how long after its trigger (s). */
+export const CAMERA_WHEN = ['always', 'trigger'];
+export const CAMERA_FOR = [5, 600];
+export const CAMERA_FOR_DEFAULT = 60;
+/** How often the picture of a camera shown on a screen is taken again (ms). */
+export const CAMERA_REFRESH_MS = 2000;
+
+/**
+ * Is the camera of object `o` on its screen at `now`: always, or while its trigger is on and for `cameraFor` seconds
+ * after it went off (a doorbell that rang, a person seen).
+ */
+export function cameraShown(o, states, now = Date.now()) {
+  if (!o.camera || !states || !states[o.camera]) return false;
+  if (o.cameraWhen === 'always') return true;
+  const st = o.cameraTrigger ? states[o.cameraTrigger] : null;
+  if (!st) return false;
+  const v = String(st.state).toLowerCase();
+  if (['on', 'detected', 'ringing', 'triggered', 'open'].includes(v)) return true;
+  const n = Number(v);
+  if (Number.isFinite(n) && n > 0) return true;
+  const since = Date.parse(st.last_changed || '');
+  return Number.isFinite(since) && now - since <= o.cameraFor * 1000 && v !== 'unavailable' && v !== 'unknown';
+}
 
 /** What the screen of a placed object shows: chosen from its entity (auto), or one of the pictures of screen-art.js. */
 export const SCREENS = ['auto', 'tv', 'terminal', 'game', 'desktop', 'cycle'];
 /** What a tap on a placed object does, when it follows an entity. */
 export const TAPS = ['more-info', 'toggle', 'none'];
 /** Families of the catalog (object.schema.json of house-catalog), in the order the lists show them. */
-export const CATEGORIES = ['seating', 'table', 'bed', 'storage', 'appliance', 'sanitary', 'decoration', 'garden', 'vehicle', 'other'];
+export const CATEGORIES = [
+  'seating',
+  'table',
+  'bed',
+  'storage',
+  'appliance',
+  'sanitary',
+  'decoration',
+  'garden',
+  'vehicle',
+  'camera',
+  'other',
+];
 /** Lowest and highest an object is raised over what it stands on (m): a shelf on a wall, a television on a bracket. */
 export const LIFT = [-0.5, 3];
 /** Smallest and largest side of a placed object (m). */
@@ -76,6 +114,18 @@ export function normalizePlaced(raw = {}) {
     glow: raw.glow !== false,
     screen: SCREENS.includes(raw.screen) ? raw.screen : 'auto',
     room_light: raw.room_light !== false,
+    cold: cleanCold(raw.cold),
+    // a camera shown on its screen: always, or for a while after its trigger (a doorbell rings, someone is seen)
+    camera: typeof raw.camera === 'string' ? raw.camera : '',
+    cameraWhen: CAMERA_WHEN.includes(raw.cameraWhen) ? raw.cameraWhen : 'trigger',
+    cameraTrigger: typeof raw.cameraTrigger === 'string' ? raw.cameraTrigger : '',
+    cameraFor: Math.min(
+      CAMERA_FOR[1],
+      Math.max(
+        CAMERA_FOR[0],
+        Number.isFinite(+raw.cameraFor) && raw.cameraFor !== '' && raw.cameraFor !== null ? +raw.cameraFor : CAMERA_FOR_DEFAULT,
+      ),
+    ),
     hidden: !!raw.hidden,
   };
 }
@@ -221,10 +271,36 @@ export const screenKind = (o) => (o.screen !== 'auto' ? o.screen : String(o.enti
  * `states`: the states of Home Assistant; `catalog`: the objects of the catalog; `url(path)`: the full address of a
  * picture of Home Assistant.
  */
-export function objectStates(list, states, catalog = {}, url = (path) => path) {
+export function objectStates(list, states, catalog = {}, url = (path) => path, now = Date.now()) {
   const out = {};
   for (const o of list || []) {
-    if (!o.entity) continue;
+    const entry = catalog && catalog[o.object];
+    // a fridge or a freezer: its door drawn open, red and flashing in alarm (cold.js)
+    const cold = isCold(entry) && o.cold && (o.cold.door || o.cold.temp) ? coldState(o.cold, entry, states, now) : null;
+    // a camera on the screen: shown whatever the screen itself is doing, its picture taken again now and then
+    const roles0 = glowRoles(entry);
+    if (roles0.has('screen') && cameraShown(o, states, now)) {
+      const a = (states[o.camera] && states[o.camera].attributes) || {};
+      const pic = typeof a.entity_picture === 'string' && a.entity_picture ? url(a.entity_picture) : '';
+      const tick = Math.floor(now / CAMERA_REFRESH_MS);
+      out[o.id] = {
+        on: true,
+        mode: 'playing',
+        glow: null,
+        screen: {
+          kind: 'camera',
+          label: String(a.friendly_name || o.camera),
+          title: '',
+          picture: pic ? `${pic}${pic.includes('?') ? '&' : '?'}_=${tick}` : '',
+        },
+        light: o.room_light,
+      };
+      continue;
+    }
+    if (!o.entity) {
+      if (cold) out[o.id] = { on: false, mode: 'off', glow: null, open: cold.open, alarm: cold.alarm };
+      continue;
+    }
     const st = states && states[o.entity];
     const mode = deviceMode(o.entity, st);
     const on = mode !== 'off' && mode !== 'standby';
@@ -237,6 +313,7 @@ export function objectStates(list, states, catalog = {}, url = (path) => path) {
       one.screen = { kind: screenKind(o), label: String(a.app_name || a.source || ''), title: String(a.media_title || ''), picture };
     }
     if (roles.has('screen') || roles.has('lamp')) one.light = o.room_light;
+    if (cold) Object.assign(one, { open: cold.open, alarm: cold.alarm });
     out[o.id] = one;
   }
   return out;

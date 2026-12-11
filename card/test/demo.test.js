@@ -193,4 +193,26 @@ describe('demo simulator', () => {
     expect(changed).toHaveBeenCalledTimes(1);
     expect(real.callService).not.toHaveBeenCalled();
   });
+
+  it('answers for its own past, played again from the day', async () => {
+    const sim = new DemoSim();
+    sim.tick(20, 10);
+    const real = { states: {}, callWS: vi.fn(async () => 'real') };
+    const h = sim.hassFor(real, vi.fn());
+    const end = Date.parse('2026-12-11T20:00:00Z');
+    const start = end - 24 * 3600000;
+    const past = await h.callWS({
+      type: 'history/history_during_period',
+      start_time: new Date(start).toISOString(),
+      end_time: new Date(end).toISOString(),
+    });
+    // the leak of the laundry before dinner, and Léa coming and going
+    const leak = past['binary_sensor.buanderie_fuite'].map((r) => r.s);
+    expect(leak).toContain('on');
+    expect(past['person.lea'].length).toBeGreaterThan(1);
+    expect(past['cover.sejour_volet_baie'].some((r) => r.a.current_position < 100)).toBe(true);
+    expect(past['light.sejour'][0].lc).toBe(start / 1000);
+    expect(await h.callWS({ type: 'other' })).toBe('real');
+    expect(await sim.hassFor({ states: {} }, vi.fn()).callWS({ type: 'other' })).toBe(null);
+  });
 });

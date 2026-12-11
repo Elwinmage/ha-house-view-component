@@ -19,6 +19,7 @@ import {
   glowRoles,
   carryAlong,
   objectStates,
+  cameraShown,
   partLook,
   screenKind,
   placed,
@@ -68,6 +69,11 @@ describe('a placed object', () => {
       glow: true,
       screen: 'auto',
       room_light: true,
+      cold: { door: '', temp: '', max: null, delay: 60 },
+      camera: '',
+      cameraWhen: 'trigger',
+      cameraTrigger: '',
+      cameraFor: 60,
       hidden: false,
     });
     const o = normalizePlaced({
@@ -103,6 +109,41 @@ describe('a placed object', () => {
     expect(placed(null)).toBe(false);
     expect(normalizePlaced()).toMatchObject({ id: '' });
     expect(newPlaced('n', 'chair')).toMatchObject({ id: 'n', object: 'chair', at: null });
+    expect(normalizePlaced({ camera: 'camera.door', cameraWhen: 'always', cameraFor: 9999 })).toMatchObject({
+      camera: 'camera.door',
+      cameraWhen: 'always',
+      cameraFor: 600,
+    });
+    expect(normalizePlaced({ cameraWhen: 'never', cameraFor: 'x' })).toMatchObject({ cameraWhen: 'trigger', cameraFor: 60 });
+  });
+
+  it('shows a camera on a screen, always or after its trigger', () => {
+    const now = Date.parse('2026-12-11T10:00:00Z');
+    const states = {
+      'camera.door': { state: 'idle', attributes: { friendly_name: 'Door', entity_picture: '/api/camera_proxy/camera.door?token=t' } },
+      'binary_sensor.bell': { state: 'off', last_changed: '2026-12-11T09:59:30Z' },
+      'binary_sensor.old': { state: 'off', last_changed: '2026-12-11T09:00:00Z' },
+      'sensor.count': { state: '2' },
+    };
+    const o = (p) => normalizePlaced({ id: 'tv', object: 'tv', entity: '', ...p });
+    expect(cameraShown(o({ camera: 'camera.door', cameraWhen: 'always' }), states, now)).toBe(true);
+    expect(cameraShown(o({ camera: 'camera.door', cameraTrigger: 'binary_sensor.bell' }), states, now)).toBe(true);
+    expect(cameraShown(o({ camera: 'camera.door', cameraTrigger: 'binary_sensor.old' }), states, now)).toBe(false);
+    expect(cameraShown(o({ camera: 'camera.door', cameraTrigger: 'sensor.count' }), states, now)).toBe(true);
+    expect(cameraShown(o({ camera: 'camera.door', cameraTrigger: 'binary_sensor.none' }), states, now)).toBe(false);
+    expect(cameraShown(o({ camera: 'camera.door' }), states, now)).toBe(false);
+    expect(cameraShown(o({ camera: 'camera.none', cameraWhen: 'always' }), states, now)).toBe(false);
+    expect(cameraShown(o({}), states, now)).toBe(false);
+    const ringing = { ...states, 'binary_sensor.bell': { state: 'on' } };
+    expect(cameraShown(o({ camera: 'camera.door', cameraTrigger: 'binary_sensor.bell' }), ringing, now)).toBe(true);
+    const catalog = { tv: { parts: [{ glow: 'screen' }] } };
+    const out = objectStates([o({ camera: 'camera.door', cameraWhen: 'always' })], states, catalog, (p) => `http://ha${p}`, now);
+    expect(out.tv.screen.kind).toBe('camera');
+    expect(out.tv.screen.picture).toMatch(/^http:\/\/ha\/api\/camera_proxy\/camera\.door\?token=t&_=\d+$/);
+    expect(out.tv.on).toBe(true);
+    // a camera without a picture
+    const bare = { ...states, 'camera.door': { state: 'idle', attributes: {} } };
+    expect(objectStates([o({ camera: 'camera.door', cameraWhen: 'always' })], bare, catalog, undefined, now).tv.screen.picture).toBe('');
   });
 
   it('keeps a size within bounds, or none', () => {

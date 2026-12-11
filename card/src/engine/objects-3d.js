@@ -15,6 +15,12 @@ import { recolorSurface, tileOf } from '../surface-lib.js';
 
 /** Glow of a lit object. */
 const GLOW = 0.55;
+/** How far a door opens (radians), by its hinge, and how fast it moves (radians a second). */
+const DOOR_OPEN = { left: 1.75, right: 1.75, lid: 1.2, down: 1.45 };
+const DOOR_SPEED = 2.6;
+/** A fridge in alarm: the red it flashes, and how fast. */
+const ALARM_RED = '#ff2a1f';
+const ALARM_HZ = 1.4;
 /** An object whose entry left the catalog: a box of its size, in this grey. */
 const MISSING = '#9e9e9e';
 /** Roughness of a part in a plain colour. */
@@ -123,10 +129,72 @@ function showScreen(mesh, painter) {
  * The meshes of a placed object, in its own frame (on the ground, centred, front toward +z): its parts grouped by
  * what they are drawn with, one mesh per group.
  */
+/**
+ * The doors of an object (its parts with `door`: the side of their hinge), as meshes turning about their hinge:
+ * every part of a same side turns about the edge of all of them (a door and its handle together), one mesh per
+ * look; the geometry is moved so that the hinge is at its origin, the mesh put back at the hinge.
+ */
+function doorMeshes(o, parts, fit) {
+  const bySide = new Map();
+  for (const part of parts) {
+    if (!bySide.has(part.door)) bySide.set(part.door, []);
+    bySide.get(part.door).push({ part, geo: partGeometry(part, fit) });
+  }
+  const meshes = [];
+  for (const [side, list] of bySide) {
+    const box = new THREE.Box3();
+    for (const { geo } of list) {
+      geo.computeBoundingBox();
+      box.union(geo.boundingBox);
+    }
+    const hinge = {
+      left: [box.min.x, 0, box.max.z],
+      right: [box.max.x, 0, box.max.z],
+      lid: [0, box.max.y, box.min.z],
+      down: [0, box.min.y, box.max.z],
+    }[side];
+    const looks = new Map();
+    for (const { part, geo } of list) {
+      const look = partLook(o, part);
+      const key = `${look.color}|${look.material}|${look.recolored}`;
+      if (!looks.has(key)) looks.set(key, { look, geos: [] });
+      geo.translate(-hinge[0], -hinge[1], -hinge[2]);
+      looks.get(key).geos.push(geo.index ? geo.toNonIndexed() : geo);
+    }
+    for (const { look, geos } of looks.values()) {
+      const S = lookSurface(look);
+      const merged = mergeGeometries(geos.map((g) => (S ? boxUV(g, tileOf(S)) : g)));
+      const mesh = new THREE.Mesh(merged, lookMaterial(look));
+      mesh.position.set(...hinge);
+      mesh.userData = { role: 'door', hinge: side, color: look.color };
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      meshes.push(mesh);
+    }
+  }
+  return meshes;
+}
+
+/** The turn of a door opened by `k` (0 shut, 1 wide open), about the axis of its hinge. */
+function setDoor(mesh, k) {
+  const side = mesh.userData.hinge;
+  const a = (DOOR_OPEN[side] || DOOR_OPEN.left) * k;
+  mesh.rotation.set(0, 0, 0);
+  if (side === 'right') mesh.rotation.y = a;
+  else if (side === 'lid') mesh.rotation.x = -a;
+  else if (side === 'down') mesh.rotation.x = a;
+  else mesh.rotation.y = -a;
+}
+
 export function objectMeshes(entry, o, size) {
   const fit = new THREE.Matrix4().makeScale(...fitScale(entry.parts, size));
   const groups = new Map();
+  const doorParts = [];
   for (const part of entry.parts) {
+    if (['left', 'right', 'lid', 'down'].includes(part.door)) {
+      doorParts.push(part);
+      continue;
+    }
     const look = partLook(o, part);
     // (a part that lights up is a mesh of its own: its material changes with its entity)
     const role = ['screen', 'led', 'lamp'].includes(part.glow) ? part.glow : '';
@@ -146,7 +214,7 @@ export function objectMeshes(entry, o, size) {
     mesh.receiveShadow = true;
     meshes.push(mesh);
   }
-  return meshes;
+  return [...meshes, ...doorMeshes(o, doorParts, fit)];
 }
 
 /**
@@ -192,6 +260,9 @@ export function buildPlacedObjects(list, catalog = {}, groundAt = null) {
       screens: role('screen'),
       leds: role('led'),
       lamps: role('lamp'),
+      doors: role('door'),
+      door: 0, // how open its doors are drawn (0..1)
+      height: size[1],
       anchor: lightAnchor(meshes),
       st: {},
       painter: null,
@@ -202,6 +273,8 @@ export function buildPlacedObjects(list, catalog = {}, groundAt = null) {
   }
   /** Is the screen of an item showing something? */
   const showing = (it) => it.screens.length > 0 && !!it.st.screen && ['on', 'playing', 'paused'].includes(it.st.mode);
+  /** Is a door of an item still moving toward where its state wants it? */
+  const swinging = (it) => it.doors.length > 0 && Math.abs((it.st.open ? 1 : 0) - it.door) > 1e-3;
   return {
     group,
     items,
@@ -244,19 +317,42 @@ export function buildPlacedObjects(list, catalog = {}, groundAt = null) {
       }
     },
 
-    /** Is anything moving: a screen showing, a power light on standby, a lamp throwing light? */
+    /** Is anything moving: a screen showing, a power light on standby, a lamp throwing light, a door, an alarm? */
     get animated() {
-      return items.some((it) => showing(it) || it.st.mode === 'standby' || (it.st.light && it.st.lamp));
+      return items.some((it) => showing(it) || it.st.mode === 'standby' || (it.st.light && it.st.lamp) || it.st.alarm || swinging(it));
+    },
+
+    /** Where the pin of an object in alarm stands (just over it), in the frame of the plan; null for an unknown id. */
+    pinAt(id) {
+      const it = items.find((x) => x.id === id);
+      if (!it) return null;
+      const p = it.group.position;
+      return [p.x, p.y + it.height + 0.25, p.z];
     },
 
     /**
      * One frame: the screens painted again, the power lights on standby breathing, the light thrown in the room
      * following the colours of the screens. True when that light changed (the rooms are lit again).
      */
-    tick(time) {
+    tick(time, dt = 1 / 30) {
       let changed = false;
       for (const it of items) {
         const st = it.st;
+        if (swinging(it)) {
+          const to = st.open ? 1 : 0;
+          const step = (DOOR_SPEED / (DOOR_OPEN.left || 1)) * Math.min(dt, 0.1);
+          it.door = to > it.door ? Math.min(to, it.door + step) : Math.max(to, it.door - step);
+          for (const mesh of it.doors) setDoor(mesh, it.door);
+        }
+        if (st.alarm) {
+          // a fridge in alarm flashes red all over
+          const k = Math.sin(time * ALARM_HZ * Math.PI * 2) > 0 ? 0.9 : 0.15;
+          for (const mesh of it.meshes) if (!it.screens.includes(mesh)) lightUp(mesh, ALARM_RED, k);
+          it.alarmLit = true;
+        } else if (it.alarmLit) {
+          it.alarmLit = false;
+          for (const mesh of it.meshes) if (!it.screens.includes(mesh) && !it.leds.includes(mesh) && !it.lamps.includes(mesh)) lightUp(mesh, st.glow, GLOW);
+        }
         if (st.mode === 'standby') for (const mesh of it.leds) mesh.material.emissiveIntensity = 0.35 + 0.85 * (0.5 + 0.5 * Math.sin(time * 2));
         if (showing(it) && it.painter && time - (it.drawnAt ?? -Infinity) >= 1 / SCREEN_FPS) {
           it.painter.draw(time, { ...st.screen, mode: st.mode });

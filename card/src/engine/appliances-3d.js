@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 import { KIND_SIZE, standsAt } from '../appliances.js';
 
-const BODY = { printer3d: '#2b2f36', washer: '#e8ebee', dishwasher: '#b9c0c7' };
+const BODY = { printer3d: '#2b2f36', washer: '#e8ebee', dishwasher: '#b9c0c7', dryer: '#f1f3f5', oven: '#2a2d31' };
 const PANEL = '#1b1e23';
 const METAL = '#9aa3ad';
 const PIECE_COLOR = '#49a0e0';
@@ -15,6 +15,12 @@ const PIECE_H = 0.12; // how tall a piece is drawn when the print is done (m)
 const WARN_HZ = 1.6;
 const HEAD_HZ = 0.55;
 const DRUM_TURN = 2.4; // radians a second, drum of a washing machine at work
+const DRYER_TURN = 1.3; // the drum of a dryer turns slower, one way then the other
+/** The halo on the floor around a machine at work (it shows from across the house), and once its job is done. */
+const HALO_RUN = '#4fc3f7';
+const HALO_DONE = '#43d17a';
+const HALO_HZ = 0.8;
+const OVEN_GLOW = '#ff8a2a';
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const mat = (color, over = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.15, ...over });
@@ -82,11 +88,11 @@ function printer(size, pick) {
   return { group: g, bed, gantry, head, led, bodyMat, lit: [led.material], plateY: 0.096 };
 }
 
-/** A washing machine: the door, the glass and the drum turning behind it. */
-function washer(size, pick) {
+/** A washing machine (or a dryer): the door, the glass and the drum turning behind it. */
+function washer(size, pick, kind = 'washer') {
   const [w, h, d] = size;
   const g = new THREE.Group();
-  const bodyMat = mat(BODY.washer, { roughness: 0.45 });
+  const bodyMat = mat(BODY[kind] || BODY.washer, { roughness: 0.45 });
   const body = new THREE.Mesh(box(w, h, d), bodyMat);
   body.position.y = h / 2;
   body.castShadow = true;
@@ -144,7 +150,60 @@ function dishwasher(size, pick) {
   return { group: g, led, bodyMat, lit: [led.material], plateY: null };
 }
 
-const MODELS = { printer3d: printer, washer, dishwasher };
+/** A tumble dryer: a washing machine whose drum turns slower, one way then the other. */
+const dryer = (size, pick) => ({ ...washer(size, pick, 'dryer'), swing: true });
+
+/** An oven: a dark front, a window that glows orange while it heats, a panel with its little light. */
+function oven(size, pick) {
+  const [w, h, d] = size;
+  const g = new THREE.Group();
+  const bodyMat = mat(BODY.oven, { roughness: 0.4, metalness: 0.3 });
+  const body = new THREE.Mesh(box(w, h, d), bodyMat);
+  body.position.y = h / 2;
+  body.castShadow = true;
+  body.userData = pick;
+  g.add(body);
+  const pane = new THREE.Mesh(
+    box(w * 0.7, h * 0.42, 0.01),
+    mat('#15171a', { roughness: 0.1, emissive: OVEN_GLOW, emissiveIntensity: 0 }),
+  );
+  pane.position.set(0, h * 0.4, d / 2 + 0.006);
+  pane.userData = pick;
+  g.add(pane);
+  const handle = new THREE.Mesh(box(w * 0.7, 0.02, 0.03), mat(METAL, { metalness: 0.7, roughness: 0.3 }));
+  handle.position.set(0, h * 0.7, d / 2 + 0.03);
+  g.add(handle);
+  const panel = new THREE.Mesh(box(w * 0.96, h * 0.14, 0.01), mat(PANEL, { roughness: 0.4 }));
+  panel.position.set(0, h * 0.9, d / 2 + 0.006);
+  g.add(panel);
+  const led = new THREE.Mesh(new THREE.CircleGeometry(0.01, 12), mat('#101317', { emissive: '#ff7043', emissiveIntensity: 0 }));
+  led.position.set(w * 0.35, h * 0.9, d / 2 + 0.013);
+  g.add(led);
+  return { group: g, led, bodyMat, lit: [led.material], plateY: null, oven: pane.material };
+}
+
+/** The halo laid on the floor around a machine: lit while it works, steady once its job is done. */
+function halo(size) {
+  const r = Math.max(size[0], size[2]) * 0.62;
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(r * 0.92, r * 1.45, 48),
+    new THREE.MeshBasicMaterial({
+      color: HALO_RUN,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.012;
+  ring.renderOrder = 2;
+  ring.visible = false;
+  return ring;
+}
+
+const MODELS = { printer3d: printer, washer, dishwasher, dryer, oven };
 
 /**
  * The appliances of the home. Returns { group, items, pickables, setState, setPiece, burst, tick, dispose }:
@@ -167,11 +226,13 @@ export function buildAppliances(list) {
     const warn = warnSprite();
     warn.position.set(0, size[1] + 0.16, 0);
     built.group.add(warn);
+    const ring = halo(size);
+    built.group.add(ring);
     group.add(built.group);
     for (const mesh of built.group.children) if (mesh.userData && mesh.userData.appliance) pickables.push(mesh);
     const pieces = new THREE.Group();
     built.group.add(pieces);
-    items.push({ id: app.id, kind: app.kind, app, size, warn, pieces, state: {}, burst: null, piece: null, ...built });
+    items.push({ id: app.id, kind: app.kind, app, size, warn, halo: ring, pieces, state: {}, burst: null, piece: null, ...built });
   }
   const api = {
     group,
@@ -189,6 +250,9 @@ export function buildAppliances(list) {
         for (const m of it.lit) m.emissiveIntensity = lit ? (st.running ? 1 : 0.35) : 0;
         it.bodyMat.emissive.set(st.problem ? '#e53935' : '#000000');
         it.warn.visible = !!st.problem;
+        it.halo.visible = !st.problem && !!(st.running || st.done);
+        it.halo.material.color.set(st.done && !st.running ? HALO_DONE : HALO_RUN);
+        if (it.oven) it.oven.emissiveIntensity = st.running ? 0.9 : 0;
         // the gantry of a printer climbs with the print
         if (it.gantry) it.gantry.position.y = 0.14 + Math.min(1, Math.max(0, st.progress ?? 0)) * (it.size[1] - 0.26);
         if (it.piece) {
@@ -245,7 +309,17 @@ export function buildAppliances(list) {
           it.bodyMat.emissiveIntensity = 0;
         }
         if (it.head && st.running) it.head.position.x = Math.sin(time * HEAD_HZ * Math.PI * 2) * (it.size[0] * 0.38);
-        if (it.drum) it.drum.rotation.z += st.running ? DRUM_TURN * dt : 0;
+        if (it.drum && st.running) {
+          // a dryer turns one way for a while, then the other
+          if (it.swing) it.drum.rotation.z += (Math.sin(time * 0.35) >= 0 ? 1 : -1) * DRYER_TURN * dt;
+          else it.drum.rotation.z += DRUM_TURN * dt;
+        }
+        if (it.halo.visible) {
+          const beat = 0.5 + 0.5 * Math.sin(time * HALO_HZ * Math.PI * 2);
+          it.halo.material.opacity = st.running ? 0.18 + 0.32 * beat : 0.3;
+          it.halo.scale.setScalar(st.running ? 1 + 0.08 * beat : 1);
+        }
+        if (it.oven && st.running) it.oven.emissiveIntensity = 0.7 + 0.25 * Math.sin(time * 1.7) * Math.sin(time * 4.3);
         if (it.piece && st.done) {
           // the piece that came out well: a slow sparkle
           it.piece.material.emissiveIntensity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(time * 2.2));
@@ -274,6 +348,9 @@ export function buildAppliances(list) {
       for (const it of items) {
         it.bodyMat.dispose();
         for (const m of it.lit) m.dispose();
+        it.halo.geometry.dispose();
+        it.halo.material.dispose();
+        if (it.oven) it.oven.dispose();
         if (it.piece) {
           it.piece.geometry.dispose();
           it.piece.material.dispose();

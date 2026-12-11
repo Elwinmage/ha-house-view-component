@@ -1,0 +1,67 @@
+{
+  "name": {
+    "en": "Ring Outdoor Cam (Stick Up Cam)",
+    "fr": "Ring Outdoor Cam (Stick Up Cam)",
+    "de": "Ring Outdoor Cam (Stick Up Cam)",
+    "es": "Ring Outdoor Cam (Stick Up Cam)",
+    "it": "Ring Outdoor Cam (Stick Up Cam)",
+    "pl": "Ring Outdoor Cam (Stick Up Cam)",
+    "pt": "Ring Outdoor Cam (Stick Up Cam)",
+    "nl": "Ring Outdoor Cam (Stick Up Cam)"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "ring outdoor cam stick up cam"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.05,
+      "depth": 0.012,
+      "z": -0.045,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.02,
+      "depth": 0.03,
+      "z": -0.025,
+      "elevation": 0.015,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.07,
+      "height": 0.08,
+      "depth": 0.045,
+      "z": 0.0125,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.008,
+      "depth": 0.03,
+      "z": 0.039,
+      "elevation": 0.044,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Ring",
+    "models": [
+      "Stick Up Cam",
+      "Stick Up Cam Battery",
+      "Outdoor Cam",
+      "Outdoor Cam Plus",
+      "Stick Up Cam Plus"
+    ],
+    "hfov": 115,
+    "vfov": 60,
+    "range": 8
+  }
+}

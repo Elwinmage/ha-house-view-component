@@ -8,6 +8,13 @@ export const DEFAULTS = {
   show_levels: true,
   show_entities: true,
   show_alarms: true,
+  show_alarm_banner: true,
+  co2_alarm: 1500,
+  room_alarm_blink: true,
+  room_panel: true,
+  show_people: true,
+  show_frigate: true,
+  show_radar: true,
   show_airing: true,
   tap_action: 'zoom',
   movable_camera: true,
@@ -25,10 +32,29 @@ export const DEFAULTS = {
   vacuum_rate: 1,
   vacuum_show_floor: false,
   allow_edit: true,
+  guest_mode: false,
+  kiosk_idle: 0,
+  kiosk_orbit: false,
+  night_dim: 0,
 };
 
 /** Tools of the toolbar and of the ⋮ menu, as `toolbar_buttons` and `hidden_tools` name them. */
-export const TOOLS = ['preview', 'year', 'camera', 'sim', 'demo', 'edit', 'setup'];
+export const TOOLS = [
+  'find',
+  'voice',
+  'energy',
+  'replay',
+  'summary',
+  'network',
+  'guest',
+  'preview',
+  'year',
+  'camera',
+  'sim',
+  'demo',
+  'edit',
+  'setup',
+];
 
 /**
  * ha-form schema of the options, grouped in foldable sections (the keys stay at the top level of the config).
@@ -83,6 +109,23 @@ export function editorSchema(t, homes = []) {
       { name: 'show_levels', selector: { boolean: {} } },
       { name: 'show_entities', selector: { boolean: {} } },
       { name: 'show_alarms', selector: { boolean: {} } },
+      { name: 'show_alarm_banner', selector: { boolean: {} } },
+      { name: 'co2_alarm', selector: { number: { min: 0, max: 5000, step: 100, mode: 'box', unit_of_measurement: 'ppm' } } },
+      { name: 'room_alarm_blink', selector: { boolean: {} } },
+      { name: 'room_panel', selector: { boolean: {} } },
+      { name: 'show_people', selector: { boolean: {} } },
+      { name: 'show_frigate', selector: { boolean: {} } },
+      { name: 'show_radar', selector: { boolean: {} } },
+      {
+        name: 'room_power_domains',
+        selector: {
+          select: {
+            multiple: true,
+            mode: 'list',
+            options: choices('room_power_domains', ['light', 'switch', 'fan', 'media_player', 'climate', 'cover']),
+          },
+        },
+      },
       { name: 'show_airing', selector: { boolean: {} } },
       {
         name: 'tap_action',
@@ -108,7 +151,10 @@ export function editorSchema(t, homes = []) {
           select: {
             multiple: true,
             mode: 'list',
-            options: choices('toolbar_buttons', ['preview', 'year', 'camera', 'sim', 'edit', 'setup']),
+            options: choices(
+              'toolbar_buttons',
+              TOOLS.filter((k) => k !== 'demo'),
+            ),
           },
         },
       },
@@ -121,6 +167,26 @@ export function editorSchema(t, homes = []) {
         name: 'hidden_tools',
         selector: { select: { multiple: true, mode: 'list', options: choices('hidden_tools', TOOLS) } },
       },
+      // a guest: what can be switched (guest.js); `guest_mode` forces it on this dashboard (or browser)
+      { name: 'guest_mode', selector: { boolean: {} } },
+      {
+        name: 'guest_allow',
+        selector: {
+          select: {
+            multiple: true,
+            mode: 'list',
+            options: choices('guest_allow', ['lights', 'covers', 'climate', 'media', 'switches', 'scenes', 'vacuum']),
+          },
+        },
+      },
+    ]),
+    // a wall tablet: back to the view of the card, screensaver, veil of the night (kiosk.js)
+    section('kiosk', [
+      number('kiosk_idle', 0, 3600, 5, 's'),
+      { name: 'kiosk_orbit', selector: { boolean: {} } },
+      number('night_dim', 0, 90, 5, '%'),
+      { name: 'night_from', selector: { time: {} } },
+      { name: 'night_to', selector: { time: {} } },
     ]),
     section('lights', [{ name: 'light_entities', selector: { entity: { domain: 'light', multiple: true } } }]),
     section('vacuum', [

@@ -99,6 +99,9 @@
     "switch": {
       "catalog_auto_update": {
         "name": "Automatische Aktualisierung"
+      },
+      "presence_simulation": {
+        "name": "Anwesenheitssimulation"
       }
     },
     "button": {

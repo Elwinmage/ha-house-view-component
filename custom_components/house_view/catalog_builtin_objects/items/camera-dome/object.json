@@ -1,0 +1,46 @@
+{
+  "name": {
+    "en": "Dome camera",
+    "fr": "Caméra dôme",
+    "de": "Dome-Kamera",
+    "es": "Cámara domo",
+    "it": "Telecamera dome",
+    "pl": "Kamera kopułkowa",
+    "pt": "Câmara dome",
+    "nl": "Domecamera"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "dome camera",
+    "camera dome",
+    "dome kamera",
+    "camara domo",
+    "telecamera dome",
+    "kamera kopulkowa",
+    "domecamera"
+  ],
+  "parts": [
+    {
+      "shape": "sphere",
+      "width": 0.11,
+      "height": 0.11,
+      "depth": 0.11,
+      "color": "#2b3137"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.14,
+      "height": 0.035,
+      "depth": 0.14,
+      "elevation": 0.07,
+      "color": "#eceff1"
+    }
+  ],
+  "camera": {
+    "hfov": 100,
+    "vfov": 55,
+    "range": 12,
+    "mount": "ceiling"
+  }
+}

@@ -176,7 +176,23 @@ export const DEMO_ENTITIES = [
   ['sensor.lave_linge_restant', 'buanderie', '0', { device_class: 'duration', unit_of_measurement: 'min' }],
   ['sensor.lave_vaisselle_etat', 'cuisine', 'off', { icon: 'mdi:dishwasher' }],
   ['sensor.lave_vaisselle_restant', 'cuisine', '0', { device_class: 'duration', unit_of_measurement: 'min' }],
+  ['binary_sensor.frigo_porte', 'cuisine', 'off', { device_class: 'door' }],
+  ['sensor.frigo_temperature', 'cuisine', '4.2', { device_class: 'temperature', unit_of_measurement: '°C' }],
   // the camera of the entrance and what it sees
   ['camera.entree', 'entree', 'idle', { friendly_name: 'Caméra entrée', entity_picture: '' }],
-  ['binary_sensor.entree_personne', 'entree', 'off', { device_class: 'occupancy' }],
+  ['binary_sensor.entree_personne', 'entree', 'off', { device_class: 'occupancy', ago: 90 }],
+  ['binary_sensor.entree_chat', 'entree', 'off', { device_class: 'occupancy', ago: 23 }],
+  // the people of the home and the sensor that says the room each one is in (as Bermuda names it)
+  ['person.lea', 'entree', 'home', { friendly_name: 'Léa', device_trackers: ['device_tracker.telephone_lea'] }],
+  ['person.hugo', 'entree', 'home', { friendly_name: 'Hugo', device_trackers: ['device_tracker.telephone_hugo'] }],
+  ['sensor.telephone_lea_area', 'entree', 'Bureau', { icon: 'mdi:map-marker' }],
+  ['sensor.telephone_hugo_area', 'entree', 'Cuisine', { icon: 'mdi:map-marker' }],
+  // the power of the house: what the sun gives, what the house takes, what goes to and from the grid
+  ['sensor.pv_production', 'jardin', '0', { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement' }],
+  ['sensor.maison_puissance', 'garage', '350', { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement' }],
+  ['sensor.reseau_puissance', 'garage', '350', { device_class: 'power', unit_of_measurement: 'W', state_class: 'measurement' }],
+  // the price of electricity: a Tempo offer, off-peak hours at night (pricing.js)
+  ['sensor.prix_electricite', 'garage', '0.1296', { unit_of_measurement: '€/kWh', friendly_name: 'Prix de l’électricité' }],
+  ['sensor.rte_tempo_couleur_actuelle', 'garage', 'Bleu', { friendly_name: 'Tempo aujourd’hui' }],
+  ['sensor.rte_tempo_couleur_demain', 'garage', 'Blanc', { friendly_name: 'Tempo demain' }],
 ];

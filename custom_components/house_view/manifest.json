@@ -2,7 +2,9 @@
   "domain": "house_view",
   "name": "House View",
   "after_dependencies": [
-    "frontend"
+    "frontend",
+    "mqtt",
+    "recorder"
   ],
   "codeowners": [
     "@elwinmage"

@@ -1,0 +1,55 @@
+{
+  "name": {
+    "en": "Turret camera",
+    "fr": "Caméra tourelle",
+    "de": "Turret-Kamera",
+    "es": "Cámara torreta",
+    "it": "Telecamera turret",
+    "pl": "Kamera turret",
+    "pt": "Câmara torre",
+    "nl": "Turretcamera"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "turret camera",
+    "camera tourelle",
+    "turret kamera",
+    "camara torreta",
+    "telecamera turret",
+    "turretcamera"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.12,
+      "height": 0.12,
+      "depth": 0.02,
+      "z": -0.06,
+      "color": "#eceff1"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.1,
+      "height": 0.1,
+      "depth": 0.1,
+      "elevation": 0.01,
+      "color": "#eceff1"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.012,
+      "depth": 0.04,
+      "z": 0.052,
+      "elevation": 0.054,
+      "color": "#15171a",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "hfov": 100,
+    "vfov": 55,
+    "range": 15
+  }
+}

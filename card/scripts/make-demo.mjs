@@ -162,7 +162,6 @@ const furniture = {
     ['Chaise', 6.5, 6.7, 0.45, 0.5, 0.9, 0, 0],
     ['Chaise', 5.5, 8.1, 0.45, 0.5, 0.9, 0, 180],
     ['Chaise', 6.5, 8.1, 0.45, 0.5, 0.9, 0, 180],
-    ['Réfrigérateur', 13.5, 6.0, 0.7, 0.7, 1.85, 0, 270],
     ['Îlot', 10.5, 7.2, 1.8, 0.9, 0.9, 0, 0],
     ['Bureau', 2.0, 1.0, 1.4, 0.7, 0.75, 0, 0],
     ['Chaise de bureau', 2.0, 1.7, 0.6, 0.6, 1.0, 0, 180],
@@ -733,9 +732,12 @@ const edits = {
       entity: ent('camera.entree'),
       person: ent('binary_sensor.entree_personne'),
       car: '',
+      cat: ent('binary_sensor.entree_chat'),
       light: ent('light.entree'),
       lightAuto: true,
       window: 5,
+      aim: 180, // it looks out of the house, over the entrance
+      tilt: 35,
       at: [9.0, -0.15],
       base: 2.72,
       level: 'level1',
@@ -954,6 +956,20 @@ const edits = {
     },
   ],
   // the machines that work on their own: the printer stands on the shelf of the garage, the others on the floor
+  // the fridge of the kitchen, against its east wall (from the catalog: its door opens with its sensor, and its
+  // thermometer is watched, cold.js)
+  objects: [
+    {
+      id: 'o1',
+      object: 'fridge',
+      at: [13.55, 6.0],
+      base: 0,
+      level: 'level0',
+      room: 'r7',
+      rot: 270,
+      cold: { door: ent('binary_sensor.frigo_porte'), temp: ent('sensor.frigo_temperature'), max: null, delay: 20 },
+    },
+  ],
   appliances: [
     {
       id: 'a1',
@@ -1019,6 +1035,38 @@ const edits = {
       keep: 30,
     },
   ],
+  // what the people of the home carry, in the room its sensor says (presence.js)
+  people: [
+    {
+      id: 'pp1',
+      entity: ent('person.lea'),
+      room: ent('sensor.telephone_lea_area'),
+      name: 'Téléphone de Léa',
+      color: '#ff8a65',
+      kind: 'phone',
+    },
+    {
+      id: 'pp2',
+      entity: ent('person.hugo'),
+      room: ent('sensor.telephone_hugo_area'),
+      name: 'Clés de Hugo',
+      color: '#4fc3f7',
+      kind: 'keys',
+    },
+  ],
+  // the cat of the home, where the camera of the entrance last saw it (pets.js)
+  pets: [{ id: 'pet1', name: 'Minou', kind: 'cat', color: '#ffb74d', cameras: [] }],
+  // the flow of energy: the sun of the two fields, the house, the grid (energy.js)
+  energy: {
+    solar: ent('sensor.pv_production'),
+    grid: ent('sensor.reseau_puissance'),
+    home: ent('sensor.maison_puissance'),
+    // the price: a Tempo offer, off-peak hours at night (pricing.js)
+    price: ent('sensor.prix_electricite'),
+    tempo_today: ent('sensor.rte_tempo_couleur_actuelle'),
+    tempo_tomorrow: ent('sensor.rte_tempo_couleur_demain'),
+    offpeak_hours: '22:00-06:00',
+  },
   room_views: {},
   pool: { dy: 0 },
   trees: { removed: { dsm: [], sd: [] }, added: [{ species: 'cherry-tree', at: [26.6, 34.3], h: 3.2 }] }, // the cherry tree of the island

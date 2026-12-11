@@ -1,0 +1,57 @@
+{
+  "name": {
+    "en": "Reolink Video Doorbell PoE",
+    "fr": "Reolink Video Doorbell PoE",
+    "de": "Reolink Video Doorbell PoE",
+    "es": "Reolink Video Doorbell PoE",
+    "it": "Reolink Video Doorbell PoE",
+    "pl": "Reolink Video Doorbell PoE",
+    "pt": "Reolink Video Doorbell PoE",
+    "nl": "Reolink Video Doorbell PoE"
+  },
+  "category": "camera",
+  "icon": "mdi:doorbell-video",
+  "keywords": [
+    "reolink doorbell"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.048,
+      "height": 0.133,
+      "depth": 0.023,
+      "color": "#1d1f22"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.004,
+      "depth": 0.03,
+      "z": 0.0135,
+      "elevation": 0.103,
+      "color": "#3a4048",
+      "pitch": 90
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.004,
+      "depth": 0.03,
+      "z": 0.0135,
+      "elevation": 0.028,
+      "color": "#9bd2ff",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Reolink",
+    "models": [
+      "Reolink Video Doorbell PoE",
+      "Video Doorbell PoE",
+      "D340P"
+    ],
+    "hfov": 134,
+    "vfov": 97,
+    "range": 6
+  }
+}

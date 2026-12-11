@@ -43,7 +43,19 @@ import {
   solarWatched,
 } from './ui-solar.js';
 import { isCamera } from './cameras.js';
-import { cameraWatched, camerasOf, renderCameraAnchor, renderCameraDialog, renderCamerasEditor, scheduleCameraTick } from './ui-cameras.js';
+import { isRadar } from './radar.js';
+import { renderSimulationEditor } from './ui-simulation.js';
+import { guestForced, guestHass, guestHidesTool, guestOn, renderGuestNotice, toggleGuest } from './ui-guest.js';
+import { renderRadarAnchor, renderRadarsEditor, radarsOf } from './ui-radar.js';
+import {
+  cameraWatched,
+  camerasOf,
+  pushCameraRigs,
+  renderCameraAnchor,
+  renderCameraDialog,
+  renderCamerasEditor,
+  scheduleCameraTick,
+} from './ui-cameras.js';
 import {
   applianceTags,
   applianceWatched,
@@ -65,13 +77,23 @@ import {
   vehicleWatched,
   vehiclesOf,
 } from './ui-vehicles.js';
-import { objectAction, objectWatched, objectsOf, pushObjects, renderObjectsEditor, tapObject } from './ui-objects.js';
+import {
+  objectAction,
+  objectWatched,
+  objectsOf,
+  placeColdPins,
+  pushObjects,
+  renderColdPins,
+  renderObjectsEditor,
+  tapObject,
+} from './ui-objects.js';
 import { treeThumb } from './tree-art.js';
 import {
   renderGeneral,
   renderGeneralEditor,
   renderAlarmBadge,
   renderAlarmList,
+  renderAlarmBanner,
   renderRoomAlarms,
   renderWindowAlerts,
   renderAlarmsEditor,
@@ -95,7 +117,6 @@ import {
   solarClock,
   mapRoomsToAreas,
   roomLights,
-  roomTemps,
   areaOfEntity,
   entityLight,
 } from './ha-bridge.js';
@@ -148,6 +169,21 @@ import { importIfc } from './engine/ifc-import.js';
 import { parseSvgRooms, svgLevels } from './engine/svg-import.js';
 import { robotMapsWithRooms, robotPlanRooms } from './robot-plan.js';
 import { DemoSim, DEMO_EVENTS } from './demo.js';
+import { roomMetrics } from './heatmap.js';
+import { featureStyles } from './features-css.js';
+import { renderRoomPanel } from './ui-room-panel.js';
+import { renderKioskVeil, startKiosk, stopKiosk } from './ui-kiosk.js';
+import { ensureFrigate, renderCalibration, stopFrigate } from './ui-frigate.js';
+import { peopleOf, peopleWatched, petsOf, pushPeople, renderPeopleEditor, renderPeopleLabels, renderPetsEditor } from './ui-people.js';
+import { placeFeatures } from './ui-features.js';
+import { hassAt } from './replay.js';
+import { renderReplayBar, stopReplay, toggleReplay } from './ui-replay.js';
+import { energyAvailable, energyWatched, renderEnergy, renderEnergyEditor, toggleEnergy } from './ui-energy.js';
+import { findPerson, renderFind, renderFindPulse, renderFindsEditor, toggleFind } from './ui-find.js';
+import { renderVoice, toggleVoice } from './ui-voice.js';
+import { renderSummary, toggleSummary } from './ui-summary.js';
+import { pushNetwork, renderNetwork, toggleNetwork } from './ui-network.js';
+import { renderLayerChip, renderLayerLegend, roomMeasures } from './ui-heatmap.js';
 
 /** Room whose layer an entity belongs to (set while zoomed on it), else the room it stands in. */
 const entityRoom = (s) => s.layer || s.room;
@@ -188,6 +224,12 @@ const SECTION_ICONS = {
   zones: 'mdi:gesture-tap-box',
   solar: 'mdi:solar-panel',
   cameras: 'mdi:cctv',
+  people: 'mdi:cellphone-marker',
+  pets: 'mdi:paw',
+  radars: 'mdi:radar',
+  simulation: 'mdi:home-switch-outline',
+  finds: 'mdi:map-marker-question',
+  energy: 'mdi:transmission-tower',
   appliances: 'mdi:washing-machine',
   vehicles: 'mdi:car',
   objects: 'mdi:sofa-single-outline',
@@ -387,6 +429,10 @@ class HouseViewCard extends LitElement {
     pushLinkHass(this); // the dashboard a link shows full screen follows Home Assistant, not the demo
     // demo home: only the simulated areas and entities are seen, their services handled by the simulator
     if (this._demo) h = this._demo.hassFor(h, () => this._demoChanged());
+    // going back in time: the states of then, and nothing can be switched
+    if (this._replay && this._replay.timeline) h = hassAt(h, this._replay.timeline, this._replay.t);
+    // a guest: only some kinds of things can be switched (ui-guest.js)
+    h = guestHass(this, h);
     const first = !this._hass;
     this._hass = h;
     if (first) this._init();
@@ -401,11 +447,26 @@ class HouseViewCard extends LitElement {
       pushVehicles(this);
       pushObjects(this);
       scheduleCameraTick(this);
+      pushCameraRigs(this);
+      pushPeople(this);
       this._syncVacs();
     }
     // placed sensors and the vacuum show live states: re-render only when one of them changed
     const ed = this._data && this._data.edits;
-    const watched = [
+    const watched = this._watchedIds();
+    // raised alarms: the badge and its list follow them
+    const alarms = ed && this._config.show_alarms !== false ? alarmsOf(this).raised.map((st) => `${st.entity_id}:${st.last_changed}`) : [];
+    const sig = `${watched.map((id) => h.states[id] && h.states[id].last_updated).join('|')}#${alarms.join('|')}`;
+    if (sig !== this._watchSig) {
+      this._watchSig = sig;
+      this.requestUpdate();
+    }
+  }
+
+  /** Every entity the view shows the state of by name (placed, in the panel, followed by a section). */
+  _watchedIds() {
+    const ed = this._data && this._data.edits;
+    return [
       ...this._vacuumIds,
       ...((ed && ed.entities) || []).map((x) => x.entity),
       ...((ed && ed.panel) || []).map((x) => x.entity),
@@ -414,14 +475,9 @@ class HouseViewCard extends LitElement {
       ...applianceWatched(this),
       ...vehicleWatched(this),
       ...objectWatched(this),
+      ...peopleWatched(this),
+      ...energyWatched(this),
     ].filter(Boolean);
-    // raised alarms: the badge and its list follow them
-    const alarms = ed && this._config.show_alarms !== false ? alarmsOf(this).raised.map((st) => `${st.entity_id}:${st.last_changed}`) : [];
-    const sig = `${watched.map((id) => h.states[id] && h.states[id].last_updated).join('|')}#${alarms.join('|')}`;
-    if (sig !== this._watchSig) {
-      this._watchSig = sig;
-      this.requestUpdate();
-    }
   }
 
   /** Climate of the home (its latitude): which seasons it has and when. */
@@ -440,13 +496,13 @@ class HouseViewCard extends LitElement {
 
   /** Can the view be changed here: an administrator, on a browser whose options allow it (`allow_edit`). */
   get _canEdit() {
-    return this._isAdmin && !(this._config && this._config.allow_edit === false);
+    return this._isAdmin && !(this._config && this._config.allow_edit === false) && !guestOn(this);
   }
 
-  /** Tools taken away on this browser (`hidden_tools`): the toolbar, the ⋮ menu and their shortcuts. */
+  /** Tools taken away on this browser (`hidden_tools`, or a guest): the toolbar, the ⋮ menu and their shortcuts. */
   _toolHidden(key) {
     const list = this._config && this._config.hidden_tools;
-    return Array.isArray(list) && list.includes(key);
+    return (Array.isArray(list) && list.includes(key)) || guestHidesTool(this, key);
   }
 
   connectedCallback() {
@@ -462,6 +518,7 @@ class HouseViewCard extends LitElement {
     document.addEventListener('visibilitychange', this._vis);
     window.addEventListener('resize', this._fit);
     window.addEventListener('keydown', this._onKey);
+    startKiosk(this); // a wall tablet: back to the view of the card after a while, screensaver, veil of the night
     this._updateRunning();
     requestAnimationFrame(this._fit);
     if (this._engine) this._resume();
@@ -533,6 +590,9 @@ class HouseViewCard extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     linkCardGone(this); // a dashboard or an address shown full screen does not outlive the card
+    stopKiosk(this);
+    stopReplay(this);
+    stopFrigate(this);
     clearInterval(this._tick);
     clearInterval(this._playTimer);
     this._playTimer = null;
@@ -578,6 +638,14 @@ class HouseViewCard extends LitElement {
     pushVehicles(this);
     // the placed objects are taken with the pointer while their section is open
     pushObjects(this);
+    // the cameras in the scene follow their label, their model and what they see
+    pushCameraRigs(this);
+    // what Frigate tracks: listened to while cameras of Frigate are placed (ui-frigate.js)
+    ensureFrigate(this);
+    // the network of the home, while its filter is on (ui-network.js)
+    pushNetwork(this);
+    // the people at home, in the room they are in
+    pushPeople(this);
     // the plants of the water are drawn at their best while the view is edited, whatever the season
     if (this._engine) this._engine.setPlantPreview(this._editing);
   }
@@ -774,6 +842,8 @@ class HouseViewCard extends LitElement {
       this._placeAnchors();
       placeZones(this);
       placeVehicleChips(this);
+      placeColdPins(this);
+      placeFeatures(this);
     };
     this._engine.onContext = () => this._watchContext();
     this._syncVacs();
@@ -1427,13 +1497,18 @@ class HouseViewCard extends LitElement {
       return;
     }
     const lon = (this._info && Number.isFinite(this._info.longitude) ? this._info.longitude : this._hass.config.longitude) ?? 0;
-    this._engine.setLive({ ...solarClock(new Date(), lon), latitude: this._climate.lat });
+    // going back in time: the sun of then
+    const when = this._replay && this._replay.timeline ? new Date(this._replay.t) : new Date();
+    this._engine.setLive({ ...solarClock(when, lon), latitude: this._climate.lat });
     pushFrost(this);
   }
 
   _pushSim() {
     const s = this._sim;
-    const live = { hour: s.hour, doy: this._year ? this._year.doy : s.doy, latitude: this._climate.lat };
+    // going back in time in the demo: the sun of the hour played again (its day ends at the hour of the demo)
+    const r = this._replay;
+    const hour = r && r.timeline && Number.isFinite(r.simHour) ? (((r.simHour - (r.end - r.t) / 3600000) % 24) + 24) % 24 : s.hour;
+    const live = { hour, doy: this._year ? this._year.doy : s.doy, latitude: this._climate.lat };
     if (s.weather) live.weather = s.weather;
     for (const k of ['cloud', 'precip', 'wind', 'windBearing', 'temp', 'snowCover', 'ice']) if (s[k] !== undefined) live[k] = s[k];
     this._engine.setLive(live);
@@ -1454,7 +1529,7 @@ class HouseViewCard extends LitElement {
     ]);
     const lights = roomLights(h, areas, cfg.light_entities || null, placed);
     const entLights = Object.fromEntries([...placed].map((id) => [id, entityLight(h.states[id])]));
-    const temps = roomTemps(h, areas);
+    const metrics = roomMetrics(h, areas, (id) => areaOfEntity(h, id));
     // the weather service decides (rain, snow, storm, fog, clouds); a local rain sensor, when given, corrects the rain,
     // and wind sensors the wind (speed: slant of what falls; bearing: the way it leans)
     const st = (id) => (id ? h.states[id] : null);
@@ -1466,14 +1541,17 @@ class HouseViewCard extends LitElement {
           // a thermometer in the garden tells the temperature there better than the weather service does
           ...tempSensor(st(cfg.temperature_entity)),
         };
+    // a window left open in the rain is a critical alarm (critical.js)
+    const wet = this._simMode ? this._sim.weather : weather.weather;
+    this._raining = wet === 'rain' || wet === 'storm';
     pushFrost(this); // the ice on the basins: from the temperatures of the last days, not from the one of the moment
-    const sig = JSON.stringify([lights, entLights, weather, temps]);
+    const sig = JSON.stringify([lights, entLights, weather, metrics]);
     if (sig === this._lastLive) return; // nothing relevant changed: skip the rebuild of the light volumes
     this._lastLive = sig;
     this._areas = areas;
     eng.setRoomLights(lights);
     eng.setEntityLights(entLights);
-    eng.setRoomTemps(temps);
+    eng.setRoomMetrics(metrics);
     if (!this._simMode && !this._preview && Object.keys(weather).length) eng.setLive(weather);
     this._vacuumSync();
   }
@@ -1503,6 +1581,20 @@ class HouseViewCard extends LitElement {
     this._engine.focusRoom(roomId);
     this._focus = roomId;
     this._tip = null;
+  }
+
+  /** A person found by a tap on its name over its figure. */
+  _findPerson(id) {
+    findPerson(this, id);
+  }
+
+  /** Lead the view to a room from outside the plan (an alarm, a search, a voice command): zoomed on it, whatever the tap action. */
+  _goToRoom(roomId) {
+    const eng = this._engine;
+    if (!eng || !eng.world || !roomId) return;
+    if (this._vacMode) this._toggleVacMode();
+    this._focusRoom(roomId);
+    this._rev++;
   }
 
   _saveRoomView(roomId = this._focus) {
@@ -2044,12 +2136,13 @@ class HouseViewCard extends LitElement {
     const show = this._config.show_entities ?? this._config.show_sensors ?? true;
     if (!show || this._status !== 'ready' || !this._data) return nothing;
     // (placed on the plan, or on the screen: hud.js)
-    const hudOf = (s) => (isHud(s) && !isCamera(s) ? hudAt(s) : null);
-    const list = this._entities.filter((s) => (s.at || hudOf(s)) && (s.entity || s.link || isCamera(s)));
+    const hudOf = (s) => (isHud(s) && !isCamera(s) && !isRadar(s) ? hudAt(s) : null);
+    const list = this._entities.filter((s) => (s.at || hudOf(s)) && (s.entity || s.link || isCamera(s) || isRadar(s)));
     if (!list.length) return nothing;
     return html`<div class="anchors">
       ${list.map((s) => {
         if (isCamera(s)) return renderCameraAnchor(this, s); // an eye and what it has seen (ui-cameras.js)
+        if (isRadar(s)) return renderRadarAnchor(this, s); // a radar: its icon, its targets are points (ui-radar.js)
         const link = !s.entity;
         const st = this._hass.states[s.entity];
         const label = s.label || (st && st.attributes.friendly_name) || s.entity;
@@ -2113,7 +2206,7 @@ class HouseViewCard extends LitElement {
       y: ev.clientY - rect.top + 14,
       name: info.room.name,
       lights: info.lights.length ? `${on}/${info.lights.length}` : null,
-      temp: info.room.temp != null ? `${info.room.temp.toFixed(1)} °C` : null,
+      temp: roomMeasures(this._engine.metrics, info.room.id),
       tap:
         this._config.tap_action === 'zoom' && this._focus !== info.room.id
           ? 'tip_zoom'
@@ -2360,6 +2453,69 @@ class HouseViewCard extends LitElement {
         on: this._panel === 'demo',
         action: () => this._togglePanel('demo'),
         show: ready && !!this._demo,
+      },
+      {
+        key: 'find',
+        group: 'view',
+        icon: 'mdi:magnify',
+        label: t('find_title'),
+        on: !!this._findOpen,
+        action: () => toggleFind(this),
+        show: ready,
+      },
+      {
+        key: 'voice',
+        group: 'view',
+        icon: 'mdi:microphone',
+        label: t('voice_title'),
+        on: !!this._voice,
+        action: () => toggleVoice(this),
+        show: ready && !!this._hass,
+      },
+      {
+        key: 'energy',
+        group: 'view',
+        icon: 'mdi:lightning-bolt-circle',
+        label: t('energy_title'),
+        on: !!this._energyShown,
+        action: () => toggleEnergy(this),
+        show: ready && energyAvailable(this),
+      },
+      {
+        key: 'replay',
+        group: 'view',
+        icon: 'mdi:history',
+        label: t('replay_title'),
+        on: !!this._replay,
+        action: () => toggleReplay(this),
+        show: ready,
+      },
+      {
+        key: 'network',
+        group: 'view',
+        icon: 'mdi:lan',
+        label: t('net_title'),
+        on: !!this._net,
+        action: () => toggleNetwork(this),
+        show: ready && !!this._hass,
+      },
+      {
+        key: 'summary',
+        group: 'view',
+        icon: 'mdi:text-box-outline',
+        label: t('sum_title'),
+        on: !!this._summary,
+        action: () => toggleSummary(this),
+        show: ready,
+      },
+      {
+        key: 'guest',
+        group: 'admin',
+        icon: guestOn(this) ? 'mdi:account-lock' : 'mdi:account-key-outline',
+        label: t(guestOn(this) ? 'guest_leave' : 'guest_enter'),
+        on: guestOn(this),
+        action: () => toggleGuest(this),
+        show: !guestForced(this),
       },
       {
         key: 'edit',
@@ -3426,7 +3582,7 @@ class HouseViewCard extends LitElement {
     // the layer being edited: the room zoomed on, or the general view
     const layer = this._focus || null;
     const list = this._entities
-      .filter((s) => !isCamera(s)) // the cameras ride the same list, in a section of their own
+      .filter((s) => !isCamera(s) && !isRadar(s)) // the cameras and the radars ride the same list, in sections of their own
       .filter((s) => (layer ? s.scope === 'room' && entityRoom(s) === layer : s.scope !== 'room'));
     const layerName = layer && (this._engine.rooms.find((r) => r.id === layer) || {}).name;
     const eng = this._engine;
@@ -4089,6 +4245,12 @@ class HouseViewCard extends LitElement {
     ${this._sec('alarms', t('alarms'), () => renderAlarmsEditor(this))}
     ${this._sec('zones', `${t('zones')} (${this._data.edits.zones.length})`, () => renderZonesEditor(this))}
     ${this._sec('cameras', `${t('cameras')} (${camerasOf(this).length})`, () => renderCamerasEditor(this))}
+    ${this._sec('radars', `${t('radars')} (${radarsOf(this).length})`, () => renderRadarsEditor(this))}
+    ${this._sec('people', `${t('people')} (${peopleOf(this).length})`, () => renderPeopleEditor(this))}
+    ${this._sec('pets', `${t('pets')} (${petsOf(this).length})`, () => renderPetsEditor(this))}
+    ${this._sec('finds', `${t('finds')} (${(this._data.edits.finds || []).length})`, () => renderFindsEditor(this))}
+    ${this._sec('energy', t('energy'), () => renderEnergyEditor(this))}
+    ${this._sec('simulation', t('sim_title'), () => renderSimulationEditor(this))}
     ${this._sec('appliances', `${t('appliances')} (${appliancesOf(this).length})`, () => renderAppliancesEditor(this))}
     ${this._sec('vehicles', `${t('vehicles')} (${vehiclesOf(this).length})`, () => renderVehiclesEditor(this))}
     ${this._sec('objects', `${t('objects')} (${objectsOf(this).length})`, () => renderObjectsEditor(this))}
@@ -4250,7 +4412,7 @@ class HouseViewCard extends LitElement {
 
   _renderLeft() {
     if (this._status !== 'ready' || !this._engine || !this._engine.world) return nothing;
-    return html`<div class="left">${this._renderLevels()} ${renderGeneral(this)}</div>`;
+    return html`<div class="left">${this._renderLevels()} ${renderGeneral(this)} ${renderRoomPanel(this)}</div>`;
   }
 
   _renderLevels() {
@@ -4260,16 +4422,17 @@ class HouseViewCard extends LitElement {
     const vis = eng.visibility;
     const chip = (label, on, cb) => html`<button class=${on ? 'on' : ''} @click=${cb}>${label}</button>`;
     return html`<div class="levels">
-      ${eng.world.roof ? chip(t('roof'), vis.roof, () => (eng.setRoof(!vis.roof), this._rev++)) : nothing}
-      ${
-        eng.world.sd.levels.length > 1
-          ? eng.world.sd.levels.map((lv) =>
-              chip(lv.name || lv.id, vis.levels[lv.id] !== false, () => (eng.setLevel(lv.id, vis.levels[lv.id] === false), this._rev++)),
-            )
-          : nothing
-      }
-      ${eng.hasTemps ? chip('🌡', eng.layer === 'temp', () => (eng.setLayer(eng.layer === 'temp' ? 'none' : 'temp'), this._rev++)) : nothing}
-    </div>`;
+        ${eng.world.roof ? chip(t('roof'), vis.roof, () => (eng.setRoof(!vis.roof), this._rev++)) : nothing}
+        ${
+          eng.world.sd.levels.length > 1
+            ? eng.world.sd.levels.map((lv) =>
+                chip(lv.name || lv.id, vis.levels[lv.id] !== false, () => (eng.setLevel(lv.id, vis.levels[lv.id] === false), this._rev++)),
+              )
+            : nothing
+        }
+        ${renderLayerChip(this)}
+      </div>
+      ${renderLayerLegend(this)}`;
   }
 
   _renderPanel() {
@@ -4365,7 +4528,7 @@ class HouseViewCard extends LitElement {
         ${this._config.show_fps ? html`<div class="fps"></div>` : nothing}
         ${this._status === 'empty' || this._status === 'error' ? html`<img class="picture back" src=${PREVIEW_IMG} alt="" />` : nothing}
         ${this._renderAnchors()} ${renderZoneThumbs(this)} ${this._renderTags()} ${renderRoomAlarms(this)} ${renderWindowAlerts(this)}
-        ${renderVehicleChips(this)} ${this._renderLeft()}
+        ${renderColdPins(this)} ${renderPeopleLabels(this)} ${renderFindPulse(this)} ${renderVehicleChips(this)} ${this._renderLeft()}
         ${
           ready && this._config.show_views && this._views.length > 1
             ? html`<div class="views">
@@ -4440,9 +4603,11 @@ class HouseViewCard extends LitElement {
               </div>`
             : nothing
         }
-        ${this._renderPanel()} ${this._renderWindows()} ${this._renderVacuum()} ${this._renderSaveError()} ${this._renderLock()}
-        ${ready ? renderAlarmList(this) : nothing} ${renderAquariumDialog(this)} ${renderLinkDialog(this)} ${renderCameraDialog(this)}
-        ${renderApplianceDialog(this)} ${renderVehicleDialog(this)}
+        ${renderReplayBar(this)} ${renderFind(this)} ${renderVoice(this)} ${renderSummary(this)} ${renderNetwork(this)}
+        ${renderEnergy(this)} ${renderKioskVeil(this)} ${this._renderPanel()} ${this._renderWindows()} ${this._renderVacuum()}
+        ${this._renderSaveError()} ${this._renderLock()} ${ready ? renderAlarmList(this) : nothing} ${renderAlarmBanner(this)}
+        ${renderGuestNotice(this)} ${renderCalibration(this)} ${renderAquariumDialog(this)} ${renderLinkDialog(this)}
+        ${renderCameraDialog(this)} ${renderApplianceDialog(this)} ${renderVehicleDialog(this)}
         ${
           this._focus && ready && !this._vacMode
             ? html`<div class="back-row">
@@ -4751,6 +4916,13 @@ class HouseViewCard extends LitElement {
     }
     .alarm-list .al.ignored {
       opacity: 0.6;
+    }
+    .alarm-list .ign {
+      opacity: 0.55;
+    }
+    .alarm-list .ign.crit {
+      opacity: 1;
+      color: #ff5252;
     }
     .alarm-list button {
       background: none;
@@ -6177,6 +6349,9 @@ class HouseViewCard extends LitElement {
     }
   `;
 }
+
+// the styles of the overlays added since (heat maps, room panel, kiosk, replay, energy, search…): features-css.js
+HouseViewCard.styles = [HouseViewCard.styles, featureStyles];
 
 // Home Assistant creates the shell (card-shell.js); the card itself lives inside it and outlives it for a while
 defineCard('house-view-card', HouseViewCard);

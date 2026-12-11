@@ -1,0 +1,47 @@
+{
+  "name": {
+    "en": "Fisheye ceiling camera",
+    "fr": "Caméra fisheye de plafond",
+    "de": "Fisheye-Deckenkamera",
+    "es": "Cámara ojo de pez de techo",
+    "it": "Telecamera fisheye a soffitto",
+    "pl": "Kamera sufitowa typu rybie oko",
+    "pt": "Câmara olho de peixe de teto",
+    "nl": "Fisheye-plafondcamera"
+  },
+  "category": "camera",
+  "icon": "mdi:camera-iris",
+  "keywords": [
+    "fisheye camera",
+    "camera fisheye",
+    "fisheye kamera",
+    "ojo de pez",
+    "telecamera fisheye",
+    "rybie oko",
+    "olho de peixe",
+    "fisheyecamera"
+  ],
+  "parts": [
+    {
+      "shape": "sphere",
+      "width": 0.06,
+      "height": 0.03,
+      "depth": 0.06,
+      "color": "#2b3137"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.12,
+      "height": 0.035,
+      "depth": 0.12,
+      "elevation": 0.015,
+      "color": "#f5f5f5"
+    }
+  ],
+  "camera": {
+    "hfov": 360,
+    "vfov": 170,
+    "range": 8,
+    "mount": "ceiling"
+  }
+}

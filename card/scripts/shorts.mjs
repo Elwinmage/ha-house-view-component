@@ -123,18 +123,17 @@ async function openCard(browser, port, short) {
   await page.evaluate(HELPERS);
   // the film shows the scene: the list of the general entities is left out, the toolbar too unless asked for
   await page.evaluate(
-    ([chrome, toolbar, top]) => {
+    ([chrome, toolbar, top, left]) => {
       const style = document.createElement('style');
       // the editing films lay the window of the editor out as on a phone: a sheet over the bottom of the view
+      // (`left`: the left column is kept, the panel of a room lives there; its chips of the general panel are not)
       style.textContent = chrome
         ? '.left, .panel { display: none !important; } .win { top: auto !important; left: 8px !important; right: 8px !important; width: auto !important; height: 44% !important; }'
-        : toolbar
-          ? '.left { display: none !important; }'
-          : '.left, .toolbar { display: none !important; }';
+        : `${left ? '.left .general, .left .levels { display: none !important; }' : '.left { display: none !important; }'}${toolbar ? '' : ' .toolbar { display: none !important; }'}`;
       document.getElementById('caption').classList.toggle('top', chrome || top);
       window.card.renderRoot.appendChild(style);
     },
-    [!!short.chrome, !!short.toolbar, !!short.captionTop],
+    [!!short.chrome, !!short.toolbar, !!short.captionTop, !!short.left],
   );
   await page.evaluate(() => window.__clock.manual());
   return page;

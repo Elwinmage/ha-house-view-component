@@ -1,0 +1,54 @@
+{
+  "name": {
+    "en": "Tapo C200",
+    "fr": "Tapo C200",
+    "de": "Tapo C200",
+    "es": "Tapo C200",
+    "it": "Tapo C200",
+    "pl": "Tapo C200",
+    "pt": "Tapo C200",
+    "nl": "Tapo C200"
+  },
+  "category": "camera",
+  "icon": "mdi:webcam",
+  "keywords": [
+    "tapo c200"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.08,
+      "height": 0.03,
+      "depth": 0.08,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.09,
+      "height": 0.09,
+      "depth": 0.09,
+      "elevation": 0.03,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.012,
+      "depth": 0.04,
+      "z": 0.045,
+      "elevation": 0.069,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "TP-Link",
+    "models": [
+      "Tapo C200",
+      "C200"
+    ],
+    "hfov": 75.2,
+    "vfov": 40.8,
+    "range": 12
+  }
+}

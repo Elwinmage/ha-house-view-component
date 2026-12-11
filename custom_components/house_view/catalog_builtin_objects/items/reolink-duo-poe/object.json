@@ -1,0 +1,88 @@
+{
+  "name": {
+    "en": "Reolink Duo PoE",
+    "fr": "Reolink Duo PoE",
+    "de": "Reolink Duo PoE",
+    "es": "Reolink Duo PoE",
+    "it": "Reolink Duo PoE",
+    "pl": "Reolink Duo PoE",
+    "pt": "Reolink Duo PoE",
+    "nl": "Reolink Duo PoE"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "duo poe"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.09,
+      "height": 0.12,
+      "depth": 0.015,
+      "z": -0.0725,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.03,
+      "depth": 0.04,
+      "z": -0.045,
+      "elevation": 0.045,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.2,
+      "height": 0.07,
+      "depth": 0.06,
+      "z": 0.005,
+      "elevation": 0.025,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.21,
+      "height": 0.006,
+      "depth": 0.08,
+      "z": 0.01,
+      "elevation": 0.095,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.035,
+      "height": 0.012,
+      "depth": 0.035,
+      "x": -0.045,
+      "z": 0.04,
+      "elevation": 0.054,
+      "color": "#121416",
+      "pitch": 90,
+      "yaw": -20
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.035,
+      "height": 0.012,
+      "depth": 0.035,
+      "x": 0.045,
+      "z": 0.04,
+      "elevation": 0.054,
+      "color": "#121416",
+      "pitch": 90,
+      "yaw": 20
+    }
+  ],
+  "camera": {
+    "brand": "Reolink",
+    "models": [
+      "Reolink Duo PoE",
+      "Duo PoE"
+    ],
+    "hfov": 150,
+    "vfov": 44,
+    "range": 30
+  }
+}

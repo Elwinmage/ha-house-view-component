@@ -140,7 +140,7 @@ async def test_offline_the_builtin_catalog_is_served(hass, hass_ws_client, hass_
     assert set(oak["seasons"]) == {"spring", "summer", "autumn", "winter"}
     assert oak["thumb"].startswith("/house_view_catalog/builtin/items/oak/thumb.webp")
 
-    objects = await _catalog(ws, "objects")
+    objects = await _catalog(ws, "objects", refresh=True)  # (not left to the download at start-up: a race)
     chair = objects["data"]["items"]["chair"]
     assert (chair["source"], len(chair["parts"])) == ("builtin", 7)
     assert chair["image"].startswith("/house_view_catalog_objects/builtin/items/chair/image.webp")
@@ -179,10 +179,10 @@ async def test_offline_the_builtin_catalog_is_served(hass, hass_ws_client, hass_
         assert picture.status == 200
         assert (await picture.read())[:4] == b"RIFF"
 
-    # one device: an update per section, one automatic update switch, one "update now" button
+    # an update per section, the automatic update and presence simulation switches, one "update now" button
     registry = er.async_get(hass)
     entities = sorted(e.entity_id.split(".")[0] for e in er.async_entries_for_config_entry(registry, entry.entry_id))
-    assert entities == ["button", "switch", *["update"] * len(catalog.CATALOGS)]
+    assert entities == ["button", "switch", "switch", *["update"] * len(catalog.CATALOGS)]
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -221,7 +221,7 @@ async def test_a_release_and_the_entries_of_the_user_are_merged(hass, hass_ws_cl
     items = trees["data"]["items"]
     # three layers, the later one winning on an id: built-in snapshot, release, entries of the user
     assert [items[name]["source"] for name in ("oak", "birch", "my-fig")] == ["builtin", "pack", "user"]
-    objects = await _catalog(ws, "objects")
+    objects = await _catalog(ws, "objects", refresh=True)  # (not left to the download at start-up: a race)
     # the built-in snapshot, and the table of the release over it
     assert {"chair", "table"} <= set(objects["data"]["items"])
     assert objects["data"]["items"]["table"]["name"] == {"en": "Table"}

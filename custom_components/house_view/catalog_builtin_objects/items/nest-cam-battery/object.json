@@ -1,0 +1,56 @@
+{
+  "name": {
+    "en": "Google Nest Cam (battery)",
+    "fr": "Google Nest Cam (batterie)",
+    "de": "Google Nest Cam (Akku)",
+    "es": "Google Nest Cam (batería)",
+    "it": "Google Nest Cam (batteria)",
+    "pl": "Google Nest Cam (akumulator)",
+    "pt": "Google Nest Cam (bateria)",
+    "nl": "Google Nest Cam (accu)"
+  },
+  "category": "camera",
+  "icon": "mdi:webcam",
+  "keywords": [
+    "google nest cam battery"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.05,
+      "depth": 0.012,
+      "z": -0.045,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.08,
+      "height": 0.08,
+      "depth": 0.06,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.035,
+      "height": 0.008,
+      "depth": 0.035,
+      "z": 0.031,
+      "elevation": 0.036,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Google",
+    "models": [
+      "Cam (battery)",
+      "Nest Cam (battery)",
+      "Camera (battery)",
+      "Nest Cam Battery"
+    ],
+    "hfov": 124,
+    "vfov": 93,
+    "range": 6
+  }
+}

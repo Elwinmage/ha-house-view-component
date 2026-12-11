@@ -129,7 +129,52 @@ export function scenarioAt(h) {
   on('binary_sensor.imprimante_3d_anomalie', false);
   Object.assign(out, carAt(h));
   on('binary_sensor.entree_personne', inRange(h, 18, 18.1) || inRange(h, 8.1, 8.2));
+  Object.assign(out, peopleAt(h));
+  // the power of the house: a little all day, the machines when they run, the cooking at dinner; the grid takes
+  // what the sun does not give, and the rest of the sun goes to it
+  const machines = (inRange(h, 8, 9.5) ? 1900 : 0) + (inRange(h, 13.25, 15) ? 1300 : 0) + (inRange(h, 14, 17.5) ? 250 : 0);
+  const house = 320 + machines + (inRange(h, 19, 20.25) ? 2200 : 0) + (inRange(h, 19, 23) ? 180 : 0);
+  const pv = Math.round(sud + 1500 * bell(16, 8));
+  out['sensor.pv_production'] = { state: String(pv) };
+  out['sensor.maison_puissance'] = { state: String(house) };
+  out['sensor.reseau_puissance'] = { state: String(house - pv) };
+  // a blue Tempo day: off-peak at night
+  out['sensor.prix_electricite'] = { state: h >= 6 && h < 22 ? '0.1609' : '0.1296' };
   return out;
+}
+
+/**
+ * The people of the demo at hour `h`: Léa works at home in the office, Hugo takes the car for the day; the sensor of
+ * each phone says the room it is in (the name of its area), or not_home while the person is away.
+ */
+function peopleAt(h) {
+  const [leaves, back] = CAR_AWAY;
+  const lea = inRange(h, 12.5, 13.75)
+    ? null
+    : inRange(h, 7, 8)
+      ? 'Cuisine'
+      : inRange(h, 8, 18)
+        ? 'Bureau'
+        : inRange(h, 18, 19)
+          ? 'Jardin'
+          : inRange(h, 19, 22.5)
+            ? 'Séjour'
+            : 'Chambre parentale';
+  const hugo = inRange(h, leaves, back)
+    ? null
+    : inRange(h, 6.75, leaves)
+      ? 'Cuisine'
+      : inRange(h, back, 19)
+        ? 'Garage'
+        : inRange(h, 19, 23)
+          ? 'Séjour'
+          : 'Chambre parentale';
+  return {
+    'person.lea': { state: lea ? 'home' : 'not_home' },
+    'sensor.telephone_lea_area': { state: lea || 'not_home' },
+    'person.hugo': { state: hugo ? 'home' : 'not_home' },
+    'sensor.telephone_hugo_area': { state: hugo || 'not_home' },
+  };
 }
 
 export class DemoSim {
@@ -151,6 +196,12 @@ export class DemoSim {
         last_updated: now,
         context: { id: '' },
       };
+      // the cat went by the camera of the entrance a little while ago (pets.js)
+      if (attributes.ago) {
+        const then = new Date(Date.now() - attributes.ago * 60000).toISOString();
+        Object.assign(this.states[id], { last_changed: then, last_updated: then });
+        delete this.states[id].attributes.ago;
+      }
       this.registry[id] = {
         entity_id: id,
         area_id: area,
@@ -310,8 +361,43 @@ export class DemoSim {
    * The hass object seen by the card in the demo: only the demo areas and entities (nothing of the real home shows),
    * their services handled here; everything else (user, language, websocket for the aquariums) is the real one.
    */
+  /**
+   * What the recorder of Home Assistant would have kept of the demo home between `start` and `end` (ms), the day
+   * played again from its scenario so that `end` is the hour shown now: the answer of
+   * `history/history_during_period` in its compressed form ({ id: [{ s, a, lc }] }), for going back in time.
+   */
+  history(start, end, hourNow = this.hour || 12) {
+    const sim = new DemoSim();
+    const out = {};
+    const STEP = 300000; // a reading every 5 minutes
+    const hourOf = (t) => (((hourNow - (end - t) / 3600000) % 24) + 24) % 24;
+    const push = (t) => {
+      for (const [id, st] of Object.entries(sim.states)) {
+        const rows = (out[id] ||= []);
+        const last = rows[rows.length - 1];
+        const pos = st.attributes.current_position;
+        if (last && last.s === st.state && last.a.current_position === pos) continue;
+        rows.push({ s: st.state, a: { ...st.attributes }, lc: t / 1000 });
+      }
+    };
+    sim.tick(hourOf(start), 3600);
+    push(start);
+    for (let t = start + STEP; t <= end; t += STEP) {
+      sim.tick(hourOf(t), STEP / 1000);
+      push(t);
+    }
+    return out;
+  }
+
   hassFor(real, onCall) {
     const h = Object.create(real);
+    // going back in time works in the demo too: its day is played again from the scenario
+    h.callWS = async (msg) =>
+      msg && msg.type === 'history/history_during_period'
+        ? this.history(Date.parse(msg.start_time), Date.parse(msg.end_time))
+        : real.callWS
+          ? real.callWS(msg)
+          : null;
     h.states = { ...this.states };
     h.entities = this.registry;
     h.areas = this.areas;

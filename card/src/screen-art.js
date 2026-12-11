@@ -245,10 +245,33 @@ export function paintDesktop(g, t) {
   g.fill();
 }
 
+/**
+ * A camera shown on the screen: its picture across the whole screen (still, so that it reads as a camera and not as
+ * a film), a red dot that blinks and its name in a corner; a dark screen with its name while the picture comes.
+ */
+export function paintCamera(g, t, st, picture = null) {
+  g.fillStyle = '#05070a';
+  g.fillRect(0, 0, SCREEN_W, SCREEN_H);
+  if (picture && picture.width > 0) {
+    const k = Math.max(SCREEN_W / picture.width, SCREEN_H / picture.height);
+    const w = picture.width * k;
+    const h = picture.height * k;
+    g.drawImage(picture, (SCREEN_W - w) / 2, (SCREEN_H - h) / 2, w, h);
+  }
+  if (Math.floor(t * 1.5) % 2 === 0) {
+    g.fillStyle = '#ff3b30';
+    g.beginPath();
+    g.arc(10, 10, 4, 0, Math.PI * 2);
+    g.fill();
+  }
+  label(g, st.label || '', 18, 14, 9, '#ffffff', 'left');
+}
+
 /** One picture of a screen: `st` its state ({ mode, kind, label, title }), `picture` the image of what it plays. */
 export function paintScreen(g, t, st, picture = null) {
   const kind = shownKind(st.kind, t);
-  if (kind === 'tv') paintTv(g, t, st, picture);
+  if (kind === 'camera') paintCamera(g, t, st, picture);
+  else if (kind === 'tv') paintTv(g, t, st, picture);
   else if (kind === 'terminal') paintTerminal(g, t);
   else if (kind === 'game') paintGame(g, t);
   else paintDesktop(g, t);
@@ -260,6 +283,8 @@ const pictures = new Map();
 function pictureOf(url) {
   if (!url || typeof Image === 'undefined') return null;
   if (!pictures.has(url)) {
+    // (the picture of a camera comes back every couple of seconds under a new address: the oldest are let go)
+    if (pictures.size > 48) pictures.delete(pictures.keys().next().value);
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onerror = () => pictures.set(url, null);
@@ -296,7 +321,13 @@ export class ScreenPainter {
     if (!this.g) return;
     if (st.mode === 'paused') this._frozen ??= t;
     else this._frozen = null;
-    paintScreen(this.g, this._frozen ?? t, st, pictureOf(st.picture));
+    // a camera: the last picture stays while the next one comes
+    let picture = pictureOf(st.picture);
+    if (st.kind === 'camera') {
+      if (picture) this._last = picture;
+      else picture = this._last || null;
+    }
+    paintScreen(this.g, this._frozen ?? t, st, picture);
     this.texture.needsUpdate = true;
   }
 

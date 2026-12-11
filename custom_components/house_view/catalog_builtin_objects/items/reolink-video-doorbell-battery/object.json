@@ -1,0 +1,57 @@
+{
+  "name": {
+    "en": "Reolink Video Doorbell Battery",
+    "fr": "Reolink Video Doorbell Battery",
+    "de": "Reolink Video Doorbell Battery",
+    "es": "Reolink Video Doorbell Battery",
+    "it": "Reolink Video Doorbell Battery",
+    "pl": "Reolink Video Doorbell Battery",
+    "pt": "Reolink Video Doorbell Battery",
+    "nl": "Reolink Video Doorbell Battery"
+  },
+  "category": "camera",
+  "icon": "mdi:doorbell-video",
+  "keywords": [
+    "reolink battery doorbell"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.048,
+      "height": 0.133,
+      "depth": 0.023,
+      "color": "#1d1f22"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.004,
+      "depth": 0.03,
+      "z": 0.0135,
+      "elevation": 0.103,
+      "color": "#3a4048",
+      "pitch": 90
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.004,
+      "depth": 0.03,
+      "z": 0.0135,
+      "elevation": 0.028,
+      "color": "#9bd2ff",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Reolink",
+    "models": [
+      "Reolink Video Doorbell Battery",
+      "Video Doorbell Battery",
+      "Battery Doorbell"
+    ],
+    "hfov": 150,
+    "vfov": 150,
+    "range": 6
+  }
+}

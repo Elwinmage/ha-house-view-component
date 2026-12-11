@@ -4,8 +4,20 @@
 // instance, like ui-general.js. A camera lives in `edits.entities` with kind = 'camera' (see cameras.js), so it is
 // placed, dragged and layered like any other label.
 import { html, nothing } from 'lit';
+import { renderFrigateFields } from './ui-frigate.js';
 
 import {
+  AIM,
+  FOV,
+  MAIN_DETECTORS,
+  RANGE,
+  TILT,
+  cameraAim,
+  cameraDevice,
+  cameraModels,
+  cameraSpec,
+  matchModel,
+  seenKinds,
   CAM_ALERT_COLOR,
   CAM_DOMAINS,
   CAM_ICON,
@@ -16,7 +28,8 @@ import {
   advancedCameraCard,
   cameraCardConfig,
   detectionState,
-  guessDetectors,
+  camDetectors,
+  frigateCameras,
   isCamera,
   isNight,
   lightOn,
@@ -26,6 +39,8 @@ import {
   normalizeCamera,
 } from './cameras.js';
 import { cardElement } from './ui-general.js';
+import { entryName } from './objects.js';
+import { isHud } from './hud.js';
 
 /** What a camera can hang on: a wall first, where most are screwed; the roof takes it when it is put there. */
 const CAM_MOUNTS = ['wall', 'roof', 'floor', 'free'];
@@ -37,7 +52,8 @@ export const camerasOf = (card) => ((card._data && card._data.edits.entities) ||
 /** Every entity the cameras follow: the cameras themselves, what says what they see, and their lights. */
 export function cameraWatched(card) {
   const out = [];
-  for (const cam of camerasOf(card)) for (const key of ['entity', 'person', 'car', 'light']) if (cam[key]) out.push(cam[key]);
+  for (const cam of camerasOf(card))
+    for (const key of ['entity', 'light', ...DETECTORS.map((d) => d.key)]) if (cam[key]) out.push(cam[key]);
   return out;
 }
 
@@ -72,7 +88,7 @@ export function renderCameraAnchor(card, s) {
     class=${`anchor icon cam ${seen.alert ? 'alert' : ''} ${sel ? 'sel' : ''} ${card._editing ? 'edit' : ''}`}
     data-id=${s.id}
     style=${colour ? `--c:${colour}` : ''}
-    title=${camName(card, cam)}
+    title=${[camName(card, cam), ...seenKinds(seen).map((k) => card._t(`cameras_${k}`))].join(' · ')}
     @pointerdown=${(e) => card._anchorDown(e, s)}
     @pointermove=${(e) => card._anchorMove(e, s)}
     @pointerup=${(e) => card._anchorUp(e, s)}
@@ -193,9 +209,28 @@ export function renderCamerasEditor(card) {
     save();
     ed.placeEntity(cam.id);
   };
+  // where the detectors come from: Frigate when it watches the same camera, else the device of the camera
+  const detect = (cam, entity = cam.entity, frigateCam = cam.frigate || '') =>
+    camDetectors(entity, card._hass, cam.source === 'device' ? 'device' : 'frigate', frigateCam);
+  const setSource = (cam, value) => {
+    // value: 'device', or the camera of Frigate whose detection is taken
+    const r = value === 'device' ? camDetectors(cam.entity, card._hass, 'device') : camDetectors(cam.entity, card._hass, 'frigate', value);
+    const patch = { source: r.source === 'frigate' ? 'frigate' : 'device', frigate: r.source === 'frigate' ? r.from : '' };
+    for (const { key } of DETECTORS) patch[key] = r.found[key] || '';
+    ed.editEntity(cam.id, patch);
+    card._camMsg = {
+      id: cam.id,
+      text: Object.keys(r.found).length
+        ? t('cameras_guessed').replace('{n}', String(Object.keys(r.found).length))
+        : t('cameras_guess_none'),
+    };
+    save();
+  };
   const guess = (cam) => {
-    const found = guessDetectors(cam.entity, Object.keys(card._hass.states));
+    const r = detect(cam);
+    const found = r.found;
     const patch = {};
+    if (r.source === 'frigate' && !cam.source) Object.assign(patch, { source: 'frigate', frigate: r.from });
     for (const { key } of DETECTORS) if (found[key] && !cam[key]) patch[key] = found[key];
     if (Object.keys(patch).length) ed.editEntity(cam.id, patch);
     card._camMsg = {
@@ -204,15 +239,39 @@ export function renderCamerasEditor(card) {
     };
     save();
   };
+  // the choice of the source of the detections, offered when Frigate watches cameras
+  const renderSource = (cam) => {
+    const frigate = frigateCameras(card._hass.entities);
+    if (!frigate.length || !cam.entity) return nothing;
+    const cur = cam.source === 'frigate' && cam.frigate ? cam.frigate : 'device';
+    return html`<span>${t('cameras_source')}</span>
+      <select @change=${(e) => setSource(cam, e.target.value)}>
+        <option value="device" ?selected=${cur === 'device'}>${t('cameras_source_device')}</option>
+        ${frigate.map(
+          (f) =>
+            html`<option value=${f} ?selected=${cur === f}>
+              Frigate · ${(card._hass.states[f] && card._hass.states[f].attributes.friendly_name) || f}
+            </option>`,
+        )}
+      </select>`;
+  };
   const body = (cam) => {
     const msg = card._camMsg && card._camMsg.id === cam.id ? card._camMsg.text : '';
+    const detectorRow = ({ key, icon }) =>
+      html`<span><ha-icon class="det-ico" .icon=${icon}></ha-icon> ${t(`cameras_${key}`)}</span>
+        ${card._entityInput(cam[key] || '', (id) => (ed.editEntity(cam.id, { [key]: id }), save()), DETECT_DOMAINS, '')}`;
     return html`<div class="grid">
         <span>${t('cameras_entity')}</span>
         ${card._entityInput(
           cam.entity || '',
           (id) => {
-            const found = guessDetectors(id, Object.keys(card._hass.states));
-            const patch = { entity: id };
+            const r = detect(cam, id, '');
+            const found = r.found;
+            const patch = {
+              entity: id,
+              source: r.source === 'frigate' ? 'frigate' : r.source === 'device' ? 'device' : '',
+              frigate: r.from,
+            };
             for (const { key } of DETECTORS) if (found[key] && !cam[key]) patch[key] = found[key];
             ed.editEntity(cam.id, patch);
             save();
@@ -220,10 +279,7 @@ export function renderCamerasEditor(card) {
           CAM_DOMAINS,
           '',
         )}
-        <span>${t('cameras_person')}</span>
-        ${card._entityInput(cam.person || '', (id) => (ed.editEntity(cam.id, { person: id }), save()), DETECT_DOMAINS, '')}
-        <span>${t('cameras_car')}</span>
-        ${card._entityInput(cam.car || '', (id) => (ed.editEntity(cam.id, { car: id }), save()), DETECT_DOMAINS, '')}
+        ${renderSource(cam)} ${DETECTORS.filter((d) => MAIN_DETECTORS.includes(d.key)).map(detectorRow)}
         <span>${t('cameras_light')}</span>
         ${card._entityInput(cam.light || '', (id) => (ed.editEntity(cam.id, { light: id }), save()), LIGHT_DOMAINS, '')}
         <span>${t('entity_label')}</span>
@@ -244,6 +300,11 @@ export function renderCamerasEditor(card) {
             : nothing
         }
       </div>
+      <details class="cam-more" ?open=${DETECTORS.some((d) => !MAIN_DETECTORS.includes(d.key) && cam[d.key])}>
+        <summary>${t('cameras_more_detectors')}</summary>
+        <div class="grid">${DETECTORS.filter((d) => !MAIN_DETECTORS.includes(d.key)).map(detectorRow)}</div>
+      </details>
+      ${renderCameraModel(card, cam, save)} ${renderFrigateFields(card, cam, save)}
       <label class="chk"
         ><input
           type="checkbox"
@@ -253,6 +314,15 @@ export function renderCamerasEditor(card) {
         ${t('cameras_light_auto')}</label
       >
       <div class="hint">${t('cameras_light_hint')}</div>
+      <label class="chk"
+        ><input
+          type="checkbox"
+          .checked=${cam.intruder !== false}
+          @change=${(e) => (ed.editEntity(cam.id, { intruder: e.target.checked }), save())}
+        />
+        ${t('cameras_intruder')}</label
+      >
+      <div class="hint">${t('cameras_intruder_hint')}</div>
       <div class="hint">${t('cameras_detect_hint')}</div>
       ${card._range(
         t('cameras_window'),
@@ -308,4 +378,155 @@ export function renderCamerasEditor(card) {
       </div>`;
     })}
     <div class="row"><button @click=${add}>${t('cameras_add')}</button></div>`;
+}
+
+// ---------------------------------------------------------------- cameras in the scene
+
+/** The cameras of the catalog (objects of category camera). */
+export const catalogCameras = (card) => cameraModels(card._catalog && card._catalog.objects);
+
+/**
+ * The cameras drawn in the scene (engine/cameras-3d.js): each placed camera with its model of the catalog and its
+ * field of view, where its label stands, looking the way it was turned; and the ones that see something, whose
+ * field of view turns red. Only what changed is built again (the engine compares).
+ */
+export function pushCameraRigs(card) {
+  const eng = card._engine;
+  if (!eng || !eng.world || !card._hass) return;
+  const models = catalogCameras(card);
+  const rigs = [];
+  const alerts = {};
+  const now = card._now || Date.now();
+  for (const raw of camerasOf(card)) {
+    if (!raw.at || isHud(raw) || raw.hidden) continue;
+    const cam = normalizeCamera(raw);
+    const entry = cam.model ? models[cam.model] || null : null;
+    if (!entry && !cam.cone) continue;
+    const a = card._anchorOf(raw);
+    const { yaw, tilt } = cameraAim(cam, a.normal);
+    const spec = cameraSpec(cam, entry);
+    const r2 = (v) => Math.round(v * 1000) / 1000;
+    const seen = detectionState(cam, card._hass.states, now).alert;
+    if (seen) alerts[cam.id] = true;
+    rigs.push({
+      id: cam.id,
+      pos: a.pos.map(r2),
+      yaw: r2(yaw),
+      tilt: r2(tilt),
+      ...spec,
+      // its field of view only while the view is edited, or while it sees something: the rest of the time the
+      // camera alone is drawn
+      cone: cam.cone && (!!card._editing || seen),
+      entry,
+      entryId: entry ? cam.model : '',
+      level: raw.level || null,
+      roof: raw.mount === 'roof',
+    });
+  }
+  eng.setCameraRigs(rigs);
+  // where the cameras stand and how high they hang: the pets are found in their fields of view (pets.js)
+  card._camRigs = rigs;
+  card._camHeights = Object.fromEntries(camerasOf(card).map((c) => [c.id, Number.isFinite(+c.y) && +c.y > 0 ? +c.y : 2.4]));
+  const sig = JSON.stringify(alerts);
+  if (sig !== card._camAlertSig) {
+    card._camAlertSig = sig;
+    eng.setCameraAlerts(alerts);
+  }
+}
+
+/** The model of the catalog a camera seems to be, read from its device; '' when none matches. */
+export function guessModel(card, cam) {
+  return matchModel(catalogCameras(card), cameraDevice(card._hass, cam.entity));
+}
+
+/**
+ * The part of the editor of a camera about its look and its eye: its model in the catalog (found from its device,
+ * or chosen), which way it looks, how far down, how wide and how far it sees, and whether that is drawn.
+ */
+function renderCameraModel(card, cam, save) {
+  const t = card._t;
+  const ed = card._editors;
+  const models = catalogCameras(card);
+  const n = normalizeCamera(cam);
+  const lang = card._hass && card._hass.language;
+  const entry = n.model ? models[n.model] : null;
+  const spec = cameraSpec(n, entry);
+  const set = (patch) => (ed.editEntity(cam.id, patch), save());
+  const ids = Object.keys(models).sort((a, b) => entryName(models[a], a, lang).localeCompare(entryName(models[b], b, lang)));
+  const found = () => {
+    const id = guessModel(card, n);
+    card._camMsg = {
+      id: cam.id,
+      text: id ? t('cameras_model_found').replace('{name}', entryName(models[id], id, lang)) : t('cameras_model_none'),
+    };
+    if (id) set({ model: id });
+    else save();
+  };
+  return html`<div class="grid">
+      <span>${t('cameras_model')}</span>
+      <select @change=${(e) => set({ model: e.target.value })}>
+        <option value="" ?selected=${!n.model}>${t('cameras_model_generic')}</option>
+        ${ids.map((id) => html`<option value=${id} ?selected=${n.model === id}>${entryName(models[id], id, lang)}</option>`)}
+      </select>
+    </div>
+    <div class="row"><button ?disabled=${!n.entity || !ids.length} @click=${found}>${t('cameras_model_guess')}</button></div>
+    ${
+      entry && entry.camera
+        ? html`<div class="hint">
+            ${t('cameras_model_lens')
+              .replace('{h}', String(entry.camera.hfov || '?'))
+              .replace('{v}', String(entry.camera.vfov || '?'))
+              .replace('{r}', String(entry.camera.range || '?'))}
+          </div>`
+        : nothing
+    }
+    <label class="chk"
+      ><input type="checkbox" .checked=${n.cone} @change=${(e) => set({ cone: e.target.checked })} /> ${t('cameras_cone')}</label
+    >
+    ${card._range(
+      t('cameras_aim'),
+      n.aim,
+      AIM[0],
+      AIM[1],
+      1,
+      (v) => set({ aim: Math.round(v) }),
+      (v) => `${Math.round(v)}°`,
+      true,
+    )}
+    ${card._range(
+      t('cameras_tilt'),
+      n.tilt,
+      TILT[0],
+      TILT[1],
+      1,
+      (v) => set({ tilt: Math.round(v) }),
+      (v) => `${Math.round(v)}°`,
+      true,
+    )}
+    ${card._range(
+      t('cameras_fov'),
+      n.fov || spec.hfov,
+      FOV[0],
+      FOV[1],
+      1,
+      (v) => set({ fov: Math.round(v) }),
+      (v) => `${Math.round(v)}°${n.fov ? '' : ` (${t(entry ? 'cameras_from_model' : 'cameras_default')})`}`,
+      true,
+    )}
+    ${card._range(
+      t('cameras_range'),
+      n.range || spec.range,
+      RANGE[0],
+      RANGE[1],
+      0.5,
+      (v) => set({ range: Math.round(v * 2) / 2 }),
+      (v) => `${v} m${n.range ? '' : ` (${t(entry ? 'cameras_from_model' : 'cameras_default')})`}`,
+      true,
+    )}
+    ${
+      n.fov || n.range
+        ? html`<div class="row"><button @click=${() => set({ fov: 0, range: 0 })}>${t('cameras_lens_reset')}</button></div>`
+        : nothing
+    }
+    <div class="hint">${t('cameras_aim_hint')}</div>`;
 }

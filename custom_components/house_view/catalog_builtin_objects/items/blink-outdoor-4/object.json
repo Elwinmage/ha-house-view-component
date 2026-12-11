@@ -1,0 +1,64 @@
+{
+  "name": {
+    "en": "Blink Outdoor 4",
+    "fr": "Blink Outdoor 4",
+    "de": "Blink Outdoor 4",
+    "es": "Blink Outdoor 4",
+    "it": "Blink Outdoor 4",
+    "pl": "Blink Outdoor 4",
+    "pt": "Blink Outdoor 4",
+    "nl": "Blink Outdoor 4"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "blink outdoor 4"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.05,
+      "depth": 0.012,
+      "z": -0.045,
+      "color": "#1d1f22"
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.02,
+      "depth": 0.03,
+      "z": -0.025,
+      "elevation": 0.015,
+      "color": "#1d1f22"
+    },
+    {
+      "shape": "box",
+      "width": 0.07,
+      "height": 0.07,
+      "depth": 0.04,
+      "z": 0.0125,
+      "color": "#1d1f22"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.008,
+      "depth": 0.03,
+      "z": 0.039,
+      "elevation": 0.038,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Blink (Immedia)",
+    "models": [
+      "Blink Outdoor 4",
+      "Outdoor 4"
+    ],
+    "hfov": 138,
+    "vfov": 111,
+    "range": 6
+  }
+}

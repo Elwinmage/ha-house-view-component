@@ -1,0 +1,54 @@
+{
+  "name": {
+    "en": "Tapo C500",
+    "fr": "Tapo C500",
+    "de": "Tapo C500",
+    "es": "Tapo C500",
+    "it": "Tapo C500",
+    "pl": "Tapo C500",
+    "pt": "Tapo C500",
+    "nl": "Tapo C500"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "tapo c500"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.08,
+      "height": 0.03,
+      "depth": 0.08,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.09,
+      "height": 0.09,
+      "depth": 0.09,
+      "elevation": 0.03,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.012,
+      "depth": 0.04,
+      "z": 0.045,
+      "elevation": 0.069,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "TP-Link",
+    "models": [
+      "Tapo C500",
+      "C500"
+    ],
+    "hfov": 73.5,
+    "vfov": 41,
+    "range": 30
+  }
+}

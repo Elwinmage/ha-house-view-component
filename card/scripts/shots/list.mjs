@@ -130,4 +130,163 @@ export const SHOTS = [
     },
     clip: () => window.shots.wholeCard(),
   },
+  {
+    // the map of the temperatures on the ground floor at noon, with its legend
+    file: 'demo-cartes-pieces.jpg',
+    settle: 3000,
+    setup: async () => {
+      window.shots.viewAt(12);
+      window.card._goView(3);
+      await new Promise((r) => setTimeout(r, 1200));
+      window.card._engine.setLayer('temp');
+      window.card._rev++;
+      window.card.requestUpdate();
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // a leak in the laundry before dinner: the banner, the room flashing, the button that leads there
+    file: 'demo-alarme-bandeau.jpg',
+    settle: 3000,
+    setup: async () => {
+      window.card._engine.setLayer('none');
+      window.card._alarmAck = new Set();
+      window.shots.viewAt(18.7);
+      window.card._goView(3);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // the living room in the evening: its panel in the left column, the two people at home in it
+    file: 'demo-panneau-piece.jpg',
+    settle: 3000,
+    setup: async () => {
+      const card = window.card;
+      for (const st of card._hass ? Object.values(card._hass.states) : [])
+        if (st.entity_id) card._alarmAck.add(`${st.entity_id}@${st.last_changed || ''}`);
+      window.shots.viewAt(20.5);
+      card._rpOpen = new Set(['light', 'cover']);
+      const r = card._engine.rooms.find((x) => /s[ée]jour/i.test(x.name));
+      card._goToRoom(r.id);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // the phone of Léa in the office, seen in the cut-away ground floor
+    file: 'demo-personnes.jpg',
+    settle: 3000,
+    setup: async () => {
+      window.card._unfocus();
+      window.shots.viewAt(10);
+      window.card._goView(3);
+      await new Promise((r) => setTimeout(r, 1200));
+      window.shots.zoomBy(1.6);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // the search, with something typed
+    file: 'demo-ou-est.jpg',
+    settle: 2000,
+    setup: async () => {
+      window.shots.viewAt(10);
+      window.card._goView(0);
+      window.card._findOpen = true;
+      window.card._findQuery = 'lé';
+      window.card.requestUpdate();
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // the flow of energy at noon: the sun gives more than the house takes, the rest goes to the grid
+    file: 'demo-energie.jpg',
+    settle: 2500,
+    setup: async () => {
+      window.card._findOpen = false;
+      window.shots.viewAt(13);
+      window.card._goView(0);
+      window.card._energyShown = true;
+      window.card.requestUpdate();
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // the camera of the entrance has just seen someone: its field of view red, the pin of a person
+    file: 'demo-camera-champ.jpg',
+    settle: 3000,
+    setup: async () => {
+      const card = window.card;
+      card._energyShown = false;
+      window.shots.viewAt(18.05);
+      card._goView(0);
+      await new Promise((r) => setTimeout(r, 1200));
+      const cam = card._data.edits.entities.find((e) => e.kind === 'camera');
+      card._engine.controls.target.set(cam.at[0], 1, cam.at[1] - 3);
+      window.shots.lookFrom(200, 55);
+      window.shots.zoomBy(2.0);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // the price at 21:00 on a blue Tempo day: peak hours, white tomorrow, the dishwasher best started at 22:00
+    file: 'demo-prix-tempo.jpg',
+    settle: 2500,
+    setup: async () => {
+      const card = window.card;
+      card._unfocus();
+      window.shots.viewAt(21);
+      card._goView(0);
+      card._energyShown = true;
+      card.requestUpdate();
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // the summary of the day, read from the history of the demo
+    file: 'demo-resume-journee.jpg',
+    settle: 3500,
+    setup: async () => {
+      const card = window.card;
+      card._energyShown = false;
+      window.shots.viewAt(21);
+      card._goView(0);
+      if (!card._summary)
+        await window.card
+          ._toolItems(true)
+          .find((i) => i.key === 'summary')
+          .action();
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    // someone seen by the camera of the entrance (Frigate), set on the plan with the trail of the last minute
+    file: 'demo-frigate-plan.jpg',
+    settle: 3000,
+    setup: async () => {
+      const card = window.card;
+      if (card._summary)
+        await window.card
+          ._toolItems(true)
+          .find((i) => i.key === 'summary')
+          .action();
+      window.shots.viewAt(18.05);
+      card._goView(0);
+      await new Promise((r) => setTimeout(r, 1200));
+      const cam = card._data.edits.entities.find((e) => e.kind === 'camera');
+      const name = (cam.entity || '').split('.')[1];
+      const t0 = Date.now();
+      // a few steps towards the door, one every few seconds
+      card._frigateTrails = {};
+      for (const [i, x] of [0.3, 0.38, 0.46, 0.52].entries()) {
+        card._frigateObjs = [{ id: 'p1', label: 'person', camera: name, box: [x, 0.42, x + 0.08, 0.86], unit: 'share', t: t0 / 1000 + i }];
+        card._frigateDirty = true;
+        card.requestUpdate();
+        await new Promise((r) => setTimeout(r, 400));
+      }
+      card._engine.controls.target.set(cam.at[0], 1, cam.at[1] - 3);
+      window.shots.lookFrom(200, 55);
+      window.shots.zoomBy(2.0);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
 ];

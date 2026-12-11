@@ -1,0 +1,74 @@
+{
+  "name": {
+    "en": "Reolink RLC-810A",
+    "fr": "Reolink RLC-810A",
+    "de": "Reolink RLC-810A",
+    "es": "Reolink RLC-810A",
+    "it": "Reolink RLC-810A",
+    "pl": "Reolink RLC-810A",
+    "pt": "Reolink RLC-810A",
+    "nl": "Reolink RLC-810A"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "rlc 810a"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.09,
+      "height": 0.13,
+      "depth": 0.015,
+      "z": -0.1125,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.03,
+      "depth": 0.05,
+      "z": -0.08,
+      "elevation": 0.075,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.075,
+      "height": 0.18,
+      "depth": 0.075,
+      "z": 0.02,
+      "color": "#f4f5f6",
+      "pitch": 90
+    },
+    {
+      "shape": "box",
+      "width": 0.085,
+      "height": 0.006,
+      "depth": 0.14,
+      "z": 0.04,
+      "elevation": 0.128,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.05,
+      "height": 0.012,
+      "depth": 0.05,
+      "z": 0.116,
+      "elevation": 0.084,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Reolink",
+    "models": [
+      "RLC-810A",
+      "RLC-810WA"
+    ],
+    "hfov": 87,
+    "vfov": 44,
+    "range": 30
+  }
+}

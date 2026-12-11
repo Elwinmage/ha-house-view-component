@@ -1,0 +1,75 @@
+{
+  "name": {
+    "en": "Bullet camera",
+    "fr": "Caméra tube",
+    "de": "Bullet-Kamera",
+    "es": "Cámara bala",
+    "it": "Telecamera bullet",
+    "pl": "Kamera tubowa",
+    "pt": "Câmara bullet",
+    "nl": "Bulletcamera"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "bullet camera",
+    "camera tube",
+    "bullet kamera",
+    "camara bala",
+    "telecamera bullet",
+    "kamera tubowa",
+    "bulletcamera"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.09,
+      "height": 0.13,
+      "depth": 0.015,
+      "z": -0.1125,
+      "color": "#eceff1"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.03,
+      "depth": 0.05,
+      "z": -0.08,
+      "elevation": 0.075,
+      "color": "#eceff1"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.075,
+      "height": 0.18,
+      "depth": 0.075,
+      "z": 0.02,
+      "color": "#eceff1",
+      "pitch": 90
+    },
+    {
+      "shape": "box",
+      "width": 0.085,
+      "height": 0.006,
+      "depth": 0.14,
+      "z": 0.04,
+      "elevation": 0.128,
+      "color": "#eceff1"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.05,
+      "height": 0.012,
+      "depth": 0.05,
+      "z": 0.116,
+      "elevation": 0.084,
+      "color": "#15171a",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "hfov": 90,
+    "vfov": 50,
+    "range": 15
+  }
+}

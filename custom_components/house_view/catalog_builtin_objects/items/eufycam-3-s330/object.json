@@ -1,0 +1,66 @@
+{
+  "name": {
+    "en": "eufyCam 3 (S330)",
+    "fr": "eufyCam 3 (S330)",
+    "de": "eufyCam 3 (S330)",
+    "es": "eufyCam 3 (S330)",
+    "it": "eufyCam 3 (S330)",
+    "pl": "eufyCam 3 (S330)",
+    "pt": "eufyCam 3 (S330)",
+    "nl": "eufyCam 3 (S330)"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "eufycam 3 s330"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.05,
+      "depth": 0.012,
+      "z": -0.045,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.02,
+      "depth": 0.03,
+      "z": -0.025,
+      "elevation": 0.015,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.09,
+      "height": 0.1,
+      "depth": 0.06,
+      "z": 0.0125,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.008,
+      "depth": 0.03,
+      "z": 0.039,
+      "elevation": 0.056,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "eufy (Anker)",
+    "models": [
+      "eufyCam S330",
+      "eufyCam 3",
+      "S330 eufyCam",
+      "T8160"
+    ],
+    "hfov": 129,
+    "vfov": 100,
+    "range": 7.5
+  }
+}

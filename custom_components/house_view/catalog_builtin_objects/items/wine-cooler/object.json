@@ -1,0 +1,111 @@
+{
+  "name": {
+    "en": "Wine cooler",
+    "fr": "Cave à vin",
+    "de": "Weinkühlschrank",
+    "es": "Vinoteca",
+    "it": "Cantinetta frigo",
+    "pl": "Chłodziarka do wina",
+    "pt": "Garrafeira refrigerada",
+    "nl": "Wijnklimaatkast"
+  },
+  "category": "appliance",
+  "icon": "mdi:bottle-wine",
+  "keywords": [
+    "wine cooler",
+    "wine fridge",
+    "cave a vin",
+    "weinkuhlschrank",
+    "weinklimaschrank",
+    "vinoteca",
+    "cantinetta",
+    "chlodziarka do wina",
+    "garrafeira",
+    "wijnklimaatkast",
+    "wijnkoeler"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.85,
+      "depth": 0.54,
+      "z": -0.02,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.84,
+      "depth": 0.03,
+      "z": 0.265,
+      "elevation": 0.005,
+      "color": "#1b1d20",
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.5,
+      "height": 0.72,
+      "depth": 0.012,
+      "z": 0.286,
+      "elevation": 0.065,
+      "color": "#3a4a5a",
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.02,
+      "height": 0.4,
+      "depth": 0.025,
+      "x": 0.26,
+      "z": 0.295,
+      "elevation": 0.25,
+      "color": "#b8bec4",
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.55,
+      "height": 0.77,
+      "depth": 0.006,
+      "x": 0.0,
+      "z": 0.253,
+      "elevation": 0.03,
+      "color": "#e6eff6"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.254,
+      "elevation": 0.22,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.254,
+      "elevation": 0.4,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.254,
+      "elevation": 0.58,
+      "color": "#93a8ba"
+    }
+  ],
+  "cold": {
+    "max": 18
+  }
+}

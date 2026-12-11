@@ -1,0 +1,75 @@
+{
+  "name": {
+    "en": "Chest freezer (large)",
+    "fr": "Congélateur coffre (grand)",
+    "de": "Gefriertruhe (groß)",
+    "es": "Arcón congelador (grande)",
+    "it": "Congelatore a pozzetto (grande)",
+    "pl": "Zamrażarka skrzyniowa (duża)",
+    "pt": "Arca congeladora (grande)",
+    "nl": "Vrieskist (groot)"
+  },
+  "category": "appliance",
+  "icon": "mdi:fridge-industrial",
+  "keywords": [
+    "chest freezer",
+    "freezer chest",
+    "congelateur coffre",
+    "coffre congelateur",
+    "gefriertruhe",
+    "arcon congelador",
+    "congelatore a pozzetto",
+    "zamrazarka skrzyniowa",
+    "arca congeladora",
+    "vrieskist"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 1.4,
+      "height": 0.05,
+      "depth": 0.6799999999999999,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 1.4,
+      "height": 0.75,
+      "depth": 0.7,
+      "elevation": 0.05,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 1.4,
+      "height": 0.05,
+      "depth": 0.7,
+      "elevation": 0.8,
+      "color": "#f1efea",
+      "tint": true,
+      "door": "lid"
+    },
+    {
+      "shape": "box",
+      "width": 0.3,
+      "height": 0.025,
+      "depth": 0.03,
+      "z": 0.35,
+      "elevation": 0.765,
+      "color": "#c9ced3",
+      "door": "lid"
+    },
+    {
+      "shape": "box",
+      "width": 1.35,
+      "height": 0.006,
+      "depth": 0.65,
+      "elevation": 0.794,
+      "color": "#5d7385"
+    }
+  ],
+  "cold": {
+    "max": -15
+  }
+}

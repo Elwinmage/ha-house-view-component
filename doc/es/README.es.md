@@ -114,6 +114,21 @@ Todo lo que sigue se dibuja en directo a partir del estado de sus entidades; est
 - **Vehículos**: los coches de la casa como pequeños modelos 3D en su sitio, en el garaje o en la entrada, con su color. Un coche que ha salido deja su contorno punteado con su distancia, y una pastilla en el borde de la vista dice de qué lado está; si señala una anomalía parpadea en rojo bajo un triángulo de aviso (y cuenta en la insignia de alarmas), y un pictograma naranja parpadea cuando el depósito o la batería está bajo.
 - **Cámaras en el plano**: un ojo donde la cámara está atornillada, que se pone en rojo y lleva un distintivo de persona o de coche —con el número— mientras se haya visto algo hace menos de unos minutos. Una pulsación abre el flujo encima de la vista, a pantalla completa si se quiere, mediante la Advanced Camera Card cuando está instalada. Se le puede vincular una luz del lugar que vigila: la ventana la enciende de noche y la vuelve a apagar al cerrarse.
 - **Paneles solares en el tejado** : una cuadrícula de módulos colocada sobre un faldón, que sigue su pendiente. Cada panel toma el color de lo que da su microinversor, recoge un reflejo del sol y parpadea en rojo cuando se queda atrás respecto a sus vecinos. Para un sistema Enphase, la disposición se importa desde Enlighten.
+- **Mapas de las estancias**: el termómetro entre los botones de los niveles pasa por la temperatura, la humedad y el CO₂ de las estancias: cada suelo toma el color de su valor, con una leyenda.
+- **Alarmas que le llevan allí**: el suelo de una habitación en alarma parpadea en rojo; la banda en medio de la vista se reserva a las críticas — incendio, gas, fuga, una nevera abierta o que se calienta, demasiado CO₂, una ventana abierta bajo la lluvia, alguien visto por una cámara sin nadie en casa — con qué ha saltado, por qué, y un botón que hace zoom en su habitación.
+- **El panel de una estancia**: con el zoom sobre una estancia, un botón enciende o apaga toda la estancia, y sus entidades esperan en listas plegables por tipo — luces, persianas, clima, multimedia, sensores.
+- **Objetos seguidos y mascotas**: un teléfono, unas llaves con baliza, un reloj marcados en la habitación donde están (Bermuda, ESPresense, el área de un rastreador) — no se dibuja ninguna silueta — y el gato o el perro donde una cámara lo vio por última vez, con hace cuánto.
+- **¿Dónde está…?**: una búsqueda sobre las estancias, las personas, las cosas que encontrar (llaves, un mando) y todo lo colocado; la vista va allí y un anillo late en el sitio. Se puede hacer sonar un teléfono, una baliza o un altavoz con un mensaje propio. Los comandos dichos o escritos — «muestra la cocina», «¿dónde está Léa?», «haz sonar mi teléfono» — los hace la vista; lo demás va a Assist.
+- **Volver atrás en el tiempo**: las últimas 24 horas o los últimos 7 días reproducidos en la vista desde el historial de Home Assistant, con la lista de lo que pasó, y de lo que pasó mientras no había nadie.
+- **El flujo de energía**: el sol, la red, la batería y la casa en una esquina de la vista, con trazos que corren más rápido cuanta más potencia pasa — leídos del panel de Energía de Home Assistant.
+- **Lo que ve Frigate, en el plano**: una persona, un gato, un perro vistos por una cámara Frigate se colocan en su lugar en el plano, con su rastro del último minuto — a partir del cuadro de detección, tras pulsar 4 puntos del suelo en la imagen y en el plano.
+- **El resumen del día**: quién salió y volvió y cuándo, cuánto tiempo estuvo vacía la casa, las puertas abiertas, las alarmas, lo que vieron las cámaras — para leer tal cual o contado por Assist; y «¿cuándo se abrió la puerta del garaje?» respondido desde el historial.
+- **La red Zigbee**: los dispositivos sin conexión marcados en el plano, los más inestables de la semana y la malla con la calidad de cada enlace (ZHA), a mostrar a petición.
+- **Radares de presencia, simulación de presencia, modo invitado**: los objetivos de los radares mmWave (LD2450…) que se mueven en la habitación; durante una ausencia, las luces y persianas repiten lo que hicieron una semana antes; y un modo invitado que solo deja accionar lo permitido, con la contraseña del editor para salir.
+- **El precio de la electricidad**: el precio actual (Nordpool, Octopus, EPEX Spot, Tibber…), los colores Tempo de hoy y mañana, las horas valle y cuándo poner un electrodoméstico grande; y la imagen de una cámara en una pantalla del plano — el timbre en la tele del salón.
+- **Cámaras que miran a algún sitio**: el modelo del catálogo se encuentra según el dispositivo (Reolink…), se dibuja en su pared con su campo de visión, que se vuelve rojo con un icono de lo detectado: una persona, un coche, un camión, un perro, un gato, un paquete…
+- **Frigoríficos y congeladores**: colocados desde el catálogo (también arcones), su puerta o su tapa se abre con su sensor, y una puerta abierta o una temperatura demasiado alta los vuelve rojos y parpadeantes, con un icono, y cuenta en la insignia de alarmas. Una secadora y un horno se suman a los aparatos, y un halo en el suelo muestra de lejos una máquina en marcha.
+- **Tabletas de pared**: vuelta a la vista de la tarjeta al cabo de un rato, un salvapantallas que gira despacio alrededor de la casa, la vista oscurecida de noche.
 - **Un mar vivo** : para una casa junto a la costa, un mar en movimiento con olas empujadas por el viento, una marea que sigue el calendario (ajustada a una pleamar real de su puerto), playas de arena, guijarros, coral o roca y el sonido del oleaje (sección *Sea* del editor).
 - **Un catálogo que crece** : los árboles, con hasta cuatro aspectos al año y variedades de color (manzanos de fruto rojo, amarillo o verde, cerezo, sauce, eucalipto…), y los objetos vienen del [catálogo house-catalog](https://github.com/Elwinmage/house-catalog), abierto, actualizado en segundo plano, utilizable sin conexión y ampliable con el [editor de catálogo](https://github.com/Elwinmage/catalog-editor). Los revestimientos de los caminos y de las terrazas, los paramentos de los muretes y los tipos de vallas también vienen de él.
 - **Mostrarla sin mostrar su casa** : un botón *Load the demo* añade una vivienda ficticia en un lugar cualquiera, para grabar, presentar o probar la tarjeta (oculto por defecto: se activa en las opciones de la integración).
@@ -150,6 +165,14 @@ tap_action: zoom                      # pulsación en una habitación: zoom (2.�
 show_entities: true                   # entidades colocadas en el editor
 show_alarms: true                     # insignia central de alarmas (arriba a la derecha)
 show_airing: true                     # alertas de ventilación de Window Airing, en las ventanas
+show_alarm_banner: true               # banda para las alarmas críticas
+co2_alarm: 1500                       # CO₂ (ppm) a partir del cual una habitación es una alarma crítica (0: nunca)
+room_alarm_blink: true                # el suelo de una estancia en alarma parpadea en rojo
+room_panel: true                      # zoom sobre una estancia: toda la estancia con un botón, sus entidades por tipo
+room_power_domains: [light]           # qué conmuta el botón de la estancia (light, switch, fan, media_player, climate, cover)
+show_people: true                     # objetos seguidos (teléfonos, llaves…) y mascotas
+show_frigate: true                    # personas y animales vistos por Frigate, en su lugar en el plano
+show_radar: true                      # objetivos de los radares de presencia colocados en el editor
 vacuum_entity: vacuum.robot           # opcional: por defecto, el primer vacuum.* encontrado
 vacuum_poll: 15                       # segundos entre dos lecturas de posición (Roborock: acción en la nube, mín. 5)
 vacuum_show_floor: false              # true = durante una limpieza, muestra la planta del robot vista desde arriba
@@ -163,8 +186,15 @@ quality: auto                         # auto (más ligera mientras la cámara se
 keep_scene: 10                        # minutos durante los cuales la escena sigue lista cuando la tarjeta sale de la pantalla (otro panel): la vuelta es inmediata; 0 = se libera enseguida
 auto_reload: false                    # true = la página se recarga sola cuando se actualiza la tarjeta (pantalla mural); si no, un botón lo propone
 year_seconds: 10                      # 📅 : recorre las estaciones de un año entero en estos segundos (5 a 60)
-toolbar_buttons: [preview]            # herramientas que quedan en la barra (preview, year, camera, sim, edit, setup); las demás están en el menú ⋮
+toolbar_buttons: [preview]            # herramientas que quedan en la barra (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, edit, setup); las demás están en el menú ⋮
 hide_menu: false                      # true: sin menú ⋮ para los usuarios que no son administradores (pantalla de pared)
+guest_mode: false                     # true: siempre en modo invitado (tableta de la habitación de invitados)
+guest_allow: [lights, covers, climate, media, scenes]  # lo que un invitado puede accionar (también switches, vacuum)
+kiosk_idle: 0                         # tableta de pared: volver a la vista de la tarjeta tras estos segundos sin tocar (0: nunca)
+kiosk_orbit: false                    # después, girar despacio alrededor de la casa
+night_dim: 0                          # oscurecer de noche (%), tras ese tiempo; un toque la vuelve a iluminar
+night_from: "22:00"                   # noche de… a… (sin ellos: de la puesta a la salida del sol)
+night_to: "07:00"
 light_entities: [light.salon, ...]    # opcional: limita las luces que se tienen en cuenta
 ```
 

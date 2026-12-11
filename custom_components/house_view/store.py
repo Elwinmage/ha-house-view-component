@@ -44,6 +44,10 @@ class HouseViewStore:
                 self._data[key] = stored["doc"]
                 self.updated[key] = stored.get("updated")
 
+    def get_doc(self, key: str) -> Any:
+        """The document as stored (None when absent): read only, never to be changed in place."""
+        return self._data[key]
+
     def has(self, key: str) -> bool:
         return self._data[key] is not None
 

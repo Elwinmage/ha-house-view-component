@@ -19,6 +19,7 @@ from .card_bundle import async_setup_card_bundle
 from .catalog import CATALOGS, PLATFORMS
 from .catalog_runtime import async_setup_catalog, async_unload_catalog
 from .const import CONF_DEMO, CONF_LOCATION, CONF_LOCK, CONF_STORAGE, DOMAIN, LOADER_URL, PREVIEW_URL
+from .frigate import async_setup_frigate
 from .http import all_views
 from .store import HouseViewStore
 
@@ -71,6 +72,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             for view in all_views():
                 hass.http.register_view(view)
             await _async_register_card(hass)
+            async_setup_frigate(hass)  # the objects tracked by Frigate, for the cards that ask (frigate.py)
         except Exception:
             hass.data[_VIEWS_REGISTERED] = False  # (the next home tries again)
             raise

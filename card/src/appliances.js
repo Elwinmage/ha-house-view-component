@@ -2,7 +2,7 @@
 // own and are worth a look from across the room. Each one is a small model on the floor with a timer over it, and
 // it says what it is doing: off, lit, at work (its own animation), in trouble (red, with a warning sign).
 //
-// Appliance: { id, kind: 'printer3d' | 'washer' | 'dishwasher', name, at: [x, z], base, lift, rot (degrees),
+// Appliance: { id, kind: 'printer3d' | 'washer' | 'dishwasher' | 'dryer' | 'oven', name, at: [x, z], base, lift, rot (degrees),
 //              level, room, scope, hidden,
 //              state, progress, remaining, problem (entities), unit ('auto' | 's' | 'min'),
 //              thumbnail (the picture of the piece being printed), cameras: [entity…], keep (minutes the
@@ -10,10 +10,22 @@
 // Everything here is pure: what a machine is doing, the time it has left, and the outline of the piece read from
 // its picture. No three.js, no Home Assistant.
 
-export const KINDS = ['printer3d', 'washer', 'dishwasher'];
-export const KIND_ICONS = { printer3d: 'mdi:printer-3d-nozzle', washer: 'mdi:washing-machine', dishwasher: 'mdi:dishwasher' };
+export const KINDS = ['printer3d', 'washer', 'dishwasher', 'dryer', 'oven'];
+export const KIND_ICONS = {
+  printer3d: 'mdi:printer-3d-nozzle',
+  washer: 'mdi:washing-machine',
+  dishwasher: 'mdi:dishwasher',
+  dryer: 'mdi:tumble-dryer',
+  oven: 'mdi:stove',
+};
 /** Size of each machine (m): width, height, depth. */
-export const KIND_SIZE = { printer3d: [0.45, 0.52, 0.45], washer: [0.6, 0.85, 0.6], dishwasher: [0.6, 0.85, 0.6] };
+export const KIND_SIZE = {
+  printer3d: [0.45, 0.52, 0.45],
+  washer: [0.6, 0.85, 0.6],
+  dishwasher: [0.6, 0.85, 0.6],
+  dryer: [0.6, 0.85, 0.6],
+  oven: [0.6, 0.6, 0.57],
+};
 export const STATE_DOMAINS = ['sensor', 'binary_sensor', 'switch', 'input_select', 'select', 'vacuum', 'input_boolean'];
 export const NUMBER_DOMAINS = ['sensor', 'number', 'input_number'];
 export const PROBLEM_DOMAINS = ['binary_sensor', 'sensor', 'input_boolean'];

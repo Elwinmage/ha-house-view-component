@@ -1,0 +1,122 @@
+{
+  "name": {
+    "en": "Upright freezer",
+    "fr": "Congélateur armoire",
+    "de": "Gefrierschrank",
+    "es": "Congelador vertical",
+    "it": "Congelatore verticale",
+    "pl": "Zamrażarka szufladowa",
+    "pt": "Congelador vertical",
+    "nl": "Diepvrieskast"
+  },
+  "category": "appliance",
+  "icon": "mdi:fridge-variant",
+  "keywords": [
+    "upright freezer",
+    "freezer",
+    "congelateur armoire",
+    "congelateur",
+    "gefrierschrank",
+    "congelador vertical",
+    "congelatore verticale",
+    "zamrazarka",
+    "diepvrieskast",
+    "vriezer"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 1.85,
+      "depth": 0.6,
+      "z": -0.025,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 1.82,
+      "depth": 0.04,
+      "z": 0.295,
+      "elevation": 0.03,
+      "color": "#f1efea",
+      "tint": true,
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.5,
+      "depth": 0.03,
+      "x": 0.25,
+      "z": 0.33,
+      "elevation": 1.0,
+      "color": "#d4d8dc",
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.5,
+      "height": 0.006,
+      "depth": 0.012,
+      "z": 0.318,
+      "elevation": 1.65,
+      "color": "#c9ced3",
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.55,
+      "height": 1.76,
+      "depth": 0.006,
+      "x": 0.0,
+      "z": 0.278,
+      "elevation": 0.04,
+      "color": "#e6eff6"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.279,
+      "elevation": 0.35,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.279,
+      "elevation": 0.7,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.279,
+      "elevation": 1.05,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.279,
+      "elevation": 1.4,
+      "color": "#93a8ba"
+    }
+  ],
+  "cold": {
+    "max": -15
+  }
+}

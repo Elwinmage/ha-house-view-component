@@ -4,6 +4,18 @@
 import { html, nothing } from 'lit';
 
 import { catalogObjects } from './engine/catalog.js';
+import {
+  COLD_DELAY,
+  COLD_ICON,
+  COLD_MAX,
+  DOOR_DOMAINS,
+  TEMP_DOMAINS,
+  coldAlarms,
+  coldMax,
+  coldState,
+  isCold,
+  nextColdCheck,
+} from './cold.js';
 import { MATERIAL_FAMILIES, materialKind, materialList, materialName } from './materials.js';
 import { objectThumb } from './object-art.js';
 import {
@@ -12,6 +24,9 @@ import {
   TAPS,
   LIFT,
   SCREENS,
+  CAMERA_FOR,
+  CAMERA_REFRESH_MS,
+  CAMERA_WHEN,
   carryAlong,
   entryMaterials,
   entrySize,
@@ -73,7 +88,7 @@ const arranging = (card) => !!card._editing && card._section === 'objects';
 /** Every entity the placed objects follow. */
 export const objectWatched = (card) =>
   objectsOf(card)
-    .map((o) => o.entity)
+    .flatMap((o) => [o.entity, o.cold.door, o.cold.temp])
     .filter(Boolean);
 
 /** What every object shows, pushed to the view (only when it changed); and the drag installed with the section. */
@@ -83,7 +98,22 @@ export function pushObjects(card) {
   if (!eng || !eng.world || !eng.world.objects || !card._data || !card._hass) return;
   const h = card._hass;
   const url = (path) => (/^https?:/.test(path) || !h.hassUrl ? path : h.hassUrl(path));
-  const out = objectStates(objectsOf(card), h.states, catalogObjects(), url);
+  const now = card._now || Date.now();
+  const list = objectsOf(card);
+  const out = objectStates(list, h.states, catalogObjects(), url, now);
+  scheduleColdTick(card);
+  // a camera on a screen: its picture taken again every couple of seconds while it shows, and the end of its time
+  // after its trigger watched (objects.js)
+  clearTimeout(card._camScreenTimer);
+  const showing = Object.values(out).some((st) => st.screen && st.screen.kind === 'camera');
+  if (showing || list.some((o) => o.camera && o.cameraWhen === 'trigger'))
+    card._camScreenTimer = setTimeout(
+      () => {
+        card._now = Date.now();
+        pushObjects(card);
+      },
+      showing ? CAMERA_REFRESH_MS : 5000,
+    );
   const sig = JSON.stringify(out);
   if (sig === card._objSig && eng.world === card._objWorld) return;
   card._objSig = sig;
@@ -443,6 +473,8 @@ export function renderObjectsEditor(card) {
         }
       </div>
       <div class="hint">${t(roles.has('screen') ? 'objects_screen_hint' : 'objects_entity_hint')}</div>
+      ${roles.has('screen') ? renderScreenCamera(card, o, (p) => patch(raw, p)) : nothing}
+      ${isCold(entry) ? renderColdFields(card, raw, o, entry, (p) => patch(raw, { cold: { ...o.cold, ...p } })) : nothing}
       <div class="row">
         <button class=${placing ? 'on' : ''} @click=${() => (placing ? ed.setClickTool(null) : place(raw))}>${t('objects_place')}</button>
         <button @click=${() => copy(raw)}>${t('objects_copy')}</button>
@@ -519,4 +551,131 @@ export function renderObjectsEditor(card) {
             </button>
           </div>`
     }`;
+}
+
+// ---------------------------------------------------------------- fridges and freezers (cold.js)
+
+/** The fridges in alarm: [{ id, alarm: 'door' | 'temp', entity }]. */
+export const coldAlarmsOf = (card) =>
+  card._data && card._hass ? coldAlarms(objectsOf(card), catalogObjects(), card._hass.states, card._now || Date.now()) : [];
+
+/** A door left open becomes an alarm after its delay, while nothing moves in Home Assistant: the view looks again then. */
+function scheduleColdTick(card) {
+  if (!card._hass) return;
+  const left = nextColdCheck(objectsOf(card), catalogObjects(), card._hass.states, Date.now());
+  const at = left === null ? null : Date.now() + left;
+  if (at === card._coldAt) return;
+  clearTimeout(card._coldTimer);
+  card._coldAt = at;
+  if (left === null) return;
+  card._coldTimer = setTimeout(
+    () => {
+      card._coldAt = null;
+      card._now = Date.now();
+      card._objSig = null;
+      pushObjects(card);
+      card.requestUpdate();
+    },
+    Math.min(3600000, left + 300),
+  );
+}
+
+/** The pins over the fridges in alarm: why (an open door, a temperature), a tap opens what says it. */
+export function renderColdPins(card) {
+  const list = card._status === 'ready' ? coldAlarmsOf(card) : [];
+  card._coldPins = list;
+  if (!list.length) return nothing;
+  const t = card._t;
+  return html`<div class="anchors">
+    ${list.map(
+      (a) =>
+        html`<button class="coldpin" data-id=${a.id} title=${t(`cold_alarm_${a.alarm}`)} @click=${() => card._moreInfo(a.entity)}>
+          <ha-icon icon=${COLD_ICON[a.alarm]}></ha-icon>
+        </button>`,
+    )}
+  </div>`;
+}
+
+/** On every frame: each pin over its fridge, hidden with its level. */
+export function placeColdPins(card) {
+  const root = card.renderRoot;
+  const eng = card._engine;
+  if (!root || !eng || !eng.world || !eng.world.objects) return;
+  for (const el of root.querySelectorAll('.coldpin')) {
+    const it = eng.world.objects.items.find((x) => x.id === el.dataset.id);
+    const pos = it && it.group.visible ? eng.world.objects.pinAt(it.id) : null;
+    const p = pos ? eng.project(...pos) : null;
+    el.style.display = p ? '' : 'none';
+    if (p) el.style.transform = `translate(${Math.round(p[0])}px, ${Math.round(p[1])}px) translate(-50%, -100%)`;
+  }
+}
+
+/** The watch of a fridge in its editor: its door, its temperature, the highest allowed, the delay of the door. */
+function renderColdFields(card, raw, o, entry, set) {
+  const t = card._t;
+  const st = card._hass ? coldState(o.cold, entry, card._hass.states, Date.now()) : null;
+  const max = coldMax(o.cold, entry);
+  return html`<div class="sub">${t('cold_title')}</div>
+    <div class="grid">
+      <span>${t('cold_door')}</span>${card._entityInput(o.cold.door, (id) => set({ door: id || '' }), DOOR_DOMAINS, '')}
+      <span>${t('cold_temp')}</span>${card._entityInput(o.cold.temp, (id) => set({ temp: id || '' }), TEMP_DOMAINS, '')}
+    </div>
+    ${card._range(
+      t('cold_max'),
+      max,
+      COLD_MAX[0],
+      COLD_MAX[1],
+      1,
+      (v) => set({ max: Math.round(v) }),
+      (v) => `${Math.round(v)} °C${Number.isFinite(o.cold.max) ? '' : ` (${t('cameras_from_model')})`}`,
+      true,
+    )}
+    ${card._range(
+      t('cold_delay'),
+      o.cold.delay,
+      COLD_DELAY[0],
+      COLD_DELAY[1],
+      15,
+      (v) => set({ delay: Math.round(v) }),
+      (v) => (v >= 60 ? `${Math.round(v / 6) / 10} min` : `${Math.round(v)} s`),
+      true,
+    )}
+    ${st && st.alarm ? html`<div class="hint bad">${t(`cold_alarm_${st.alarm}`)}</div>` : nothing}
+    <div class="hint">${t('cold_hint')}</div>`;
+}
+
+/** A camera on the screen of an object: which one, always or after its trigger, and for how long. */
+function renderScreenCamera(card, o, patch) {
+  const t = card._t;
+  return html`<div class="sub">${t('objects_camera')}</div>
+    <div class="grid">
+      <span>${t('objects_camera_entity')}</span>${card._entityInput(o.camera, (id) => patch({ camera: id || '' }), ['camera'], '')}
+      ${
+        o.camera
+          ? html`<span>${t('objects_camera_when')}</span>
+              <select @change=${(e) => patch({ cameraWhen: e.target.value })}>
+                ${CAMERA_WHEN.map((k) => html`<option value=${k} ?selected=${k === o.cameraWhen}>${t(`objects_camera_when_${k}`)}</option>`)}
+              </select>
+              ${
+                o.cameraWhen === 'trigger'
+                  ? html`<span>${t('objects_camera_trigger')}</span>${card._entityInput(
+                        o.cameraTrigger,
+                        (id) => patch({ cameraTrigger: id || '' }),
+                        ['binary_sensor', 'sensor', 'event', 'input_boolean', 'switch'],
+                        '',
+                      )}
+                      <span>${t('objects_camera_for')}</span>
+                      <input
+                        type="number"
+                        min=${CAMERA_FOR[0]}
+                        max=${CAMERA_FOR[1]}
+                        .value=${String(o.cameraFor)}
+                        @change=${(e) => patch({ cameraFor: parseInt(e.target.value, 10) || CAMERA_FOR[0] })}
+                      />`
+                  : nothing
+              }`
+          : nothing
+      }
+    </div>
+    <div class="hint">${t('objects_camera_hint')}</div>`;
 }

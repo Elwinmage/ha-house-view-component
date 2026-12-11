@@ -114,6 +114,21 @@ Everything below is drawn live from the state of your entities; these pictures c
 - **Vehicles**: the cars of the home as small 3D models where they are parked, in the garage or on the drive, in their own colour. A car that has left leaves its dashed outline with how far it is, and a chip at the edge of the view says on which side it is; when it reports a problem it flashes red under a warning sign (and counts in the alarm badge), and an orange sign blinks when its tank or its battery runs low.
 - **Cameras on the plan**: an eye where the camera is screwed, which turns red and carries a person or a car badge — with how many — as long as something was seen less than a few minutes ago. A tap opens the stream over the view, full screen if wanted, through the Advanced Camera Card when it is installed. A light of the place it watches can be linked: the window switches it on after dark, and puts it back out as it closes.
 - **Solar panels on the roof**: a grid of modules laid on a roof face, which follows its slope. Every panel takes the colour of what its microinverter gives, catches the sun as a glint, and flashes red when it has fallen behind its neighbours. For an Enphase system the layout can be imported from Enlighten.
+- **Maps of the rooms**: the thermometer among the level buttons goes through the temperature, the humidity and the CO₂ of the rooms: every floor takes the colour of its value, with a legend.
+- **Alarms that lead you there**: the floor of a room in alarm flashes red; the banner in the middle of the view is kept for the critical ones — fire, gas, leak, a fridge open or warming up, too much CO₂, a window open in the rain, someone seen by a camera while nobody is home — with what went off, why, and a button that zooms on its room.
+- **The panel of a room**: zoomed on a room, a button switches the whole room on or off, and its entities wait in folding lists by kind — lights, shutters, climate, media, sensors.
+- **Followed objects and pets**: a phone, keys with a tag, a watch marked in the room they are in (Bermuda, ESPresense, the area of a tracker) — no figure is drawn for anybody — and the cat or the dog where a camera last saw it, with how long ago.
+- **Where is…?**: a search over the rooms, the people, the things to find again (keys, a remote) and everything placed; the view goes there and a ring pulses where it is. A phone, a tag or a speaker can be made to ring with a message of your own. Spoken or typed commands — “show the kitchen”, “where is Léa?”, “make my phone ring” — are done by the view, anything else goes to Assist.
+- **Back in time**: the last 24 hours or 7 days played again in the view from the history of Home Assistant, with the list of what happened and of what happened while nobody was home.
+- **The flow of energy**: the sun, the grid, the battery and the house in a corner of the view, dashes running faster the more power goes — read from the energy dashboard of Home Assistant.
+- **What Frigate sees, on the plan**: a person, a cat, a dog seen by a Frigate camera are set at their place on the plan, with their trail of the last minute — from the detection box, once 4 points of the ground are clicked in the picture and on the plan.
+- **The summary of the day**: who left and came back when, how long the home stayed empty, the doors opened, the alarms, what the cameras saw — to read as it is or told by Assist; and “when did the garage door open?” answered from the history.
+- **The Zigbee network**: the offline devices marked on the plan, the flakiest of the week, and the mesh with the quality of every link (ZHA), shown on demand.
+- **Presence radars, presence simulation, guest mode**: the targets of mmWave radars (LD2450…) moving in the room; while you are away, the lights and shutters doing again what they did a week earlier; and a guest mode that only lets switch what is allowed, the password of the editor to leave it.
+- **The price of electricity**: the price now (Nordpool, Octopus, EPEX Spot, Tibber…), the Tempo colours of today and tomorrow, off-peak hours, and when to start a big appliance; and the picture of a camera on a screen of the plan — the doorbell on the living-room TV.
+- **Cameras that look somewhere**: the model of the catalog is found from the device (Reolink…), drawn on its wall with its field of view, which turns red with a pin of what was seen: a person, a car, a truck, a dog, a cat, a parcel…
+- **Fridges and freezers**: placed from the catalog (chest freezers too), their door or their lid opens with its sensor, and a door left open or a temperature too high turns them red and flashing, with a pin, and counts in the alarm badge. A tumble dryer and an oven join the appliances, and a halo on the floor shows from afar a machine at work.
+- **Wall tablets**: back to the view of the card after a while, a screensaver that turns slowly around the house, the view dimmed at night.
 - **A living sea**: for a house by the coast, a moving sea with waves driven by the wind, a tide that follows the calendar (set on a real high water of your harbour), sand, pebble, coral or rock beaches and the sound of the surf (*Sea* section of the editor).
 - **A catalog that grows**: trees with up to four renderings a year and colour varieties (apple trees with red, yellow or green fruit, cherry, willow, eucalyptus…), objects, pond fish and what paths, terraces, low walls and fences are made of come from the open [house catalog](https://github.com/Elwinmage/house-catalog), updated in the background, usable offline, extensible with the [catalog editor](https://github.com/Elwinmage/catalog-editor).
 - **Show it without showing your home**: a *Load the demo* button adds a fictitious house at an arbitrary place, to film, present or try the card (hidden by default: switch it on in the integration options).
@@ -150,6 +165,14 @@ tap_action: zoom                      # tap on a room: zoom (second tap = lights
 show_entities: true                   # entities placed in the editor
 show_alarms: true                     # central alarm badge (top right)
 show_airing: true                     # airing alerts of Window Airing, on the windows
+show_alarm_banner: true               # banner for the critical alarms
+co2_alarm: 1500                       # CO₂ (ppm) over which a room is a critical alarm (0: never)
+room_alarm_blink: true                # the floor of a room in alarm flashes red
+room_panel: true                      # zoomed on a room: switch the whole room, its entities by kind
+room_power_domains: [light]           # what the button of the room switches (light, switch, fan, media_player, climate, cover)
+show_people: true                     # followed objects (phones, keys…) and pets
+show_frigate: true                    # people and animals seen by Frigate, at their place on the plan
+show_radar: true                      # targets of the presence radars placed in the editor
 vacuum_entity: vacuum.robot           # optional: the first vacuum.* found by default
 vacuum_poll: 15                       # seconds between two position readings (Roborock: cloud action, min 5)
 vacuum_show_floor: false              # true = while cleaning, show the floor of the robot from above
@@ -163,8 +186,15 @@ quality: auto                         # auto (lighter while the camera moves if 
 keep_scene: 10                        # minutes the scene stays ready once the card left the screen (another dashboard): coming back is immediate; 0 = released at once
 auto_reload: false                    # true = the page reloads by itself when the card is updated (wall display); otherwise a button offers it
 year_seconds: 10                      # 📅 button: plays the seasons of a whole year in this many seconds (5 to 60)
-toolbar_buttons: [preview]            # tools kept in the toolbar (preview, year, camera, sim, edit, setup); the others are in the ⋮ menu
+toolbar_buttons: [preview]            # tools kept in the toolbar (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, edit, setup); the others are in the ⋮ menu
 hide_menu: false                      # true: no ⋮ menu for the users who are not administrators (wall screen)
+guest_mode: false                     # true: always in guest mode (tablet of the guest room)
+guest_allow: [lights, covers, climate, media, scenes]  # what a guest may switch (also switches, vacuum)
+kiosk_idle: 0                         # wall tablet: back to the view of the card after this many seconds without a touch (0: never)
+kiosk_orbit: false                    # once idle, turn slowly around the house
+night_dim: 0                          # dim the view at night (%), once idle; a touch lights it up again
+night_from: "22:00"                   # night from… to… (left out: from sunset to sunrise)
+night_to: "07:00"
 light_entities: [light.living, ...]   # optional: restricts the lights taken into account
 ```
 

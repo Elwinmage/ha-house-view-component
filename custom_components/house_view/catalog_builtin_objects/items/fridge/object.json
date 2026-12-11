@@ -28,19 +28,32 @@
       "shape": "box",
       "width": 0.6,
       "height": 1.85,
-      "depth": 0.64,
-      "z": -0.015,
+      "depth": 0.6,
+      "z": -0.035,
       "color": "#f1efea",
       "tint": true
     },
     {
       "shape": "box",
       "width": 0.6,
-      "height": 0.008,
-      "depth": 0.01,
-      "z": 0.305,
-      "elevation": 1.15,
-      "color": "#8a9099"
+      "height": 1.125,
+      "depth": 0.04,
+      "z": 0.285,
+      "elevation": 0.02,
+      "color": "#f1efea",
+      "tint": true,
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.6,
+      "height": 0.69,
+      "depth": 0.04,
+      "z": 0.285,
+      "elevation": 1.155,
+      "color": "#f1efea",
+      "tint": true,
+      "door": "left"
     },
     {
       "shape": "box",
@@ -50,7 +63,8 @@
       "x": 0.25,
       "z": 0.32,
       "elevation": 1.25,
-      "color": "#d4d8dc"
+      "color": "#d4d8dc",
+      "door": "left"
     },
     {
       "shape": "box",
@@ -60,7 +74,61 @@
       "x": 0.25,
       "z": 0.32,
       "elevation": 0.8,
-      "color": "#d4d8dc"
+      "color": "#d4d8dc",
+      "door": "left"
+    },
+    {
+      "shape": "box",
+      "width": 0.55,
+      "height": 1.76,
+      "depth": 0.006,
+      "x": 0.0,
+      "z": 0.268,
+      "elevation": 0.04,
+      "color": "#e6eff6"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.269,
+      "elevation": 0.4,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.269,
+      "elevation": 0.75,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.269,
+      "elevation": 1.1,
+      "color": "#93a8ba"
+    },
+    {
+      "shape": "box",
+      "width": 0.54,
+      "height": 0.012,
+      "depth": 0.008,
+      "x": 0.0,
+      "z": 0.269,
+      "elevation": 1.5,
+      "color": "#93a8ba"
     }
-  ]
+  ],
+  "cold": {
+    "max": 8
+  }
 }

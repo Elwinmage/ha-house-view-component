@@ -346,9 +346,12 @@
    "entity": "camera.entree",
    "person": "binary_sensor.entree_personne",
    "car": "",
+   "cat": "binary_sensor.entree_chat",
    "light": "light.entree",
    "lightAuto": true,
    "window": 5,
+   "aim": 180,
+   "tilt": 35,
    "at": [
     9,
     -0.15
@@ -963,6 +966,26 @@
    "image": ""
   }
  ],
+ "objects": [
+  {
+   "id": "o1",
+   "object": "fridge",
+   "at": [
+    13.55,
+    6
+   ],
+   "base": 0,
+   "level": "level0",
+   "room": "r7",
+   "rot": 270,
+   "cold": {
+    "door": "binary_sensor.frigo_porte",
+    "temp": "sensor.frigo_temperature",
+    "max": null,
+    "delay": 20
+   }
+  }
+ ],
  "appliances": [
   {
    "id": "a1",
@@ -1037,6 +1060,42 @@
    "keep": 30
   }
  ],
+ "people": [
+  {
+   "id": "pp1",
+   "entity": "person.lea",
+   "room": "sensor.telephone_lea_area",
+   "name": "Téléphone de Léa",
+   "color": "#ff8a65",
+   "kind": "phone"
+  },
+  {
+   "id": "pp2",
+   "entity": "person.hugo",
+   "room": "sensor.telephone_hugo_area",
+   "name": "Clés de Hugo",
+   "color": "#4fc3f7",
+   "kind": "keys"
+  }
+ ],
+ "pets": [
+  {
+   "id": "pet1",
+   "name": "Minou",
+   "kind": "cat",
+   "color": "#ffb74d",
+   "cameras": []
+  }
+ ],
+ "energy": {
+  "solar": "sensor.pv_production",
+  "grid": "sensor.reseau_puissance",
+  "home": "sensor.maison_puissance",
+  "price": "sensor.prix_electricite",
+  "tempo_today": "sensor.rte_tempo_couleur_actuelle",
+  "tempo_tomorrow": "sensor.rte_tempo_couleur_demain",
+  "offpeak_hours": "22:00-06:00"
+ },
  "room_views": {},
  "pool": {
   "dy": 0

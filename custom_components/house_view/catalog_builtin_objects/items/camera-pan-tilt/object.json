@@ -1,0 +1,56 @@
+{
+  "name": {
+    "en": "Indoor pan-tilt camera",
+    "fr": "Caméra motorisée d’intérieur",
+    "de": "Schwenk-Neige-Innenkamera",
+    "es": "Cámara motorizada de interior",
+    "it": "Telecamera motorizzata da interno",
+    "pl": "Obrotowa kamera wewnętrzna",
+    "pt": "Câmara motorizada de interior",
+    "nl": "Draai-kantelcamera binnen"
+  },
+  "category": "camera",
+  "icon": "mdi:webcam",
+  "keywords": [
+    "pan tilt camera",
+    "indoor camera",
+    "camera interieure",
+    "innenkamera",
+    "camara interior",
+    "telecamera interna",
+    "kamera wewnetrzna",
+    "binnencamera"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.08,
+      "height": 0.03,
+      "depth": 0.08,
+      "color": "#f5f5f5"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.09,
+      "height": 0.09,
+      "depth": 0.09,
+      "elevation": 0.03,
+      "color": "#f5f5f5"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.012,
+      "depth": 0.04,
+      "z": 0.045,
+      "elevation": 0.069,
+      "color": "#15171a",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "hfov": 360,
+    "vfov": 60,
+    "range": 8
+  }
+}

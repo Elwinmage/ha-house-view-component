@@ -1,0 +1,44 @@
+{
+  "name": {
+    "en": "Reolink RLC-520A",
+    "fr": "Reolink RLC-520A",
+    "de": "Reolink RLC-520A",
+    "es": "Reolink RLC-520A",
+    "it": "Reolink RLC-520A",
+    "pl": "Reolink RLC-520A",
+    "pt": "Reolink RLC-520A",
+    "nl": "Reolink RLC-520A"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "rlc 520a"
+  ],
+  "parts": [
+    {
+      "shape": "sphere",
+      "width": 0.11,
+      "height": 0.11,
+      "depth": 0.11,
+      "color": "#2b3137"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.14,
+      "height": 0.035,
+      "depth": 0.14,
+      "elevation": 0.07,
+      "color": "#f4f5f6"
+    }
+  ],
+  "camera": {
+    "brand": "Reolink",
+    "models": [
+      "RLC-520A"
+    ],
+    "hfov": 80,
+    "vfov": 48,
+    "range": 30,
+    "mount": "ceiling"
+  }
+}

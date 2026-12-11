@@ -23,6 +23,14 @@ describe('card option editor', () => {
         'show_levels',
         'show_entities',
         'show_alarms',
+        'show_alarm_banner',
+        'co2_alarm',
+        'room_alarm_blink',
+        'room_panel',
+        'show_people',
+        'show_frigate',
+        'show_radar',
+        'room_power_domains',
         'show_airing',
         'tap_action',
         'movable_camera',
@@ -40,6 +48,13 @@ describe('card option editor', () => {
         'hide_menu',
         'allow_edit',
         'hidden_tools',
+        'guest_mode',
+        'guest_allow',
+        'kiosk_idle',
+        'kiosk_orbit',
+        'night_dim',
+        'night_from',
+        'night_to',
         'light_entities',
         'vacuum_entity',
         'vacuum_progress_entity',
@@ -53,7 +68,7 @@ describe('card option editor', () => {
         expect(s.title).not.toMatch(/^ed_/);
       }
       const options = flat(schema).flatMap((s) => (s.selector.select ? s.selector.select.options : []));
-      expect(options.length).toBe(23);
+      expect(options.length).toBe(50);
       for (const o of options) expect(o.label).not.toMatch(/^ed_/);
     }
     for (const key of Object.keys(DEFAULTS)) expect(flat(editorSchema(makeT('en'))).map((s) => s.name)).toContain(key);

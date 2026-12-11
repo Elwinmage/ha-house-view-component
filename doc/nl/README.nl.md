@@ -114,6 +114,21 @@ Alles hieronder wordt live getekend op basis van de toestand van je entiteiten; 
 - **Voertuigen**: de auto's van het huis als kleine 3D-modellen op hun plaats, in de garage of op de oprit, in hun eigen kleur. Een auto die weg is laat zijn gestippelde omtrek achter met zijn afstand, en een chip aan de rand van het beeld zegt aan welke kant hij is; bij een storing knippert hij rood onder een waarschuwingsdriehoek (en telt hij mee in de alarmbadge), en een oranje pictogram knippert wanneer de tank of de batterij bijna leeg is.
 - **Camera’s op de plattegrond**: een oog daar waar de camera is vastgeschroefd, dat rood wordt en een persoon- of autobadge draagt — met het aantal — zolang er minder dan enkele minuten geleden iets is gezien. Een tik opent de stream over de weergave, desgewenst op volledig scherm, via de Advanced Camera Card wanneer die is geïnstalleerd. Een licht van de plek waar hij naar kijkt kan worden gekoppeld: het venster doet het na zonsondergang aan en bij het sluiten weer uit.
 - **Zonnepanelen op het dak** : een raster van modules op een dakvlak, dat de helling volgt. Elk paneel neemt de kleur van wat zijn micro-omvormer levert, vangt de zon als een weerspiegeling en knippert rood wanneer het achterblijft bij zijn buren. Voor een Enphase-systeem kan de indeling uit Enlighten worden geïmporteerd.
+- **Kamerkaarten**: de thermometer bij de niveauknoppen gaat langs temperatuur, luchtvochtigheid en CO₂ van de kamers: elke vloer krijgt de kleur van zijn waarde, met een legenda.
+- **Alarmen die je erheen leiden**: de vloer van een ruimte in alarm knippert rood; de banner in het midden van de weergave is voorbehouden aan de kritieke — brand, gas, lek, een koelkast die open staat of warm wordt, te veel CO₂, een raam open in de regen, iemand gezien door een camera terwijl niemand thuis is — met wat er afging, waarom, en een knop die op de ruimte inzoomt.
+- **Het paneel van een kamer**: ingezoomd op een kamer zet één knop de hele kamer aan of uit, en de entiteiten wachten in uitklapbare lijsten per soort — lampen, rolluiken, klimaat, media, sensoren.
+- **Gevolgde voorwerpen en huisdieren**: een telefoon, sleutels met een tag, een horloge gemarkeerd in de ruimte waar ze zijn (Bermuda, ESPresense, de area van een tracker) — er wordt voor niemand een figuur getekend — en de kat of de hond waar een camera hem het laatst zag, met hoe lang geleden.
+- **Waar is…?**: zoeken over kamers, personen, dingen om terug te vinden (sleutels, een afstandsbediening) en alles wat geplaatst is; de weergave gaat erheen en een ring pulseert op de plek. Een telefoon, een tag of een speaker laat je rinkelen met een eigen bericht. Gesproken of getypte opdrachten — “toon de keuken”, “waar is Léa?”, “laat mijn telefoon rinkelen” — doet de weergave zelf, de rest gaat naar Assist.
+- **Terug in de tijd**: de laatste 24 uur of 7 dagen opnieuw afgespeeld uit de geschiedenis van Home Assistant, met de lijst van wat er gebeurde, en van wat er gebeurde terwijl niemand thuis was.
+- **De energiestroom**: zon, net, batterij en huis in een hoek van de weergave, met streepjes die sneller lopen naarmate er meer vermogen gaat — uit het energiedashboard van Home Assistant.
+- **Wat Frigate ziet, op de plattegrond**: een persoon, een kat, een hond gezien door een Frigate-camera staan op hun plek op de plattegrond, met hun spoor van de laatste minuut — uit het detectiekader, na 4 punten op de grond in het beeld en op de plattegrond te hebben aangeklikt.
+- **Het dagoverzicht**: wie wanneer vertrok en terugkwam, hoe lang het huis leeg stond, geopende deuren, alarmen, wat de camera’s zagen — zo te lezen of verteld door Assist; en “wanneer ging de garagedeur open?” beantwoord uit de geschiedenis.
+- **Het Zigbee-netwerk**: offline apparaten gemarkeerd op de plattegrond, de meest onstabiele van de week en de mesh met de kwaliteit van elke verbinding (ZHA), op verzoek getoond.
+- **Aanwezigheidsradars, aanwezigheidssimulatie, gastmodus**: de doelen van mmWave-radars (LD2450…) die in de kamer bewegen; tijdens een afwezigheid doen lampen en rolluiken opnieuw wat ze een week eerder deden; en een gastmodus die alleen laat bedienen wat mag, met het wachtwoord van de editor om eruit te gaan.
+- **De stroomprijs**: de huidige prijs (Nordpool, Octopus, EPEX Spot, Tibber…), de Tempo-kleuren van vandaag en morgen, daluren en wanneer een groot apparaat te starten; en het beeld van een camera op een scherm van de plattegrond — de deurbel op de tv in de woonkamer.
+- **Camera's die ergens naar kijken**: het model uit de catalogus wordt gevonden via het apparaat (Reolink…), op zijn muur getekend met zijn gezichtsveld, dat rood wordt met een pictogram van wat gezien is: een persoon, een auto, een vrachtwagen, een hond, een kat, een pakket…
+- **Koelkasten en vriezers**: geplaatst uit de catalogus (vrieskisten ook), hun deur of deksel opent met de sensor, en een deur die open blijft of een te hoge temperatuur laat ze rood knipperen, met een pictogram, en telt in de alarmbadge. Een droger en een oven komen bij de apparaten, en een halo op de vloer toont van ver een machine aan het werk.
+- **Wandtablets**: na een tijdje terug naar de weergave van de kaart, een schermbeveiliging die langzaam om het huis draait, ’s nachts gedimd.
 - **Een levende zee** : voor een huis aan de kust een bewegende zee met golven die door de wind worden aangedreven, een getij dat de kalender volgt (afgesteld op een echt hoogwater van je haven), stranden van zand, kiezels, koraal of rots en het geluid van de branding (sectie *Sea* van de editor).
 - **Een catalogus die groeit** : bomen met tot vier weergaven per jaar en kleurvariëteiten (appelbomen met rode, gele of groene vruchten, kers, wilg, eucalyptus…) en objecten komen uit de open [huiscatalogus](https://github.com/Elwinmage/house-catalog), op de achtergrond bijgewerkt, offline bruikbaar, uit te breiden met de [catalogus-editor](https://github.com/Elwinmage/catalog-editor). Ook de bedekkingen van paden en terrassen, de afwerkingen van lage muren en de soorten hekken komen daarvandaan.
 - **Tonen zonder je huis te tonen** : een knop *Load the demo* voegt een fictief huis op een willekeurige plek toe, om de kaart te filmen, te presenteren of uit te proberen (standaard verborgen: in te schakelen in de opties van de integratie).
@@ -150,6 +165,14 @@ tap_action: zoom                      # tik op een kamer: zoom (tweede tik = lic
 show_entities: true                   # in de editor geplaatste entiteiten
 show_alarms: true                     # centrale alarmbadge (rechtsboven)
 show_airing: true                     # ventilatiewaarschuwingen van Window Airing, op de ramen
+show_alarm_banner: true               # banner voor kritieke alarmen
+co2_alarm: 1500                       # CO₂ (ppm) waarboven een ruimte een kritiek alarm is (0: nooit)
+room_alarm_blink: true                # de vloer van een kamer met een alarm knippert rood
+room_panel: true                      # ingezoomd op een kamer: de hele kamer met één knop, de entiteiten per soort
+room_power_domains: [light]           # wat de knop van de kamer schakelt (light, switch, fan, media_player, climate, cover)
+show_people: true                     # gevolgde voorwerpen (telefoons, sleutels…) en huisdieren
+show_frigate: true                    # personen en dieren gezien door Frigate, op hun plek op de plattegrond
+show_radar: true                      # doelen van de aanwezigheidsradars die in de editor geplaatst zijn
 vacuum_entity: vacuum.robot           # optioneel: standaard de eerste gevonden vacuum.*
 vacuum_poll: 15                       # seconden tussen twee positiemetingen (Roborock: cloudactie, min. 5)
 vacuum_show_floor: false              # true = tijdens het schoonmaken de vloer van de robot van bovenaf tonen
@@ -163,8 +186,15 @@ quality: auto                         # auto (lichter terwijl de camera beweegt 
 keep_scene: 10                        # minuten dat de scène klaar blijft staan nadat de kaart van het scherm is verdwenen (ander dashboard): terugkomen gaat meteen; 0 = direct vrijgegeven
 auto_reload: false                    # true = de pagina herlaadt vanzelf wanneer de kaart is bijgewerkt (wandscherm); anders biedt een knop het aan
 year_seconds: 10                      # 📅-knop: speelt de seizoenen van een heel jaar af in zoveel seconden (5 tot 60)
-toolbar_buttons: [preview]            # in de werkbalk gehouden hulpmiddelen (preview, year, camera, sim, edit, setup); de andere staan in het ⋮-menu
+toolbar_buttons: [preview]            # in de werkbalk gehouden hulpmiddelen (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, edit, setup); de andere staan in het ⋮-menu
 hide_menu: false                      # true: geen ⋮-menu voor gebruikers die geen beheerder zijn (wandscherm)
+guest_mode: false                     # true: altijd in gastmodus (tablet in de logeerkamer)
+guest_allow: [lights, covers, climate, media, scenes]  # wat een gast mag bedienen (ook switches, vacuum)
+kiosk_idle: 0                         # wandtablet: terug naar de weergave van de kaart na zoveel seconden zonder aanraking (0: nooit)
+kiosk_orbit: false                    # daarna langzaam om het huis draaien
+night_dim: 0                          # ’s nachts dimmen (%), na die tijd; een aanraking maakt weer licht
+night_from: "22:00"                   # nacht van… tot… (weggelaten: van zonsondergang tot zonsopgang)
+night_to: "07:00"
 light_entities: [light.living, ...]   # optioneel: beperkt de meegenomen lichten
 ```
 

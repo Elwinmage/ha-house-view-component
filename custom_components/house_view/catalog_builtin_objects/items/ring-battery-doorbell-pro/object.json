@@ -1,0 +1,56 @@
+{
+  "name": {
+    "en": "Ring Battery Doorbell Pro",
+    "fr": "Ring Battery Doorbell Pro",
+    "de": "Ring Battery Doorbell Pro",
+    "es": "Ring Battery Doorbell Pro",
+    "it": "Ring Battery Doorbell Pro",
+    "pl": "Ring Battery Doorbell Pro",
+    "pt": "Ring Battery Doorbell Pro",
+    "nl": "Ring Battery Doorbell Pro"
+  },
+  "category": "camera",
+  "icon": "mdi:doorbell-video",
+  "keywords": [
+    "ring battery doorbell pro"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.048,
+      "height": 0.133,
+      "depth": 0.023,
+      "color": "#2b2d31"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.004,
+      "depth": 0.03,
+      "z": 0.0135,
+      "elevation": 0.103,
+      "color": "#3a4048",
+      "pitch": 90
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.004,
+      "depth": 0.03,
+      "z": 0.0135,
+      "elevation": 0.028,
+      "color": "#9bd2ff",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Ring",
+    "models": [
+      "Battery Doorbell Pro",
+      "Doorbell Pro Battery"
+    ],
+    "hfov": 110,
+    "vfov": 57,
+    "range": 6
+  }
+}

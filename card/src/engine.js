@@ -38,6 +38,11 @@ import { GARAGE_KINDS } from './openings.js';
 import { buildPools } from './engine/pools-3d.js';
 import { buildSolar } from './engine/solar-3d.js';
 import { buildAppliances } from './engine/appliances-3d.js';
+import { metricColor } from './heatmap.js';
+import { ORBIT_SPEED } from './kiosk.js';
+import { buildCameraRigs } from './engine/cameras-3d.js';
+import { buildPeople } from './engine/people-3d.js';
+import { buildNetwork } from './engine/network-3d.js';
 import { normalizeAppliance } from './appliances.js';
 import { buildVehicles } from './engine/vehicles-3d.js';
 import { normalizeVehicle } from './vehicles.js';
@@ -147,7 +152,7 @@ export class HouseEngine {
     this.vehicleDrag = null;
     this.objectDrag = null; // objects of the catalog taken with the pointer (ui-objects.js)
     this.treeMode = 'off'; // 'delete' and 'move' show crown markers in the world
-    this.layer = 'none'; // 'none' | 'temp'
+    this.layer = 'none'; // 'none' | a measure of heatmap.js: 'temp' | 'humidity' | 'co2'
     this.onLoaded = null; // called after every (re)build of the world
     this._hovered = null;
     this.setMovable(this.opts.movable);
@@ -520,6 +525,16 @@ export class HouseEngine {
     w.appliances = buildAppliances((edits.appliances || []).map(normalizeAppliance));
     w.appliances.setState(this._appState);
     root.add(w.appliances.group);
+    // the cameras: their model and their field of view (where they stand is worked out by the card, setCameraRigs)
+    w.cameraRigs = buildCameraRigs(this._rigSpec || []);
+    w.cameraRigs.setAlerts(this._camAlerts);
+    root.add(w.cameraRigs.group);
+    // the people of the home, in the rooms they are in (setPeople)
+    w.people = buildPeople(this._peopleSpec || []);
+    root.add(w.people.group);
+    // the network of the home, when it is shown (setNetwork)
+    this._netSig = null;
+    w.network = null;
     // solar panels stuck on the roofs: they go with the roof, shown and hidden with it
     w.solar = buildSolar((edits.solar || []).map(normalizeField));
     w.solar.setState(this._solarState);
@@ -796,6 +811,10 @@ export class HouseEngine {
     if (world.roof) world.roof.visible = vis.roof;
     if (world.solar) world.solar.group.visible = vis.roof;
     if (world.appliances) for (const it of world.appliances.items) it.group.visible = vis.levels[it.app.level] !== false;
+    // a camera on the roof shows with the roof; the others with their level (one outside belongs to none)
+    if (world.cameraRigs)
+      for (const it of world.cameraRigs.items) it.group.visible = it.roof ? vis.roof : !it.level || vis.levels[it.level] !== false;
+    if (world.people) for (const it of world.people.items) it.group.visible = !it.level || vis.levels[it.level] !== false;
     // (a car on the drive belongs to no level: it always shows)
     if (world.vehicles) for (const it of world.vehicles.items) it.group.visible = !it.v.level || vis.levels[it.v.level] !== false;
     // (an object put outside, like a car, belongs to no level)
@@ -1233,6 +1252,22 @@ export class HouseEngine {
     };
   }
 
+  /** The screensaver of a wall tablet: the camera turns slowly around what it looks at (kiosk.js). */
+  setOrbit(on) {
+    this._orbit = !!on;
+  }
+
+  _orbitStep(dt) {
+    if (this.tween) return;
+    const c = this.camera;
+    const t = this.controls.target;
+    const a = ORBIT_SPEED * dt;
+    const [x, z] = [c.position.x - t.x, c.position.z - t.z];
+    c.position.x = t.x + x * Math.cos(a) - z * Math.sin(a);
+    c.position.z = t.z + x * Math.sin(a) + z * Math.cos(a);
+    c.lookAt(t);
+  }
+
   /** Rooms highlighted in blue (vacuum selection): Set of room ids. */
   setHighlight(ids) {
     this.highlight = ids;
@@ -1482,9 +1517,25 @@ export class HouseEngine {
 
   /** Temperatures per room id (from HA area sensors), used by the 'temp' layer. */
   setRoomTemps(map) {
+    this.setRoomMetrics({ ...(this._metrics || {}), temp: map || {} });
+  }
+
+  /**
+   * What the sensors of each room measure, for the maps of the rooms (heatmap.js): { temp: { roomId: value },
+   * humidity: {…}, co2: {…} }. A map that has nothing left to show is left for the plain floors.
+   */
+  setRoomMetrics(metrics) {
     if (!this.world) return;
-    for (const lv of this.world.sd.levels) for (const r of lv.rooms) r.temp = map[r.id] ?? null;
+    this._metrics = metrics || {};
+    const temps = this._metrics.temp || {};
+    for (const lv of this.world.sd.levels) for (const r of lv.rooms) r.temp = temps[r.id] ?? null;
+    if (this.layer !== 'none' && !Object.keys(this._metrics[this.layer] || {}).length) this.layer = 'none';
     this.applyLayer();
+  }
+
+  /** The measures of the rooms last given (setRoomMetrics). */
+  get metrics() {
+    return this._metrics || {};
   }
 
   get hasTemps() {
@@ -1493,17 +1544,12 @@ export class HouseEngine {
 
   applyLayer() {
     if (!this.world) return;
-    const cold = new THREE.Color('#4a90e2');
-    const mid = new THREE.Color('#7bd88f');
-    const hot = new THREE.Color('#f2994a');
+    const values = this.layer !== 'none' ? (this._metrics || {})[this.layer] || {} : {};
     for (const f of this.world.floors) {
       const base = new THREE.Color(f.room.floor);
+      const shade = metricColor(this.layer, values[f.room.id]);
       if (this.highlight && this.highlight.has(f.room.id)) base.lerp(new THREE.Color('#2f80ed'), 0.75);
-      else if (this.layer === 'temp' && f.room.temp != null) {
-        const t = Math.min(Math.max((f.room.temp - 16) / 8, 0), 1);
-        const c = t < 0.5 ? cold.clone().lerp(mid, t * 2) : mid.clone().lerp(hot, (t - 0.5) * 2);
-        base.lerp(c, 0.8);
-      }
+      else if (shade) base.lerp(new THREE.Color(shade), 0.8);
       const fx = this.roomFx && this.roomFx[f.room.id];
       if (fx && fx.mix) base.lerp(new THREE.Color(fx.color), fx.mix);
       f.mesh.material.color.copy(base);
@@ -1948,6 +1994,72 @@ export class HouseEngine {
     this._poolLights = map || null;
     this._poolPreview = preview;
     if (this.world) this.world.pools.setLights(this._poolLights, this._poolGlow());
+  }
+
+  /**
+   * The cameras drawn in the scene (engine/cameras-3d.js): [{ id, pos, yaw, tilt, hfov, vfov, range, entry, cone,
+   * level, roof }]. Built again only when something of them changed.
+   */
+  setCameraRigs(rigs) {
+    const sig = JSON.stringify((rigs || []).map((r) => ({ ...r, entry: r.entry ? r.entryId || true : null })));
+    this._rigSpec = rigs || [];
+    const w = this.world;
+    if (!w || sig === this._rigSig) return;
+    this._rigSig = sig;
+    if (w.cameraRigs) {
+      w.root.remove(w.cameraRigs.group);
+      w.cameraRigs.dispose();
+    }
+    w.cameraRigs = buildCameraRigs(this._rigSpec);
+    w.cameraRigs.setAlerts(this._camAlerts);
+    w.root.add(w.cameraRigs.group);
+    this._applyVisibility();
+  }
+
+  /** The cameras that see something: { id: true }; their field of view turns red. */
+  setCameraAlerts(map) {
+    this._camAlerts = map || {};
+    if (this.world && this.world.cameraRigs) this.world.cameraRigs.setAlerts(this._camAlerts);
+  }
+
+  /**
+   * The people of the home in the rooms they are in (engine/people-3d.js): [{ id, name, color, pos: [x, y, z],
+   * level }]. Built again only when one of them came, went or changed room.
+   */
+  setPeople(list) {
+    const sig = JSON.stringify(list || []);
+    this._peopleSpec = list || [];
+    const w = this.world;
+    if (!w || sig === this._peopleSig) return;
+    this._peopleSig = sig;
+    if (w.people) {
+      w.root.remove(w.people.group);
+      w.people.dispose();
+    }
+    w.people = buildPeople(this._peopleSpec);
+    w.root.add(w.people.group);
+    this._applyVisibility();
+  }
+
+  /**
+   * The network of the home over the plan (engine/network-3d.js): { links: [{ a, b, color }], marks: [{ pos, color,
+   * pulse }] }, or null to take it away. Built again only when it changed.
+   */
+  setNetwork(spec) {
+    const sig = JSON.stringify(spec || null);
+    this._netSpec = spec || null;
+    const w = this.world;
+    if (!w || sig === this._netSig) return;
+    this._netSig = sig;
+    if (w.network) {
+      w.root.remove(w.network.group);
+      w.network.dispose();
+      w.network = null;
+    }
+    if (spec) {
+      w.network = buildNetwork(spec);
+      w.root.add(w.network.group);
+    }
   }
 
   /** What every appliance is doing: { id: { on, running, done, problem, progress } } (appliances.js). */
@@ -2627,8 +2739,12 @@ export class HouseEngine {
       this.world.pools.tick(realDt, now / 1000, fishActivity(seasonBlend(this.env.state.doy), this.env.state.temp));
     if (this.world.solar.count && this.visibility.roof) this.world.solar.tick(now / 1000, this.env.sunDir, this.camera);
     if (this.world.appliances.count) this.world.appliances.tick(now / 1000, realDt);
+    if (this.world.cameraRigs && this.world.cameraRigs.animated) this.world.cameraRigs.tick(now / 1000);
+    if (this.world.people && this.world.people.count) this.world.people.tick(now / 1000);
+    if (this.world.network && this.world.network.animated) this.world.network.tick(now / 1000);
+    if (this._orbit) this._orbitStep(realDt);
     if (this.world.vehicles.count) this.world.vehicles.tick(now / 1000);
-    if (this.world.objects && this.world.objects.animated && this.world.objects.tick(now / 1000)) this._objectLights();
+    if (this.world.objects && this.world.objects.animated && this.world.objects.tick(now / 1000, realDt)) this._objectLights();
     this._animateRobot(realDt, now / 1000);
     if (this._slots) for (const s of this._slots.values()) this._animateRobot.call(s, realDt, now / 1000);
     this.controls.update();

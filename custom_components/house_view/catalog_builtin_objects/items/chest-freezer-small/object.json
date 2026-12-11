@@ -1,0 +1,75 @@
+{
+  "name": {
+    "en": "Chest freezer (small)",
+    "fr": "Congélateur coffre (petit)",
+    "de": "Gefriertruhe (klein)",
+    "es": "Arcón congelador (pequeño)",
+    "it": "Congelatore a pozzetto (piccolo)",
+    "pl": "Zamrażarka skrzyniowa (mała)",
+    "pt": "Arca congeladora (pequena)",
+    "nl": "Vrieskist (klein)"
+  },
+  "category": "appliance",
+  "icon": "mdi:fridge-industrial",
+  "keywords": [
+    "chest freezer",
+    "freezer chest",
+    "congelateur coffre",
+    "coffre congelateur",
+    "gefriertruhe",
+    "arcon congelador",
+    "congelatore a pozzetto",
+    "zamrazarka skrzyniowa",
+    "arca congeladora",
+    "vrieskist"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.55,
+      "height": 0.05,
+      "depth": 0.5499999999999999,
+      "color": "#2a2b2d"
+    },
+    {
+      "shape": "box",
+      "width": 0.55,
+      "height": 0.75,
+      "depth": 0.57,
+      "elevation": 0.05,
+      "color": "#f1efea",
+      "tint": true
+    },
+    {
+      "shape": "box",
+      "width": 0.55,
+      "height": 0.05,
+      "depth": 0.57,
+      "elevation": 0.8,
+      "color": "#f1efea",
+      "tint": true,
+      "door": "lid"
+    },
+    {
+      "shape": "box",
+      "width": 0.22000000000000003,
+      "height": 0.025,
+      "depth": 0.03,
+      "z": 0.285,
+      "elevation": 0.765,
+      "color": "#c9ced3",
+      "door": "lid"
+    },
+    {
+      "shape": "box",
+      "width": 0.5,
+      "height": 0.006,
+      "depth": 0.52,
+      "elevation": 0.794,
+      "color": "#5d7385"
+    }
+  ],
+  "cold": {
+    "max": -15
+  }
+}

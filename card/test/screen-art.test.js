@@ -94,6 +94,15 @@ describe('screen pictures', () => {
     g = fakeContext();
     paintDesktop(g, 125);
     expect(texts(g)).toContain('12:02');
+    // a camera: its picture across the screen, its name, the red dot every other moment
+    g = fakeContext();
+    paintScreen(g, 0, { kind: 'camera', label: 'Porte' }, { width: 640, height: 360 });
+    expect(g.calls.some((c) => c[0] === 'drawImage')).toBe(true);
+    expect(texts(g)).toContain('Porte');
+    expect(g.calls.some((c) => c[0] === 'arc')).toBe(true);
+    g = fakeContext();
+    paintScreen(g, 0.7, { kind: 'camera' });
+    expect(g.calls.some((c) => c[0] === 'drawImage' || c[0] === 'arc')).toBe(false);
     for (const kind of ['tv', 'terminal', 'game', 'desktop', 'cycle']) {
       g = fakeContext();
       paintScreen(g, 0, { kind, mode: 'on', label: 'x' });
@@ -105,6 +114,7 @@ describe('screen pictures', () => {
     const p = new ScreenPainter();
     expect(p.texture).toBeNull();
     p.draw(1, { kind: 'tv', mode: 'paused' });
+    p.draw(1, { kind: 'camera', mode: 'playing', picture: '' });
     expect(p.sample()).toBe('#8fa8c8');
     p.dispose();
   });

@@ -70,6 +70,13 @@ export const HELPERS = () => {
       demo._set(id, state, attrs);
       card._demoChanged();
     },
+    /** A detector of the demo off, and off for an hour: no camera takes it for something just seen. */
+    quiet(id) {
+      reel.set(id, 'off');
+      const st = card._demo && card._demo.states[id];
+      if (st) st.last_changed = new Date(Date.now() - 3600000).toISOString();
+      card._demoChanged();
+    },
     /** Show or hide the parts of the world named (level-level1, roof, vegetation, mns, vectors...). */
     show(name, on) {
       eng.world.root.traverse((o) => {
@@ -1592,6 +1599,485 @@ export const SHORTS = [
       [6.4, 9, 'Choose the dashboard it opens'],
       [9, 11, 'In the view, tap it…'],
       [11, 21, '…your dashboard, live, right there'],
+    ],
+  },
+  {
+    file: '33-critical-banner',
+    title: 'Only what matters gets the red banner',
+    seconds: 17,
+    toolbar: true,
+    setup: () => {
+      const eng = window.card._engine;
+      window.card._setSim({ hour: 18, doy: 120, weather: 'cloudy' });
+      window.card._alarmAck = new Set();
+      eng.setRoof(false);
+      eng.setLevel('level1', false);
+    },
+    play: () => {
+      const card = window.card;
+      const eng = card._engine;
+      const r = window.reel;
+      const steps = [
+        [1.2, () => card._demo.play('leak')],
+        [
+          8.5,
+          () => {
+            card._demo.play('leak');
+            card._setSim({ hour: 18, doy: 120, weather: 'rain', precip: 0.7 });
+            card._raining = true;
+            r.set('binary_sensor.cuisine_fenetre', 'on');
+          },
+        ],
+      ];
+      let next = 0;
+      window.__short = {
+        frame(t) {
+          while (next < steps.length && t >= steps[next][0]) {
+            steps[next][1]();
+            card._demoChanged();
+            next++;
+          }
+          card._raining = t >= 8.5;
+          if (t < 4.6 || t >= 8.5) {
+            eng.setRoof(false);
+            eng.setLevel('level1', false);
+          }
+          if (t < 4.6) r.cam({ target: r.at(10, 5, 0.5), az: r.mix(-10, 5, t / 4.6), polar: 50, zoom: 1.5 });
+          if (t >= 8.5) r.cam({ target: r.at(11, 8, 0.5), az: r.mix(-5, 20, (t - 8.5) / 8.5), polar: 52, zoom: 1.8 });
+        },
+      };
+    },
+    actions: [{ t: 4.6, button: { sel: '.alarm-banner .go' } }],
+    captions: [
+      [0.3, 4.4, 'A leak in the laundry: critical, the banner says so'],
+      [4.4, 8.4, 'One tap: there it is'],
+      [8.4, 13, 'Rain, and the kitchen window is open…'],
+      [13, 17, 'Smoke, gas, CO₂, a fridge left open: same banner'],
+    ],
+  },
+  {
+    file: '34-intruder',
+    title: 'Someone at the door while you are away',
+    seconds: 15,
+    toolbar: true,
+    setup: () => {
+      const r = window.reel;
+      window.card._setSim({ hour: 21.5, doy: 300, weather: 'clear' });
+      window.card._alarmAck = new Set();
+      r.set('person.lea', 'not_home');
+      r.set('person.hugo', 'not_home');
+      r.set('alarm_control_panel.maison', 'armed_away');
+      // nobody at the entrance for a while: the camera stays quiet until someone comes
+      r.quiet('binary_sensor.entree_personne');
+    },
+    play: () => {
+      const r = window.reel;
+      let seen = false;
+      window.__short = {
+        frame(t) {
+          if (!seen && t >= 3.5) {
+            seen = true;
+            r.set('binary_sensor.entree_personne', 'on');
+          }
+          r.cam({ target: r.at(9, -4, 0.5), az: r.mix(195, 165, t / 15), polar: 56, zoom: r.mix(1.6, 2.2, r.span(t, 0, 6)) });
+        },
+      };
+    },
+    captions: [
+      [0.3, 3.4, 'Nobody home, the alarm is armed'],
+      [3.4, 9, 'The camera sees someone: its field of view turns red'],
+      [9, 15, 'Critical alarm: the banner tells you right away'],
+    ],
+  },
+  {
+    file: '35-room-maps',
+    title: 'Temperature, humidity, CO₂: room by room',
+    seconds: 15,
+    left: true,
+    setup: () => {
+      const eng = window.card._engine;
+      window.card._setSim({ hour: 12, doy: 30, weather: 'cloudy', temp: 6 });
+      eng.setRoof(false);
+      eng.setLevel('level1', false);
+    },
+    play: () => {
+      const card = window.card;
+      const eng = card._engine;
+      const r = window.reel;
+      let layer = '';
+      window.__short = {
+        frame(t) {
+          const want = t < 1 ? 'none' : t < 5.5 ? 'temp' : t < 10 ? 'humidity' : 'co2';
+          if (want !== layer) {
+            layer = want;
+            eng.setLayer(want);
+            card._rev++;
+            card.requestUpdate();
+          }
+          eng.setRoof(false);
+          eng.setLevel('level1', false);
+          r.cam({ target: r.at(7.5, 5.5, 0), az: r.mix(-15, 15, t / 15), polar: 32, zoom: 2.3 });
+        },
+      };
+    },
+    captions: [
+      [0.3, 5.5, 'Each room in the colour of its temperature'],
+      [5.5, 10, 'Humidity'],
+      [10, 15, 'CO₂: time to air the living room'],
+    ],
+  },
+  {
+    file: '36-room-panel',
+    title: 'Zoom on a room, switch it all',
+    seconds: 15,
+    left: true,
+    setup: () => {
+      window.card._setSim({ hour: 20.5, doy: 300, weather: 'clear' });
+      window.card._rpOpen = new Set(['light', 'cover']);
+    },
+    play: () => {
+      const r = window.reel;
+      window.__short = {
+        frame(t) {
+          if (t < 1.5) r.cam({ target: r.at(8, 6), az: 10, polar: 52, zoom: 0.95 });
+        },
+      };
+    },
+    actions: [
+      {
+        t: 1.5,
+        ground: [3.7, 7.1],
+        up: 3,
+        page: () => {
+          window.card._goToRoom('r6');
+          window.card.requestUpdate();
+        },
+      },
+      { t: 6.5, button: { sel: '.rp-power' } },
+      { t: 10.5, button: { sel: '.rp-power' } },
+    ],
+    captions: [
+      [0.3, 5.5, 'Tap the living room: its panel opens'],
+      [5.5, 6.4, 'Its lights, its shutters, its sensors…'],
+      [6.4, 10.4, 'One button: the whole room goes dark'],
+      [10.4, 15, '…and lights up again'],
+    ],
+  },
+  {
+    file: '37-fridge-alarm',
+    title: 'The fridge door left open',
+    seconds: 15,
+    toolbar: true,
+    setup: () => {
+      const eng = window.card._engine;
+      window.card._setSim({ hour: 13, doy: 200, weather: 'clear' });
+      window.card._alarmAck = new Set();
+      eng.setRoof(false);
+      eng.setLevel('level1', false);
+    },
+    play: () => {
+      const card = window.card;
+      const eng = card._engine;
+      const r = window.reel;
+      const steps = [
+        [1.5, () => r.set('binary_sensor.frigo_porte', 'on')],
+        [9, () => r.set('sensor.frigo_temperature', '9.6')],
+        [12.5, () => (r.set('binary_sensor.frigo_porte', 'off'), r.set('sensor.frigo_temperature', '4.1'))],
+      ];
+      let next = 0;
+      window.__short = {
+        frame(t) {
+          while (next < steps.length && t >= steps[next][0]) {
+            steps[next][1]();
+            next++;
+          }
+          // the delay of the door is 20 s in the demo: the film makes it shorter by moving the clock of the door
+          const st = card._demo.states['binary_sensor.frigo_porte'];
+          if (st.state === 'on' && t >= 3.5 && !st._aged) {
+            st.last_changed = new Date(Date.now() - 60000).toISOString();
+            st._aged = true;
+            card._now = Date.now();
+            card._objSig = null;
+            card._demoChanged();
+          }
+          eng.setRoof(false);
+          eng.setLevel('level1', false);
+          r.cam({ target: r.at(13.2, 6.0, 0.9), az: r.mix(-75, -50, t / 15), polar: 55, zoom: 5.2 });
+        },
+      };
+    },
+    captions: [
+      [0.3, 3.4, 'The fridge door opens…'],
+      [3.4, 9, '…and stays open: it flashes red'],
+      [9, 12.4, 'Too warm inside: same alarm'],
+      [12.4, 15, 'Closed, cold again: all clear'],
+    ],
+  },
+  {
+    file: '38-objects-pets',
+    title: 'Where is the phone? Where is the cat?',
+    seconds: 16,
+    setup: () => {
+      const eng = window.card._engine;
+      window.card._setSim({ hour: 10, doy: 140, weather: 'clear' });
+      eng.setRoof(false);
+      eng.setLevel('level1', false);
+      const r = window.reel;
+      r.set('person.lea', 'home');
+      r.set('person.hugo', 'home');
+      r.set('sensor.telephone_lea_area', 'bureau');
+      r.set('sensor.telephone_hugo_area', 'cuisine');
+    },
+    play: () => {
+      const card = window.card;
+      const eng = card._engine;
+      const r = window.reel;
+      const steps = [
+        [4, () => r.set('sensor.telephone_lea_area', 'sejour')],
+        [9, () => r.set('binary_sensor.entree_chat', 'on')],
+        [10.5, () => r.set('binary_sensor.entree_chat', 'off')],
+      ];
+      let next = 0;
+      window.__short = {
+        frame(t) {
+          while (next < steps.length && t >= steps[next][0]) {
+            steps[next][1]();
+            next++;
+          }
+          if (t < 8.5) {
+            eng.setRoof(false);
+            eng.setLevel('level1', false);
+            r.cam({ target: r.at(7, 5, 0.5), az: r.mix(-10, 10, t / 8.5), polar: 45, zoom: 1.6 });
+          } else {
+            const k = r.span(t, 8.5, 10);
+            if (k > 0.5) {
+              eng.setRoof(true);
+              eng.setLevel('level1', true);
+            }
+            r.cam({ target: r.at(9, -3, 0.5), az: r.mix(200, 175, (t - 8.5) / 7.5), polar: 52, zoom: r.mix(1.6, 2.2, k) });
+          }
+          card._now = Date.now();
+        },
+      };
+    },
+    captions: [
+      [0.3, 4, 'A phone, keys with a tag: marked where they are'],
+      [4, 8.5, 'Léa’s phone moves to the living room'],
+      [8.5, 12, 'The camera sees the cat…'],
+      [12, 16, '…the view keeps where and when'],
+    ],
+  },
+  {
+    file: '39-back-in-time',
+    title: 'Back in time: replay your day',
+    seconds: 18,
+    toolbar: true,
+    setup: () => {
+      // nobody at the entrance for a while: the camera stays quiet (its field of view hidden)
+      window.reel.quiet('binary_sensor.entree_personne');
+      window.card._setSim({ hour: 21, doy: 170, weather: 'clear' });
+    },
+    play: () => {
+      const card = window.card;
+      const r = window.reel;
+      let opened = false;
+      window.__short = {
+        frame(t) {
+          if (!opened && t >= 1) {
+            opened = true;
+            card
+              ._toolItems(true)
+              .find((i) => i.key === 'replay')
+              .action();
+          }
+          // the history of the demo is ready at once: played faster than the card does, a day in 15 s
+          const rp = card._replay;
+          if (rp && rp.timeline && t >= 2) {
+            if (rp.playing) {
+              clearInterval(card._replayTimer);
+              rp.playing = false;
+            }
+            rp.t = r.mix(rp.start + 6 * 3600000, rp.end, r.span(t, 2, 16.5));
+            card.hass = card._realHass;
+            card._pushTime(true);
+            card.requestUpdate();
+          }
+          r.cam({ target: r.at(9, 5, 0), az: r.mix(-25, 25, t / 18), polar: 50, zoom: 1.05 });
+        },
+      };
+    },
+    captions: [
+      [0.3, 2, '🕘 in the menu: the last 24 hours'],
+      [2, 9, 'Shutters, lights, doors as they were'],
+      [9, 14, 'Who came and went, what went off'],
+      [14, 18, 'From what Home Assistant recorded'],
+    ],
+  },
+  {
+    file: '40-energy-flow',
+    title: 'Where your energy goes, live',
+    seconds: 15,
+    captionTop: true,
+    setup: () => {
+      // nobody at the entrance for a while: the camera stays quiet (its field of view hidden)
+      window.reel.quiet('binary_sensor.entree_personne');
+      window.card._setSim({ hour: 7, doy: 170, weather: 'clear' });
+      window.card._energyShown = true;
+      window.card.requestUpdate();
+    },
+    play: () => {
+      const card = window.card;
+      const r = window.reel;
+      let last = -1;
+      window.__short = {
+        frame(t) {
+          const hour = r.mix(7, 13.5, r.span(t, 0.5, 14));
+          if (Math.abs(hour - last) > 0.05) {
+            last = hour;
+            card._setSim({ hour, doy: 170, weather: 'clear' });
+            card._demo.tick(hour, 1);
+            card._demoChanged();
+          }
+          r.cam({ target: r.at(10, 6, 0), az: r.mix(-30, 10, t / 15), polar: 48, zoom: 1.1 });
+        },
+      };
+    },
+    captions: [
+      [0.3, 5, 'Morning: the house buys from the grid'],
+      [5, 10, 'The sun rises over the panels…'],
+      [10, 15, 'Noon: the surplus goes back to the grid'],
+    ],
+  },
+  {
+    file: '41-where-is-the-phone',
+    title: 'Where is Léa’s phone?',
+    seconds: 14,
+    toolbar: true,
+    setup: () => {
+      // nobody at the entrance for a while: the camera stays quiet (its field of view hidden)
+      window.reel.quiet('binary_sensor.entree_personne');
+      window.card._setSim({ hour: 10.5, doy: 140, weather: 'clear' });
+      window.reel.set('person.lea', 'home');
+      window.reel.set('sensor.telephone_lea_area', 'bureau');
+      // no microphone in the film: the sentence is typed
+      window.SpeechRecognition = undefined;
+      window.webkitSpeechRecognition = undefined;
+    },
+    play: () => {
+      const card = window.card;
+      const r = window.reel;
+      const say = 'where is Léa’s phone?';
+      let opened = false;
+      window.__short = {
+        frame(t) {
+          if (!opened && t >= 1) {
+            opened = true;
+            card
+              ._toolItems(true)
+              .find((i) => i.key === 'voice')
+              .action();
+          }
+          if (card._voice && t >= 2 && t < 5) {
+            const n = Math.min(say.length, Math.floor((t - 2) / 0.12) + 1);
+            card._voice.text = say.slice(0, n);
+            const input = card.renderRoot.querySelector('.voice-box input');
+            if (input) input.value = card._voice.text;
+          }
+          if (t < 5.4) r.cam({ target: r.at(9, 5), az: 0, polar: 52, zoom: 0.95 });
+        },
+      };
+    },
+    actions: [{ t: 5.4, button: { sel: '.vb-send' } }],
+    captions: [
+      [0.3, 2, 'Ask the view (or type)'],
+      [2, 5.4, 'Where is the phone? The keys?'],
+      [5.4, 10, 'There: in the office, a ring shows the spot'],
+      [10, 14, 'It can even make it ring'],
+    ],
+  },
+  {
+    file: '42-camera-models',
+    title: 'Your real camera, its real field of view',
+    seconds: 18,
+    chrome: true,
+    setup: () => {
+      window.card._setSim({ hour: 16, doy: 120, weather: 'clear' });
+      window.reel.quiet('binary_sensor.entree_personne');
+      window.reel.quiet('binary_sensor.entree_chat');
+      window.reel.editor('cameras');
+    },
+    play: () => {
+      const r = window.reel;
+      window.__short = {
+        frame: (t) => r.cam({ target: r.at(9, -4, 0.5), az: r.mix(200, 170, t / 18), polar: 50, zoom: 1.25, rise: 0.22 }),
+      };
+    },
+    actions: [
+      { t: 1.2, button: { sel: '.ent-head' } },
+      {
+        t: 3.5,
+        page: () => {
+          const card = window.card;
+          const cam = card._data.edits.entities.find((e) => e.kind === 'camera');
+          card._editors.editEntity(cam.id, { model: 'reolink-rlc-510a', fov: 0, range: 0 });
+          card._edited(true);
+          card.requestUpdate();
+        },
+      },
+      {
+        t: 7.5,
+        page: () => {
+          const card = window.card;
+          const cam = card._data.edits.entities.find((e) => e.kind === 'camera');
+          card._editors.editEntity(cam.id, { model: 'reolink-duo-2-poe' });
+          card._edited(true);
+          card.requestUpdate();
+        },
+      },
+      {
+        t: 11.5,
+        page: () => {
+          window.card._togglePanel('edit');
+          window.card.requestUpdate();
+        },
+      },
+      { t: 13.5, page: () => window.reel.set('binary_sensor.entree_personne', 'on') },
+    ],
+    captions: [
+      [0.3, 3.4, 'Cameras: pick the model'],
+      [3.4, 7.4, 'A Reolink RLC-510A: 80°, 30 m'],
+      [7.4, 11.4, 'A Duo 2: two lenses, 180°'],
+      [11.4, 13.4, 'Outside the editor, it hides…'],
+      [13.4, 18, '…until it sees someone'],
+    ],
+  },
+  {
+    file: '43-wall-tablet',
+    title: 'A wall tablet that looks after itself',
+    seconds: 16,
+    config: { kiosk_idle: 3, kiosk_orbit: true, night_dim: 45, night_from: '00:00', night_to: '23:59' },
+    setup: () => {
+      window.card._setSim({ hour: 23, doy: 300, weather: 'clear' });
+    },
+    play: () => {
+      const card = window.card;
+      let at = false;
+      window.__short = {
+        frame(t) {
+          if (!at && t >= 0.05) {
+            at = true;
+            // the tablet was just touched: its clock of idleness starts now (and its screensaver stops)
+            if (card._kioskTouch) card._kioskTouch();
+            card._goToRoom('r7');
+            card.requestUpdate();
+          }
+        },
+      };
+    },
+    captions: [
+      [0.3, 3.5, 'Left on the kitchen…'],
+      [3.5, 9, 'Nobody touches it: back to the house'],
+      [9, 16, 'It turns slowly, dimmed for the night'],
     ],
   },
 ];

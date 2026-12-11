@@ -248,6 +248,78 @@ Quand une vanne s'ouvre, les **goutte-à-goutte** s'allument en bleu et une tach
 
 <p align="center"><img src="../images/anim-arrosage.webp" alt="Arrosage" width="290"> <img src="../images/anim-piscine.webp" alt="Piscine" width="290"> <img src="../images/anim-etang.webp" alt="Bassin" width="290"></p>
 
+### 5.10 Cartes des pièces
+
+![Cartes des pièces](../images/demo-cartes-pieces.jpg)
+
+Le thermomètre parmi les boutons des niveaux affiche une **carte des pièces** : chaque appui passe à la mesure suivante — température, humidité, CO₂ — puis revient aux sols normaux. Chaque pièce prend la couleur de sa valeur, la légende de la colonne de gauche donne l'échelle. Une pièce prend le capteur que nomme sa zone Home Assistant (les capteurs de température et d'humidité d'une zone), sinon le premier capteur de ce type de la zone. Seules les mesures qu'au moins une pièce possède sont proposées ; l'infobulle d'une pièce les donne toutes.
+
+### 5.11 Des alarmes qui vous y mènent
+
+![Des alarmes qui vous y mènent](../images/demo-alarme-bandeau.jpg)
+
+Quand une alarme se déclenche (fumée, fuite, gaz, intrusion, voiture en défaut, frigo resté ouvert…), le sol de sa pièce **clignote en rouge** et elle compte sur la pastille. Le **bandeau** au milieu de la vue est réservé aux alarmes **critiques** : incendie, gaz, monoxyde de carbone, fuite d'eau, chaleur ou gel, frigo ou congélateur ouvert ou trop chaud, **CO₂** au-dessus de `co2_alarm` (1500 ppm par défaut, 0 pour jamais), **fenêtre ouverte sous la pluie** (la pluie que montre la vue : `weather_entity`, corrigée par `rain_entity`), **quelqu'un vu par une caméra alors que la maison est vide** (toutes les personnes absentes, ou l'alarme armée en absence), et l'alarme de la maison qui sonne. Il dit ce qui s'est déclenché, pourquoi et dans quelle pièce. **Voir la pièce** zoome dessus ; ✓ masque le bandeau (l'alarme reste comptée sur la pastille), ✓✓ masque toutes les nouvelles alarmes. Une alarme qui se redéclenche plus tard réaffiche son bandeau. Les options `show_alarm_banner` et `room_alarm_blink` désactivent l'un ou l'autre.
+
+### 5.12 Le panneau d'une pièce
+
+![Le panneau d'une pièce](../images/demo-panneau-piece.jpg)
+
+Zoomé sur une pièce liée à une zone, la colonne de gauche porte son **panneau**, sur un fond transparent : le bouton ⏻ commande **toute la pièce** — il éteint si quelque chose est allumé, allume sinon (les lumières, ou ce que nomme `room_power_domains`) — et les entités de la zone attendent dans des **listes repliables par type** : lumières, interrupteurs, volets, climat, multimédia, sécurité, appareils et scènes, détecteurs, capteurs. Un appui commute ce qui peut l'être, lance une scène ou un script, et ouvre la fenêtre du reste ; ⋯ l'ouvre toujours. Les réglages et diagnostics des appareils sont laissés de côté.
+
+### 5.13 Objets suivis et animaux
+
+![Les personnes présentes](../images/demo-personnes.jpg)
+
+Ce que l'on porte sur soi — un **téléphone**, des **clés** avec une balise, une **montre**, un sac — est marqué par un petit objet lumineux au-dessus d'un halo, dans la pièce où il se trouve, son nom au-dessus (✎ → *Objets suivis*). Aucune silhouette n'est dessinée : la vue montre ce qui a été trouvé, pas une personne supposée. Les **animaux** (✎ → *Animaux*) sont marqués là où une caméra les a vus en dernier — au milieu de son champ de vision — avec depuis combien de temps (« Minou · 23 min ») ; un appui sur le nom ouvre cette caméra.
+
+### 5.14 Où est… ? et commandes vocales
+
+![Où est… ? et commandes vocales](../images/demo-ou-est.jpg)
+
+🔍 dans le menu ⋮ (ou dans la barre avec `toolbar_buttons: [find]`) ouvre la **recherche** : les pièces, les personnes, les **objets à retrouver** (✎ → *Objets à retrouver* : des clés avec une balise, une télécommande, un téléphone), les entités, objets, machines, voitures et caméras placés, par leur nom dans toutes les langues. Un résultat zoome sur sa pièce et un **anneau jaune** pulse à l'endroit. Une personne ou un objet qui peut sonner porte une 🔔 : un appui le fait sonner.
+
+🎤 (`voice` dans `toolbar_buttons`) ouvre les **commandes vocales** : le micro du navigateur quand il en a un (sinon tapez la commande). La vue fait elle-même « montre la cuisine », « où est Léa ? », « fais sonner mon téléphone » — dans les huit langues de la carte ; le reste part à **Assist**, l'assistant vocal de Home Assistant, dont la réponse s'écrit dans la fenêtre.
+
+### 5.15 Retour dans le temps
+
+🕘 dans le menu ⋮ rejoue les **dernières 24 heures** ou les **7 derniers jours** : lumières, volets, portes et fenêtres, personnes, alarmes et soleil reprennent l'état qu'ils avaient, lu dans l'historique de Home Assistant. La barre du bas porte le curseur, lecture / pause et la vitesse (×60, ×600, ×3600). **Événements** liste les portes et fenêtres ouvertes, les serrures, les alarmes, les allées et venues — un appui va à ce moment — et **Pendant votre absence** garde ceux de la dernière fois où personne n'était là. Rien ne peut être commandé tant que la vue est dans le passé ; ✕ revient à maintenant.
+
+### 5.16 Le flux d'énergie
+
+![Le flux d'énergie](../images/demo-energie.jpg)
+
+⚡ dans le menu ⋮ affiche le **flux d'énergie** dans un coin de la vue : le soleil, le réseau, la batterie et la maison, avec des tirets qui courent le long de ce qui va de l'un à l'autre — d'autant plus vite que la puissance est grande. Les capteurs de puissance viennent du **tableau de bord Énergie** de Home Assistant ; ✎ → *Flux d'énergie* en choisit d'autres, dit si le réseau ou la batterie comptent à l'envers, et si le flux s'affiche à l'ouverture de la vue.
+
+### 5.17 Tablettes murales (kiosque)
+
+La section *Tablette murale* des options de la carte : après **kiosk_idle** secondes sans contact, la vue quitte la pièce sélectionnée et revient à la vue de la carte, peut alors **tourner lentement autour de la maison** (`kiosk_orbit`), et est **assombrie la nuit** (`night_dim`, la nuit allant du coucher au lever du soleil, ou de `night_from` à `night_to`). Un contact ramène tout. Avec les options par navigateur (`browsers`), une tablette peut ne faire qu'afficher et être touchée.
+
+### 5.18 Ce que voit Frigate
+
+![Ce que voit Frigate](../images/demo-frigate-plan.jpg)
+
+Avec [Frigate](https://frigate.video) et MQTT, une **personne**, un **chat**, un **chien** (ou une voiture, un vélo…) vus par une caméra placée sur le plan apparaissent **à leur place**, sous une épingle avec leur icône, suivis d'une **trace** de la dernière minute. L'intégration écoute `frigate/events` et lit la taille des images de détection dans la configuration de Frigate : rien à régler de ce côté. La position vient du bas de la boîte de détection — là où les pieds touchent le sol : sans calibration, elle est estimée depuis l'orientation et l'inclinaison de la caméra ; une fois la caméra **calibrée** (✎ → *Caméras*, voir plus bas), elle tombe à quelques dizaines de centimètres près. Un chat vu par Frigate place aussi l'animal de ✎ → *Animaux*. `show_frigate: false` les masque.
+
+### 5.19 Résumé de la journée et « quand… ? »
+
+![Résumé de la journée et « quand… ? »](../images/demo-resume-journee.jpg)
+
+📄 dans le menu ⋮ résume les **dernières 24 heures** à partir de l'historique : combien de temps la maison est restée vide, qui est parti et rentré quand, les alarmes et leur durée, ce qu'ont vu les détecteurs des caméras, les portes et fenêtres ouvertes et combien de fois. *Le raconter avec Assist* le fait reformuler en quelques phrases par l'agent de conversation de Home Assistant (celui de l'option `summary_agent` s'il est donné). Dans les commandes vocales, « **quand** la porte du garage s'est-elle ouverte ? », « quand est-ce que Léa est rentrée ? » répondent avec les derniers moments de la semaine, dans les huit langues.
+
+### 5.20 Le réseau Zigbee
+
+🖧 dans le menu ⋮ ouvre le **réseau**, deux filtres à cocher : **Appareils hors ligne** marque en rouge, sur le plan, ceux qui sont indisponibles en ce moment, et liste les **plus instables** de la semaine (combien de fois ils sont tombés) — un appui va à l'appareil ; **Maillage et qualité des liens** trace les liens entre appareils, verts, orange ou rouges selon leur qualité. Les liens viennent de ZHA ; avec Zigbee2MQTT, seule la qualité reçue par chaque appareil (`linkquality`) est montrée. Un appareil est placé là où est placée l'une de ses entités, sinon au milieu de la pièce de sa zone.
+
+### 5.21 Le prix de l'électricité
+
+![Le prix de l'électricité](../images/demo-prix-tempo.jpg)
+
+Le flux d'énergie (⚡) montre aussi le **prix du moment** et s'il est bon marché, moyen ou cher (par rapport aux prix de la journée, ou selon les heures creuses), les **couleurs Tempo** du jour et du lendemain, et **l'heure à laquelle lancer un gros appareil** pour deux heures de marche : le creux des prix à venir quand le capteur les donne (Nordpool, Octopus, EPEX Spot, Tibber…), sinon le début des prochaines heures creuses. Un jour rouge, en heures pleines, un avertissement le rappelle. Sans capteur de puissance, le bouton ⚡ ne montre que le prix.
+
+### 5.22 Le mode invité
+
+👤 dans le menu ⋮ (`guest` dans `toolbar_buttons`) passe la carte en **mode invité** sur ce navigateur : la vue reste vivante, mais seul ce que permet `guest_allow` se commande — lumières, volets, chauffage, télé et scènes par défaut. Les **serrures, l'alarme, le garage et le portail** ne le sont jamais, et l'éditeur, la configuration, les commandes vocales, le retour dans le temps, le résumé de la journée et le réseau disparaissent. En sortir demande le **mot de passe de l'éditeur** quand il y en a un (⚙) — sans mot de passe, n'importe qui peut en sortir. `guest_mode: true` (pour une tablette, avec `browsers`) l'impose sans moyen d'en sortir.
+
 ## 6. L'éditeur
 
 Réservé aux administrateurs : menu **⋮ → Éditeur**. L'éditeur est un **menu de sections**. Une section s'ouvre dans sa propre fenêtre, par-dessus le menu ; un élément d'une liste (une ligne d'arrosage, une zone, une entité…) s'ouvre par-dessus la section. La flèche **←** revient à la fenêtre du dessous. Tout est enregistré automatiquement ; **Échap** annule le tracé en cours. Les points de ce qui est en cours d'édition apparaissent en pastilles sur la vue : **faites-en glisser un pour le déplacer**. **Ctrl+Z** annule la dernière modification, quelle que soit la section, et **Ctrl+Y** la rétablit (pendant un tracé, Ctrl+Z retire d'abord le dernier point) ; sur une tablette, les flèches **↶ ↷** en haut de chaque fenêtre font la même chose.
@@ -289,7 +361,7 @@ Les capteurs et commandes de la colonne de gauche, dans l'ordre voulu, avec leur
 
 ### 6.3 Alarmes
 
-Détection automatique activée ou non, cloches dans les pièces, entités ajoutées à la main, entités ignorées.
+Détection automatique activée ou non, cloches dans les pièces, entités ajoutées à la main, entités ignorées. Chaque alarme de la liste porte un gyrophare : allumé, elle passe dans le bandeau (critique) ; éteint, elle reste sur la pastille. Un appui change ce choix, alarme par alarme.
 
 ![Réglages des alarmes](../images/22-alarmes-editeur.jpg)
 
@@ -448,6 +520,8 @@ Un clic sur la caméra ouvre son flux par-dessus la vue, avec un bouton pour pas
 
 Quand une lumière est liée, la fenêtre porte une ampoule, allumée en jaune tant que la lumière est allumée : un clic l'allume ou l'éteint à la main. La nuit, si *Allumer tout seul la nuit* est coché, la vue l'allume en ouvrant la fenêtre et la rééteint en la refermant — elle ne rééteint que ce qu'elle a allumé, jamais ce que vous avez allumé vous-même. L'heure prise en compte est celle que montre la vue, aperçu d'une soirée compris.
 
+**Reolink et Frigate.** Les détecteurs d'une caméra se remplissent aussi à partir de **son appareil** : une Reolink donne les siens (personne, véhicule, animal, colis…) quel que soit le nom de ses entités, même renommées, et les suffixes de ses flux (`_fluent`, `_clear`, `_lens_0`…) sont ignorés. Quand **Frigate** surveille aussi des caméras, **Détection par** propose d'utiliser plutôt ses détections (souvent plus fiables pour les personnes, voitures et animaux) : la caméra Frigate de même nom est choisie d'elle-même, une autre se choisit dans la liste, et *la caméra elle-même* revient aux détecteurs de l'appareil. **Alarme critique si quelqu'un est vu alors que la maison est vide** (cochée par défaut) fait d'une personne vue une alarme critique quand toutes les personnes de Home Assistant sont absentes, ou quand l'alarme est armée en absence.
+
 ### 6.16 Appareils
 
 ![L'imprimante 3D posée sur une étagère du garage, avec son temps restant](../images/demo-imprimante-vue.jpg)
@@ -482,6 +556,58 @@ Les **véhicules** sont les voitures de la maison, dessinées là où elles dorm
 Voiture **sortie** (son traceur a quitté la zone *home*), le modèle laisse place à son **contour** en pointillés, avec sa distance et le temps écoulé depuis son départ, et une **pastille** se pose au bord de la vue, du côté où se trouve la voiture. En cas d'**anomalie**, la carrosserie clignote en rouge sous un triangle d'avertissement et l'anomalie compte dans le badge d'alarmes ; quand le **réservoir** (ou la batterie) passe sous son seuil, un pictogramme orange clignote. Voiture sortie, ces signes restent sur son contour et sur sa pastille. Les feux s'allument avec ceux de la voiture, et la capote d'un cabriolet se replie quand elle est ouverte. Un clic sur la voiture ou sur sa pastille ouvre sa fenêtre : où elle est, ce qu'elle signale, son niveau, son verrouillage.
 
 ![La voiture signale une anomalie et son réservoir est bas](../images/demo-voiture-alerte.jpg)
+
+### 6.18 Objets suivis
+
+Les **objets** que l'on porte, marqués dans la pièce où ils se trouvent. *Trouver les objets suivis* ajoute chaque `person.*` de Home Assistant avec le capteur de pièce de son téléphone, et chaque appareil que suit **Bermuda** (`sensor.<appareil>_area` : téléphone, montre, balise…), en devinant ce qu'il est d'après son nom. Pour chacun : **Personne ou traceur** (facultatif ; absent, l'objet n'est pas montré), **Capteur de la pièce** (son état est le nom ou l'identifiant d'une zone, ou d'une pièce du plan ; sans lui, c'est l'attribut `area` de l'entité qui est lu), **Objet** (téléphone, clés, montre, balise, portefeuille, sac — son dessin et son icône), une **couleur**, et **Faire sonner** (voir plus bas). La ligne de chaque objet dit où la vue le place en ce moment.
+
+### 6.19 Objets à retrouver
+
+Ce que la recherche peut trouver et faire sonner : une balise sur les clés, une télécommande, un téléphone. **Entité** : son traceur, ou n'importe quelle entité de la zone où il se trouve ; sa pièce est celle de la zone, sinon celle de la zone que donnent ses attributs (Bermuda, ESPresense).
+
+**Faire sonner**, pour une personne ou un objet :
+- **Téléphone Android** : l'application compagnon règle le volume des alarmes, puis prononce le **message** sur le flux des alarmes au volume maximal, même en silencieux — ce que fait l'automatisation `command_volume_level` + `TTS`.
+- **iPhone** : une notification critique, qui sonne même en silencieux (autorisez les notifications critiques dans l'application).
+- **Un service de notification** : le message lui est envoyé.
+- **Un script, un bouton, une sirène…** : un script est lancé avec le message dans sa variable `message`, un bouton est pressé, le reste est allumé.
+
+### 6.20 Flux d'énergie
+
+Les capteurs de puissance du schéma (W ou kW) : le soleil, le réseau (+ achat, − revente), la batterie (+ décharge, − charge), la maison, et la charge de la batterie. Ceux du tableau de bord Énergie de Home Assistant sont pris d'eux-mêmes ; un capteur choisi ici remplace le sien. La maison est calculée à partir des autres quand aucun capteur ne la donne. Cochez les cases quand un compteur compte à l'envers, et **Affiché à l'ouverture de la vue** pour l'avoir sans le bouton ⚡.
+
+### 6.21 Caméras : leur modèle et leur champ de vision
+
+![Caméras : leur modèle et leur champ de vision](../images/demo-camera-champ.jpg)
+
+Dans la fenêtre d'une caméra (✎ → *Caméras*) : **Modèle** choisit son modèle dans le catalogue — tube, dôme, tourelle, sonnette, motorisée, fisheye, ou une Reolink RLC-810A, RLC-510A, RLC-520A, Video Doorbell… — et *Trouver le modèle d'après l'appareil* lit le modèle que connaît Home Assistant. Le modèle dessine la caméra sur son mur et donne son **angle de vision** et sa **portée** ; les deux se règlent aussi à la main. **Orientation** la tourne depuis l'axe de son mur, **Inclinaison vers le bas** baisse son regard. *Dessiner son champ de vision* le pose devant la caméra : bleu pâle, rouge et pulsant tant que quelque chose est vu. En plus de **Personne vue** et **Voiture vue**, *Autres détections* prend un camion, une moto, un vélo, un chien, un chat, un oiseau, un animal, un colis (les noms de Frigate et de Reolink sont trouvés d'eux-mêmes) ; le picot au-dessus de la caméra dit ce qui a été vu. Hors de l'éditeur, le champ de vision n'est dessiné que lorsque la caméra voit quelque chose : le reste du temps, seule la caméra apparaît.
+
+### 6.22 Réfrigérateurs et congélateurs
+
+Posé depuis le catalogue comme tout objet (✎ → *Objets* : réfrigérateur, réfrigérateur américain, congélateur armoire, congélateurs coffre en trois tailles, cave à vin), un réfrigérateur a une **Surveillance du froid** : son **capteur de porte** ouvre sa porte (ou lève son couvercle) dans la vue, et une **alarme** se déclenche quand la porte reste ouverte plus longtemps que le délai, ou quand sa **température** dépasse le seuil (celui du catalogue par défaut : 8 °C pour un réfrigérateur, −15 °C pour un congélateur). En alarme, il clignote en rouge, un picot dit pourquoi (un appui ouvre le capteur), et l'alarme compte dans la pastille, sa pièce clignote et le bandeau s'affiche. Les appareils (✎ → *Appareils*) prennent aussi un **sèche-linge** et un **four**, et un halo au sol montre de loin une machine au travail.
+
+### 6.23 Animaux
+
+Le chat, le chien : *Ajouter un animal*, son **nom**, son **espèce** (chat, chien, autre animal) et sa **couleur**. L'animal est marqué là où une caméra l'a vu en dernier, au milieu de ce qu'elle regarde au sol, avec depuis combien de temps : pour un chat, le détecteur de chats de la caméra (Frigate : `cat`), sinon son détecteur d'animaux (Reolink : `animal`) ; pour un chien, de même. **Caméras qui peuvent le voir** limite la recherche à certaines caméras (le chat du voisin passe devant le portail…). L'heure est celle où le détecteur s'est arrêté de le voir, ou maintenant s'il le voit encore.
+
+### 6.24 Caméras : position des détections Frigate
+
+Dans la fenêtre d'une caméra, *Position sur le plan (Frigate)* : le **nom de la caméra dans Frigate** (pris du nom de l'entité par défaut), la **taille de l'image de détection** quand l'intégration ne la trouve pas, et **Calibrer** : l'image de la caméra s'ouvre, cliquez **4 points au sol** bien répartis (les coins d'une terrasse, d'une dalle, le pied d'un portail…), puis les **4 mêmes points sur le plan**. Les détections tombent alors à leur place, même avec une caméra grand angle inclinée. *Effacer la calibration* revient à l'estimation par l'orientation.
+
+### 6.25 Radars de présence
+
+Un radar mmWave qui suit plusieurs cibles (HLK-LD2450, Aqara FP2, Everything Presence…) : *Ajouter un radar*, posez-le sur son mur comme une caméra — tourné vers la pièce — et choisissez le capteur **X** de sa première cible ; les autres (Y, cibles 2 et 3) sont trouvés par leur nom. Les distances en mm ou en cm sont reconnues ; *Inverser gauche et droite* corrige un radar monté à l'envers. Chaque cible est un petit point qui bouge dans la pièce ; `show_radar: false` les masque.
+
+### 6.26 Caméra sur un écran
+
+Une télévision, un écran ou une tablette posés depuis le catalogue (✎ → *Objets*) peuvent afficher l'**image d'une caméra** : *Caméra à l'écran*, la caméra, et quand l'afficher — tout le temps, ou **quand un capteur se déclenche** (la sonnette, un détecteur de mouvement) et pendant combien de secondes. L'image est rafraîchie toutes les deux secondes, un point rouge clignote dans le coin.
+
+### 6.27 Simulation de présence
+
+L'intégration crée un interrupteur **Simulation de présence**. Allumé, et tant que **personne n'est là** (toutes les personnes de Home Assistant absentes, ou l'alarme armée en absence ou en vacances — ou tout le temps si on le choisit), il remet chaque minute les **lumières et volets choisis** dans l'état qu'ils avaient **il y a 7 jours** (de 1 à 28), lu dans l'historique, avec un décalage au hasard de quelques minutes, différent chaque jour. Ce sont les lumières, interrupteurs, ventilateurs, booléens et volets ; rien n'est touché quand l'état est déjà le bon. La section *Simulation de présence* de l'éditeur les choisit (*Ajouter ceux du plan* prend les lumières et volets placés), allume ou éteint l'interrupteur, et *Voir la journée rejouée* lance le retour dans le temps sur la journée qui sera rejouée. Comme c'est l'intégration qui joue, la carte n'a pas besoin d'être ouverte ; l'interrupteur peut aussi être allumé par une automatisation.
+
+### 6.28 Prix de l'électricité
+
+Dans ✎ → *Flux d'énergie* : le **capteur de prix** (€/kWh ; ses prix à venir sont lus dans ses attributs quand il en a : Nordpool, Octopus, EPEX Spot, Tibber…), les **couleurs Tempo** du jour et du lendemain (intégration RTE Tempo : bleu, blanc, rouge), et les **heures creuses** : un capteur allumé pendant celles-ci, ou des horaires comme `22:00-06:00, 12:00-14:00`.
 
 ## 7. La configuration (⚙)
 
@@ -542,6 +668,14 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `show_entities` | Entités placées | oui |
 | `show_alarms` | Badge d'alarme | oui |
 | `show_airing` | Alertes d'aération sur les fenêtres (Window Airing) | oui |
+| `show_alarm_banner`, `room_alarm_blink` | Bandeau d'une nouvelle alarme ; le sol d'une pièce en alarme qui clignote en rouge | oui |
+| `co2_alarm` | Un capteur de CO2 au-dessus de ce niveau est une alarme critique (0 : jamais). | 1500 |
+| `room_panel`, `room_power_domains` | Panneau de la pièce sélectionnée ; ce que commande son bouton | oui, `light` |
+| `show_people` | Objets suivis (téléphones, clés…) et animaux | oui |
+| `show_frigate` | Personnes et animaux vus par Frigate, à leur place sur le plan (caméras calibrées) | oui |
+| `show_radar` | Cibles des radars de présence | oui |
+| `kiosk_idle`, `kiosk_orbit` | Tablette murale : retour à la vue après tant de secondes sans contact (0 : jamais) ; puis tourner autour de la maison | 0, non |
+| `night_dim`, `night_from`, `night_to` | Assombrir la vue la nuit (%), du coucher au lever du soleil ou entre les deux heures | 0 |
 | `tap_action` | Clic sur une pièce : `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Caméra mobile | oui |
 | `height`, `min_height` | Hauteur de la carte (`fill`, `aspect`, en px ou en `vh`) | `fill`, 320 |
@@ -550,8 +684,10 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `keep_scene` | Minutes pendant lesquelles la scène reste prête une fois la carte sortie de l'écran (0 : libérée aussitôt) | 10 |
 | `auto_reload` | Recharger la page toute seule quand la carte est mise à jour, dès que personne ne s'en sert (écran mural) ; sans cela, un bouton le propose | `false` |
 | `year_seconds` | Durée de « Simuler une année » (5 à 60 s) | 10 |
-| `toolbar_buttons` | Outils gardés dans la barre (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | aucun |
+| `toolbar_buttons` | Outils gardés dans la barre (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `edit`, `setup`) | aucun |
 | `hide_menu` | Masquer le menu ⋮ aux non-administrateurs | non |
+| `guest_mode` | Toujours en mode invité, sans moyen d'en sortir (tablette de la chambre d'amis) | non |
+| `guest_allow` | Ce qu'un invité peut commander : `lights`, `covers`, `climate`, `media`, `switches`, `scenes`, `vacuum` | `lights`, `covers`, `climate`, `media`, `scenes` |
 | `light_entities` | Restreindre les lumières prises en compte | toutes |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot aspirateur | — |
 

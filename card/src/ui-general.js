@@ -4,10 +4,13 @@
 // Links are shared with the placed entities (a pastille that opens a dashboard): what they open and the fields of
 // their editor are in ui-links.js; the dialog of a card link is here, with the element of any Lovelace card.
 import { html, nothing } from 'lit';
-import { alarmList, tapAction, roomAlarms } from './alarms.js';
+import { alarmKey, alarmList, alarmRoomFx, bannerAlarms, keptAcks, roomAlarms, roomOfAlarm, tapAction } from './alarms.js';
 import { airingEntities, AIRING_ICON } from './airing.js';
 import { areaOfEntity } from './ha-bridge.js';
 import { vehicleAlarms } from './vehicles.js';
+import { coldAlarmsOf } from './ui-objects.js';
+import { camerasOf } from './ui-cameras.js';
+import { co2Threshold, isCritical, viewAlarms } from './critical.js';
 import { parseCardConfig, rectAt, aquariumSize, onFloor, boxOf, rectCorners, quadMatrix, keepRatio, fitRatio } from './zones.js';
 import { linkOf } from './links.js';
 import { linkIcon, openLinkTarget, renderLinkFields } from './ui-links.js';
@@ -155,7 +158,29 @@ export function alarmsOf(card) {
   }
   // a vehicle that reports a problem is an alarm, whatever the kind of the entity that says it
   const cars = card._data ? vehicleAlarms(card._data.edits.vehicles, card._hass.states) : null;
-  return alarmList(card._hass.states, card._data ? card._data.edits.alarms : null, skip, cars);
+  // a fridge whose door stayed open, or whose temperature went up: the entity that says it is the alarm
+  const cold = coldAlarmsOf(card).map((a) => a.entity);
+  // the alarms the view raises itself: too much CO2, a window open in the rain, someone seen while nobody is home
+  const own = viewAlarms(card._hass.states, {
+    cams: card._data ? camerasOf(card) : [],
+    raining: !!card._raining,
+    co2: co2Threshold(card._config),
+  });
+  card._alarmWhy = own.why;
+  card._criticalIds = new Set([...cold, ...own.ids]);
+  return alarmList(card._hass.states, card._data ? card._data.edits.alarms : null, skip, [...(cars || []), ...cold, ...own.ids]);
+}
+
+/** The raised alarms worth the banner: the critical ones (critical.js), with the choices made in the list. */
+export function criticalOf(card, raised) {
+  const overrides = (card._data && card._data.edits.alarms && card._data.edits.alarms.banner) || null;
+  return raised.filter((st) => isCritical(st, card._criticalIds, overrides));
+}
+
+/** Why the view raised an alarm itself, in words ('' for those Home Assistant raises). */
+export function alarmWhy(card, st) {
+  const why = card._alarmWhy && card._alarmWhy[st.entity_id];
+  return why ? card._t(`alarm_why_${why}`) : '';
 }
 
 /** Badge of the toolbar: a green tick when all is well, a red bell and the count of raised alarms otherwise. */
@@ -198,6 +223,17 @@ export function renderAlarmList(card) {
     cfg.ignored = on ? [...new Set([...cfg.ignored, id])] : cfg.ignored.filter((x) => x !== id);
     card._edited(true);
   };
+  const overrides = () => (cfg.banner && typeof cfg.banner === 'object' ? cfg.banner : {});
+  const critical = (st) => isCritical(st, card._criticalIds, overrides());
+  // the banner is kept for the critical alarms; each one can be put on it or taken off it by hand
+  const toggleBanner = (st) => {
+    const now = !critical(st);
+    const next = { ...overrides() };
+    delete next[st.entity_id];
+    if (isCritical(st, card._criticalIds, next) !== now) next[st.entity_id] = now;
+    cfg.banner = next;
+    card._edited(true);
+  };
   const since = (st) => {
     const d = new Date(st.last_changed);
     return Number.isNaN(+d) ? '' : d.toLocaleString(hass.language || undefined, { dateStyle: 'short', timeStyle: 'short' });
@@ -207,8 +243,23 @@ export function renderAlarmList(card) {
     html`<div class=${`al ${left ? 'ignored' : ''}`}>
       <button class="name" @click=${() => card._moreInfo(st.entity_id)}>
         <ha-state-icon .hass=${hass} .stateObj=${st}></ha-state-icon>
-        <span>${st.attributes.friendly_name || st.entity_id}<br /><small>${since(st)} · ${card._stateText(st)}</small></span>
+        <span
+          >${st.attributes.friendly_name || st.entity_id}<br /><small
+            >${since(st)} · ${alarmWhy(card, st) || card._stateText(st)}</small
+          ></span
+        >
       </button>
+      ${
+        admin && !left
+          ? html`<button
+              class=${`ign ${critical(st) ? 'crit' : ''}`}
+              title=${t(critical(st) ? 'alarms_banner_off' : 'alarms_banner_on')}
+              @click=${() => toggleBanner(st)}
+            >
+              <ha-icon icon=${critical(st) ? 'mdi:alarm-light' : 'mdi:alarm-light-off-outline'}></ha-icon>
+            </button>`
+          : nothing
+      }
       ${
         admin
           ? html`<button
@@ -567,12 +618,16 @@ export function renderZoneThumbs(card) {
 export function renderRoomAlarms(card) {
   const eng = card._engine;
   card._roomAlarms = [];
-  if (card._config.show_alarms === false || !card._data || card._status !== 'ready' || !eng || !eng.world) return nothing;
-  if (card._data.edits.alarms.rooms === false || !card._areas) return nothing;
+  if (card._config.show_alarms === false || !card._data || card._status !== 'ready' || !eng || !eng.world || !card._areas) {
+    pushAlarmFx(card, []);
+    return nothing;
+  }
   const rooms = eng.world.sd.levels.flatMap((l) => l.rooms.map((r) => ({ id: r.id, level: l.id, y: l.elevation, poly: r.poly })));
   const list = roomAlarms(alarmsOf(card).raised, rooms, card._areas, (id) => areaOfEntity(card._hass, id));
   card._roomAlarms = list;
-  if (!list.length) return nothing;
+  // the floor of a room in alarm flashes red, badges or not
+  pushAlarmFx(card, card._config.room_alarm_blink === false ? [] : list);
+  if (card._data.edits.alarms.rooms === false || !list.length) return nothing;
   const t = card._t;
   return html`<div class="anchors">
     ${list.map(
@@ -940,4 +995,61 @@ export function renderZonesEditor(card) {
     </div>
     ${aquariums.length || !card._aquariumsLoaded ? nothing : html`<div class="hint">${t('zone_no_reeftank')}</div>`}
     ${aquariums.length && !customElements.get(AQUARIUM_CARD) ? html`<div class="hint">${t('zone_no_reef_card')}</div>` : nothing}`;
+}
+
+/** The rooms in alarm handed to the engine (their floor flashes), only when they changed. */
+function pushAlarmFx(card, list) {
+  const eng = card._engine;
+  if (!eng || !eng.world) return;
+  const sig = list.map((r) => r.room).join('|');
+  if (sig === card._alarmFxSig) return;
+  card._alarmFxSig = sig;
+  eng.setRoomFx(alarmRoomFx(list), 'alarms');
+}
+
+// ---------------------------------------------------------------- banner of the new alarms
+
+/**
+ * Banner at the top of the view when an alarm goes off: what it is, the room it is in, a button that leads to that
+ * room and one that hides the banner (the alarm stays counted on the badge). The next one not yet seen follows.
+ */
+export function renderAlarmBanner(card) {
+  if (card._config.show_alarms === false || card._config.show_alarm_banner === false || !card._data || card._status !== 'ready')
+    return nothing;
+  const raised = criticalOf(card, alarmsOf(card).raised);
+  card._alarmAck = keptAcks(raised, card._alarmAck);
+  const list = bannerAlarms(raised, card._alarmAck);
+  if (!list.length) return nothing;
+  const t = card._t;
+  const st = list[0];
+  const room = roomOfAlarm(st, card._roomAlarms);
+  const roomName = room && ((card._engine.rooms.find((r) => r.id === room) || {}).name || room);
+  const ack = (all = false) => {
+    for (const a of all ? list : [st]) card._alarmAck.add(alarmKey(a));
+    card.requestUpdate();
+  };
+  return html`<div class="alarm-banner" @pointerdown=${(e) => e.stopPropagation()}>
+    <ha-icon class="bell" icon="mdi:alarm-light"></ha-icon>
+    <button class="what" @click=${() => card._moreInfo(st.entity_id)}>
+      <b>${st.attributes.friendly_name || st.entity_id}</b>
+      <small
+        >${roomName ? `${roomName} · ` : ''}${alarmWhy(card, st) || card._stateText(st)}${list.length > 1 ? ` · +${list.length - 1}` : ''}</small
+      >
+    </button>
+    ${
+      room
+        ? html`<button
+            class="go"
+            @click=${() => {
+              ack();
+              card._goToRoom(room);
+            }}
+          >
+            <ha-icon icon="mdi:crosshairs-gps"></ha-icon> ${t('alarm_go')}
+          </button>`
+        : nothing
+    }
+    <button class="ok" title=${t('alarm_ack')} @click=${() => ack(false)}>✓</button>
+    ${list.length > 1 ? html`<button class="ok" title=${t('alarm_ack_all')} @click=${() => ack(true)}>✓✓</button>` : nothing}
+  </div>`;
 }

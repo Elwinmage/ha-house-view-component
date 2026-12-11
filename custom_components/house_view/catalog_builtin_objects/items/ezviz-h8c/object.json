@@ -1,0 +1,54 @@
+{
+  "name": {
+    "en": "EZVIZ H8c",
+    "fr": "EZVIZ H8c",
+    "de": "EZVIZ H8c",
+    "es": "EZVIZ H8c",
+    "it": "EZVIZ H8c",
+    "pl": "EZVIZ H8c",
+    "pt": "EZVIZ H8c",
+    "nl": "EZVIZ H8c"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "ezviz h8c"
+  ],
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.08,
+      "height": 0.03,
+      "depth": 0.08,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.09,
+      "height": 0.09,
+      "depth": 0.09,
+      "elevation": 0.03,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.04,
+      "height": 0.012,
+      "depth": 0.04,
+      "z": 0.045,
+      "elevation": 0.069,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "EZVIZ",
+    "models": [
+      "CS-H8c",
+      "H8c"
+    ],
+    "hfov": 89,
+    "vfov": 46,
+    "range": 30
+  }
+}

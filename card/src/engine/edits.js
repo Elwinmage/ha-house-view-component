@@ -40,7 +40,7 @@ export function emptyEdits() {
     // general sensors and actuators shown on the left, under the level buttons: { id, entity, label, icon, tap: auto|toggle|more-info|none }
     panel: [],
     // central alarm badge: alarms found by their kind (auto), entities added by hand, entities left out
-    alarms: { auto: true, rooms: true, extra: [], ignored: [] },
+    alarms: { auto: true, rooms: true, extra: [], ignored: [], banner: {} },
     // clickable zones: a media player or an aquarium (reeftank), on a piece of furniture or a rectangle drawn on a
     // floor or a wall (see zones.js)
     zones: [],
@@ -60,6 +60,16 @@ export function emptyEdits() {
     // objects of the house catalog placed by hand (furniture, appliances, decoration): { id, object (its id in the
     // catalog), name, at, base, level, room, rot, size, color, entity, tap, glow, hidden } (see objects.js)
     objects: [],
+    // people of the home shown in the room they are in: { id, entity (person / device_tracker), room (the sensor
+    // saying the room), name, color, ring } (see presence.js)
+    people: [],
+    pets: [], // the animals of the home, found where a camera last saw them (pets.js)
+    // equipment to find again with the search of the view (a tag, a phone, a remote): { id, name, entity, icon,
+    // ring } (see find.js, ring.js)
+    finds: [],
+    // the flow of energy drawn over the view: { show, solar, grid, battery, home } — power sensors that override
+    // those of the energy dashboard (see energy.js)
+    energy: {},
     room_views: {}, // room id -> camera view used when the room is tapped ({ pos, target, zoom, levels, roof })
     pool: { dy: 0 }, // vertical offset of the pool (basin, water, coping) from the ground
     // false: the roof the card invents over the top storey when the plan carries none is left out altogether
@@ -106,6 +116,10 @@ export function normalizeEdits(raw) {
   if (Array.isArray(raw.appliances)) e.appliances = raw.appliances.filter((a) => a && typeof a === 'object' && a.id);
   if (Array.isArray(raw.vehicles)) e.vehicles = raw.vehicles.filter((v) => v && typeof v === 'object' && v.id);
   if (Array.isArray(raw.objects)) e.objects = raw.objects.filter((o) => o && typeof o === 'object' && o.id);
+  if (Array.isArray(raw.pets)) e.pets = raw.pets.filter((p) => p && typeof p === 'object' && p.id);
+  if (Array.isArray(raw.people)) e.people = raw.people.filter((p) => p && typeof p === 'object' && p.id);
+  if (Array.isArray(raw.finds)) e.finds = raw.finds.filter((f) => f && typeof f === 'object' && f.id);
+  if (raw.energy && typeof raw.energy === 'object' && !Array.isArray(raw.energy)) e.energy = raw.energy;
   if (raw.alarms && typeof raw.alarms === 'object') {
     const a = raw.alarms;
     e.alarms = {
@@ -113,6 +127,11 @@ export function normalizeEdits(raw) {
       rooms: a.rooms !== false,
       extra: Array.isArray(a.extra) ? a.extra : [],
       ignored: Array.isArray(a.ignored) ? a.ignored : [],
+      // alarms put on the banner, or taken off it, by hand (critical.js): { entity id: bool }
+      banner:
+        a.banner && typeof a.banner === 'object' && !Array.isArray(a.banner)
+          ? Object.fromEntries(Object.entries(a.banner).filter(([, v]) => typeof v === 'boolean'))
+          : {},
     };
   }
   if (raw.pool && Number.isFinite(raw.pool.dy)) e.pool.dy = raw.pool.dy;

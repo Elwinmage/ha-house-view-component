@@ -1,0 +1,76 @@
+{
+  "name": {
+    "en": "Ring Spotlight Cam Plus",
+    "fr": "Ring Spotlight Cam Plus",
+    "de": "Ring Spotlight Cam Plus",
+    "es": "Ring Spotlight Cam Plus",
+    "it": "Ring Spotlight Cam Plus",
+    "pl": "Ring Spotlight Cam Plus",
+    "pt": "Ring Spotlight Cam Plus",
+    "nl": "Ring Spotlight Cam Plus"
+  },
+  "category": "camera",
+  "icon": "mdi:cctv",
+  "keywords": [
+    "ring spotlight cam plus"
+  ],
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.06,
+      "depth": 0.012,
+      "z": -0.045,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.06,
+      "height": 0.11,
+      "depth": 0.05,
+      "z": 0.01,
+      "color": "#f4f5f6"
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.09,
+      "depth": 0.03,
+      "x": -0.045,
+      "z": 0.015,
+      "elevation": 0.01,
+      "color": "#fafafa"
+    },
+    {
+      "shape": "box",
+      "width": 0.025,
+      "height": 0.09,
+      "depth": 0.03,
+      "x": 0.045,
+      "z": 0.015,
+      "elevation": 0.01,
+      "color": "#fafafa"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.008,
+      "depth": 0.03,
+      "z": 0.039,
+      "elevation": 0.071,
+      "color": "#121416",
+      "pitch": 90
+    }
+  ],
+  "camera": {
+    "brand": "Ring",
+    "models": [
+      "Spotlight Cam Plus",
+      "Spotlight Cam Plus Battery",
+      "Spotlight Cam Plus Wired"
+    ],
+    "hfov": 140,
+    "vfov": 80,
+    "range": 8
+  }
+}

@@ -248,6 +248,78 @@ Gdy zawór się otwiera, **linie kroplujące** świecą na niebiesko i rośnie m
 
 <p align="center"><img src="../images/anim-arrosage.webp" alt="Podlewanie" width="290"> <img src="../images/anim-piscine.webp" alt="Basen" width="290"> <img src="../images/anim-etang.webp" alt="Staw" width="290"></p>
 
+### 5.10 Mapy pomieszczeń
+
+![Mapy pomieszczeń](../images/demo-cartes-pieces.jpg)
+
+Termometr wśród przycisków poziomów pokazuje **mapę pomieszczeń**: każde dotknięcie przechodzi do następnej wielkości — temperatura, wilgotność, CO₂ — i wraca do zwykłych podłóg. Każde pomieszczenie przyjmuje kolor swojej wartości; legenda w lewej kolumnie podaje skalę. Pomieszczenie bierze czujnik wskazany przez jego obszar Home Assistant, a w razie braku pierwszy czujnik danego rodzaju w obszarze.
+
+### 5.11 Alarmy, które tam prowadzą
+
+![Alarmy, które tam prowadzą](../images/demo-alarme-bandeau.jpg)
+
+Gdy włącza się alarm (dym, wyciek, gaz, włamanie, usterka samochodu, otwarta lodówka…), podłoga jego pomieszczenia **miga na czerwono** i jest liczony na plakietce. **Baner** na środku widoku jest zarezerwowany dla alarmów **krytycznych**: pożar, gaz, tlenek węgla, wyciek wody, upał lub mróz, lodówka albo zamrażarka otwarta lub zbyt ciepła, **CO₂** powyżej `co2_alarm` (domyślnie 1500 ppm, 0 – nigdy), **okno otwarte w deszczu** (deszcz, który pokazuje widok: `weather_entity`, poprawiony przez `rain_entity`), **ktoś widziany przez kamerę, gdy dom jest pusty** (wszyscy poza domem lub alarm uzbrojony w trybie nieobecności) oraz włączony alarm domu. Mówi, co się włączyło, dlaczego i w którym pomieszczeniu. **Przejdź do pomieszczenia** przybliża je; ✓ ukrywa baner (alarm pozostaje policzony na plakietce), ✓✓ ukrywa wszystkie nowe alarmy. Alarm, który włączy się ponownie później, znów pokazuje baner. Opcje `show_alarm_banner` i `room_alarm_blink` wyłączają jedno lub drugie.
+
+### 5.12 Panel pomieszczenia
+
+![Panel pomieszczenia](../images/demo-panneau-piece.jpg)
+
+Po przybliżeniu pomieszczenia powiązanego z obszarem lewa kolumna zawiera jego **panel** na przezroczystym tle: przycisk ⏻ przełącza **całe pomieszczenie** — wyłącza, gdy coś jest włączone, w przeciwnym razie włącza (światła albo to, co wskazuje `room_power_domains`) — a encje obszaru czekają w **zwijanych listach według rodzaju**: światła, przełączniki, rolety, klimat, multimedia, bezpieczeństwo, urządzenia i sceny, czujniki stanu, czujniki. Dotknięcie przełącza, uruchamia scenę lub skrypt, a pozostałym otwiera okno; ⋯ zawsze je otwiera.
+
+### 5.13 Śledzone przedmioty i zwierzęta
+
+![Domownicy](../images/demo-personnes.jpg)
+
+To, co nosi się przy sobie — **telefon**, **klucze** z lokalizatorem, **zegarek**, torba — jest oznaczone małym świecącym przedmiotem nad świetlistym kręgiem, w pomieszczeniu, w którym się znajduje, z nazwą nad nim (✎ → *Śledzone przedmioty*). Nie jest rysowana żadna postać: widok pokazuje to, co zostało znalezione, a nie domniemaną osobę. **Zwierzęta** (✎ → *Zwierzęta*) są oznaczone tam, gdzie kamera widziała je ostatnio — na środku jej pola widzenia — z informacją, jak dawno („Minou · 23 min”); dotknięcie nazwy otwiera tę kamerę.
+
+### 5.14 Gdzie jest…? i polecenia głosowe
+
+![Gdzie jest…? i polecenia głosowe](../images/demo-ou-est.jpg)
+
+🔍 w menu ⋮ (lub na pasku z `toolbar_buttons: [find]`) otwiera **wyszukiwanie**: pomieszczenia, osoby, **rzeczy do odnalezienia** (✎ → *Rzeczy do odnalezienia*: klucze ze znacznikiem, pilot, telefon), umieszczone encje, obiekty, maszyny, samochody i kamery, po nazwie w każdym języku. Wynik przybliża pomieszczenie, a w miejscu pulsuje **żółty pierścień**. To, co może dzwonić, ma 🔔.
+
+🎤 (`voice` w `toolbar_buttons`) otwiera **polecenia głosowe**: mikrofon przeglądarki, jeśli jest (inaczej wpisz). Widok sam wykonuje „pokaż kuchnię”, „gdzie jest Léa?”, „zadzwoń na mój telefon”, w ośmiu językach karty; resztę obsługuje **Assist**, którego odpowiedź pojawia się w oknie.
+
+### 5.15 Cofnięcie w czasie
+
+🕘 w menu ⋮ odtwarza **ostatnie 24 godziny** lub **7 dni**: światła, rolety, drzwi i okna, osoby, alarmy i słońce przyjmują ówczesny stan z historii Home Assistant. Pasek na dole ma suwak, odtwarzanie / pauzę i prędkość (×60, ×600, ×3600). **Zdarzenia** wymienia otwarte drzwi i okna, zamki, alarmy, przyjścia i wyjścia — dotknięcie przechodzi do tej chwili — a **Podczas nieobecności** te z ostatniej nieobecności. W przeszłości nic nie można przełączyć; ✕ wraca do teraz.
+
+### 5.16 Przepływ energii
+
+![Przepływ energii](../images/demo-energie.jpg)
+
+⚡ w menu ⋮ pokazuje **przepływ energii** w rogu widoku: słońce, sieć, baterię i dom, z kreskami biegnącymi wzdłuż tego, co płynie — tym szybciej, im większa moc. Czujniki mocy pochodzą z **panelu Energia** Home Assistant; ✎ → *Przepływ energii* wybiera inne, mówi, czy sieć lub bateria liczą odwrotnie, i czy przepływ pokazuje się po otwarciu.
+
+### 5.17 Tablety ścienne (kiosk)
+
+Sekcja *Tablet ścienny* opcji karty: po **kiosk_idle** sekundach bez dotyku widok opuszcza pomieszczenie i wraca do widoku karty, może **powoli krążyć wokół domu** (`kiosk_orbit`) i jest **przyciemniany w nocy** (`night_dim`, od zachodu do wschodu słońca lub między `night_from` a `night_to`). Dotyk przywraca wszystko.
+
+### 5.18 To, co widzi Frigate
+
+![To, co widzi Frigate](../images/demo-frigate-plan.jpg)
+
+Z [Frigate](https://frigate.video) i MQTT **osoba**, **kot**, **pies** (albo samochód, rower…) widziani przez kamerę umieszczoną na planie pojawiają się **na swoim miejscu**, pod szpilką ze swoją ikoną, ze **śladem** z ostatniej minuty. Integracja nasłuchuje `frigate/events` i odczytuje rozmiar obrazów detekcji z konfiguracji Frigate: nic tam nie trzeba ustawiać. Pozycja pochodzi z dołu ramki wykrycia — tam, gdzie stopy dotykają ziemi: bez kalibracji jest szacowana z kierunku i nachylenia kamery; po **skalibrowaniu** kamery (✎ → *Kamery*, patrz niżej) trafia z dokładnością do kilkudziesięciu centymetrów. Kot widziany przez Frigate umieszcza też zwierzę z ✎ → *Zwierzęta*. `show_frigate: false` je ukrywa.
+
+### 5.19 Podsumowanie dnia i „kiedy…?”
+
+![Podsumowanie dnia i „kiedy…?”](../images/demo-resume-journee.jpg)
+
+📄 w menu ⋮ podsumowuje **ostatnie 24 godziny** z historii: jak długo dom był pusty, kto wyszedł i wrócił i kiedy, alarmy i ich czas trwania, co widziały detektory kamer, otwarte drzwi i okna i ile razy. *Opowiedz to z Assist* każe agentowi konwersacji Home Assistant ująć to w kilku zdaniach (temu z opcji `summary_agent`, jeśli podano). W komendach głosowych „**kiedy** otworzyła się brama garażowa?”, „kiedy wróciła Léa?” dostają odpowiedź z ostatnimi chwilami tygodnia, w ośmiu językach.
+
+### 5.20 Sieć Zigbee
+
+🖧 w menu ⋮ otwiera **sieć**, dwa filtry do zaznaczenia: **Urządzenia offline** zaznacza na czerwono na planie te, które są teraz niedostępne, i wymienia **najbardziej niestabilne** w tygodniu (ile razy padły) — dotknięcie prowadzi do urządzenia; **Siatka i jakość połączeń** rysuje połączenia między urządzeniami, zielone, pomarańczowe lub czerwone według jakości. Połączenia pochodzą z ZHA; z Zigbee2MQTT pokazywana jest tylko jakość odbierana przez każde urządzenie (`linkquality`). Urządzenie stoi tam, gdzie umieszczono jedną z jego encji, w przeciwnym razie na środku pokoju jego obszaru.
+
+### 5.21 Cena prądu
+
+![Cena prądu](../images/demo-prix-tempo.jpg)
+
+Przepływ energii (⚡) pokazuje też **aktualną cenę** i czy jest tania, średnia czy droga (w porównaniu z cenami dnia albo według godzin pozaszczytowych), **kolory Tempo** na dziś i jutro oraz **kiedy uruchomić duże urządzenie** na dwie godziny pracy: dołek nadchodzących cen, gdy czujnik je podaje (Nordpool, Octopus, EPEX Spot, Tibber…), w przeciwnym razie początek najbliższych godzin pozaszczytowych. W czerwony dzień, w godzinach szczytu, przypomina o tym ostrzeżenie. Bez czujnika mocy przycisk ⚡ pokazuje tylko cenę.
+
+### 5.22 Tryb gościa
+
+👤 w menu ⋮ (`guest` w `toolbar_buttons`) przełącza kartę w **tryb gościa** w tej przeglądarce: widok pozostaje żywy, ale sterować można tylko tym, na co pozwala `guest_allow` — domyślnie światłami, roletami, ogrzewaniem, telewizorem i scenami. **Zamki, alarm, garaż i brama** nigdy, a edytor, konfiguracja, komendy głosowe, powrót w czasie, podsumowanie dnia i sieć znikają. Wyjście wymaga **hasła edytora**, jeśli jest ustawione (⚙) — bez hasła każdy może wyjść. `guest_mode: true` (dla tabletu, z `browsers`) wymusza go bez wyjścia.
+
 ## 6. Edytor
 
 Tylko dla administratorów: **menu ⋮ → Editor**. Edytor to **menu sekcji**. Sekcja otwiera się we własnym oknie, nad menu; element listy (linia kroplująca, strefa, encja…) otwiera się nad sekcją. Strzałka **←** wraca do okna pod spodem. Wszystko zapisuje się samo; **Esc** anuluje bieżące rysowanie. Punkty tego, co jest właśnie edytowane, pojawiają się w widoku jako kropki: **przeciągnij jeden, aby go przesunąć**. **Ctrl+Z** cofa ostatnią zmianę, w dowolnej sekcji, a **Ctrl+Y** ją ponawia (podczas rysowania Ctrl+Z najpierw zabiera ostatni punkt); na tablecie to samo robią strzałki **↶ ↷** u góry każdego okna.
@@ -289,7 +361,7 @@ Czujniki i sterowanie lewej kolumny, w wybranej kolejności, z etykietą, ikoną
 
 ### 6.3 Alarmy
 
-Automatyczne wykrywanie włączone lub nie, dzwonki w pomieszczeniach, encje dodane ręcznie, encje ignorowane.
+Automatyczne wykrywanie włączone lub nie, dzwonki w pomieszczeniach, encje dodane ręcznie, encje ignorowane. Każdy alarm na liście ma kogut: zapalony – trafia na baner (krytyczny); zgaszony – zostaje na plakietce. Dotknięcie zmienia ten wybór, alarm po alarmie.
 
 ![Ustawienia alarmów](../images/22-alarmes-editeur.jpg)
 
@@ -435,6 +507,8 @@ Dotknięcie kamery otwiera jej obraz nad widokiem, z przyciskiem pełnego ekranu
 
 Gdy światło jest powiązane, okno nosi żarówkę, świecącą na żółto, dopóki światło jest włączone: dotknięcie włącza je lub gasi ręcznie. W nocy, jeśli zaznaczono *Włączaj samo w nocy*, widok włącza je przy otwarciu okna i gasi przy zamknięciu — gasi tylko to, co sam włączył, nigdy tego, co włączyłeś sam. Liczy się godzina pokazywana przez widok, także z podglądu wieczoru.
 
+**Reolink i Frigate.** Detektory kamery są też wypełniane z **jej urządzenia**: Reolink podaje własne (osoba, pojazd, zwierzę, paczka…) niezależnie od nazw jej encji, nawet zmienionych, a końcówki jej strumieni (`_fluent`, `_clear`, `_lens_0`…) są pomijane. Gdy **Frigate** również obserwuje kamery, **Wykrywanie przez** proponuje użycie jego wykryć (często lepszych dla osób, samochodów i zwierząt): kamera Frigate o tej samej nazwie jest wybierana sama, inną można wybrać z listy, a *samą kamerę* przywraca detektory urządzenia. **Alarm krytyczny, gdy ktoś jest widziany, a dom jest pusty** (domyślnie zaznaczone) czyni widzianą osobę alarmem krytycznym, gdy wszystkie osoby z Home Assistant są poza domem lub alarm jest uzbrojony w trybie nieobecności.
+
 ### 6.15 Urządzenia
 
 ![Drukarka 3D na półce w garażu, z pozostałym czasem](../images/demo-imprimante-vue.jpg)
@@ -468,6 +542,58 @@ Dla drukarki **Obraz elementu** to miniatura wykonana przez slicer (kamera minia
 Gdy samochód jest **poza domem** (jego tracker opuścił strefę *home*), model ustępuje miejsca przerywanemu **obrysowi**, z odległością i czasem od wyjazdu, a **plakietka** staje na krawędzi widoku, po tej stronie, po której jest samochód. Przy **awarii** karoseria miga na czerwono pod trójkątem ostrzegawczym, a awaria liczy się w plakietce alarmów; gdy **bak** (lub akumulator) spada poniżej progu, miga pomarańczowy piktogram. Gdy samochodu nie ma, znaki te zostają na jego obrysie i na plakietce. Światła zapalają się razem ze światłami samochodu, a dach kabrioletu składa się, gdy jest otwarty. Dotknięcie samochodu lub jego plakietki otwiera jego okno: gdzie jest, co zgłasza, jego poziom, jego zamek.
 
 ![Samochód zgłasza awarię, a w jego baku jest mało](../images/demo-voiture-alerte.jpg)
+
+### 6.17 Śledzone przedmioty
+
+**Przedmioty** noszone przy sobie, oznaczone w pomieszczeniu, w którym się znajdują. *Znajdź śledzone przedmioty* dodaje każdą `person.*` z Home Assistant z czujnikiem pomieszczenia jej telefonu oraz każde urządzenie śledzone przez **Bermuda** (`sensor.<urządzenie>_area`: telefon, zegarek, lokalizator…), zgadując z nazwy, czym jest. Dla każdego: **Osoba lub lokalizator** (opcjonalnie; poza domem przedmiot nie jest pokazywany), **Czujnik pomieszczenia** (jego stan to nazwa lub id obszaru albo pomieszczenia planu; bez niego czytany jest atrybut `area` encji), **Przedmiot** (telefon, klucze, zegarek, lokalizator, portfel, torba — rysunek i ikona), **kolor** i **Zadzwoń** (patrz niżej). Wiersz każdego przedmiotu mówi, gdzie widok go teraz umieszcza.
+
+### 6.18 Rzeczy do odnalezienia
+
+To, co wyszukiwanie może znaleźć i wywołać dźwiękiem: znacznik przy kluczach, pilot, telefon. **Encja**: jej lokalizator lub dowolna encja obszaru, w którym jest; jej pomieszczenie to obszar, a w razie braku obszar z atrybutów (Bermuda, ESPresense).
+
+**Wywołaj dźwięk**, dla osoby lub rzeczy:
+- **Telefon z Androidem**: aplikacja Companion ustawia głośność alarmów, a potem odczytuje **wiadomość** kanałem alarmów na pełnej głośności, nawet wyciszony — jak automatyzacja `command_volume_level` + `TTS`.
+- **iPhone**: powiadomienie krytyczne, które dzwoni nawet przy wyciszeniu.
+- **Usługa powiadomień**: wiadomość trafia do niej.
+- **Skrypt, przycisk, syrena…**: skrypt dostaje wiadomość w zmiennej `message`, przycisk jest naciskany, resztę się włącza.
+
+### 6.19 Przepływ energii
+
+Czujniki mocy schematu (W lub kW): słońce, sieć (+ pobór, − oddawanie), bateria (+ rozładowanie, − ładowanie), dom i naładowanie baterii. Te z panelu Energia są brane same; czujnik wybrany tutaj zastępuje swój. Dom jest liczony z pozostałych, gdy żaden czujnik go nie podaje.
+
+### 6.20 Kamery: model i pole widzenia
+
+![Kamery: model i pole widzenia](../images/demo-camera-champ.jpg)
+
+W oknie kamery (✎ → *Kamery*): **Model** wybiera jej model w katalogu — tubowa, kopułkowa, turret, wideodzwonek, obrotowa, rybie oko lub Reolink RLC-810A, RLC-510A, RLC-520A, Video Doorbell… — a *Znajdź model na podstawie urządzenia* czyta model znany Home Assistant. Model rysuje kamerę na ścianie i podaje **kąt widzenia** i **zasięg**; oba można ustawić ręcznie. **Obrót** ją obraca, **Pochylenie w dół** obniża spojrzenie. *Rysuj pole widzenia* kładzie je przed kamerą: bladoniebieskie, czerwone i pulsujące, gdy coś widzi. Poza **Osobą** i **Samochodem** *Inne wykrycia* obejmują ciężarówkę, motocykl, rower, psa, kota, ptaka, zwierzę, paczkę. Poza edytorem pole widzenia jest rysowane tylko wtedy, gdy kamera coś widzi: w pozostałym czasie widać tylko kamerę.
+
+### 6.21 Lodówki i zamrażarki
+
+Umieszczona z katalogu jak każdy obiekt (✎ → *Obiekty*: lodówka, lodówka side by side, zamrażarka szufladowa, zamrażarki skrzyniowe w trzech rozmiarach, chłodziarka do wina), lodówka ma **nadzór**: jej **czujnik drzwi** otwiera w widoku drzwi (lub unosi pokrywę), a **alarm** włącza się, gdy drzwi pozostają otwarte dłużej niż opóźnienie lub gdy **temperatura** przekracza próg (domyślnie z katalogu: 8 °C lodówka, −15 °C zamrażarka). W alarmie miga na czerwono, ikona mówi dlaczego, a alarm liczy się w plakietce. Urządzenia (✎ → *Urządzenia*) obejmują też **suszarkę** i **piekarnik**, a poświata na podłodze pokazuje pracującą maszynę.
+
+### 6.22 Zwierzęta
+
+Kot, pies: *Dodaj zwierzę*, jego **nazwa**, **gatunek** (kot, pies, inne zwierzę) i **kolor**. Zwierzę jest oznaczone tam, gdzie kamera widziała je ostatnio, na środku tego, na co patrzy na ziemi, z informacją, jak dawno: dla kota detektor kotów kamery (Frigate: `cat`), w przeciwnym razie jej detektor zwierząt (Reolink: `animal`); dla psa tak samo. **Kamery, które mogą je widzieć** ogranicza wyszukiwanie do niektórych kamer (kot sąsiada przechodzi przy bramie…). Czas to moment, w którym detektor przestał je widzieć, albo teraz, jeśli wciąż je widzi.
+
+### 6.23 Kamery: pozycja wykryć Frigate
+
+W oknie kamery, *Pozycja na planie (Frigate)*: **nazwa kamery we Frigate** (domyślnie nazwa encji), **rozmiar obrazu detekcji**, gdy integracja go nie znajdzie, oraz **Kalibruj**: otwiera się obraz kamery, kliknij **4 dobrze rozłożone punkty na ziemi** (rogi tarasu, płyty, podstawa bramy…), a potem **te same 4 punkty na planie**. Wykrycia trafiają wtedy na swoje miejsce, nawet przy nachylonej kamerze szerokokątnej. *Usuń kalibrację* wraca do szacowania z kierunku.
+
+### 6.24 Radary obecności
+
+Radar mmWave śledzący kilka celów (HLK-LD2450, Aqara FP2, Everything Presence…): *Dodaj radar*, umieść go na ścianie jak kamerę — skierowany do pokoju — i wybierz czujnik **X** jego pierwszego celu; pozostałe (Y, cele 2 i 3) zostaną znalezione po nazwach. Odległości w mm lub cm są rozpoznawane; *Zamień lewo i prawo* poprawia radar zamontowany odwrotnie. Każdy cel to mała kropka poruszająca się w pokoju; `show_radar: false` je ukrywa.
+
+### 6.25 Kamera na ekranie
+
+Telewizor, ekran lub tablet postawiony z katalogu (✎ → *Obiekty*) może pokazywać **obraz kamery**: *Kamera na ekranie*, kamera i kiedy ją pokazywać — cały czas albo **gdy czujnik się uruchomi** (dzwonek, czujnik ruchu) i przez ile sekund. Obraz jest odświeżany co dwie sekundy, w rogu miga czerwona kropka.
+
+### 6.26 Symulacja obecności
+
+Integracja tworzy przełącznik **Symulacja obecności**. Włączony, i dopóki **nikogo nie ma** (wszystkie osoby Home Assistant poza domem lub alarm uzbrojony w trybie nieobecności lub urlopu — albo zawsze, jeśli wybrano), co minutę przywraca **wybrane światła i rolety** do stanu sprzed **7 dni** (od 1 do 28), odczytanego z historii, z losowym przesunięciem o kilka minut, innym każdego dnia. Są to światła, przełączniki, wentylatory, booleany i rolety; nic nie jest zmieniane, jeśli stan już się zgadza. Sekcja *Symulacja obecności* edytora je wybiera (*Dodaj te z planu* bierze umieszczone światła i rolety), włącza lub wyłącza przełącznik, a *Zobacz odtwarzany dzień* uruchamia powrót w czasie na dniu, który będzie odtwarzany. Ponieważ odtwarza to integracja, karta nie musi być otwarta; przełącznik może też włączyć automatyzacja.
+
+### 6.27 Cena prądu
+
+W ✎ → *Przepływ energii*: **czujnik ceny** (€/kWh; jego nadchodzące ceny są odczytywane z atrybutów, gdy je ma: Nordpool, Octopus, EPEX Spot, Tibber…), **kolory Tempo** na dziś i jutro (integracja RTE Tempo: niebieski, biały, czerwony) oraz **godziny pozaszczytowe**: czujnik włączony w ich trakcie lub godziny takie jak `22:00-06:00, 12:00-14:00`.
 
 ## 7. Konfiguracja (⚙)
 
@@ -528,6 +654,14 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `show_entities` | Umieszczone encje | tak |
 | `show_alarms` | Plakietka alarmu | tak |
 | `show_airing` | Alerty wietrzenia na oknach (Window Airing) | tak |
+| `show_alarm_banner`, `room_alarm_blink` | Baner nowego alarmu; podłoga pomieszczenia z alarmem migająca na czerwono | tak |
+| `co2_alarm` | Czujnik CO2 powyżej tego poziomu to alarm krytyczny (0: nigdy). | 1500 |
+| `room_panel`, `room_power_domains` | Panel przybliżonego pomieszczenia; co przełącza jego przycisk | tak, `light` |
+| `show_people` | Śledzone przedmioty (telefony, klucze…) i zwierzęta | tak |
+| `show_frigate` | Osoby i zwierzęta widziane przez Frigate, na swoim miejscu na planie (skalibrowane kamery) | tak |
+| `show_radar` | Cele radarów obecności | tak |
+| `kiosk_idle`, `kiosk_orbit` | Tablet ścienny: powrót po tylu sekundach bez dotyku (0: nigdy); potem krążenie wokół domu | 0, nie |
+| `night_dim`, `night_from`, `night_to` | Przyciemnianie w nocy (%), od zachodu do wschodu słońca lub między dwiema godzinami | 0 |
 | `tap_action` | Dotknięcie pomieszczenia: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Ruchoma kamera | tak |
 | `height`, `min_height` | Wysokość karty (`fill`, `aspect`, w px lub `vh`) | `fill`, 320 |
@@ -536,8 +670,10 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `keep_scene` | Minuty, przez które scena pozostaje gotowa po zniknięciu karty z ekranu (0: zwalniana od razu) | 10 |
 | `auto_reload` | Przeładuj stronę samoczynnie po aktualizacji karty, gdy tylko nikt z niej nie korzysta (ekran ścienny); w przeciwnym razie proponuje to przycisk | `false` |
 | `year_seconds` | Czas trwania „Simulate a year” (5 do 60 s) | 10 |
-| `toolbar_buttons` | Narzędzia pozostające na pasku (`preview`, `year`, `camera`, `sim`, `edit`, `setup`) | brak |
+| `toolbar_buttons` | Narzędzia pozostające na pasku (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `edit`, `setup`) | brak |
 | `hide_menu` | Ukrycie menu ⋮ przed osobami niebędącymi administratorami | nie |
+| `guest_mode` | Zawsze w trybie gościa, bez wyjścia (tablet w pokoju gościnnym) | nie |
+| `guest_allow` | Czym gość może sterować: `lights`, `covers`, `climate`, `media`, `switches`, `scenes`, `vacuum` | `lights`, `covers`, `climate`, `media`, `scenes` |
 | `light_entities` | Ograniczenie uwzględnianych świateł | wszystkie |
 | `vacuum_entity`, `vacuum_poll`, `vacuum_rate`, `vacuum_show_floor`, `vacuum_progress_entity` | Robot sprzątający | — |
 

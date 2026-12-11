@@ -96,3 +96,36 @@ export function roomAlarms(raised, rooms, roomAreas, areaOf) {
   }
   return out;
 }
+
+/** What sets one raising of an alarm apart from the next ones: its entity and the moment it was raised. */
+export const alarmKey = (st) => `${st.entity_id}@${st.last_changed || ''}`;
+
+/**
+ * Alarms for the banner at the top of the view: those raised and not yet seen (`acked`: a Set of alarmKey), the
+ * newest first. An alarm that goes off and is raised again is shown again.
+ */
+export function bannerAlarms(raised, acked) {
+  const seen = acked || new Set();
+  return (raised || [])
+    .filter((st) => !seen.has(alarmKey(st)))
+    .sort((a, b) => String(b.last_changed || '').localeCompare(String(a.last_changed || '')));
+}
+
+/** The keys still worth keeping among those seen: the raised ones (an alarm gone can be shown again when it comes back). */
+export function keptAcks(raised, acked) {
+  const live = new Set((raised || []).map(alarmKey));
+  return new Set([...(acked || [])].filter((k) => live.has(k)));
+}
+
+/** Effects of the rooms in alarm, for the engine (setRoomFx): their floor flashes red. */
+export function alarmRoomFx(roomList) {
+  const out = {};
+  for (const r of roomList || []) out[r.room] = { color: '#ff2a1f', mix: 0, blink: true };
+  return out;
+}
+
+/** The room (of roomAlarms) an alarm belongs to, or null. */
+export function roomOfAlarm(st, roomList) {
+  const r = (roomList || []).find((x) => x.alarms.some((a) => a.entity_id === st.entity_id));
+  return r ? r.room : null;
+}
