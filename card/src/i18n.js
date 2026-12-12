@@ -1159,6 +1159,13 @@ export const T = {
     pool_cover_roller_water: 'Immergé',
     pool_cover_hint:
       'Le tablier se déroule sur l’eau depuis le côté choisi. Une entité cover donne sa position, une autre entité dit seulement ouvert ou fermé (actif = fermé, à retourner avec Inverser). Un clic sur le tablier dans la vue ouvre ou ferme le volet.',
+    pool_sheet: 'Bâche posée',
+    pool_sheet_kind: 'Type',
+    pool_sheet_kind_bubble: 'Bâche à bulles',
+    pool_sheet_kind_winter: 'Bâche d’hiver',
+    pool_sheet_color: 'Couleur',
+    pool_sheet_hint:
+      'Une bâche sans enrouleur, posée sur l’eau ou retirée. N’importe quelle entité ouvert / fermé la pose (actif = posée). Liée à l’intégration Pool Cover Detection (son capteur Type de couverture, ou son binary sensor), elle n’apparaît que quand la caméra voit ce type de bâche : un bassin fermé par un volet et une bâche à bulles montre la bonne. Le volet roulant, lié à la même entité, ne se ferme alors que pour le volet.',
     vac_clean: 'Nettoyer',
     vac_dock: 'Base',
     vac_start: 'Démarrer',
@@ -2788,6 +2795,13 @@ export const T = {
     pool_cover_roller_water: 'Sunk in the water',
     pool_cover_hint:
       'The sheet unrolls over the water from the chosen side. A cover entity gives its position, any other entity only says open or closed (on = closed, turned around with Swap). A click on the sheet in the view opens or closes it.',
+    pool_sheet: 'Laid sheet',
+    pool_sheet_kind: 'Kind',
+    pool_sheet_kind_bubble: 'Bubble cover',
+    pool_sheet_kind_winter: 'Winter cover',
+    pool_sheet_color: 'Colour',
+    pool_sheet_hint:
+      'A cover with no roller, laid on the water or taken off. Any open / closed entity lays it (on = laid). Linked to the Pool Cover Detection integration (its Cover type sensor, or its binary sensor), it only shows when the camera sees that kind of cover: a pool closed by a shutter and a bubble cover shows the right one. The roller cover, linked to the same entity, then closes only for the shutter.',
     vac_clean: 'Clean',
     vac_dock: 'Dock',
     vac_start: 'Start',

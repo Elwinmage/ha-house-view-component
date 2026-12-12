@@ -405,6 +405,8 @@ Una stanza che ha **una sola finestra** viene collegata da sola al sensore della
 
 Per entrambi, il pulsante 🎯 accanto all'elenco dei lati li accende sul terreno: il lato in uso è in giallo, e il clic successivo nella vista prende il più vicino. *Provare* (💡 per una lampada, ▶ per la tapparella) mostra il risultato senza toccare le entità: la lampada si accende da sola, a qualunque ora, e la tapparella si chiude e si riapre, alla sua vera velocità. Un secondo clic sul pulsante ferma l'anteprima, che si ferma anche chiudendo la finestra della piscina.
 
+**Telo steso** : *＋ Laid sheet* aggiunge una copertura senza avvolgitore — una **copertura a bolle** o una **copertura invernale**, del colore che si vuole — stesa su tutta la vasca o tolta, in dissolvenza. Qualsiasi entità aperto / chiuso la stende (attivo = stesa, *Swap* rovescia la lettura). Collegata all'integrazione [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), che dice tramite telecamera quale copertura è sull'acqua, la vista disegna quella giusta su una vasca chiusa in due modi: date il suo sensore *Cover type* (o il suo binary sensor *Cover deployed*) sia alla tapparella sia al telo; la tapparella si chiude solo quando la telecamera vede la tapparella, il telo solo quando vede il suo tipo.
+
 ![Una piscina disegnata](../images/25-piscines-editeur.jpg)
 
 > La piscina eventualmente disegnata in Sweet Home 3D viene mantenuta così com'è.

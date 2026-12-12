@@ -1140,6 +1140,13 @@ export default {
   pool_cover_roller_water: 'Submerso',
   pool_cover_hint:
     'A cobertura desenrola-se sobre a água a partir do lado escolhido. Uma entidade cover dá a sua posição, outra entidade só diz aberto ou fechado (ativo = fechado, invertido com Inverter). Um clique na cobertura na vista abre-a ou fecha-a.',
+  pool_sheet: 'Cobertura estendida',
+  pool_sheet_kind: 'Tipo',
+  pool_sheet_kind_bubble: 'Cobertura de bolhas',
+  pool_sheet_kind_winter: 'Cobertura de inverno',
+  pool_sheet_color: 'Cor',
+  pool_sheet_hint:
+    'Uma cobertura sem enrolador, estendida sobre a água ou retirada. Qualquer entidade aberto / fechado a estende (ativo = estendida). Ligada à integração Pool Cover Detection (o seu sensor Cover type, ou o seu binary sensor), só aparece quando a câmara vê esse tipo de cobertura: uma piscina fechada por estore e por cobertura de bolhas mostra a certa. O estore, ligado à mesma entidade, só fecha então para o estore.',
   vac_clean: 'Limpar',
   vac_dock: 'Base',
   vac_start: 'Iniciar',

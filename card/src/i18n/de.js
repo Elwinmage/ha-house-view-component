@@ -1156,6 +1156,13 @@ export default {
   pool_cover_roller_water: 'Im Wasser versenkt',
   pool_cover_hint:
     'Die Abdeckung rollt von der gewählten Seite über das Wasser. Eine cover-Entität gibt ihre Position, jede andere Entität sagt nur offen oder geschlossen (aktiv = geschlossen, mit Tauschen umgekehrt). Ein Klick auf die Abdeckung in der Ansicht öffnet oder schließt sie.',
+  pool_sheet: 'Aufgelegte Plane',
+  pool_sheet_kind: 'Art',
+  pool_sheet_kind_bubble: 'Luftpolsterfolie',
+  pool_sheet_kind_winter: 'Winterabdeckung',
+  pool_sheet_color: 'Farbe',
+  pool_sheet_hint:
+    'Eine Abdeckung ohne Wickelwelle, aufs Wasser gelegt oder abgenommen. Jede Entität offen / geschlossen legt sie auf (aktiv = aufgelegt). Mit der Integration Pool Cover Detection verknüpft (ihr Sensor Cover type oder ihr Binary Sensor), erscheint sie nur, wenn die Kamera diese Art von Abdeckung sieht: Ein Becken mit Rollabdeckung und Luftpolsterfolie zeigt die richtige. Die Rollabdeckung, mit derselben Entität verknüpft, schließt sich dann nur für die Lamellen.',
   vac_clean: 'Reinigen',
   vac_dock: 'Station',
   vac_start: 'Starten',

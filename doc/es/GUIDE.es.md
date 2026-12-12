@@ -405,6 +405,8 @@ Una habitación que **solo tiene una ventana** se enlaza sola con el sensor de v
 
 Para ambos, el botón 🎯 junto a la lista de lados los enciende en el suelo: el lado en uso está en amarillo, y el siguiente clic en la vista toma el más cercano. *Probar* (💡 para una lámpara, ▶ para la cubierta) muestra el resultado sin tocar las entidades: la lámpara se enciende sola, sea la hora que sea, y la cubierta se cierra y se vuelve a abrir, a su velocidad real. Un segundo clic en el botón termina la vista previa, que también termina al cerrar la ventana de la piscina.
 
+**Cubierta colocada**: *＋ Laid sheet* añade una cubierta sin enrollador — una **cubierta de burbujas** o una **cubierta de invierno**, del color que se quiera — que se coloca sobre toda la piscina o se retira, con un fundido. Cualquier entidad abierto / cerrado la coloca (activo = colocada, *Swap* invierte la lectura). Vinculada a la integración [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), que dice por cámara qué cubierta está sobre el agua, la vista dibuja la correcta en una piscina cerrada de dos maneras: dé su sensor *Cover type* (o su binary sensor *Cover deployed*) a la persiana y a la cubierta; la persiana solo se cierra cuando la cámara ve la persiana, la cubierta solo cuando ve su tipo.
+
 ![Una piscina dibujada](../images/25-piscines-editeur.jpg)
 
 > La piscina dibujada en Sweet Home 3D, si la hay, se conserva tal cual.

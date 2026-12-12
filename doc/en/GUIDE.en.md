@@ -405,6 +405,8 @@ A room with **only one window** is linked on its own to the window sensor, the o
 
 For both of them, the 🎯 button beside the list of sides lights them up on the ground: the side in use is yellow, and the next click in the view takes the nearest one. *Test* (💡 for a lamp, ▶ for the cover) shows the result without touching the entities: the lamp lights on its own, whatever the hour, and the cover closes then opens again, at its real speed. A second click on the button ends the preview, which also ends when the window of the pool is closed.
 
+**Laid sheet**: *＋ Laid sheet* adds a cover with no roller — a **bubble cover** or a **winter cover**, in a colour of one's own — that is laid over the whole basin or taken off, fading in and out. Any open / closed entity lays it (on = laid, *Swap* turns the reading around). Linked to the [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component) integration, which tells from a camera which cover lies on the water, the view draws the right one on a pool closed two ways: give its *Cover type* sensor (or its *Cover deployed* binary sensor) to both the roller cover and the sheet; the roller closes only when the camera sees the shutter, the sheet only when it sees its own kind.
+
 ![A drawn pool](../images/25-piscines-editeur.jpg)
 
 > A pool drawn in Sweet Home 3D, if any, is kept as it is.

@@ -405,6 +405,8 @@ Pomieszczenie, które ma **tylko jedno okno**, samo łączy się z czujnikiem ok
 
 Dla obu przycisk 🎯 obok listy boków podświetla je na ziemi: używany bok jest żółty, a następny klik w widoku bierze najbliższy. *Testuj* (💡 dla lampy, ▶ dla rolety) pokazuje wynik bez ruszania encji: lampa zapala się sama, o dowolnej porze, a roleta zamyka się i znów otwiera, w swoim prawdziwym tempie. Drugi klik kończy podgląd, który kończy się także po zamknięciu okna basenu.
 
+**Położona plandeka**: *＋ Laid sheet* dodaje przykrycie bez zwijacza — **plandekę bąbelkową** albo **plandekę zimową**, w wybranym kolorze — kładzioną na cały basen albo zdejmowaną, z płynnym przejściem. Każda encja otwarte / zamknięte ją kładzie (aktywne = położona, *Swap* odwraca odczyt). Powiązana z integracją [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), która z kamery rozpoznaje, które przykrycie leży na wodzie, widok rysuje właściwe na basenie zamykanym na dwa sposoby: podaj jej sensor *Cover type* (albo binary sensor *Cover deployed*) zarówno rolecie, jak i plandece; roleta zamyka się tylko, gdy kamera widzi roletę, plandeka tylko przy swoim rodzaju.
+
 ![Narysowany basen](../images/25-piscines-editeur.jpg)
 
 > Basen narysowany w Sweet Home 3D, jeśli jest, zostaje bez zmian.

@@ -1145,6 +1145,13 @@ export default {
   pool_cover_roller_water: 'Sumergido',
   pool_cover_hint:
     'La lona se desenrolla sobre el agua desde el lado elegido. Una entidad cover da su posición, otra entidad solo dice abierto o cerrado (activo = cerrado, se invierte con Invertir). Un clic en la lona en la vista la abre o la cierra.',
+  pool_sheet: 'Cubierta colocada',
+  pool_sheet_kind: 'Tipo',
+  pool_sheet_kind_bubble: 'Cubierta de burbujas',
+  pool_sheet_kind_winter: 'Cubierta de invierno',
+  pool_sheet_color: 'Color',
+  pool_sheet_hint:
+    'Una cubierta sin enrollador, colocada sobre el agua o retirada. Cualquier entidad abierto / cerrado la coloca (activo = colocada). Vinculada a la integración Pool Cover Detection (su sensor Cover type, o su binary sensor), solo aparece cuando la cámara ve ese tipo de cubierta: una piscina cerrada con persiana y con cubierta de burbujas muestra la correcta. La persiana, vinculada a la misma entidad, solo se cierra entonces para la persiana.',
   vac_clean: 'Limpiar',
   vac_dock: 'Base',
   vac_start: 'Iniciar',

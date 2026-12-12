@@ -405,6 +405,8 @@ Uma divisão que **só tem uma janela** liga-se sozinha ao sensor de janela, ao 
 
 Para ambos, o botão 🎯 ao lado da lista de lados acende-os no chão: o lado em uso fica a amarelo, e o clique seguinte na vista toma o mais próximo. *Testar* (💡 para uma lâmpada, ▶ para a cobertura) mostra o resultado sem tocar nas entidades: a lâmpada acende sozinha, seja qual for a hora, e a cobertura fecha-se e volta a abrir-se, à sua velocidade real. Um segundo clique no botão termina a pré-visualização, que termina também ao fechar a janela da piscina.
 
+**Cobertura estendida**: *＋ Laid sheet* acrescenta uma cobertura sem enrolador — uma **cobertura de bolhas** ou uma **cobertura de inverno**, da cor que se quiser — estendida sobre toda a piscina ou retirada, com transição suave. Qualquer entidade aberto / fechado a estende (ativo = estendida, *Swap* inverte a leitura). Ligada à integração [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), que diz pela câmara que cobertura está sobre a água, a vista desenha a certa numa piscina fechada de duas maneiras: dê o seu sensor *Cover type* (ou o seu binary sensor *Cover deployed*) ao estore e à cobertura; o estore só fecha quando a câmara vê o estore, a cobertura só quando vê o seu tipo.
+
 ![Uma piscina desenhada](../images/25-piscines-editeur.jpg)
 
 > A piscina desenhada no Sweet Home 3D, se existir, é mantida tal como está.

@@ -1086,9 +1086,13 @@ class HouseViewCard extends LitElement {
         lights[p.id] = poolLight(lamps, (entity, lamp) =>
           mine && mine.lamps.has(lamp) ? { on: true, brightness: 1 } : entity ? entityLight(states[entity]) : null,
         );
-      const cover = p.cover && p.cover.entity ? coverClosed(p.cover, states[p.cover.entity]) : null;
+      const cover = p.cover && p.cover.entity ? coverClosed(p.cover, states[p.cover.entity], 'shutter') : null;
       if (mine && mine.cover !== null) covers[p.id] = { closed: mine.cover, moving: true };
       else if (cover) covers[p.id] = cover;
+      // the sheet laid over the water (bubble or winter cover)
+      const sheet = p.sheet && p.sheet.entity ? coverClosed(p.sheet, states[p.sheet.entity], p.sheet.kind) : null;
+      if (mine && mine.sheet) covers[p.id] = { ...covers[p.id], sheet: { closed: 1 } };
+      else if (sheet) covers[p.id] = { ...covers[p.id], sheet };
       const pouring = fallsOf(p);
       if (pouring.length) falls[p.id] = Object.fromEntries(pouring.map((f) => [f.id, fallRunning(f, f.entity ? states[f.entity] : null)]));
       const air = aeratorsOf(p);
@@ -1111,12 +1115,20 @@ class HouseViewCard extends LitElement {
   /**
    * Previews of the pool editor, entities untouched: `lamp` lights one lamp on its own (whatever the hour),
    * `aerator` makes one bubble, `cover` runs a cycle — the cover closes over the water, then opens again and the
-   * entity takes over. The same button pressed again stops the preview. `partId`: the lamp or the aerator.
+   * entity takes over — and `sheet` lays the bubble or winter sheet over the water until pressed again. The same
+   * button pressed again stops the preview. `partId`: the lamp or the aerator.
    */
   _poolDemo(poolId, what, partId = null) {
     if (this._poolTest && this._poolTest.id !== poolId) this._poolDemoStop(true);
-    const test = (this._poolTest = this._poolTest || { id: poolId, lamps: new Set(), aerators: new Set(), cover: null });
-    if (what === 'lamp' || what === 'aerator') {
+    const test = (this._poolTest = this._poolTest || {
+      id: poolId,
+      lamps: new Set(),
+      aerators: new Set(),
+      cover: null,
+      sheet: false,
+    });
+    if (what === 'sheet') test.sheet = !test.sheet;
+    else if (what === 'lamp' || what === 'aerator') {
       const set = what === 'lamp' ? test.lamps : test.aerators;
       if (!set.delete(partId)) set.add(partId);
     } else {
@@ -1137,7 +1149,7 @@ class HouseViewCard extends LitElement {
         }, 250);
       }
     }
-    if (!test.lamps.size && !test.aerators.size && test.cover === null) this._poolTest = null;
+    if (!test.lamps.size && !test.aerators.size && test.cover === null && !test.sheet) this._poolTest = null;
     this._pushPools();
     this.requestUpdate();
   }

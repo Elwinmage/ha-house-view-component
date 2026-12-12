@@ -1137,6 +1137,13 @@ export default {
   pool_cover_roller_water: 'Zanurzony',
   pool_cover_hint:
     'Pokrywa rozwija się nad wodą od wybranego boku. Encja cover podaje swoje położenie, inna encja mówi tylko otwarte albo zamknięte (aktywne = zamknięte, odwracane przez Zamień). Klik na pokrywie w widoku otwiera ją lub zamyka.',
+  pool_sheet: 'Położona plandeka',
+  pool_sheet_kind: 'Rodzaj',
+  pool_sheet_kind_bubble: 'Plandeka bąbelkowa',
+  pool_sheet_kind_winter: 'Plandeka zimowa',
+  pool_sheet_color: 'Kolor',
+  pool_sheet_hint:
+    'Przykrycie bez zwijacza, kładzione na wodę albo zdejmowane. Każda encja otwarte / zamknięte je kładzie (aktywne = położona). Powiązana z integracją Pool Cover Detection (jej sensorem Cover type albo binary sensorem), pojawia się tylko, gdy kamera widzi ten rodzaj przykrycia: basen zamykany roletą i plandeką bąbelkową pokazuje właściwe. Pokrywa rolowana, powiązana z tą samą encją, zamyka się wtedy tylko dla rolety.',
   vac_clean: 'Sprzątaj',
   vac_dock: 'Stacja',
   vac_start: 'Start',

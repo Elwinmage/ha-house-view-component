@@ -405,6 +405,8 @@ Une pièce qui n'a **qu'une fenêtre** est liée toute seule au capteur de fenê
 
 Pour l'une comme pour l'autre, le bouton 🎯 à côté de la liste des côtés les allume sur le sol : le côté en service est en jaune, et le clic suivant dans la vue prend le plus proche. *Tester* (💡 pour une lampe, ▶ pour le volet) montre le résultat sans toucher aux entités : la lampe s'allume seule, quelle que soit l'heure, et le volet se ferme puis se rouvre, à sa vraie vitesse. Un deuxième clic sur le bouton arrête l'aperçu, qui s'arrête aussi en fermant la fenêtre de la piscine.
 
+**Bâche posée** : *＋ Bâche posée* ajoute une couverture sans enrouleur — une **bâche à bulles** ou une **bâche d'hiver**, de la couleur de son choix — posée sur tout le bassin ou retirée, en fondu. N'importe quelle entité ouvert / fermé la pose (actif = posée, *Inverser* retourne la lecture). Liée à l'intégration [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), qui dit par caméra quelle couverture est sur l'eau, la vue dessine la bonne sur un bassin fermé de deux façons : donnez son capteur *Type de couverture* (ou son binary sensor *Bâche déployée*) au volet roulant et à la bâche ; le volet ne se ferme que quand la caméra voit le volet, la bâche que quand elle voit son type.
+
 ![Une piscine dessinée](../images/25-piscines-editeur.jpg)
 
 > La piscine éventuellement dessinée dans Sweet Home 3D est gardée telle quelle.

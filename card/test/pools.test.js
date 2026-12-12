@@ -6,6 +6,9 @@ import {
   robotRunning,
   newLamp,
   newCover,
+  newSheet,
+  coverKindMatches,
+  SHEET_KINDS,
   lampsOf,
   poolLight,
   coverClosed,
@@ -381,6 +384,36 @@ describe('entities of a pool', () => {
     expect(coverClosed({ ...cov, entity: '' }, { state: 'on' })).toBe(null);
     expect(coverClosed(cov, null)).toBe(null);
   });
+
+  it('draws the cover the camera of pool_cover sees, and only that one', () => {
+    expect(SHEET_KINDS).toEqual(['bubble', 'winter']);
+    expect(newSheet()).toMatchObject({ kind: 'bubble', invert: false });
+    expect(newSheet('winter').color).not.toBe(newSheet().color);
+    // the binary sensor of pool_cover and its cover_type attribute
+    const roller = { ...newCover(), entity: 'binary_sensor.pool_cover_deployed' };
+    const bubble = { ...newSheet(), entity: 'binary_sensor.pool_cover_deployed' };
+    const seen = (kind) => ({ state: 'on', attributes: { cover_type: kind } });
+    expect(coverClosed(roller, seen('shutter'), 'shutter').closed).toBe(1);
+    expect(coverClosed(bubble, seen('shutter'), 'bubble').closed).toBe(0);
+    expect(coverClosed(roller, seen('bubble'), 'shutter').closed).toBe(0);
+    expect(coverClosed(bubble, seen('bubble'), 'bubble').closed).toBe(1);
+    // an unnamed cover stands for the roller cover
+    expect(coverClosed(roller, seen(null), 'shutter').closed).toBe(1);
+    expect(coverClosed(bubble, seen('other'), 'bubble').closed).toBe(0);
+    // open pool: nothing over the water, whatever the kind
+    expect(coverClosed(bubble, { state: 'off', attributes: { cover_type: null } }, 'bubble').closed).toBe(0);
+    expect(coverClosed(roller, { state: 'unknown', attributes: {} }, 'shutter')).toBe(null);
+    // the Cover type sensor: the kind on the water, unknown (empty) while the pool is open
+    const kindSensor = { ...newSheet(), entity: 'sensor.pool_cover_type' };
+    expect(coverClosed(kindSensor, { state: 'bubble' }, 'bubble')).toEqual({ closed: 1, moving: false });
+    expect(coverClosed(kindSensor, { state: 'shutter' }, 'bubble').closed).toBe(0);
+    expect(coverClosed(kindSensor, { state: 'unknown' }, 'bubble').closed).toBe(0);
+    expect(coverClosed({ ...kindSensor, invert: true }, { state: 'unknown' }, 'bubble').closed).toBe(1);
+    expect(coverClosed(kindSensor, { state: 'unavailable' }, 'bubble')).toBe(null);
+    // an entity that says nothing of the kind is taken as it is
+    expect(coverKindMatches('bubble', undefined)).toBe(true);
+    expect(coverClosed({ ...bubble, entity: 'switch.bache' }, { state: 'on' }, 'bubble').closed).toBe(1);
+  });
 });
 
 describe('frame of a side of an outline', () => {
@@ -473,6 +506,34 @@ describe('lamps and cover of a pool in 3D', () => {
     expect(buildPools([{ id: 'p', kind: 'pool', poly: square, rim: 0, depth: 1 }]).items[0].cover).toBe(null);
     expect(p.coverAt('p')).toBeCloseTo(1); // what the editor watches while it runs a cycle
     expect(p.coverAt('nope')).toBe(null);
+  });
+
+  it('lays the bubble sheet over the water and takes it off', () => {
+    const p = make({ sheet: { entity: 'binary_sensor.c', kind: 'bubble', color: '#2f6fc9' } });
+    const S = p.items[0].sheet;
+    expect(S.mesh.visible).toBe(false);
+    expect(p.sheetAt('p')).toBe(0);
+    p.setCovers({ p: { sheet: { closed: 1 } } }); // no roller cover: only the sheet moves
+    p.tick(0.5, 0);
+    expect(S.cur).toBeCloseTo(0.5);
+    p.tick(1, 1);
+    expect(S.cur).toBe(1);
+    expect(S.mesh.visible).toBe(true);
+    expect(S.mat.opacity).toBeGreaterThan(0.9);
+    p.setCovers({ p: { sheet: { closed: 0 } } }, true);
+    expect(S.cur).toBe(0);
+    expect(S.mesh.visible).toBe(false);
+    expect(p.sheetAt('nope')).toBe(null);
+    // a winter sheet, and a pond that never gets one
+    const winter = buildPools([{ id: 'w', kind: 'pool', poly: square, rim: 0, depth: 1, sheet: { kind: 'winter' } }]);
+    expect(winter.items[0].sheet.mat.roughness).toBeGreaterThan(0.5);
+    const pond = buildPools([{ id: 'q', kind: 'pond', poly: square, rim: 0, depth: 1, sheet: { kind: 'bubble' } }]);
+    expect(pond.items[0].sheet).toBe(null);
+    // roller and sheet together: each one follows its own reading
+    const both = make({ cover: { entity: 'x', side: 0 }, sheet: { entity: 'x', kind: 'bubble' } });
+    both.setCovers({ p: { closed: 0, sheet: { closed: 1 } } }, true);
+    expect(both.items[0].cover.cur).toBe(0);
+    expect(both.items[0].sheet.cur).toBe(1);
   });
 });
 

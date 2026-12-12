@@ -1145,6 +1145,13 @@ export default {
   pool_cover_roller_water: 'Immerso',
   pool_cover_hint:
     'Il telo si srotola sull’acqua dal lato scelto. Un’entità cover dà la sua posizione, un’altra entità dice solo aperto o chiuso (attivo = chiuso, da rovesciare con Invertire). Un clic sul telo nella vista lo apre o lo chiude.',
+  pool_sheet: 'Telo steso',
+  pool_sheet_kind: 'Tipo',
+  pool_sheet_kind_bubble: 'Copertura a bolle',
+  pool_sheet_kind_winter: 'Copertura invernale',
+  pool_sheet_color: 'Colore',
+  pool_sheet_hint:
+    'Una copertura senza avvolgitore, stesa sull’acqua o tolta. Qualsiasi entità aperto / chiuso la stende (attivo = stesa). Collegata all’integrazione Pool Cover Detection (il suo sensore Cover type, o il suo binary sensor), appare solo quando la telecamera vede quel tipo di copertura: una vasca chiusa da tapparella e copertura a bolle mostra quella giusta. La tapparella, collegata alla stessa entità, si chiude allora solo per la tapparella.',
   vac_clean: 'Pulisci',
   vac_dock: 'Base',
   vac_start: 'Avvia',

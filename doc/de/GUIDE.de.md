@@ -405,6 +405,8 @@ Ein Raum mit **nur einem Fenster** wird von selbst mit dem Fenstersensor, dem Ö
 
 Für beide zeigt die Schaltfläche 🎯 neben der Seitenliste die Seiten auf dem Boden: die benutzte Seite ist gelb, und der nächste Klick in der Ansicht nimmt die nächstgelegene. *Testen* (💡 für eine Lampe, ▶ für die Abdeckung) zeigt das Ergebnis, ohne die Entitäten anzurühren: die Lampe leuchtet allein, zu jeder Stunde, und die Abdeckung schließt und öffnet sich wieder, in ihrem wirklichen Tempo. Ein zweiter Klick beendet die Vorschau, die auch endet, wenn das Fenster des Pools geschlossen wird.
 
+**Aufgelegte Plane**: *＋ Laid sheet* fügt eine Abdeckung ohne Wickelwelle hinzu — eine **Luftpolsterfolie** oder eine **Winterabdeckung**, in eigener Farbe —, die über das ganze Becken gelegt oder abgenommen wird und dabei ein- und ausblendet. Jede Entität offen / geschlossen legt sie auf (aktiv = aufgelegt, *Swap* dreht die Lesart um). Mit der Integration [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component) verknüpft, die per Kamera erkennt, welche Abdeckung auf dem Wasser liegt, zeichnet die Ansicht bei einem auf zwei Arten geschlossenen Becken die richtige: ihren Sensor *Cover type* (oder ihren Binary Sensor *Cover deployed*) sowohl der Rollabdeckung als auch der Plane geben; die Rollabdeckung schließt sich nur, wenn die Kamera die Lamellen sieht, die Plane nur bei ihrer eigenen Art.
+
 ![Ein gezeichneter Pool](../images/25-piscines-editeur.jpg)
 
 > Ein in Sweet Home 3D gezeichneter Pool bleibt, wie er ist.

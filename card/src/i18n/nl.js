@@ -1144,6 +1144,13 @@ export default {
   pool_cover_roller_water: 'In het water',
   pool_cover_hint:
     'Het zeil rolt van de gekozen zijde over het water. Een cover-entiteit geeft haar stand, een andere entiteit zegt alleen open of dicht (aan = dicht, om te draaien met Omwisselen). Een klik op het zeil in het beeld opent of sluit het.',
+  pool_sheet: 'Opgelegd zeil',
+  pool_sheet_kind: 'Soort',
+  pool_sheet_kind_bubble: 'Noppenzeil',
+  pool_sheet_kind_winter: 'Winterzeil',
+  pool_sheet_color: 'Kleur',
+  pool_sheet_hint:
+    'Een afdekking zonder oprolas, op het water gelegd of weggehaald. Elke entiteit open / dicht legt het op (aan = opgelegd). Gekoppeld aan de integratie Pool Cover Detection (haar sensor Cover type, of haar binary sensor), verschijnt het alleen als de camera die soort afdekking ziet: een bad met rolluik en noppenzeil toont de juiste. Het rolluik, gekoppeld aan dezelfde entiteit, sluit dan alleen voor het rolluik.',
   vac_clean: 'Schoonmaken',
   vac_dock: 'Dock',
   vac_start: 'Starten',

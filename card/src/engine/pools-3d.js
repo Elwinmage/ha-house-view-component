@@ -1,7 +1,7 @@
 // Pools, spas and ponds drawn in the editor: basin dug in the ground (vertical walls and flat bottom for a pool,
 // sloping bottom for a pond) or standing over it on its shell (a spa), coping or pebble ring, moving water, the
 // cleaning robot wandering on the bottom, the lamps of the water, the roller cover sliding over the pool, the
-// aerators bubbling in it and the ice that closes over it in a long frost.
+// bubble or winter sheet laid over it, the aerators bubbling in it and the ice that closes over it in a long frost.
 import * as THREE from 'three';
 import {
   polygonArea,
@@ -24,6 +24,7 @@ const COVER_SPEED = 0.3; // travel of the cover over the water, in metres per se
 const ROLLER_R = 0.17; // radius of the roller the cover winds on
 const BUBBLES = 28; // bubbles on their way up over one aerator
 const BUBBLE_SPEED = 0.35; // how fast they rise, in metres per second
+const SHEET_SPEED = 1; // how fast a laid sheet shows or goes, per second
 const ICE_SPEED = 0.5; // how fast the ice shows or goes when its level is changed at once (a slider), per second
 /** Level of the ice (0..1, see iceLevel in frost.js) from which the water is taken: nothing moves on it any more. */
 export const FROZEN = 0.6;
@@ -354,6 +355,85 @@ function buildCover(poly, cfg, rim) {
   pivot.castShadow = true;
   g.add(pivot);
   return { cfg, group: g, deck, mat, spin, roller: cyl, reach, cur: 0, to: 0 };
+}
+
+const sheetTextures = new Map();
+/**
+ * Tiling picture of a laid sheet, one per kind and colour (shared; none outside a browser). The outline is in
+ * metres, so one tile covers one metre. A bubble cover: rows of round bubbles, each lit on one side, and the seams
+ * of the strips it is welded from. A winter cover: a woven fabric with its straps.
+ */
+function sheetTexture(kind, color) {
+  if (typeof document === 'undefined') return null;
+  const key = `${kind}${color}`;
+  if (!sheetTextures.has(key)) {
+    const N = 128;
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.fillStyle = color;
+    g.fillRect(0, 0, N, N);
+    if (kind === 'winter') {
+      g.fillStyle = shade(color, -0.12).getStyle();
+      for (let i = 0; i < N; i += 4) g.fillRect(0, i, N, 2); // the weave
+      g.fillStyle = shade(color, -0.35).getStyle();
+      g.fillRect(0, N / 2 - 4, N, 8); // a strap across the pool
+    } else {
+      const step = N / 10;
+      for (let r = 0; r < 10; r++)
+        for (let k = 0; k < 10; k++) {
+          const x = (k + (r % 2) * 0.5) * step;
+          const y = (r + 0.5) * step;
+          g.fillStyle = shade(color, -0.25).getStyle();
+          g.beginPath();
+          g.arc(x, y, step * 0.36, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = shade(color, 0.35).getStyle();
+          g.beginPath();
+          g.arc(x - step * 0.1, y - step * 0.1, step * 0.14, 0, Math.PI * 2);
+          g.fill();
+        }
+      g.fillStyle = shade(color, -0.45).getStyle();
+      g.fillRect(0, 0, N, 2); // seam between two strips
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    sheetTextures.set(key, tex);
+  }
+  return sheetTextures.get(key);
+}
+
+/**
+ * Sheet laid over the water by hand — a bubble or winter cover: no roller, it is put on or taken off, so it fades
+ * in and out over the whole basin. `cfg`: see newSheet in pools.js.
+ */
+function buildSheet(poly, cfg, surface, islands) {
+  const kind = cfg.kind === 'winter' ? 'winter' : 'bubble';
+  const color = cfg.color || (kind === 'winter' ? '#3f5a4c' : '#2f6fc9');
+  const map = sheetTexture(kind, color);
+  const mat = new THREE.MeshStandardMaterial({
+    color: map ? '#ffffff' : color,
+    map,
+    roughness: kind === 'winter' ? 0.9 : 0.35,
+    metalness: kind === 'winter' ? 0 : 0.05,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(flatShape(poly, surface + 0.02, islands), mat);
+  mesh.renderOrder = 6;
+  mesh.name = 'pool-sheet';
+  mesh.visible = false;
+  mesh.receiveShadow = true;
+  return { cfg, mesh, mat, cur: 0, to: 0 };
+}
+
+/** A laid sheet shown at `cur` (0..1). */
+function applySheet(S) {
+  S.mat.opacity = 0.97 * S.cur;
+  S.mesh.visible = S.cur > 0.01;
 }
 
 let frost = null;
@@ -739,6 +819,9 @@ export function buildPools(list) {
       applyCover(cover);
       g.add(cover.group);
     }
+    // sheet laid over the water (bubble or winter cover), shown when its entity says it is on
+    const sheet = p.sheet && !pond ? buildSheet(p.poly, p.sheet, surface, islands) : null;
+    if (sheet) g.add(sheet.mesh);
     group.add(g);
     items.push({
       id: p.id,
@@ -750,6 +833,7 @@ export function buildPools(list) {
       lamps,
       falls,
       cover,
+      sheet,
       ice,
       aerators: [],
       aeratorList: aeratorsOf(p),
@@ -856,19 +940,34 @@ export function buildPools(list) {
         }
     },
     /**
-     * Covers of each pool: `map` = { poolId: { closed, moving } } (see coverClosed in pools.js). With `snap`, the
+     * Covers of each pool: `map` = { poolId: { closed, moving, sheet } } (see coverClosed in pools.js); `closed`
+     * is the roller cover, `sheet` = { closed } the sheet laid over the water, each one optional. With `snap`, a
      * cover jumps to its place instead of travelling (when the world has just been built).
      */
     setCovers(map, snap = false) {
       for (const it of items) {
         const s = map && map[it.id];
-        if (!it.cover || !s) continue;
-        it.cover.to = s.closed;
-        if (snap) {
-          it.cover.cur = s.closed;
-          applyCover(it.cover);
+        if (!s) continue;
+        if (it.cover && s.closed !== undefined) {
+          it.cover.to = s.closed;
+          if (snap) {
+            it.cover.cur = s.closed;
+            applyCover(it.cover);
+          }
+        }
+        if (it.sheet && s.sheet) {
+          it.sheet.to = s.sheet.closed;
+          if (snap) {
+            it.sheet.cur = s.sheet.closed;
+            applySheet(it.sheet);
+          }
         }
       }
+    },
+    /** How much the sheet laid over a pool shows (0..1), or null when it has none. */
+    sheetAt(id) {
+      const it = items.find((o) => o.id === id);
+      return it && it.sheet ? it.sheet.cur : null;
     },
     /** What a click can take hold of on a lamp: [{ pool, lamp, mesh }]. */
     lampMeshes() {
@@ -944,6 +1043,13 @@ export function buildPools(list) {
             C.spin.rotation.y += (step * C.reach) / ROLLER_R;
             applyCover(C);
           }
+        }
+        // a laid sheet is put on or taken off: it fades in or out
+        const S = it.sheet;
+        if (S && S.cur !== S.to) {
+          const d = S.to - S.cur;
+          S.cur += Math.sign(d) * Math.min(Math.abs(d), SHEET_SPEED * dt);
+          applySheet(S);
         }
         const R = it.robot;
         if (!R || !R.on) continue;

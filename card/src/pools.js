@@ -154,8 +154,17 @@ export const ROBOT_DOMAINS = ['binary_sensor', 'switch', 'input_boolean', 'vacuu
 /** Domains offered for a lamp of the water: a coloured light, or a plug that only switches it on. */
 export const LAMP_DOMAINS = ['light', 'switch', 'input_boolean'];
 
-/** Domains offered for the roller cover: a `cover` (with a position), or anything that says open / closed. */
-export const COVER_DOMAINS = ['cover', 'switch', 'input_boolean', 'binary_sensor'];
+/**
+ * Domains offered for the roller cover and the laid sheet: a `cover` (with a position), anything that says open /
+ * closed, or the *Cover type* sensor of the pool_cover integration (it names the cover on the water).
+ */
+export const COVER_DOMAINS = ['cover', 'switch', 'input_boolean', 'binary_sensor', 'sensor'];
+
+/** Kinds of sheet laid over the water by hand: a bubble (solar) cover, or a winter cover. */
+export const SHEET_KINDS = ['bubble', 'winter'];
+
+/** Default colour of each kind of sheet. */
+export const SHEET_COLORS = { bubble: '#2f6fc9', winter: '#3f5a4c' };
 
 const ON_WORDS = ['on', 'cleaning', 'running', 'active', 'true', 'playing'];
 
@@ -325,16 +334,44 @@ export function newCover(side = 0) {
   return { entity: '', side, color: '#dfe4e8', roller: 'deck', invert: false };
 }
 
+/** Defaults of a sheet laid over the water (bubble or winter cover): no roller, it is put on and taken off. */
+export function newSheet(kind = 'bubble') {
+  return { entity: '', kind, color: SHEET_COLORS[kind] || SHEET_COLORS.bubble, invert: false };
+}
+
+/**
+ * Does the kind of cover a camera saw match the cover `kind` drawn ('shutter' for the roller cover, or the kind of
+ * the sheet)? `seen` comes from the pool_cover integration: the `cover_type` attribute of its binary sensor, or the
+ * state of its *Cover type* sensor. A pool closed two ways has the right one drawn; an unnamed cover ('other', or
+ * none yet) stands for the roller cover, the one a pool most often has.
+ */
+export function coverKindMatches(kind, seen) {
+  if (seen === undefined) return true; // not a pool_cover entity: nothing to filter on
+  if (seen === null || seen === 'other') return kind === 'shutter';
+  return seen === kind;
+}
+
 /**
  * How far the cover is drawn over the water: { closed (0 = rolled up, 1 = over the whole pool), moving } or null
  * when nothing can be told (no entity, unavailable). A `cover` entity gives its position (Home Assistant: 100 =
  * open); the other domains only say on / off, `on` taken as closed. `invert` swaps the two readings.
+ *
+ * `kind` is the cover drawn: 'shutter' for the roller cover, 'bubble' or 'winter' for a sheet. Linked to the
+ * pool_cover integration, which tells which cover lies on the water, each one closes only for its own kind: its
+ * *Cover type* sensor (empty while the pool is open), or its binary sensor and the `cover_type` attribute.
  */
-export function coverClosed(cfg, st) {
+export function coverClosed(cfg, st, kind = 'shutter') {
   if (!cfg || !cfg.entity || !st) return null;
   const s = String(st.state).trim().toLowerCase();
-  if (s === 'unavailable' || s === 'unknown' || s === '') return null;
+  if (s === 'unavailable' || s === '') return null;
   const a = st.attributes || {};
+  if (cfg.entity.startsWith('sensor.')) {
+    // the *Cover type* sensor: the kind on the water, unknown while the pool is open
+    let closed = s === 'unknown' ? 0 : coverKindMatches(kind, s) ? 1 : 0;
+    if (cfg.invert) closed = 1 - closed;
+    return { closed, moving: false };
+  }
+  if (s === 'unknown') return null;
   let closed;
   let moving = false;
   if (cfg.entity.startsWith('cover.')) {
@@ -343,6 +380,7 @@ export function coverClosed(cfg, st) {
     closed = Number.isFinite(pos) ? 1 - pos / 100 : s === 'closed' || s === 'closing' ? 1 : 0;
   } else closed = ON_WORDS.includes(s) ? 1 : 0;
   if (cfg.invert) closed = 1 - closed;
+  if ('cover_type' in a && !coverKindMatches(kind, a.cover_type)) closed = 0;
   return { closed: Math.min(Math.max(closed, 0), 1), moving };
 }
 

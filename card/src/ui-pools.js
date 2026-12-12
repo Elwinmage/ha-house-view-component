@@ -11,6 +11,9 @@ import {
   newPool,
   newLamp,
   newCover,
+  newSheet,
+  SHEET_KINDS,
+  SHEET_COLORS,
   newFall,
   FALL_COLOR,
   FALL_H,
@@ -512,7 +515,7 @@ function renderPoolEditor(card, p) {
     )}
     <div class="hint">${t('pool_robot_hint')}</div>
     ${renderLamps(card, p, commit)} ${renderFalls(card, p, commit)} ${renderAerators(card, p, commit)}
-    ${p.kind === 'pond' ? nothing : renderCover(card, p, commit)}
+    ${p.kind === 'pond' ? nothing : renderCover(card, p, commit)} ${p.kind === 'pond' ? nothing : renderSheet(card, p, commit)}
     <button
       class="danger"
       @click=${() => {
@@ -1008,4 +1011,65 @@ function renderFishGroups(card, p, commit) {
     })}
     ${ids.length ? html`<button @click=${add}>＋ ${t('fish_add')}</button>` : html`<div class="hint">${t('fish_none')}</div>`}
     <div class="hint">${t('fish_hint')}</div>`;
+}
+
+/**
+ * Sheet laid over the water by hand: a bubble (solar) cover or a winter cover, with no roller. Any open / closed
+ * entity puts it on; linked to the pool_cover integration, which tells which cover lies on the water, it shows only
+ * when the camera sees its own kind — so a pool closed both ways draws the right one.
+ */
+function renderSheet(card, p, commit) {
+  const t = card._t;
+  const c = p.sheet || null;
+  const set = (patch) => {
+    p.sheet = { ...newSheet(), ...c, ...patch };
+    commit();
+  };
+  const testing = card._poolTest && card._poolTest.id === p.id && card._poolTest.sheet;
+  return html`<div class="sub">${t('pool_sheet')}</div>
+    ${
+      c
+        ? html`${card._entityInput(c.entity || '', (v) => set({ entity: v }), COVER_DOMAINS, '')}
+            <div class="row">
+              <label
+                >${t('pool_sheet_kind')}
+                <select
+                  @change=${(e) => {
+                    const kind = e.target.value;
+                    // a colour still at the default of the old kind follows the new one
+                    const color = c.color === SHEET_COLORS[c.kind] ? SHEET_COLORS[kind] : c.color;
+                    set({ kind, color });
+                  }}
+                >
+                  ${SHEET_KINDS.map(
+                    (k) => html`<option value=${k} ?selected=${(c.kind || 'bubble') === k}>${t(`pool_sheet_kind_${k}`)}</option>`,
+                  )}
+                </select></label
+              >
+              <label class="bnum"
+                >${t('pool_sheet_color')}<input
+                  type="color"
+                  .value=${c.color || SHEET_COLORS[c.kind] || SHEET_COLORS.bubble}
+                  @change=${(e) => set({ color: e.target.value })}
+              /></label>
+              <label class="chk"
+                ><input type="checkbox" .checked=${!!c.invert} @change=${(e) => set({ invert: e.target.checked })} />
+                ${t('pool_cover_invert')}</label
+              >
+            </div>
+            <div class="row">
+              <button class=${testing ? 'on' : ''} @click=${() => card._poolDemo(p.id, 'sheet')}>▶ ${t('pool_test')}</button>
+              <button
+                @click=${() => {
+                  card._poolDemoStop();
+                  p.sheet = undefined;
+                  commit();
+                }}
+              >
+                ${t('delete')}
+              </button>
+            </div>`
+        : html`<button ?disabled=${!poolValid(p)} @click=${() => set({})}>＋ ${t('pool_sheet')}</button>`
+    }
+    <div class="hint">${t('pool_sheet_hint')}</div>`;
 }
