@@ -1,0 +1,49 @@
+name: Update Videos
+
+# Writes the "Videos" section of the READMEs from the YouTube channel of the project (scripts/readme_videos.py):
+# every day, after a release, or by hand. The release is made by a workflow, whose own events start no other
+# workflow: this one follows it when it completes.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videos
+  cancel-in-progress: false
+
+jobs:
+  update-readmes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # yt-dlp lists the whole channel without a key; without it the script reads the public feeds of the channel
+      # (the fifteen latest videos of each kind). With the secret YOUTUBE_API_KEY, the YouTube Data API is asked first.
+      - name: Install yt-dlp
+        run: pip install --quiet yt-dlp || true
+
+      - name: Write the READMEs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/readme_videos.py
+
+      - name: Commit and Push
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add README.md doc/*/README.*.md
+          git commit -m "Update the videos of the READMEs" || exit 0
+          git pull --rebase
+          git push
