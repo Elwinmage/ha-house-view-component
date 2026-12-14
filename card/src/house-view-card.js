@@ -126,7 +126,8 @@ import { normalizeScene, viewLabel, legacyViewName } from './engine/scene-model.
 import { autoCalibrate, parseTerrain } from './engine/terrain.js';
 import { normalizeEdits, emptyEdits, levelEdit } from './engine/edits.js';
 import { WEATHER_PRESETS } from './engine/environment.js';
-import { SPECIES } from './engine/catalog.js';
+import { SPECIES, catalogObjects } from './engine/catalog.js';
+import { exportNeonplan, exportNeonplanSimple, importNeonplan, mergeNeonplanEdits, neonplanKind } from './engine/neonplan.js';
 import { climateFor, seasonsOf, seasonKey, seasonDay, doyToDate, dateToDoy } from './climate.js';
 import { houseParcel } from './engine/terrain.js';
 import { compassIndex } from './wind.js';
@@ -153,7 +154,7 @@ import {
   aeratorSwitched,
 } from './pools.js';
 import { pushFrost } from './frost-watch.js';
-import { flowerColor, flowering, searchSpecies } from './catalog-lib.js';
+import { flowerColor, flowering, matchEntry, searchSpecies } from './catalog-lib.js';
 import { HUD, isHud, hudAt, hudCss, hudStyle, hudDrag } from './hud.js';
 import { renderBuilder } from './ui-builder.js';
 import {
@@ -3024,6 +3025,11 @@ class HouseViewCard extends LitElement {
     try {
       const ext = (file.name.split('.').pop() || '').toLowerCase();
       this._svg = null;
+      if (ext === 'json') {
+        await this._neonplanImport(await file.text(), file.name);
+        input.value = '';
+        return;
+      }
       if (ext === 'svg') {
         const parsed = parseSvgRooms(await file.text());
         this._svg = { parsed, upm: parsed.unitsPerMeter };
@@ -3042,6 +3048,60 @@ class HouseViewCard extends LitElement {
       this._msg = `${this._t('error')}: ${e.message}`;
     }
     input.value = '';
+  }
+
+  /** NeonPlan 3D plan (beta): the house as a new plan, its Home Assistant links added to the edits. */
+  async _neonplanImport(text, filename = 'NeonPlan') {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(this._t('np_not_plan'));
+    }
+    if (!neonplanKind(data)) throw new Error(this._t('np_not_plan'));
+    const { scene, edits, report } = importNeonplan(data, {
+      latitude: this._homePlace.latitude,
+      catalog: catalogObjects(),
+      name: filename.replace(/\.json$/i, ''),
+    });
+    await this._ensureData();
+    mergeNeonplanEdits(this._data.edits, edits);
+    this._data = { ...this._data, scene };
+    this._report = { ...report, warnings: [this._t('np_import_note'), ...report.warnings] };
+    await this._save('scene');
+    await this._save('edits');
+    this._apply(true);
+    this._status = 'ready';
+  }
+
+  /** The house of the view as a NeonPlan 3D file (beta): its own plan file, or the simple import format. */
+  _neonplanExport(simple) {
+    try {
+      const sd = this._data && this._data.scene;
+      const edits = (this._data && this._data.edits) || {};
+      const objects = catalogObjects();
+      const reg = edits.registration || {};
+      const ctx = {
+        edits,
+        catalog: objects,
+        catalogObjectFor: (name) => (name ? matchEntry(name, objects) : null),
+        areas: new Set(Object.keys((this._hass && this._hass.areas) || {})),
+        north: Number.isFinite(reg.northOffsetDeg) ? reg.northOffsetDeg : undefined,
+      };
+      const { file, report } = simple ? exportNeonplanSimple(sd, ctx) : exportNeonplan(sd, ctx);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }));
+      a.download = `house-view-neonplan${simple ? '-import' : ''}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      this._msg = this._t('np_exported')
+        .replace('{openings}', String(report.openings))
+        .replace('{furniture}', String(report.furniture))
+        .replace('{skipped}', String(report.skipped));
+    } catch (e) {
+      this._msg = `${this._t('error')}: ${e.message}`;
+    }
+    this.requestUpdate();
   }
 
   async _onTerrain(ev) {
@@ -3392,8 +3452,17 @@ class HouseViewCard extends LitElement {
       }
       <details open>
         <summary>${t('plan')}</summary>
-        <label class="file">${t('import_plan')}<input type="file" accept=".sh3d,.xml,.ifc,.svg" @change=${this._onPlan} /></label>
+        <label class="file">${t('import_plan')}<input type="file" accept=".sh3d,.xml,.ifc,.svg,.json" @change=${this._onPlan} /></label>
         <div class="hint">${t('import_plan_hint')}</div>
+        ${
+          this._data && this._data.scene
+            ? html`<div class="row">
+                  <button @click=${() => this._neonplanExport(false)}>${t('np_export')}</button>
+                  <button @click=${() => this._neonplanExport(true)}>${t('np_export_simple')}</button>
+                </div>
+                <div class="hint">${t('np_hint')}</div>`
+            : html`<div class="hint">${t('np_hint')}</div>`
+        }
         <div class="row">
           <button @click=${() => this._openBuilder()}>
             ${t(this._data && this._data.scene && this._data.scene.builder ? 'b_edit' : 'b_create')}

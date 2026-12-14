@@ -1030,6 +1030,13 @@ export const T = {
     import_plan_hint:
       "Sweet Home 3D (.sh3d), IFC (ArchiCAD, Revit, FreeCAD…) ou SVG (plan de ha-floorplan, Inkscape : pièces nommées). Un SVG de rectangles s'ouvre dans le plan simple pour y ajouter portes et fenêtres.",
     svg_scale: 'Échelle : unités SVG par mètre',
+    np_export: 'Exporter vers NeonPlan (bêta)',
+    np_export_simple: 'Exporter au format d’import NeonPlan (bêta)',
+    np_hint:
+      'NeonPlan 3D (bêta) : importez un fichier « Exporter le plan » de NeonPlan (.json) avec « Importer un plan » ; la maison, les zones, lampes, capteurs des portes et fenêtres et caméras sont repris, le terrain et le jardin restent ceux de la vue. L’export donne le fichier de NeonPlan (avec les entités) ou son format d’import simple (sans entités).',
+    np_not_plan: 'Ce fichier JSON n’est pas un plan NeonPlan 3D.',
+    np_import_note: 'Plan NeonPlan importé (bêta) : vérifiez le recalage sur le terrain et les entités reprises.',
+    np_exported: 'Export NeonPlan : {openings} ouvertures, {furniture} meubles ; {skipped} ouverture(s) non placée(s).',
     svg_size: "Plan SVG de {size} : corrigez l'échelle si la taille ne correspond pas.",
     robot_plan: 'Plan depuis la carte du robot',
     robot_plan_note: 'Pièces de la carte du robot : rectangles approximatifs, à ajuster ; le niveau du robot seulement.',
@@ -2666,6 +2673,13 @@ export const T = {
     import_plan_hint:
       'Sweet Home 3D (.sh3d), IFC (ArchiCAD, Revit, FreeCAD…) or SVG (ha-floorplan or Inkscape plan: named rooms). An SVG of rectangles opens in the simple plan, to add doors and windows.',
     svg_scale: 'Scale: SVG units per meter',
+    np_export: 'Export to NeonPlan (beta)',
+    np_export_simple: 'Export to the NeonPlan import format (beta)',
+    np_hint:
+      'NeonPlan 3D (beta): import a NeonPlan "Export plan" file (.json) with "Import a plan"; the house, areas, lamps, door and window sensors and cameras come across, the terrain and garden stay those of the view. The export gives the NeonPlan file (with entities) or its simple import format (no entities).',
+    np_not_plan: 'This JSON file is not a NeonPlan 3D plan.',
+    np_import_note: 'NeonPlan plan imported (beta): check its registration on the terrain and the entities taken over.',
+    np_exported: 'NeonPlan export: {openings} openings, {furniture} pieces of furniture; {skipped} opening(s) not placed.',
     svg_size: 'SVG plan of {size}: correct the scale if the size does not match.',
     robot_plan: "Plan from the robot's map",
     robot_plan_note: "Rooms of the robot's map: rough rectangles, to adjust; the robot's level only.",

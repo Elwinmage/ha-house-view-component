@@ -1015,6 +1015,13 @@ export default {
   import_plan_hint:
     'Sweet Home 3D (.sh3d), IFC (ArchiCAD, Revit, FreeCAD…) of SVG (plattegrond van ha-floorplan of Inkscape: benoemde kamers). Een SVG van rechthoeken opent in de eenvoudige plattegrond, om deuren en ramen toe te voegen.',
   svg_scale: 'Schaal: SVG-eenheden per meter',
+  np_export: 'Exporteren naar NeonPlan (bèta)',
+  np_export_simple: 'Exporteren in het NeonPlan-importformaat (bèta)',
+  np_hint:
+    'NeonPlan 3D (bèta): importeer een NeonPlan-bestand van „Plan exporteren” (.json) met „Een plattegrond importeren”; het huis, de ruimtes, lampen, deur- en raamsensoren en camera’s worden overgenomen, het terrein en de tuin blijven die van de weergave. De export geeft het NeonPlan-bestand (met entiteiten) of het eenvoudige importformaat (zonder entiteiten).',
+  np_not_plan: 'Dit JSON-bestand is geen NeonPlan 3D-plattegrond.',
+  np_import_note: 'NeonPlan-plattegrond geïmporteerd (bèta): controleer de uitlijning op het terrein en de overgenomen entiteiten.',
+  np_exported: 'NeonPlan-export: {openings} openingen, {furniture} meubels; {skipped} opening(en) niet geplaatst.',
   svg_size: 'SVG-plattegrond van {size}: corrigeer de schaal als het formaat niet klopt.',
   robot_plan: 'Plattegrond uit de kaart van de robot',
   robot_plan_note: 'Kamers uit de kaart van de robot: ruwe rechthoeken, bij te stellen; alleen de verdieping van de robot.',

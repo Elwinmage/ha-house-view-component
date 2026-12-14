@@ -1008,6 +1008,13 @@ export default {
   import_plan_hint:
     'Sweet Home 3D (.sh3d), IFC (ArchiCAD, Revit, FreeCAD…) lub SVG (plan z ha-floorplan lub Inkscape: pokoje z nazwami). SVG z prostokątów otwiera się w prostym planie, aby dodać drzwi i okna.',
   svg_scale: 'Skala: jednostki SVG na metr',
+  np_export: 'Eksportuj do NeonPlan (beta)',
+  np_export_simple: 'Eksportuj do formatu importu NeonPlan (beta)',
+  np_hint:
+    'NeonPlan 3D (beta): zaimportuj plik „Eksportuj plan” z NeonPlan (.json) przez „Importuj plan”; przejmowane są dom, obszary, lampy, czujniki drzwi i okien oraz kamery, teren i ogród pozostają z widoku. Eksport tworzy plik NeonPlan (z encjami) lub prosty format importu (bez encji).',
+  np_not_plan: 'Ten plik JSON nie jest planem NeonPlan 3D.',
+  np_import_note: 'Zaimportowano plan NeonPlan (beta): sprawdź dopasowanie do terenu i przejęte encje.',
+  np_exported: 'Eksport NeonPlan: {openings} otworów, {furniture} mebli; {skipped} otwór(-ory) nieumieszczony(-e).',
   svg_size: 'Plan SVG o rozmiarze {size}: popraw skalę, jeśli rozmiar się nie zgadza.',
   robot_plan: 'Plan z mapy robota',
   robot_plan_note: 'Pokoje z mapy robota: przybliżone prostokąty, do poprawienia; tylko piętro robota.',

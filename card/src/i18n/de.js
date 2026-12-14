@@ -1027,6 +1027,13 @@ export default {
   import_plan_hint:
     'Sweet Home 3D (.sh3d), IFC (ArchiCAD, Revit, FreeCAD …) oder SVG (Grundriss von ha-floorplan oder Inkscape: benannte Räume). Ein SVG aus Rechtecken öffnet sich im einfachen Grundriss, um Türen und Fenster hinzuzufügen.',
   svg_scale: 'Maßstab: SVG-Einheiten pro Meter',
+  np_export: 'Nach NeonPlan exportieren (Beta)',
+  np_export_simple: 'Im NeonPlan-Importformat exportieren (Beta)',
+  np_hint:
+    'NeonPlan 3D (Beta): eine NeonPlan-Datei aus „Plan exportieren“ (.json) über „Plan importieren“ laden; Haus, Bereiche, Lampen, Tür- und Fenstersensoren und Kameras werden übernommen, Gelände und Garten bleiben die der Ansicht. Der Export liefert die NeonPlan-Datei (mit Entitäten) oder das einfache Importformat (ohne Entitäten).',
+  np_not_plan: 'Diese JSON-Datei ist kein NeonPlan-3D-Plan.',
+  np_import_note: 'NeonPlan-Plan importiert (Beta): Ausrichtung auf dem Gelände und übernommene Entitäten prüfen.',
+  np_exported: 'NeonPlan-Export: {openings} Öffnungen, {furniture} Möbel; {skipped} Öffnung(en) nicht platziert.',
   svg_size: 'SVG-Grundriss von {size}: Korrigieren Sie den Maßstab, wenn die Größe nicht stimmt.',
   robot_plan: 'Grundriss aus der Roboterkarte',
   robot_plan_note: 'Räume der Roboterkarte: ungefähre Rechtecke, nachzubessern; nur die Etage des Roboters.',
