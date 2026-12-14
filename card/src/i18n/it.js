@@ -40,6 +40,11 @@ export default {
   ed_tap_action_none: 'Niente',
   ed_movable_camera: 'Telecamera mobile',
   ed_movable_camera_help: 'Ruotare, ingrandire e spostare con il mouse o il dito. Disattivato: la vista resta sulle viste salvate.',
+  ed_touch_gestures: 'Gesti su schermo tattile',
+  ed_touch_gestures_orbit: 'Un dito ruota, due dita spostano e ingrandiscono',
+  ed_touch_gestures_map: 'Un dito sposta (come una mappa), due dita ingrandiscono, ruotano e inclinano',
+  ed_touch_gestures_help:
+    'In entrambi i casi, il pizzico ingrandisce dove sono le dita, e un dito tenuto sulla vista porta quel punto al centro.',
   ed_height: 'Altezza della scheda',
   ed_height_fill: 'Fino in fondo allo schermo',
   ed_height_aspect: 'Proporzioni 16/10',
@@ -73,7 +78,8 @@ export default {
   ed_max_pixel_ratio_help:
     'Vuoto: la risoluzione dello schermo. 0,75 o 0,5 alleggeriscono molto un tablet a parete; meglio impostarlo per browser (browsers).',
   ed_show_fps: 'Mostrare la fluidità',
-  ed_show_fps_help: 'Fotogrammi al secondo, risoluzione e identificativo del browser in un angolo della vista, per regolare uno schermo.',
+  ed_show_fps_help:
+    'Fotogrammi al secondo, risoluzione e identificativo del browser in un angolo della vista, per regolare uno schermo. Un tocco sopra mostra in dettaglio quanto costano i fotogrammi, in un testo da copiare in una segnalazione.',
   ed_sec_access: 'Accesso e strumenti',
   ed_allow_edit: 'Consentire la modifica',
   ed_allow_edit_help:

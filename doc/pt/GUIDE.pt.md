@@ -154,6 +154,8 @@ Também pode carregar um ficheiro de terreno (*Load a terrain .json*) ou retocar
 ### 5.1 Deslocar-se
 
 - **Arrastar** para rodar, **roda ou beliscar** para fazer zoom, **clique direito / dois dedos** para deslocar.
+- O zoom faz-se **onde está o ponteiro, ou entre os dedos**, e o chão acompanha os dedos ao deslocar. Num ecrã tátil, **um dedo mantido** sobre a vista traz esse ponto para o centro.
+- Num ecrã tátil, a opção `touch_gestures: map` troca os papéis, como num mapa: **um dedo** desloca, **dois dedos** aproximam, rodam (girando um à volta do outro) e inclinam (deslizando juntos para cima ou para baixo).
 - As **vistas** em baixo (Vista geral, Sem telhado, um corte por piso, De cima) reposicionam a câmara. Pode gravar as suas no editor ([6.11](#611-árvores-objetos-exteriores-e-correções-do-chão)).
 - Os **níveis** no canto superior esquerdo (Roof, Ground floor, First floor) mostram ou escondem o telhado e cada piso; 🌡 colore as divisões segundo a sua temperatura.
 
@@ -676,6 +678,7 @@ Ajustam-se no editor visual do cartão (painel em modo de edição → *Editar* 
 | `night_dim`, `night_from`, `night_to` | Escurecer à noite (%), do pôr ao nascer do sol ou entre as duas horas | 0 |
 | `tap_action` | Toque numa divisão: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Câmara móvel | sim |
+| `touch_gestures` | Gestos em ecrã tátil: `orbit` (um dedo roda, dois dedos deslocam e aproximam), `map` (um dedo desloca, dois dedos aproximam, rodam e inclinam) | `orbit` |
 | `height`, `min_height` | Altura do cartão (`fill`, `aspect`, em px ou `vh`) | `fill`, 320 |
 | `fps_cap` | Máximo de imagens por segundo (tablet de parede) | 30 |
 | `quality` | Qualidade da imagem: `auto` (mais leve enquanto a câmara se move se o ecrã não acompanhar), `low` (ecrã pouco potente), `high` (nunca aligeirada) | `auto` |

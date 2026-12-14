@@ -154,6 +154,8 @@ Rund um das Haus endet das Gelände an der Außenseite der Wände und bleibt unt
 ### 5.1 Sich bewegen
 
 - **Ziehen** zum Drehen, **Mausrad oder Zwei-Finger-Zoom** zum Zoomen, **Rechtsklick / zwei Finger** zum Verschieben.
+- Gezoomt wird **dort, wo der Mauszeiger steht oder zwischen den Fingern**, und beim Verschieben folgt der Boden den Fingern. Auf einem Touchscreen holt **ein gehaltener Finger** diesen Punkt in die Mitte der Ansicht.
+- Auf einem Touchscreen tauscht die Option `touch_gestures: map` die Rollen, wie bei einer Karte: **ein Finger** verschiebt, **zwei Finger** zoomen, drehen (indem sie umeinander kreisen) und neigen (indem sie gemeinsam nach oben oder unten gleiten).
 - Die **Ansichten** unten (Gesamtansicht, Ohne Dach, ein Schnitt je Geschoss, Von oben) setzen die Kamera neu. Eigene speichern Sie im Editor ([6.11](#611-bäume-außenobjekte-und-bodenkorrekturen)).
 - Die **Ebenen** oben links (Roof, Ground floor, First floor) blenden das Dach und jedes Geschoss ein oder aus; 🌡 färbt die Räume nach ihrer Temperatur.
 
@@ -676,6 +678,7 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `night_dim`, `night_from`, `night_to` | Nachts abdunkeln (%), von Sonnenuntergang bis -aufgang oder zwischen den zwei Zeiten | 0 |
 | `tap_action` | Tippen auf einen Raum: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Bewegliche Kamera | ja |
+| `touch_gestures` | Gesten auf dem Touchscreen: `orbit` (ein Finger dreht, zwei Finger verschieben und zoomen), `map` (ein Finger verschiebt, zwei Finger zoomen, drehen und neigen) | `orbit` |
 | `height`, `min_height` | Höhe der Karte (`fill`, `aspect`, in px oder `vh`) | `fill`, 320 |
 | `fps_cap` | Höchstzahl Bilder pro Sekunde (Wandtablet) | 30 |
 | `quality` | Darstellungsqualität: `auto` (leichter bei Kamerabewegung, wenn der Bildschirm nicht mitkommt), `low` (schwacher Bildschirm), `high` (nie reduziert) | `auto` |

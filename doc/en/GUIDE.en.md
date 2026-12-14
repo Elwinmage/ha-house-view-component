@@ -154,6 +154,8 @@ Around the house, the ground stops at the outer face of the walls and stays unde
 ### 5.1 Moving around
 
 - **Drag** to rotate, **wheel or pinch** to zoom, **right click / two fingers** to pan.
+- The zoom happens **where the pointer is, or between the fingers**, and the ground follows the fingers when you pan. On a touch screen, **a finger held** on the view brings that point to the middle.
+- On a touch screen, the option `touch_gestures: map` swaps the roles, as on a map: **one finger** pans, **two fingers** zoom, turn (turning around each other) and tilt (sliding up or down together).
 - The **views** at the bottom (General view, No roof, one section per level, From above) move the camera. You can save your own in the editor ([6.11](#611-trees-outdoor-objects-and-ground-corrections)).
 - The **levels** at the top left (Roof, Ground floor, First floor) show or hide the roof and each floor; 🌡 colours the rooms by their temperature.
 
@@ -690,6 +692,7 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `night_dim`, `night_from`, `night_to` | Dim the view at night (%), at night from sunset to sunrise or between the two times | 0 |
 | `tap_action` | Tap on a room: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Movable camera | yes |
+| `touch_gestures` | Gestures on a touch screen: `orbit` (one finger turns, two fingers move and zoom), `map` (one finger moves, two fingers zoom, turn and tilt) | `orbit` |
 | `height`, `min_height` | Height of the card (`fill`, `aspect`, in px or `vh`) | `fill`, 320 |
 | `fps_cap` | Maximum frames per second (wall tablet) | 30 |
 | `quality` | Rendering quality: `auto` (lighter while the camera moves if the display cannot keep up), `low` (slow display), `high` (never lightened) | `auto` |

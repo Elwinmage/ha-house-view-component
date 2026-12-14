@@ -3,6 +3,78 @@
 import { css } from 'lit';
 
 export const featureStyles = css`
+  /* ---- how the display keeps up (show_fps): the line of the corner and, once it is tapped, the report */
+  .fps {
+    position: absolute;
+    right: 6px;
+    bottom: 6px; /* the buttons of the views take the bottom left */
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: calc(100% - 12px);
+    max-height: calc(100% - 60px); /* the toolbar stays within reach above the report */
+    color: #fff;
+    font: 11px/1.4 monospace;
+  }
+  .fps.open {
+    z-index: 5;
+  }
+  .fps.beside {
+    right: calc(min(340px, 100% - 16px) + 14px);
+    max-width: calc(100% - min(340px, 100% - 16px) - 20px);
+  }
+  .fps.beside.wide {
+    right: calc(min(560px, 100% - 16px) + 14px);
+    max-width: calc(100% - min(560px, 100% - 16px) - 20px);
+  }
+  .fps-bar {
+    display: flex;
+    gap: 4px;
+  }
+  .fps button {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    --mdc-icon-size: 14px;
+  }
+  .fps.open button {
+    background: rgba(0, 0, 0, 0.82);
+  }
+  .fps button[aria-pressed='true'] {
+    background: var(--primary-color, #1976d2);
+  }
+  .fps-line:empty::before {
+    content: '… fps';
+  }
+  /* the text can be selected (long press on a phone), whatever the page around the card allows */
+  .fps-report {
+    flex: 1;
+    min-height: 0;
+    width: 640px;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 6px 8px;
+    overflow: auto;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.82);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+    cursor: text;
+  }
   /* ---- heat maps */
   .heatchip ha-icon {
     --mdc-icon-size: 16px;

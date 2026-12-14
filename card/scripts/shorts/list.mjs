@@ -99,6 +99,15 @@ export const HELPERS = () => {
     },
     /** Place the pointer and its ring for film time `t` (called at every picture). */
     tickPointer(t) {
+      const pulse = reel.pulsed;
+      if (pulse && !reel.pointer) {
+        const ring = $('ring');
+        const r = (t - pulse.t0) / 0.6;
+        ring.style.left = `${pulse.x}px`;
+        ring.style.top = `${pulse.y}px`;
+        ring.style.opacity = r >= 0 && r < 1 ? String(1 - r) : '0';
+        ring.style.transform = `scale(${1.6 + r * 2.4})`;
+      }
       const p = reel.pointer;
       if (!p) return;
       const k = p.dur > 0 ? reel.ease(Math.min(1, Math.max(0, (t - p.t0) / p.dur))) : 1;
@@ -113,6 +122,23 @@ export const HELPERS = () => {
         ring.style.opacity = String(1 - r);
         ring.style.transform = `scale(${0.6 + r * 1.2})`;
       } else ring.style.opacity = '0';
+    },
+    /** The fingers of a film about the touch screen: a disc where each one presses ([[x, y], ...], page pixels). */
+    fingers(list) {
+      for (let i = 0; i < 2; i++) {
+        const el = $(`finger${i}`);
+        el.classList.toggle('on', !!list[i]);
+        if (list[i]) el.style.transform = `translate(${list[i][0]}px, ${list[i][1]}px)`;
+      }
+    },
+    /** A ring opens and fades at (x, y), without the pointer of the editing films (a long press that is taken). */
+    pulse(x, y, t) {
+      reel.pulsed = { x, y, t0: t };
+    },
+    /** Draw the pictures, or not: the recorder skips those it does not keep (SHORTS_STILLS). */
+    draw(on) {
+      if (!reel.render) reel.render = eng.renderer.render.bind(eng.renderer);
+      eng.renderer.render = on ? reel.render : () => {};
     },
     /** Where a point of the world is on the page (x, y in page pixels), or null when off the view. */
     screen(x, y, z) {
@@ -206,6 +232,19 @@ export const HELPERS = () => {
 
 /** Change made to the demo documents of every short before the card loads them (runs in the page): none for now. */
 export const TWEAK = null;
+
+/**
+ * Two fingers that turn around `mid` (page pixels), `r` pixels from it: the paths of both, from `from` degrees
+ * (0: one to the right, the other to the left) and over `turn` degrees, clockwise.
+ */
+function twist(mid, r, from, turn) {
+  const path = (side) =>
+    Array.from({ length: 13 }, (_, i) => {
+      const a = ((from + side + (turn * i) / 12) * Math.PI) / 180;
+      return [mid[0] + r * Math.cos(a), mid[1] + r * Math.sin(a)];
+    });
+  return [path(0), path(180)];
+}
 
 export const SHORTS = [
   {
@@ -2078,6 +2117,119 @@ export const SHORTS = [
       [0.3, 3.5, 'Left on the kitchen…'],
       [3.5, 9, 'Nobody touches it: back to the house'],
       [9, 16, 'It turns slowly, dimmed for the night'],
+    ],
+  },
+  {
+    // the fingers are real touches on the view (`fingers`, see touch() in shorts.mjs): what is filmed is what a
+    // tablet does. The first half with the gestures of the card as they come, the second with `touch_gestures: map`.
+    file: '44-touch-gestures',
+    title: 'Move around with your fingers',
+    seconds: 22,
+    setup: () => {
+      window.card._setSim({ hour: 11, doy: 170, weather: 'clear' });
+      window.reel.cam({ target: window.reel.at(9, 6), az: 25, polar: 52, zoom: 0.75 });
+    },
+    play: () => {
+      const eng = window.card._engine;
+      let map = false;
+      window.__short = {
+        frame(t) {
+          if (!map && t >= 13.6) {
+            map = true;
+            eng.setGestures('map');
+          }
+        },
+      };
+    },
+    // (the house of the demo stands around x 9, z 6 of its plan: the fingers land on it wherever it is by then)
+    fingers: [
+      // one finger turns the view
+      {
+        from: 0.9,
+        to: 3.4,
+        path: [
+          [500, 690],
+          [300, 730],
+        ],
+      },
+      // two fingers take the house and move the view
+      {
+        from: 4.3,
+        to: 6.9,
+        anchor: [9, 6, 2],
+        path: [
+          [-45, -40],
+          [-205, -280],
+        ],
+      },
+      {
+        from: 4.3,
+        to: 6.9,
+        anchor: [9, 6, 2],
+        path: [
+          [45, 40],
+          [-115, -200],
+        ],
+      },
+      // a pinch on the house, away from the middle of the view
+      {
+        from: 7.7,
+        to: 10.2,
+        anchor: [9, 6, 2],
+        path: [
+          [-45, 35],
+          [-85, 66],
+        ],
+      },
+      {
+        from: 7.7,
+        to: 10.2,
+        anchor: [9, 6, 2],
+        path: [
+          [45, -35],
+          [85, -66],
+        ],
+      },
+      // a finger held on it: it comes to the middle
+      { from: 11, to: 12.9, anchor: [9, 6, 2], path: [[0, 0]], pulse: 0.5 },
+      // the map gestures: one finger moves the view...
+      {
+        from: 14.1,
+        to: 16.2,
+        anchor: [9, 6, 2],
+        path: [
+          [30, 20],
+          [150, -150],
+        ],
+      },
+      // ...two fingers turn it, around the house...
+      ...twist([0, 0], 130, -25, 80).map((path) => ({ from: 16.9, to: 19.2, anchor: [9, 6, 2], path })),
+      // ...and tilt it
+      {
+        from: 19.8,
+        to: 21.6,
+        path: [
+          [290, 860],
+          [290, 740],
+        ],
+      },
+      {
+        from: 19.8,
+        to: 21.6,
+        path: [
+          [430, 860],
+          [430, 740],
+        ],
+      },
+    ],
+    captions: [
+      [0.4, 3.8, 'One finger turns the view'],
+      [3.8, 7.2, 'Two fingers move it: the ground follows them'],
+      [7.2, 10.6, 'Pinch: the zoom stays under your fingers'],
+      [10.6, 13.6, 'Hold a finger: that point comes to the middle'],
+      [13.6, 16.5, 'As on a map, if you like: one finger moves the view'],
+      [16.5, 19.5, '…two fingers turn it'],
+      [19.5, 22, '…and tilt it'],
     ],
   },
 ];

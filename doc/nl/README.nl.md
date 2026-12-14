@@ -135,6 +135,51 @@ Alles hieronder wordt live getekend op basis van de toestand van je entiteiten; 
 - **Tonen zonder je huis te tonen** : een knop *Load the demo* voegt een fictief huis op een willekeurige plek toe, om de kaart te filmen, te presenteren of uit te proberen (standaard verborgen: in te schakelen in de opties van de integratie).
 - **Niets te installeren behalve de integratie** : de kaart wordt door de integratie geserveerd (geen Lovelace-resource), alles wordt in de kaart zelf bewerkt (✎), meerdere woningen kunnen naast elkaar bestaan, je correcties worden los van de plattegrond bewaard (opnieuw importeren verliest niets) en de interface spreekt acht talen (Engels, Frans, Spaans, Duits, Italiaans, Pools, Portugees, Nederlands).
 
+<!-- videos:start -->
+<!-- written by scripts/readme_videos.py from the YouTube channel: not to be edited by hand -->
+## Video's
+
+Van het [YouTube-kanaal](https://www.youtube.com/@elwinmage) van het project.
+
+### Lange video's
+
+- [House view for home assistant](https://youtu.be/MyXz5AVbtJI)
+
+### Shorts
+
+- [Home Assistant House View:  Edit led](https://www.youtube.com/shorts/p1SS5W2rYAI)
+- [Home Assistant House View:   Cameras](https://www.youtube.com/shorts/9nPvnpZQe4Y)
+- [Home Assistant House View: Edit Trees](https://www.youtube.com/shorts/RKRhE_D8ZFU)
+- [Home Assistant House View: Edit 3D Printer](https://www.youtube.com/shorts/4MPM2_CwFYo)
+- [Home Assistant House View: Edit Flowerbed](https://www.youtube.com/shorts/KPYRlhbxRBU)
+- [Home Assistant House View: Room View](https://www.youtube.com/shorts/pvz4Nu4fLbA)
+- [Home Assistant House View: Edit Fences](https://www.youtube.com/shorts/Vb2juO3De6g)
+- [Home Assistant House View: Edit Gates](https://www.youtube.com/shorts/cSd9p7ZZoQ4)
+- [Home Assistant House View: Vacuum Rooms](https://www.youtube.com/shorts/0YZDill1szI)
+- [Home Assistant House View: Edit Terrace](https://www.youtube.com/shorts/_9EjrPO_Wrk)
+- [Home Assistant House View: Zone Dashboard](https://www.youtube.com/shorts/VPkclpbGNfM)
+- [Home Assistant House View: Edit Pond](https://www.youtube.com/shorts/7MbIQbD8Fz0)
+- [Home Assistant House View: Edit Path](https://www.youtube.com/shorts/pW_4zR02Tx0)
+- [Home Assistant House View: One day in 15s](https://www.youtube.com/shorts/8TL1f5JzRVg)
+- [Home Assistant House View:  Tap a Room](https://www.youtube.com/shorts/-nLIL6q1mtc)
+- [Home Assistant House View:   leak, smoke and alarms](https://www.youtube.com/shorts/J2wkt1N2e8c)
+- [Home Assistant House View: From plan to 3d](https://www.youtube.com/shorts/E9_vo9DvusQ)
+- [Home Assistant House View: Retaining Wall](https://www.youtube.com/shorts/ghgxG9RiqWk)
+- [Home Assistant House View: Auto roof with LIDAR](https://www.youtube.com/shorts/PClUup6bdDc)
+- [Home Assistant House View: Pool editor](https://www.youtube.com/shorts/LMTR6pjKhlU)
+- [Home Assistant House View:  Cars](https://www.youtube.com/shorts/bOPbIZy623Y)
+- [Home Assistant House View: Solar panels](https://www.youtube.com/shorts/toc52pl4M-I)
+- [Home Assistant House View:  Pool](https://www.youtube.com/shorts/kxxrq9Bfzhs)
+- [Home Assistant House View: Vacuum](https://www.youtube.com/shorts/0mqI5TFp_h4)
+- [Home Assistant House View: Shutters & Doors](https://www.youtube.com/shorts/-het_JVt0Nk)
+- [Home Assistant House View:  Light Color](https://www.youtube.com/shorts/EmwG53ekWHo)
+- [Home Assistant House View: watering](https://www.youtube.com/shorts/SchrREs_tso)
+- [Home Assistant House View: Ponds](https://www.youtube.com/shorts/OpA0TfUP9LQ)
+- [Home Assistant House View: Rain, Storm and snow](https://www.youtube.com/shorts/vZ8pxt6BduQ)
+- [Home Assistant House View: one year simulation](https://www.youtube.com/shorts/DSYGIFZH_1E)
+- [Home Assistant House View: LIDAR building plot](https://www.youtube.com/shorts/_BNCp9JF20M)
+<!-- videos:end -->
+
 ## Installatie
 
 1. Installeer vanuit de Marketplace: open de repository direct met deze knop en klik op "Installeren" [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Elwinmage&repository=ha-house-view-component&category=integration), of zoek naar "House View" in *Instellingen → Marketplace*. Op een Home Assistant ouder dan 2026.11 werken dezelfde stappen in HACS, gevolgd door een herstart. Met de hand: pak `house_view.zip` van de laatste release uit in `config/custom_components/house_view/`, en herstart dan Home Assistant.
@@ -181,6 +226,7 @@ vacuum_show_floor: false              # true = tijdens het schoonmaken de vloer 
 vacuum_rate: 1                        # m²/min, voor het geschatte pad van een robot zonder positie
 vacuum_progress_entity: sensor.xxx    # optioneel: voortgang (%); voor Roborock automatisch gevonden
 movable_camera: true                  # beweegbare camera (draaien, zoomen, verschuiven); false = vast op de standpunten
+touch_gestures: orbit                 # aanraakscherm: orbit = één vinger draait, twee verschuiven en zoomen | map = één vinger verschuift, twee zoomen, draaien en kantelen
 height: fill                          # fill (schermhoogte onder de bovenkant van de kaart) | aspect (16/10) | 600 | "70vh"
 min_height: 320                       # minimumhoogte in de modus fill (px)
 fps_cap: 30                           # limiet voor beelden per seconde (wandschermen, tablets)
@@ -359,7 +405,7 @@ pre-commit run --all-files
 - **Vertalingen**: `scripts/check_translations.py` controleert dat elke taal van de integratie (en, fr, it, de, es, pl, pt, nl) en van de kaart (`card/src/i18n.js`) precies de sleutels van het Engels heeft. Deze README bestaat in dezelfde acht talen (`doc/<taal>/README.<taal>.md`).
 - **Testpagina zonder Home Assistant**: `python3 card/test/harness/server.py` (nep-API-server), daarna http://localhost:8765/card/test/harness/index.html
 - **Merkafbeeldingen**: `custom_components/house_view/brand/` (pictogram en logo, licht en donker), geserveerd door Home Assistant 2026.3+ zonder omweg via de repository `home-assistant/brands`. Vectorbronnen in `assets/brand/`; `scripts/build_brand.sh` bouwt de PNG-bestanden opnieuw (`rsvg-convert`, ImageMagick, lettertype Inter).
-- **CI** (`.github/workflows/`): `validate.yml` (hassfest + HACS), `tests.yml` (pre-commit, pytest, vitest + build), `release.yml` (met de hand gestart met de versie: werkt `manifest.json` en `card/package.json` bij, bouwt de kaart, tagt, publiceert de release met `house_view.zip`).
+- **CI** (`.github/workflows/`): `validate.yml` (hassfest + HACS), `tests.yml` (pre-commit, pytest, vitest + build), `release.yml` (met de hand gestart met de versie: werkt `manifest.json` en `card/package.json` bij, bouwt de kaart, tagt, publiceert de release met `house_view.zip`). `videos.yml` (elke dag en na een release) schrijft de sectie *Video's* van de README's vanuit het YouTube-kanaal, met `scripts/readme_videos.py`: die sectie wordt niet met de hand bewerkt.
 - **Catalogusclient**: `catalog_pack.py` en `catalog_runtime.py` zijn kopieën van `reeftech-catalog/client/` (de client kent alleen zijn eigen secties: `catalog.py` declareert die van het huis); `house_catalog_sections.py` en `catalog_builtin*/` zijn kopieën van de beschrijving en van de items van `house-catalog`. Ze worden allemaal geschreven door de `scripts/sync_client.py` van die repositories: wijzig ze daar, nooit hier.
 
 `card/src/engine.js` is de 3D-engine (één instantie per kaart, geen afhankelijkheid van Home Assistant); `card/src/ha-bridge.js` zet de status van Home Assistant om in gegevens voor de engine; `card/src/engine/` bevat de modules van het prototype (geometrie, vegetatie, terrein, lichten…). Wat Home Assistant aanmaakt is een dunne schil (`card/src/card-shell.js`): de kaart zelf leeft daarin en wacht in een reserve (`card/src/scene-reserve.js`) wanneer het dashboard wordt verlaten, tot de volgende kaart met dezelfde configuratie haar terugneemt. De editors bewaren de toestand van de correcties na elke wijziging (`card/src/history.js`): ongedaan maken zet de vorige toestand ter plekke terug in het levende document.

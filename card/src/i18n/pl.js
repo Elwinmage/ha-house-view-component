@@ -40,6 +40,11 @@ export default {
   ed_tap_action_none: 'Nic',
   ed_movable_camera: 'Ruchoma kamera',
   ed_movable_camera_help: 'Obracanie, przybliżanie i przesuwanie myszą lub palcem. Wyłączone: widok pozostaje przy zapisanych widokach.',
+  ed_touch_gestures: 'Gesty na ekranie dotykowym',
+  ed_touch_gestures_orbit: 'Jeden palec obraca, dwa palce przesuwają i przybliżają',
+  ed_touch_gestures_map: 'Jeden palec przesuwa (jak mapę), dwa palce przybliżają, obracają i pochylają',
+  ed_touch_gestures_help:
+    'W obu przypadkach szczypnięcie przybliża tam, gdzie są palce, a palec przytrzymany na widoku przenosi ten punkt na środek.',
   ed_height: 'Wysokość karty',
   ed_height_fill: 'Do końca ekranu',
   ed_height_aspect: 'Proporcje 16/10',
@@ -73,7 +78,8 @@ export default {
   ed_max_pixel_ratio_help:
     'Puste: rozdzielczość ekranu. 0,75 lub 0,5 mocno odciążają tablet ścienny; najlepiej ustawić dla przeglądarki (browsers).',
   ed_show_fps: 'Pokaż płynność',
-  ed_show_fps_help: 'Klatki na sekundę, rozdzielczość i identyfikator przeglądarki w rogu widoku, do strojenia ekranu.',
+  ed_show_fps_help:
+    'Klatki na sekundę, rozdzielczość i identyfikator przeglądarki w rogu widoku, do strojenia ekranu. Dotknięcie pokazuje, ile kosztują klatki, jako tekst do skopiowania do zgłoszenia.',
   ed_sec_access: 'Dostęp i narzędzia',
   ed_allow_edit: 'Zezwól na edycję',
   ed_allow_edit_help:

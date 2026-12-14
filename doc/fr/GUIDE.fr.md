@@ -154,6 +154,8 @@ Autour de la maison, le terrain s'arrête au nu extérieur des murs et reste sou
 ### 5.1 Se déplacer
 
 - **Glisser** pour tourner, **molette ou pincement** pour zoomer, **clic droit / deux doigts** pour déplacer.
+- Le zoom se fait **là où est le pointeur, ou entre les doigts**, et le sol suit les doigts quand on déplace. Sur un écran tactile, **un doigt maintenu** sur la vue amène ce point au centre.
+- Sur un écran tactile, l'option `touch_gestures: map` inverse les rôles, comme sur une carte : **un doigt** déplace, **deux doigts** zooment, tournent (en pivotant l'un autour de l'autre) et inclinent (en glissant ensemble vers le haut ou le bas).
 - Les **vues** en bas (Vue générale, Sans toit, une coupe par niveau, Dessus) replacent la caméra. Vous pouvez enregistrer les vôtres dans l'éditeur ([6.11](#611-arbres-objets-extérieurs-et-corrections-du-sol)).
 - Les **niveaux** en haut à gauche (Toit, Rez-de-chaussée, Étage) affichent ou masquent le toit et chaque étage ; 🌡 colore les pièces selon leur température.
 
@@ -690,6 +692,7 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `night_dim`, `night_from`, `night_to` | Assombrir la vue la nuit (%), du coucher au lever du soleil ou entre les deux heures | 0 |
 | `tap_action` | Clic sur une pièce : `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Caméra mobile | oui |
+| `touch_gestures` | Gestes sur écran tactile : `orbit` (un doigt tourne, deux doigts déplacent et zooment), `map` (un doigt déplace, deux doigts zooment, tournent et inclinent) | `orbit` |
 | `height`, `min_height` | Hauteur de la carte (`fill`, `aspect`, en px ou en `vh`) | `fill`, 320 |
 | `fps_cap` | Images par seconde maximum (tablette murale) | 30 |
 | `quality` | Qualité du rendu : `auto` (allégé pendant les mouvements de caméra si l'écran ne suit pas), `low` (écran peu puissant), `high` (jamais allégé) | `auto` |

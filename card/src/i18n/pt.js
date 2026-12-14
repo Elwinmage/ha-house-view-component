@@ -41,6 +41,11 @@ export default {
   ed_tap_action_none: 'Nada',
   ed_movable_camera: 'Câmara móvel',
   ed_movable_camera_help: 'Rodar, aproximar e deslocar com o rato ou o dedo. Desativado: a vista fica nas vistas guardadas.',
+  ed_touch_gestures: 'Gestos em ecrã tátil',
+  ed_touch_gestures_orbit: 'Um dedo roda, dois dedos deslocam e aproximam',
+  ed_touch_gestures_map: 'Um dedo desloca (como um mapa), dois dedos aproximam, rodam e inclinam',
+  ed_touch_gestures_help:
+    'Nos dois casos, o gesto de pinça aproxima onde estão os dedos, e um dedo mantido sobre a vista traz esse ponto para o centro.',
   ed_height: 'Altura do cartão',
   ed_height_fill: 'Até ao fim do ecrã',
   ed_height_aspect: 'Proporção 16/10',
@@ -74,7 +79,8 @@ export default {
   ed_max_pixel_ratio_help:
     'Vazio: a resolução do ecrã. 0,75 ou 0,5 aliviam muito um tablet de parede; de preferência por navegador (browsers).',
   ed_show_fps: 'Mostrar a fluidez',
-  ed_show_fps_help: 'Imagens por segundo, resolução e identificador do navegador num canto da vista, para afinar um ecrã.',
+  ed_show_fps_help:
+    'Imagens por segundo, resolução e identificador do navegador num canto da vista, para afinar um ecrã. Um toque em cima detalha o que custam as imagens, num texto para copiar para um relatório.',
   ed_sec_access: 'Acesso e ferramentas',
   ed_allow_edit: 'Permitir a edição',
   ed_allow_edit_help:

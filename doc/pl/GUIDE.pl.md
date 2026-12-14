@@ -154,6 +154,8 @@ Wokół domu teren kończy się na zewnętrznym licu ścian i pozostaje pod pod�
 ### 5.1 Poruszanie się
 
 - **Przeciągnij**, aby obrócić, **kółko lub uszczypnięcie**, aby powiększyć, **prawy przycisk / dwa palce**, aby przesunąć.
+- Powiększenie następuje **tam, gdzie jest wskaźnik, albo między palcami**, a przy przesuwaniu grunt podąża za palcami. Na ekranie dotykowym **przytrzymany palec** przenosi ten punkt na środek widoku.
+- Na ekranie dotykowym opcja `touch_gestures: map` zamienia role, jak na mapie: **jeden palec** przesuwa, **dwa palce** przybliżają, obracają (krążąc wokół siebie) i pochylają (przesuwając się razem w górę lub w dół).
 - **Widoki** na dole (Widok ogólny, Bez dachu, jeden przekrój na kondygnację, Z góry) ustawiają kamerę. Własne zapisujesz w edytorze ([6.11](#611-drzewa-obiekty-zewnętrzne-i-poprawki-gruntu)).
 - **Poziomy** w lewym górnym rogu (Roof, Ground floor, First floor) pokazują lub ukrywają dach i każdą kondygnację; 🌡 koloruje pomieszczenia według temperatury.
 
@@ -676,6 +678,7 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `night_dim`, `night_from`, `night_to` | Przyciemnianie w nocy (%), od zachodu do wschodu słońca lub między dwiema godzinami | 0 |
 | `tap_action` | Dotknięcie pomieszczenia: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Ruchoma kamera | tak |
+| `touch_gestures` | Gesty na ekranie dotykowym: `orbit` (jeden palec obraca, dwa palce przesuwają i przybliżają), `map` (jeden palec przesuwa, dwa palce przybliżają, obracają i pochylają) | `orbit` |
 | `height`, `min_height` | Wysokość karty (`fill`, `aspect`, w px lub `vh`) | `fill`, 320 |
 | `fps_cap` | Maksymalna liczba klatek na sekundę (tablet ścienny) | 30 |
 | `quality` | Jakość obrazu: `auto` (lżejszy podczas ruchu kamery, gdy ekran nie nadąża), `low` (słaby ekran), `high` (nigdy nie obniżany) | `auto` |

@@ -35,6 +35,7 @@ describe('card option editor', () => {
         'show_airing',
         'tap_action',
         'movable_camera',
+        'touch_gestures',
         'height',
         'min_height',
         'fps_cap',
@@ -69,7 +70,7 @@ describe('card option editor', () => {
         expect(s.title).not.toMatch(/^ed_/);
       }
       const options = flat(schema).flatMap((s) => (s.selector.select ? s.selector.select.options : []));
-      expect(options.length).toBe(50);
+      expect(options.length).toBe(52);
       for (const o of options) expect(o.label).not.toMatch(/^ed_/);
     }
     for (const key of Object.keys(DEFAULTS)) expect(flat(editorSchema(makeT('en'))).map((s) => s.name)).toContain(key);

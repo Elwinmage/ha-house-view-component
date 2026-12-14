@@ -1,7 +1,8 @@
 // 3D engine of the card: one instance per card (several cards can show the same house).
 // Pure rendering: it receives { scene, terrain, edits } plus live data (time, weather, lights) and knows nothing of HA.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GroundControls } from './engine/ground-controls.js';
+import { TILT_SLACK, TWIST_SLACK, afterSlack, bearing, spread, tilted, together, turnAround, turnOf } from './engine/gestures.js';
 import { normalizeScene, sameView, migrateViews, newViewId } from './engine/scene-model.js';
 import { buildLevelWalls, buildFloor, buildRoof, buildSite } from './engine/geometry.js';
 import {
@@ -54,6 +55,8 @@ import { poolValid, islandsOf, poolRoomsOf, roomFocus, aeratorsOf } from './pool
 import { pondFish, fishActivity } from './fish.js';
 import { isWaterPlant } from './catalog-lib.js';
 import { QUALITY, MotionScale, RestScale, castersSign, qualityOf } from './engine/pace.js';
+import { NO_PROBE, Probe, sceneCensus } from './engine/probe.js';
+import { GpuTimer } from './engine/gpu-timer.js';
 
 const VIEW_H = 30; // world height visible at zoom 1
 const SHADOW_EVERY = 1000; // ms: the shadows are drawn again at least this often (safety net of _watchShadows)
@@ -133,17 +136,27 @@ export class HouseEngine {
     this._cam = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), zoom: 0 };
     this.lost = 0; // when the graphics context was lost (ms, performance.now()), 0 while the view can be drawn
     this.onContext = null; // (lost: boolean) => void: the graphics context was lost, or given back
+    // what the view costs is measured on demand (option show_fps of the card, see setProbe): nothing otherwise
+    this.probe = NO_PROBE;
+    this._gpu = null; // timer of the graphics processor (gpu-timer.js), while the probe is on and where it exists
+    this._gpuName = '';
+    this._gpuDone = (ms, tag) => this.probe.gpu(ms, !!(tag & 1), !!(tag & 2));
+    if (this.opts.probe) this.setProbe(true);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     container.appendChild(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.camera = new THREE.OrthographicCamera(-15, 15, 10, -10, 0.1, 600);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    // (the picture follows the pointer and the fingers: a slide moves it as far as they went, a zoom holds what is
+    // under them, see ground-controls.js)
+    this.controls = new GroundControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.1;
     this.controls.maxPolarAngle = Math.PI / 2 - 0.02;
     this.controls.minZoom = 0.2;
     this.controls.maxZoom = 9;
-    this.controls.screenSpacePanning = false;
+    this._fingers = new Map(); // the fingers on the view: pointer id -> [x, y] on the page
+    this._two = null; // what two fingers are doing (their spread, their bearing...), see _fingerMove
+    this.setGestures(this.opts.gestures);
     this.picker = null; // editor click handler: takes over the clicks (and keeps the orbit controls usable)
     this.pickerWheel = null; // editor wheel handler, with the picker: returns true when it used the event
     // handles of the move tool of an editor, dragged on the ground: { pick(ev), y(h), start(h, x, z), move(h, x,
@@ -213,15 +226,25 @@ export class HouseEngine {
     el.addEventListener('pointerdown', (ev) => this._grabDown(ev), true);
     el.addEventListener('pointermove', (ev) => this._grabMove(ev), true);
     el.addEventListener('pointerup', (ev) => this._grabUp(ev), true);
+    // the fingers on the view are followed here as well as by the controls: a pinch holds the picture between
+    // them, and the two fingers of the `map` gestures zoom, turn and tilt the view (setGestures)
+    el.addEventListener('pointerdown', (ev) => this._fingerDown(ev), true);
+    el.addEventListener('pointermove', (ev) => this._fingerMove(ev), true);
+    el.addEventListener('pointerup', (ev) => this._fingerUp(ev), true);
+    el.addEventListener('pointercancel', (ev) => this._fingerUp(ev), true);
     el.addEventListener('pointerdown', (ev) => this._pointerDown(ev));
     el.addEventListener('pointerup', (ev) => {
       this._holdDone();
+      const t0 = this.probe.now();
       this._click(ev);
+      this.probe.since('click', t0); // (what is under the pointer is looked for, and what the click does starts)
     });
     el.addEventListener('pointercancel', () => this._holdDone());
     el.addEventListener('pointermove', (ev) => {
       this._holdWatch(ev);
+      const t0 = this.probe.now();
       this._hover(ev);
+      this.probe.since('hover', t0);
     });
     el.addEventListener('pointerleave', (ev) => {
       this._holdDone();
@@ -234,6 +257,7 @@ export class HouseEngine {
       ev.preventDefault(); // without it the browser never gives the context back
       if (this.disposed) return;
       this.lost = performance.now();
+      if (this._gpu) this._gpu.drop();
       if (this.onContext) this.onContext(true);
     });
     el.addEventListener('webglcontextrestored', () => {
@@ -241,6 +265,7 @@ export class HouseEngine {
       this.lost = 0;
       this._shadowSign = null; // the shadow map went with the context
       this.renderer.shadowMap.needsUpdate = true;
+      if (this.probe.on) this._timeGpu(); // (and so did the queries of the timer, and its extension)
       this._last = performance.now();
       if (this.onContext) this.onContext(false);
     });
@@ -249,6 +274,7 @@ export class HouseEngine {
     container.addEventListener(
       'wheel',
       (ev) => {
+        this.controls.anchor = this._viewAt(ev.clientX, ev.clientY); // the wheel zooms where the pointer is
         if (!this.picker || !this.pickerWheel || !this.pickerWheel(ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
@@ -289,6 +315,64 @@ export class HouseEngine {
   /** Pixels per pixel of the screen of the last frame drawn. */
   get pixelRatio() {
     return this.renderer.getPixelRatio();
+  }
+
+  /**
+   * Measure what the view costs (probe.js), or stop measuring. While it is measured the draw calls of a frame are
+   * counted with those of its shadows (three.js forgets the latter otherwise), and the graphics processor is timed
+   * where the browser allows it.
+   */
+  setProbe(on) {
+    if (!!on === this.probe.on) return;
+    this.probe = on ? new Probe() : NO_PROBE;
+    this.renderer.info.autoReset = !on; // _frame resets the counts itself, before the shadows are drawn
+    if (this._gpu) this._gpu.dispose();
+    this._gpu = null;
+    if (!on) return;
+    this._timeGpu();
+    const gl = this.renderer.getContext();
+    const named = gl.getExtension('WEBGL_debug_renderer_info');
+    this._gpuName = String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+  }
+
+  /** The timer of the graphics processor, where the browser has one (a new one when the context comes back). */
+  _timeGpu() {
+    const timer = new GpuTimer(this.renderer.getContext());
+    this._gpu = timer.ok ? timer : null;
+  }
+
+  /**
+   * What the probe measured (its snapshot), with what the scene holds and what draws it: `view`, `gl`, `scene`.
+   * Null while nothing is measured.
+   */
+  perf() {
+    if (!this.probe.on) return null;
+    const r = this.renderer;
+    const el = r.domElement;
+    const info = r.info;
+    return {
+      ...this.probe.snapshot(),
+      view: {
+        width: el.width,
+        height: el.height,
+        ratio: r.getPixelRatio(),
+        screen: window.devicePixelRatio || 1,
+        top: this._restRatio(),
+        quality: qualityOf(this.opts.quality),
+        fpsCap: this.opts.fpsCap || 0,
+        antialias: this.quality.antialias,
+        shadowMap: this.env.sun.shadow.mapSize.x,
+        soft: this.quality.soft,
+      },
+      gl: {
+        name: this._gpuName,
+        timer: !!this._gpu,
+        geometries: info.memory.geometries,
+        textures: info.memory.textures,
+        programs: info.programs ? info.programs.length : 0,
+      },
+      scene: sceneCensus(this.scene),
+    };
   }
 
   resize() {
@@ -362,7 +446,7 @@ export class HouseEngine {
   }
 
   _buildWorld(sd, terr, edits, lightsOverride = null) {
-    const { scene, spillTex, black } = this;
+    const { scene, spillTex, black, probe } = this; // (the probe times each stage of the rebuild, see load())
     const root = new THREE.Group();
     root.name = 'world';
     scene.add(root);
@@ -392,6 +476,7 @@ export class HouseEngine {
       walls: [], // { mesh, level }: wall picking (wall-mounted labels) and label occlusion
       openings: new OpeningsFx(), // moving parts of the doors and windows
     };
+    probe.stage(this._terrainKept && this._terrainKept.uses ? 'ground (kept)' : 'ground');
 
     const mats = {
       exterior: new THREE.MeshStandardMaterial({ color: '#e8dccb', roughness: 0.95 }),
@@ -488,10 +573,12 @@ export class HouseEngine {
         else w.openings.leaf(p.key);
       }
     }
+    probe.stage('levels');
 
     w.openings.set(this._openingStates);
     w.roof = buildRoof(sd.roof, roofMat, gableMat);
     if (w.roof) root.add(w.roof);
+    probe.stage('roof');
 
     sd.site.poolDy = edits.pool.dy;
     // pools and ponds drawn in the editor: dug in the terrain (rim height from it), or in the flat ground
@@ -504,6 +591,7 @@ export class HouseEngine {
     sd.site.holes = w.terrain ? [] : digs.map((d) => d.poly);
     w.site = buildSite(sd.site, surfaces, w.terrain);
     root.add(w.site.group);
+    probe.stage('site');
     // (the aerators are stored in the frame of their basin, as its outline is: brought to the plan like it)
     const poolG2p = w.terrain && terr ? gridToPlan(terr.data, terr) : null;
     w.pools = buildPools(
@@ -521,6 +609,7 @@ export class HouseEngine {
     w.pools.setAerators(this._poolAerators);
     w.pools.setIce(this.env.ice, true); // a pond already frozen shows frozen, the ice does not creep in on loading
     root.add(w.pools.group);
+    probe.stage('pools');
     // the appliances standing on the floors: a printer, a washing machine, a dishwasher
     w.appliances = buildAppliances((edits.appliances || []).map(normalizeAppliance));
     w.appliances.setState(this._appState);
@@ -539,11 +628,13 @@ export class HouseEngine {
     w.solar = buildSolar((edits.solar || []).map(normalizeField));
     w.solar.setState(this._solarState);
     root.add(w.solar.group);
+    probe.stage('devices');
     // the sea: a water plane at its level around the terrain
     const seaCfg = activeSea(edits.sea);
     w.sea = seaCfg && w.terrain ? buildSea(w.terrain, w.terrain.seaY, seaCfg) : null;
     if (w.sea) root.add(w.sea.group);
     this._seaSound(!!(w.sea && seaCfg.sound));
+    probe.stage('sea');
 
     // detached objects (shed, gate...) : anchored to the terrain, whatever level they were drawn on in SH3D
     w.outdoor = [];
@@ -579,6 +670,7 @@ export class HouseEngine {
       if (mesh) og.add(mesh);
     }
     root.add(og);
+    probe.stage('outdoor');
 
     // garden objects anchored to the ground: stored in the terrain grid frame (or in the plan frame without terrain)
     const g2p = w.terrain && terr ? gridToPlan(terr.data, terr) : null;
@@ -589,10 +681,12 @@ export class HouseEngine {
     w.vehicles = buildVehicles((edits.vehicles || []).map(normalizeVehicle), w.groundAt);
     w.vehicles.setState(this._vehState);
     root.add(w.vehicles.group);
+    probe.stage('vehicles');
     // the objects of the catalog placed by hand: on the floor they were put on, or on the ground outside
     w.objects = buildPlacedObjects((edits.objects || []).map(normalizePlaced), catalogObjects(), w.groundAt);
     w.objects.setState(this._objState);
     root.add(w.objects.group);
+    probe.stage('objects');
     const fg = new THREE.Group();
     fg.name = 'fences';
     const fences = edits.fences || [];
@@ -608,6 +702,7 @@ export class HouseEngine {
     root.add(w.gates.group);
     w.beds = buildBeds(edits.beds || [], w.anchor, w.groundAt);
     root.add(w.beds.group);
+    probe.stage('fences');
     // what one walks on: the top of a terrace, else the ground (a flight of steps starts and arrives there)
     const altToY = w.terrain && terr ? (alt) => alt - w.terrain.zRef + terr.base : null;
     w.walkAt = walkLevel(edits.terraces || [], w.anchor, w.groundAt, { altToY });
@@ -615,6 +710,7 @@ export class HouseEngine {
     w.paths = buildPaths(edits.paths || [], w.anchor, w.groundAt, { levelAt: w.walkAt, wallAt: w.terrain ? w.terrain.wallAt : null });
     root.add(w.paths.group);
     for (const material of w.paths.materials) surfaces.push({ material, key: 'road', snow: 0.75, wet: 0.6 });
+    probe.stage('paths');
     // terraces: flat over the ground levelled for them, cut out around the pools that lie in them
     const planPool = sd.site.pool;
     w.terraces = buildTerraces(edits.terraces || [], w.anchor, w.groundAt, {
@@ -635,6 +731,7 @@ export class HouseEngine {
     });
     root.add(w.terraces.group);
     for (const material of w.terraces.materials) surfaces.push({ material, key: 'deck', snow: 0.95, wet: 0.35 });
+    probe.stage('terraces');
     // LED strips: a line of light in the house or in the garden, its colour and its brightness from a light
     // entity. Each carries a few light sources of the scene, so that it lights what is around it.
     w.leds = buildLeds(edits.leds || [], w.anchor, w.walkAt || w.groundAt, {
@@ -655,6 +752,7 @@ export class HouseEngine {
         radius: led.glow,
         on: false,
       });
+    probe.stage('leds');
     // roofs read from the surface model of the terrain, and roofs drawn where none can be read — an annex under
     // the trees, a home without a terrain (roofs.js): part of the roof, shown and hidden with it
     w.roofsRead = null;
@@ -695,10 +793,12 @@ export class HouseEngine {
       }
       w.roof.add(w.roofsRead.group);
     }
+    probe.stage('roofs');
 
     // watering: drip lines and sprinklers (animated in _frame from the valve states)
     w.irrigation = buildIrrigation(edits.irrigation || {}, w.anchor, w.groundAt);
     root.add(w.irrigation.group);
+    probe.stage('irrigation');
 
     // docks of the robot vacuums (each robot its own; the single robot of the first versions in `vacuum`)
     const robots = edits.vacuums && edits.vacuums.length ? edits.vacuums : [edits.vacuum || {}];
@@ -741,6 +841,7 @@ export class HouseEngine {
     }
     w.lightSystem.addOutdoor(sd.site.plot, { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1 }, outdoorExtras);
     root.add(w.lightSystem.volumes.get('outdoor').mesh);
+    probe.stage('docks');
 
     // trees = plan vegetation + trees deduced from the DSM + trees added by hand, minus the ones deleted by hand.
     // `_src` tells the tree editor where each one comes from (veg.group.children[i] <-> w.trees[i]).
@@ -773,6 +874,7 @@ export class HouseEngine {
       g.position.y = tree.y;
     });
     root.add(w.veg.group);
+    probe.stage('trees');
 
     if (this.treeMode === 'delete' || this.treeMode === 'move') {
       // markers on the crowns: click one to delete that tree (red), or take it to move it (green)
@@ -801,6 +903,7 @@ export class HouseEngine {
       (lvl ? w.levelGroups[lvl.id] : root).add(fx.group);
       w.fixtures.push({ light: l, material: fx.material });
     }
+    probe.stage('fixtures');
     return w;
   }
 
@@ -892,6 +995,8 @@ export class HouseEngine {
    */
   load(data, opts = {}) {
     if (this.disposed) return this; // a document read after the scene was released
+    const probe = this.probe;
+    probe.buildStart(opts.keepLights ? 'commit' : 'load');
     // commit() passes the edits object back: keep it (the card and the editors hold a reference to it)
     const edits = data.edits && data.edits === this.edits ? this.edits : normalizeEdits(data.edits);
     this.edits = edits;
@@ -927,7 +1032,9 @@ export class HouseEngine {
     const kept = this._terrainKept;
     if (kept && terr && kept.sign === terrainSign(terr.data, sd, this._groundCfg(terr, edits), this._catalogRev))
       kept.terrain.group.removeFromParent();
+    probe.stage('prepare');
     if (this.world) this._disposeWorld(this.world);
+    probe.stage('dispose');
     this.tween = null;
     this.env.setSite(sd.site);
     setClimate(sd.site.latitude ?? 43.6);
@@ -955,7 +1062,10 @@ export class HouseEngine {
     }
     this._shadowSign = null; // new world, and a new shadow map (env.setSite)
     this.renderer.shadowMap.needsUpdate = true;
+    probe.stage('apply');
     if (this.onLoaded) this.onLoaded();
+    probe.stage('loaded');
+    probe.buildEnd();
     return this;
   }
 
@@ -1498,6 +1608,121 @@ export class HouseEngine {
 
   _updateControls() {
     this.controls.enabled = this.movable || !!this.picker;
+  }
+
+  /**
+   * What the fingers do on a touch screen (option `touch_gestures` of the card); the mouse does the same in both:
+   * - 'orbit': one finger turns the view, two fingers move it and zoom it (the pinch);
+   * - 'map': one finger moves it, as on a map; two fingers zoom it, turn it (they turn around each other) and
+   *   tilt it (they slide up or down together).
+   * In both the ground goes as far as the fingers do and the zoom holds what is between them.
+   */
+  setGestures(mode) {
+    this.gestures = mode === 'map' ? 'map' : 'orbit';
+    // (the two fingers of the map gestures are followed by _fingerMove: the controls leave them alone)
+    this.controls.touches =
+      this.gestures === 'map' ? { ONE: THREE.TOUCH.PAN, TWO: null } : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  }
+
+  /** A point of the page in the view: [x, y] from -1 to 1 across it (up is positive). */
+  _viewAt(x, y) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    return [((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1];
+  }
+
+  /**
+   * The point at the level of the camera target that is under a point of the page, [x, z]; the target itself in a
+   * view that skims the ground (the point under a finger is then far away).
+   */
+  _levelUnder(x, y) {
+    const t = this.controls.target;
+    this.camera.updateMatrixWorld();
+    const { origin, direction } = this.rayAt({ clientX: x, clientY: y }).ray;
+    if (direction.y > -0.2) return [t.x, t.z];
+    const k = (t.y - origin.y) / direction.y;
+    return [origin.x + direction.x * k, origin.z + direction.z * k];
+  }
+
+  _fingerDown(ev) {
+    if (ev.pointerType !== 'touch') {
+      this.controls.anchor = null; // (a zoom made by dragging the mouse holds the middle of the view)
+      return;
+    }
+    this._fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    this._twoFingers();
+  }
+
+  _fingerUp(ev) {
+    if (this._fingers.delete(ev.pointerId)) this._twoFingers();
+  }
+
+  /** Two fingers are on the view, or no longer: what they do starts from where they are. */
+  _twoFingers() {
+    if (this._fingers.size !== 2) {
+      this._two = null;
+      this.controls.anchor = null;
+      return;
+    }
+    const [a, b] = [...this._fingers.values()];
+    this._two = {
+      ids: [...this._fingers.keys()],
+      spread: spread(a, b),
+      bearing: bearing(a, b),
+      twist: afterSlack(TWIST_SLACK),
+      tilt: afterSlack(TILT_SLACK),
+      slid: [
+        [0, 0],
+        [0, 0],
+      ], // what each finger slid that the other has not followed yet: sideways, upwards
+    };
+    this.controls.anchor = this._viewAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  }
+
+  _fingerMove(ev) {
+    const was = this._fingers.get(ev.pointerId);
+    if (!was) return;
+    const at = [ev.clientX, ev.clientY];
+    this._fingers.set(ev.pointerId, at);
+    const two = this._two;
+    if (!two) return;
+    const [a, b] = two.ids.map((id) => this._fingers.get(id));
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const c = this.controls;
+    c.anchor = this._viewAt(mid[0], mid[1]); // a pinch holds the picture between the fingers
+    if (this.gestures !== 'map' || !c.enabled) return;
+    // the map gestures: two fingers zoom the view, turn it and tilt it
+    const cam = this.camera;
+    this.tween = null;
+    const wide = spread(a, b);
+    if (two.spread > 1 && wide > 1) c.zoomTo((cam.zoom * wide) / two.spread, c.anchor);
+    two.spread = wide;
+    // (clockwise fingers turn the picture clockwise: the camera goes the other way round, seen from above)
+    const dir = bearing(a, b);
+    const turn = two.twist(turnOf(two.bearing, dir));
+    two.bearing = dir;
+    if (turn) {
+      const pivot = this._levelUnder(mid[0], mid[1]);
+      cam.position.fromArray(turnAround(cam.position.toArray(), pivot, turn));
+      c.target.fromArray(turnAround(c.target.toArray(), pivot, turn));
+    }
+    // what both fingers slide the same way: sideways the view goes with them, upwards it tilts (as a finger that
+    // turns the view does: sliding up brings the camera down towards the ground)
+    const el = this.renderer.domElement;
+    const finger = two.ids.indexOf(ev.pointerId);
+    const aside = together(two.slid[0], finger, at[0] - was[0]);
+    if (aside) c.slide((-aside * (cam.right - cam.left)) / cam.zoom / el.clientWidth, 0);
+    const up = two.tilt(together(two.slid[1], finger, at[1] - was[1]));
+    if (up) {
+      const angle = (-Math.PI * up) / el.clientHeight; // (the whole tilt in half the height of the view)
+      cam.position.fromArray(tilted(cam.position.toArray(), c.target.toArray(), angle, c.minPolarAngle, c.maxPolarAngle));
+    }
+    c.update();
+  }
+
+  /** The point of the view under a long press glides to its middle: the camera keeps its angle and its zoom. */
+  _recentre(at) {
+    const move = new THREE.Vector3(...this.controls.centreMove(this._viewAt(at.clientX, at.clientY)));
+    this._tweenTo({ pos: this.camera.position.clone().add(move), target: this.controls.target.clone().add(move), zoom: this.camera.zoom });
   }
 
   setLevel(id, on) {
@@ -2564,9 +2789,11 @@ export class HouseEngine {
   _pointerDown(ev) {
     this._down = [ev.clientX, ev.clientY];
     this._holdCancel();
-    const holds = this.opts.onOpeningHold || this.opts.onSolarHold;
+    // (a finger held on the view brings the point under it to the middle, see _holdFire)
+    const finger = ev.pointerType === 'touch' || ev.pointerType === 'pen';
+    const holds = this.opts.onOpeningHold || this.opts.onSolarHold || (finger && this.movable);
     if (ev.button !== 0 || ev.isPrimary === false || this.picker || !this.world || !holds) return;
-    const at = { clientX: ev.clientX, clientY: ev.clientY }; // all the hit test needs, and the event is not kept
+    const at = { clientX: ev.clientX, clientY: ev.clientY, finger }; // all the hit test needs, and the event is not kept
     this._holdT = setTimeout(() => this._holdFire(at), HOLD_MS);
   }
 
@@ -2591,8 +2818,9 @@ export class HouseEngine {
 
   /**
    * Press held still long enough: what is under it is handed over — a field of panels (what is written on it
-   * changes), else a door or window (its dialog opens). Taken, the press is no longer a click, so letting go
-   * changes nothing more; refused, the click goes on as usual.
+   * changes), else a door or window (its dialog opens). Anywhere else a finger brings the point it holds to the
+   * middle of the view. Taken, the press is no longer a click, so letting go changes nothing more; refused, the
+   * click goes on as usual.
    */
   _holdFire(at) {
     this._holdT = null;
@@ -2600,7 +2828,9 @@ export class HouseEngine {
     const panel = this.opts.onSolarHold ? this.pickSolarPanel(at) : null;
     if (panel && this.opts.onSolarHold(panel, at)) return this._holdTaken();
     const key = this.opts.onOpeningHold ? this.pickOpening(at) : null;
-    if (!key || !this.opts.onOpeningHold(key, at)) return;
+    if (key && this.opts.onOpeningHold(key, at)) return this._holdTaken();
+    if (!at.finger || !this.movable || this._fingers.size > 1) return;
+    this._recentre(at);
     this._holdTaken();
   }
 
@@ -2716,6 +2946,11 @@ export class HouseEngine {
     const dt = Math.min(sinceMs / 1000, 0.1);
     this._last = now;
     if (!this.world || this.lost) return;
+    const wanted = minDt || 1000 / 60;
+    // what the frame costs is measured part by part while the probe is on (probe.js): each mark() takes the time
+    // since the previous one
+    const probe = this.probe;
+    probe.begin(sinceMs, wanted);
     const tw = this.tween;
     if (tw) {
       tw.t += Math.min(realDt, 0.3) / tw.dur; // real time: a camera move does not drag on a slow display
@@ -2729,35 +2964,64 @@ export class HouseEngine {
     }
     this.env.update(dt, this.camera, this.renderer.domElement.height);
     if (this.world.site.waterMat) this.world.site.waterMat.opacity = 0.76 + 0.03 * Math.sin(this.env.time * 1.3);
+    probe.mark('env');
     if (this.world.irrigation.count) this.world.irrigation.update(this.irrigState, Date.now(), this.irrigOpts);
+    probe.mark('irrigation');
     if (this.roomFx || this._fxDirty) this._animateFx(now / 1000);
+    probe.mark('fx');
     if (this.world.openings.busy) this.world.openings.tick(realDt);
     if (this.world.gates.count) this.world.gates.tick(realDt);
+    probe.mark('openings');
     if (this.world.sea) this._tickSea(now / 1000);
+    probe.mark('sea');
     // the fish of the ponds are as lively as the season and the air of the day let them
     if (this.world.pools.items.length)
       this.world.pools.tick(realDt, now / 1000, fishActivity(seasonBlend(this.env.state.doy), this.env.state.temp));
+    probe.mark('pools');
     if (this.world.solar.count && this.visibility.roof) this.world.solar.tick(now / 1000, this.env.sunDir, this.camera);
+    probe.mark('solar');
     if (this.world.appliances.count) this.world.appliances.tick(now / 1000, realDt);
+    probe.mark('appliances');
     if (this.world.cameraRigs && this.world.cameraRigs.animated) this.world.cameraRigs.tick(now / 1000);
+    probe.mark('cameras');
     if (this.world.people && this.world.people.count) this.world.people.tick(now / 1000);
+    probe.mark('people');
     if (this.world.network && this.world.network.animated) this.world.network.tick(now / 1000);
+    probe.mark('network');
     if (this._orbit) this._orbitStep(realDt);
     if (this.world.vehicles.count) this.world.vehicles.tick(now / 1000);
+    probe.mark('vehicles');
     if (this.world.objects && this.world.objects.animated && this.world.objects.tick(now / 1000, realDt)) this._objectLights();
+    probe.mark('objects');
     this._animateRobot(realDt, now / 1000);
     if (this._slots) for (const s of this._slots.values()) this._animateRobot.call(s, realDt, now / 1000);
+    probe.mark('robots');
     this.controls.update();
     // a lighter picture while the camera moves, the full one as soon as it rests (pace.js)
     const moved = this._cameraMoved();
-    const wanted = minDt || 1000 / 60;
-    const rest = this.restScale.next(now, moved || now < this.pace.until, sinceMs, wanted);
+    const moving = moved || now < this.pace.until;
+    const rest = this.restScale.next(now, moving, sinceMs, wanted);
     if (rest !== this.pace.rest) this.pace.setRest(rest);
     const ratio = this.pace.next(now, moved, sinceMs, wanted);
     if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio);
+    probe.mark('camera');
+    const shadowMap = this.renderer.shadowMap;
+    const due = shadowMap.needsUpdate;
+    const gpu = this._gpu;
+    if (gpu) {
+      gpu.poll(this._gpuDone);
+      gpu.begin();
+    }
+    if (probe.on) this.renderer.info.reset(); // (setProbe: the draw calls of the shadows are counted with the others)
     this.renderer.render(this.scene, this.camera);
+    const shadows = due && !shadowMap.needsUpdate; // the shadow map was drawn again in this frame
+    if (gpu) gpu.end((moving ? 1 : 0) | (shadows ? 2 : 0));
+    probe.mark('render');
     this._watchShadows(now);
+    probe.mark('shadow watch');
     if (this.onFrame) this.onFrame();
+    probe.mark('overlays');
+    if (probe.on) probe.end(moving, shadows, this.renderer.info.render.calls, this.renderer.info.render.triangles);
   }
 
   /** Did the camera move since the previous frame (dragged, zoomed, still gliding, or led to a view)? */
@@ -2828,6 +3092,8 @@ export class HouseEngine {
     if (this.world) this._disposeWorld(this.world);
     this.world = null;
     this._terrainKept = null;
+    if (this._gpu) this._gpu.dispose();
+    this._gpu = null;
     if (this._ortho) this._ortho.texture.dispose();
     this._ortho = null;
     this.controls.dispose();

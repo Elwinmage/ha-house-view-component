@@ -41,6 +41,11 @@ export default {
   ed_tap_action_none: 'Nada',
   ed_movable_camera: 'Cámara móvil',
   ed_movable_camera_help: 'Girar, acercar y desplazar con el ratón o con el dedo. Desactivado: la vista se queda en las vistas guardadas.',
+  ed_touch_gestures: 'Gestos en pantalla táctil',
+  ed_touch_gestures_orbit: 'Un dedo gira, dos dedos desplazan y acercan',
+  ed_touch_gestures_map: 'Un dedo desplaza (como un mapa), dos dedos acercan, giran e inclinan',
+  ed_touch_gestures_help:
+    'En ambos casos, el pellizco acerca donde están los dedos, y un dedo mantenido sobre la vista lleva ese punto al centro.',
   ed_height: 'Altura de la tarjeta',
   ed_height_fill: 'Hasta el final de la pantalla',
   ed_height_aspect: 'Proporción 16/10',
@@ -74,7 +79,8 @@ export default {
   ed_max_pixel_ratio_help:
     'Vacío: la resolución de la pantalla. 0,75 o 0,5 aligeran mucho una tableta de pared; mejor ajustarlo por navegador (browsers).',
   ed_show_fps: 'Mostrar la fluidez',
-  ed_show_fps_help: 'Imágenes por segundo, resolución e identificador del navegador en una esquina de la vista, para ajustar una pantalla.',
+  ed_show_fps_help:
+    'Imágenes por segundo, resolución e identificador del navegador en una esquina de la vista, para ajustar una pantalla. Un toque encima detalla lo que cuestan las imágenes, en un texto para copiar en un informe.',
   ed_sec_access: 'Acceso y herramientas',
   ed_allow_edit: 'Permitir la edición',
   ed_allow_edit_help:

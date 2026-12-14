@@ -41,6 +41,11 @@ export default {
   ed_movable_camera: 'Beweegbare camera',
   ed_movable_camera_help:
     'Draaien, zoomen en verschuiven met de muis of een vinger. Uit: de weergave blijft bij de opgeslagen standpunten.',
+  ed_touch_gestures: 'Gebaren op een aanraakscherm',
+  ed_touch_gestures_orbit: 'Eén vinger draait, twee vingers verschuiven en zoomen',
+  ed_touch_gestures_map: 'Eén vinger verschuift (zoals een kaart), twee vingers zoomen, draaien en kantelen',
+  ed_touch_gestures_help:
+    'In beide gevallen zoomt knijpen waar de vingers zijn, en een vinger die op de weergave blijft, brengt dat punt naar het midden.',
   ed_height: 'Hoogte van de kaart',
   ed_height_fill: 'Tot onderaan het scherm',
   ed_height_aspect: 'Verhouding 16/10',
@@ -74,7 +79,8 @@ export default {
   ed_max_pixel_ratio_help:
     'Leeg: de resolutie van het scherm. 0,75 of 0,5 ontlasten een wandtablet flink; liefst per browser instellen (browsers).',
   ed_show_fps: 'Vloeiendheid tonen',
-  ed_show_fps_help: 'Beelden per seconde, resolutie en id van de browser in een hoek van de weergave, om een scherm af te stellen.',
+  ed_show_fps_help:
+    'Beelden per seconde, resolutie en id van de browser in een hoek van de weergave, om een scherm af te stellen. Een tik erop toont wat de beelden kosten, als tekst om in een melding te kopiëren.',
   ed_sec_access: 'Toegang en hulpmiddelen',
   ed_allow_edit: 'Bewerken toestaan',
   ed_allow_edit_help:

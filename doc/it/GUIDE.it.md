@@ -154,6 +154,8 @@ Attorno alla casa, il terreno si ferma alla faccia esterna dei muri e resta sott
 ### 5.1 Muoversi
 
 - **Trascinare** per ruotare, **rotella o pizzico** per lo zoom, **clic destro / due dita** per spostare.
+- Lo zoom avviene **dove si trova il puntatore, o tra le dita**, e il terreno segue le dita quando si sposta. Su uno schermo tattile, **un dito tenuto** sulla vista porta quel punto al centro.
+- Su uno schermo tattile, l'opzione `touch_gestures: map` inverte i ruoli, come su una mappa: **un dito** sposta, **due dita** ingrandiscono, ruotano (girando l'una attorno all'altra) e inclinano (scorrendo insieme verso l'alto o verso il basso).
 - Le **viste** in basso (Vista generale, Senza tetto, una sezione per piano, Dall’alto) riposizionano la telecamera. Le vostre si salvano nell'editor ([6.11](#611-alberi-oggetti-esterni-e-correzioni-del-terreno)).
 - I **livelli** in alto a sinistra (Roof, Ground floor, First floor) mostrano o nascondono il tetto e ogni piano; 🌡 colora le stanze secondo la loro temperatura.
 
@@ -676,6 +678,7 @@ Si regolano nell'editor visuale della scheda (plancia in modalità modifica → 
 | `night_dim`, `night_from`, `night_to` | Scurisci di notte (%), dal tramonto all'alba o tra i due orari | 0 |
 | `tap_action` | Tocco su una stanza: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Telecamera mobile | sì |
+| `touch_gestures` | Gesti su schermo tattile: `orbit` (un dito ruota, due dita spostano e ingrandiscono), `map` (un dito sposta, due dita ingrandiscono, ruotano e inclinano) | `orbit` |
 | `height`, `min_height` | Altezza della scheda (`fill`, `aspect`, in px o `vh`) | `fill`, 320 |
 | `fps_cap` | Massimo di immagini al secondo (tablet a parete) | 30 |
 | `quality` | Qualità dell'immagine: `auto` (più leggera mentre la telecamera si muove se lo schermo non tiene il passo), `low` (schermo poco potente), `high` (mai alleggerita) | `auto` |

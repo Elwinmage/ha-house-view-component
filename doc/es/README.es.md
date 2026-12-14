@@ -135,6 +135,51 @@ Todo lo que sigue se dibuja en directo a partir del estado de sus entidades; est
 - **Mostrarla sin mostrar su casa** : un botón *Load the demo* añade una vivienda ficticia en un lugar cualquiera, para grabar, presentar o probar la tarjeta (oculto por defecto: se activa en las opciones de la integración).
 - **Nada que instalar salvo la integración** : la tarjeta la sirve la integración (ningún recurso de Lovelace), todo se edita desde la propia tarjeta (✎), pueden coexistir varias casas, sus correcciones se guardan aparte del plano (reimportarlo no pierde nada) y la interfaz habla ocho idiomas (inglés, francés, español, alemán, italiano, polaco, portugués y neerlandés).
 
+<!-- videos:start -->
+<!-- written by scripts/readme_videos.py from the YouTube channel: not to be edited by hand -->
+## Vídeos
+
+En el [canal de YouTube](https://www.youtube.com/@elwinmage) del proyecto.
+
+### Vídeos largos
+
+- [House view for home assistant](https://youtu.be/MyXz5AVbtJI)
+
+### Shorts
+
+- [Home Assistant House View:  Edit led](https://www.youtube.com/shorts/p1SS5W2rYAI)
+- [Home Assistant House View:   Cameras](https://www.youtube.com/shorts/9nPvnpZQe4Y)
+- [Home Assistant House View: Edit Trees](https://www.youtube.com/shorts/RKRhE_D8ZFU)
+- [Home Assistant House View: Edit 3D Printer](https://www.youtube.com/shorts/4MPM2_CwFYo)
+- [Home Assistant House View: Edit Flowerbed](https://www.youtube.com/shorts/KPYRlhbxRBU)
+- [Home Assistant House View: Room View](https://www.youtube.com/shorts/pvz4Nu4fLbA)
+- [Home Assistant House View: Edit Fences](https://www.youtube.com/shorts/Vb2juO3De6g)
+- [Home Assistant House View: Edit Gates](https://www.youtube.com/shorts/cSd9p7ZZoQ4)
+- [Home Assistant House View: Vacuum Rooms](https://www.youtube.com/shorts/0YZDill1szI)
+- [Home Assistant House View: Edit Terrace](https://www.youtube.com/shorts/_9EjrPO_Wrk)
+- [Home Assistant House View: Zone Dashboard](https://www.youtube.com/shorts/VPkclpbGNfM)
+- [Home Assistant House View: Edit Pond](https://www.youtube.com/shorts/7MbIQbD8Fz0)
+- [Home Assistant House View: Edit Path](https://www.youtube.com/shorts/pW_4zR02Tx0)
+- [Home Assistant House View: One day in 15s](https://www.youtube.com/shorts/8TL1f5JzRVg)
+- [Home Assistant House View:  Tap a Room](https://www.youtube.com/shorts/-nLIL6q1mtc)
+- [Home Assistant House View:   leak, smoke and alarms](https://www.youtube.com/shorts/J2wkt1N2e8c)
+- [Home Assistant House View: From plan to 3d](https://www.youtube.com/shorts/E9_vo9DvusQ)
+- [Home Assistant House View: Retaining Wall](https://www.youtube.com/shorts/ghgxG9RiqWk)
+- [Home Assistant House View: Auto roof with LIDAR](https://www.youtube.com/shorts/PClUup6bdDc)
+- [Home Assistant House View: Pool editor](https://www.youtube.com/shorts/LMTR6pjKhlU)
+- [Home Assistant House View:  Cars](https://www.youtube.com/shorts/bOPbIZy623Y)
+- [Home Assistant House View: Solar panels](https://www.youtube.com/shorts/toc52pl4M-I)
+- [Home Assistant House View:  Pool](https://www.youtube.com/shorts/kxxrq9Bfzhs)
+- [Home Assistant House View: Vacuum](https://www.youtube.com/shorts/0mqI5TFp_h4)
+- [Home Assistant House View: Shutters & Doors](https://www.youtube.com/shorts/-het_JVt0Nk)
+- [Home Assistant House View:  Light Color](https://www.youtube.com/shorts/EmwG53ekWHo)
+- [Home Assistant House View: watering](https://www.youtube.com/shorts/SchrREs_tso)
+- [Home Assistant House View: Ponds](https://www.youtube.com/shorts/OpA0TfUP9LQ)
+- [Home Assistant House View: Rain, Storm and snow](https://www.youtube.com/shorts/vZ8pxt6BduQ)
+- [Home Assistant House View: one year simulation](https://www.youtube.com/shorts/DSYGIFZH_1E)
+- [Home Assistant House View: LIDAR building plot](https://www.youtube.com/shorts/_BNCp9JF20M)
+<!-- videos:end -->
+
 ## Instalación
 
 1. Instale desde el Marketplace: abra directamente el repositorio con este botón y pulse «Instalar» [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Elwinmage&repository=ha-house-view-component&category=integration), o busque «House View» en *Ajustes → Marketplace*. En un Home Assistant anterior a 2026.11, los mismos pasos funcionan en HACS, seguidos de un reinicio. A mano: descomprima `house_view.zip` de la última versión publicada en `config/custom_components/house_view/` y reinicie Home Assistant.
@@ -181,6 +226,7 @@ vacuum_show_floor: false              # true = durante una limpieza, muestra la 
 vacuum_rate: 1                        # m²/min, para el recorrido estimado de un robot sin posición
 vacuum_progress_entity: sensor.xxx    # opcional: progreso (%); detectado automáticamente en Roborock
 movable_camera: true                  # cámara móvil (giro, zoom, desplazamiento); false = fija en las vistas
+touch_gestures: orbit                 # pantalla táctil: orbit = un dedo gira, dos desplazan y acercan | map = un dedo desplaza, dos acercan, giran e inclinan
 height: fill                          # fill (altura de la pantalla bajo el borde superior de la tarjeta) | aspect (16/10) | 600 | "70vh"
 min_height: 320                       # altura mínima en modo fill (px)
 fps_cap: 30                           # límite de imágenes por segundo (pantallas de pared, tabletas)
@@ -359,7 +405,7 @@ pre-commit run --all-files
 - **Traducciones**: `scripts/check_translations.py` comprueba que cada idioma de la integración (en, fr, it, de, es, pl, pt, nl) y de la tarjeta (`card/src/i18n.js`) tiene exactamente las claves del inglés. Este README existe en los mismos ocho idiomas (`doc/<idioma>/README.<idioma>.md`).
 - **Página de prueba sin Home Assistant**: `python3 card/test/harness/server.py` (servidor falso de la API) y después http://localhost:8765/card/test/harness/index.html
 - **Imágenes de marca**: `custom_components/house_view/brand/` (icono y logotipo, claro y oscuro), servidas por Home Assistant 2026.3+ sin pasar por el repositorio `home-assistant/brands`. Fuentes vectoriales en `assets/brand/`; `scripts/build_brand.sh` regenera los PNG (`rsvg-convert`, ImageMagick, fuente Inter).
-- **CI** (`.github/workflows/`): `validate.yml` (hassfest + HACS), `tests.yml` (pre-commit, pytest, vitest + compilación), `release.yml` (se lanza a mano con la versión: actualiza `manifest.json` y `card/package.json`, compila la tarjeta, etiqueta y publica la versión con `house_view.zip`).
+- **CI** (`.github/workflows/`): `validate.yml` (hassfest + HACS), `tests.yml` (pre-commit, pytest, vitest + compilación), `release.yml` (se lanza a mano con la versión: actualiza `manifest.json` y `card/package.json`, compila la tarjeta, etiqueta y publica la versión con `house_view.zip`). `videos.yml` (cada día y después de una publicación) escribe la sección *Vídeos* de los README a partir del canal de YouTube, con `scripts/readme_videos.py`: esa sección no se edita a mano.
 - **Cliente del catálogo**: `catalog_pack.py` y `catalog_runtime.py` son copias de `reeftech-catalog/client/` (el cliente solo conoce sus propias secciones: `catalog.py` le declara las de la casa); `house_catalog_sections.py` y `catalog_builtin*/` son copias de la descripción y de las entradas de `house-catalog`. Todos los escribe el `scripts/sync_client.py` de esos repositorios: se modifican allí, nunca aquí.
 
 `card/src/engine.js` es el motor 3D (una instancia por tarjeta, sin dependencia de Home Assistant); `card/src/ha-bridge.js` convierte el estado de Home Assistant en datos para el motor; `card/src/engine/` contiene los módulos del prototipo (geometría, vegetación, terreno, luces…). Lo que Home Assistant crea es una fina envoltura (`card/src/card-shell.js`): la tarjeta vive dentro y espera en una reserva (`card/src/scene-reserve.js`) cuando se sale del panel, hasta que la retoma la siguiente tarjeta configurada igual. Los editores guardan el estado de las correcciones tras cada cambio (`card/src/history.js`): deshacer vuelve a poner el estado anterior en el documento vivo, en su sitio.

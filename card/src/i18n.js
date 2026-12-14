@@ -55,6 +55,11 @@ export const T = {
     ed_movable_camera: 'Caméra mobile',
     ed_movable_camera_help:
       'Rotation, zoom et déplacement à la souris ou au doigt. Désactivée : la vue reste figée sur les vues enregistrées.',
+    ed_touch_gestures: 'Gestes sur écran tactile',
+    ed_touch_gestures_orbit: 'Un doigt tourne, deux doigts déplacent et zooment',
+    ed_touch_gestures_map: 'Un doigt déplace (comme une carte), deux doigts zooment, tournent et inclinent',
+    ed_touch_gestures_help:
+      'Dans les deux cas, le pincement zoome là où sont les doigts, et un doigt maintenu sur la vue amène ce point au centre.',
     ed_height: 'Hauteur de la carte',
     ed_height_fill: 'Jusqu’en bas de l’écran',
     ed_height_aspect: 'Format 16/10',
@@ -88,7 +93,8 @@ export const T = {
     ed_max_pixel_ratio_help:
       'Vide : la résolution de l’écran. 0,75 ou 0,5 allègent beaucoup une tablette murale ; à régler plutôt par navigateur (browsers).',
     ed_show_fps: 'Afficher la fluidité',
-    ed_show_fps_help: 'Images par seconde, résolution et identifiant du navigateur dans un coin de la vue, pour régler un écran.',
+    ed_show_fps_help:
+      'Images par seconde, résolution et identifiant du navigateur dans un coin de la vue, pour régler un écran. Un appui dessus détaille ce que coûtent les images, dans un texte à copier dans un rapport.',
     ed_sec_access: 'Accès et outils',
     ed_allow_edit: 'Autoriser la modification',
     ed_allow_edit_help:
@@ -1707,6 +1713,10 @@ export const T = {
     ed_tap_action_none: 'Nothing',
     ed_movable_camera: 'Movable camera',
     ed_movable_camera_help: 'Rotate, zoom and pan with the mouse or a finger. Off: the view stays on the saved views.',
+    ed_touch_gestures: 'Gestures on a touch screen',
+    ed_touch_gestures_orbit: 'One finger turns, two fingers move and zoom',
+    ed_touch_gestures_map: 'One finger moves (as on a map), two fingers zoom, turn and tilt',
+    ed_touch_gestures_help: 'In both, a pinch zooms where the fingers are, and a finger held on the view brings that point to the middle.',
     ed_height: 'Card height',
     ed_height_fill: 'Down to the bottom of the screen',
     ed_height_aspect: '16/10 ratio',
@@ -1739,7 +1749,8 @@ export const T = {
     ed_max_pixel_ratio: 'Maximum resolution (pixels per screen pixel)',
     ed_max_pixel_ratio_help: 'Empty: the screen resolution. 0.75 or 0.5 lighten a wall tablet a lot; best set per browser (browsers).',
     ed_show_fps: 'Show the frame rate',
-    ed_show_fps_help: 'Frames per second, resolution and id of the browser in a corner of the view, to tune a screen.',
+    ed_show_fps_help:
+      'Frames per second, resolution and id of the browser in a corner of the view, to tune a screen. A tap on it shows what the frames cost, as a text to copy into a report.',
     ed_sec_access: 'Access and tools',
     ed_allow_edit: 'Allow editing',
     ed_allow_edit_help:

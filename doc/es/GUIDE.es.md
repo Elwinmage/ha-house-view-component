@@ -154,6 +154,8 @@ Alrededor de la casa, el terreno se detiene en la cara exterior de los muros y q
 ### 5.1 Moverse
 
 - **Arrastrar** para girar, **rueda o pellizco** para hacer zoom, **clic derecho / dos dedos** para desplazar.
+- El zoom se hace **donde está el puntero, o entre los dedos**, y el suelo sigue a los dedos al desplazar. En una pantalla táctil, **un dedo mantenido** sobre la vista lleva ese punto al centro.
+- En una pantalla táctil, la opción `touch_gestures: map` invierte los papeles, como en un mapa: **un dedo** desplaza, **dos dedos** acercan, giran (girando uno alrededor del otro) e inclinan (deslizándose juntos hacia arriba o hacia abajo).
 - Las **vistas** de abajo (Vista general, Sin tejado, una sección por planta, Desde arriba) recolocan la cámara. Puede guardar las suyas en el editor ([6.11](#611-árboles-objetos-exteriores-y-correcciones-del-suelo)).
 - Los **niveles** arriba a la izquierda (Roof, Ground floor, First floor) muestran u ocultan el tejado y cada planta; 🌡 colorea las habitaciones según su temperatura.
 
@@ -676,6 +678,7 @@ Se ajustan en el editor visual de la tarjeta (panel en modo edición → *Editar
 | `night_dim`, `night_from`, `night_to` | Oscurecer de noche (%), de la puesta a la salida del sol o entre las dos horas | 0 |
 | `tap_action` | Toque en una habitación: `zoom`, `toggle_lights`, `none` | `zoom` |
 | `movable_camera` | Cámara móvil | sí |
+| `touch_gestures` | Gestos en pantalla táctil: `orbit` (un dedo gira, dos dedos desplazan y acercan), `map` (un dedo desplaza, dos dedos acercan, giran e inclinan) | `orbit` |
 | `height`, `min_height` | Altura de la tarjeta (`fill`, `aspect`, en px o en `vh`) | `fill`, 320 |
 | `fps_cap` | Máximo de imágenes por segundo (tableta de pared) | 30 |
 | `quality` | Calidad de la imagen: `auto` (más ligera mientras la cámara se mueve si la pantalla no da abasto), `low` (pantalla poco potente), `high` (nunca aligerada) | `auto` |

@@ -94,6 +94,11 @@
       vnow = realNow();
       manual = true;
     },
+    /**
+     * Resolved once the browser has drawn frames of its own: the touches sent to the page meanwhile were handled
+     * (it hands the moves of the fingers to the page with its frames, not as they come).
+     */
+    settle: () => new Promise((done) => realRaf(() => realRaf(() => done()))),
     /** Move the time on by `ms`: the timers due fire, then one animation frame is drawn. */
     step(ms) {
       const target = vnow + ms;

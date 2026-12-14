@@ -186,6 +186,8 @@ import { renderVoice, toggleVoice } from './ui-voice.js';
 import { renderSummary, toggleSummary } from './ui-summary.js';
 import { pushNetwork, renderNetwork, toggleNetwork } from './ui-network.js';
 import { renderLayerChip, renderLayerLegend, roomMeasures } from './ui-heatmap.js';
+import { renderPerf, tickPerf } from './ui-perf.js';
+import { NO_PROBE } from './engine/probe.js';
 
 /** Room whose layer an entity belongs to (set while zoomed on it), else the room it stands in. */
 const entityRoom = (s) => s.layer || s.room;
@@ -386,7 +388,9 @@ class HouseViewCard extends LitElement {
     if (this._engine) {
       this._engine.opts.fpsCap = c.fps_cap;
       this._engine.setMovable(this._movable);
+      this._engine.setGestures(c.touch_gestures);
       this._engine.setResolution({ adaptive: c.adaptive_resolution, maxRatio: c.max_pixel_ratio });
+      this._engine.setProbe(!!c.show_fps);
     }
     // an editor left open on an option that now forbids it
     if (!this._canEdit && ['edit', 'setup', 'builder'].includes(this._panel)) this._togglePanel(this._panel);
@@ -428,6 +432,8 @@ class HouseViewCard extends LitElement {
       this._hass = h;
       return;
     }
+    const probe = this._probe;
+    const t0 = probe.now();
     this._realHass = h;
     pushLinkHass(this); // the dashboard a link shows full screen follows Home Assistant, not the demo
     // demo home: only the simulated areas and entities are seen, their services handled by the simulator
@@ -464,6 +470,21 @@ class HouseViewCard extends LitElement {
       this._watchSig = sig;
       this.requestUpdate();
     }
+    probe.since('hass', t0); // (what a push of Home Assistant costs, and how often it comes)
+  }
+
+  /** The probe of the view (engine/probe.js): it measures while `show_fps` is on, and does nothing otherwise. */
+  get _probe() {
+    return this._engine ? this._engine.probe : NO_PROBE;
+  }
+
+  /** (An update of the card — its template drawn again, then updated() — is timed while the view is measured.) */
+  scheduleUpdate() {
+    const probe = this._probe;
+    const t0 = probe.now();
+    const done = super.scheduleUpdate();
+    probe.since('update', t0);
+    return done;
   }
 
   /** Every entity the view shows the state of by name (placed, in the panel, followed by a section). */
@@ -822,10 +843,12 @@ class HouseViewCard extends LitElement {
     this._fit();
     this._engine = new HouseEngine(this.renderRoot.querySelector('#view'), {
       movable: this._movable,
+      gestures: this._config.touch_gestures,
       fpsCap: this._config.fps_cap,
       quality: this._config.quality,
       adaptive: this._config.adaptive_resolution,
       maxRatio: this._config.max_pixel_ratio,
+      probe: !!this._config.show_fps,
       onRoomClick: (roomId) => this._roomClick(roomId),
       onZoneClick: (id) => openZone(this, id),
       onPoolCoverClick: (id) => this._poolCoverClick(id),
@@ -843,9 +866,14 @@ class HouseViewCard extends LitElement {
       onHover: (info, ev) => this._hover(info, ev),
     });
     this._engine.onFrame = () => {
-      this._showFps();
+      // (while the view is measured, the dearest overlays are told apart: what is left goes to `overlays`, _frame)
+      const probe = this._probe;
+      tickPerf(this);
+      probe.mark('probe');
       this._placeAnchors();
+      probe.mark('labels');
       placeZones(this);
+      probe.mark('zones');
       placeVehicleChips(this);
       placeColdPins(this);
       placeFeatures(this);
@@ -2553,19 +2581,6 @@ class HouseViewCard extends LitElement {
         show: this._canEdit,
       },
     ].map((it) => (this._toolHidden(it.key) ? { ...it, show: false } : it));
-  }
-
-  /** Frame rate and resolution in a corner of the view (`show_fps`), to tune a screen: written twice a second. */
-  _showFps() {
-    if (!this._config.show_fps || !this._engine) return;
-    const el = this.renderRoot && this.renderRoot.querySelector('.fps');
-    if (!el) return;
-    const now = performance.now();
-    if (now - (this._fpsAt || 0) < 500) return;
-    this._fpsAt = now;
-    const e = this._engine;
-    const id = this._config.browser ? this._config.browser.id : '';
-    el.textContent = `${Math.round(e.fps)} fps · ×${e.pixelRatio.toFixed(2)}${id ? ` · ${id}` : ''}`;
   }
 
   /** Tools the card puts in the toolbar itself (`toolbar_buttons`), the others go to the menu. */
@@ -4611,7 +4626,7 @@ class HouseViewCard extends LitElement {
     return html` <ha-card>
       <div class="wrap">
         <div id="view"></div>
-        ${this._config.show_fps ? html`<div class="fps"></div>` : nothing}
+        ${renderPerf(this)}
         ${this._status === 'empty' || this._status === 'error' ? html`<img class="picture back" src=${PREVIEW_IMG} alt="" />` : nothing}
         ${this._renderAnchors()} ${renderZoneThumbs(this)} ${this._renderTags()} ${renderRoomAlarms(this)} ${renderWindowAlerts(this)}
         ${renderColdPins(this)} ${renderPeopleLabels(this)} ${renderFindPulse(this)} ${renderVehicleChips(this)} ${this._renderLeft()}
@@ -4735,18 +4750,6 @@ class HouseViewCard extends LitElement {
     #view {
       position: absolute;
       inset: 0;
-    }
-    .fps {
-      position: absolute;
-      right: 6px;
-      bottom: 6px; /* the buttons of the views take the bottom left */
-      z-index: 3;
-      pointer-events: none;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, 0.55);
-      color: #fff;
-      font: 11px/1.4 monospace;
     }
     #view canvas {
       display: block;

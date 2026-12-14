@@ -42,6 +42,11 @@ export default {
   ed_movable_camera: 'Bewegliche Kamera',
   ed_movable_camera_help:
     'Mit Maus oder Finger drehen, zoomen und verschieben. Ausgeschaltet: Die Ansicht bleibt bei den gespeicherten Ansichten.',
+  ed_touch_gestures: 'Gesten auf dem Touchscreen',
+  ed_touch_gestures_orbit: 'Ein Finger dreht, zwei Finger verschieben und zoomen',
+  ed_touch_gestures_map: 'Ein Finger verschiebt (wie eine Karte), zwei Finger zoomen, drehen und neigen',
+  ed_touch_gestures_help:
+    'In beiden Fällen zoomt das Aufziehen dort, wo die Finger sind, und ein auf der Ansicht gehaltener Finger holt diesen Punkt in die Mitte.',
   ed_height: 'Höhe der Karte',
   ed_height_fill: 'Bis zum Bildschirmende',
   ed_height_aspect: 'Seitenverhältnis 16/10',
@@ -76,7 +81,8 @@ export default {
   ed_max_pixel_ratio_help:
     'Leer: die Auflösung des Bildschirms. 0,75 oder 0,5 entlasten ein Wandtablet deutlich; am besten pro Browser einstellen (browsers).',
   ed_show_fps: 'Bildrate anzeigen',
-  ed_show_fps_help: 'Bilder pro Sekunde, Auflösung und Kennung des Browsers in einer Ecke der Ansicht, um einen Bildschirm einzustellen.',
+  ed_show_fps_help:
+    'Bilder pro Sekunde, Auflösung und Kennung des Browsers in einer Ecke der Ansicht, um einen Bildschirm einzustellen. Ein Tippen darauf zeigt, was die Bilder kosten, als Text zum Kopieren in einen Bericht.',
   ed_sec_access: 'Zugriff und Werkzeuge',
   ed_allow_edit: 'Bearbeiten erlauben',
   ed_allow_edit_help:

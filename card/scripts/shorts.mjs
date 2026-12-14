@@ -4,8 +4,10 @@
 // software rendering is, then ffmpeg puts the pictures together. Nothing of a real home is involved.
 // `npm run shorts` films them all; `SHORTS_ONLY=koi,pool npm run shorts` only those whose file name holds one of these texts.
 // Written to card/.shorts/out/ (MP4, H.264, no sound).
+// `SHORTS_STILLS=2,6.5,11 SHORTS_ONLY=touch npm run shorts` writes only the pictures of these seconds, to
+// card/.shorts/stills/, and no film: the other pictures are not drawn, so a film is looked at before it is made.
 import { createServer } from 'node:http';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync, rmSync, existsSync, renameSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -21,6 +23,7 @@ const WORK = join(CARD, '.shorts');
 const OUT = process.env.SHORTS_OUT || join(WORK, 'out');
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const FPS = Number(process.env.SHORTS_FPS) || 30;
+const STILLS = (process.env.SHORTS_STILLS || '').split(',').filter(Boolean).map(Number);
 const END = 2.5; // seconds of the closing card
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.sh3d': 'application/octet-stream' };
 
@@ -86,7 +89,8 @@ async function openCard(browser, port, short) {
   page.on('pageerror', (e) => console.log('  page error:', e.message));
   page.on('console', (m) => m.type() === 'error' && console.log('  console:', m.text()));
   // laid out at 720x1280, drawn at 1.5: 1080x1920 pictures, the text of the card big enough for a phone
-  await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1.5 });
+  // (a film whose fingers move the view is shown on a touch screen)
+  await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1.5, hasTouch: !!short.fingers });
   await page.evaluateOnNewDocument(readFileSync(join(HERE, 'shorts', 'clock.js'), 'utf8'));
   await page.evaluateOnNewDocument(
     (opts) => {
@@ -186,6 +190,65 @@ async function act(page, a, t) {
   await page.evaluate(([x, y, tt]) => window.reel.ring(x, y, tt), [at[0], at[1], t]);
 }
 
+const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+
+/** The point at the share `k` of a path of page points (a single point: a finger that stays where it is). */
+function along(path, k) {
+  if (path.length < 2) return path[0];
+  const lengths = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1]));
+  let left = lengths.reduce((a, b) => a + b, 0) * k;
+  let i = 0;
+  while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
+  const s = lengths[i] ? Math.min(1, left / lengths[i]) : 0;
+  return [path[i][0] + (path[i + 1][0] - path[i][0]) * s, path[i][1] + (path[i + 1][1] - path[i][1]) * s];
+}
+
+/**
+ * The fingers of a film about the touch screen (`fingers` of a short): each one is put down at `from` (seconds),
+ * slides along its `path` (page pixels) and is lifted at `to`. With an `anchor` ([x, z] of the plan, and a height
+ * over the ground), the path is counted from where that point of the world is on the page when the finger is put
+ * down: the finger lands on the house wherever the film has brought it. They are real touches, which the card takes
+ * as it takes those of a tablet, and a disc shows where each one presses; `pulse`: a ring opens that long after
+ * the finger was put down (a long press that is taken).
+ */
+async function touch(page, strokes, t) {
+  const shown = [];
+  let sent = false;
+  for (const s of strokes) {
+    if (t < s.from) continue;
+    if (t > s.to) {
+      if (s.handle) await s.handle.end();
+      sent ||= !!s.handle;
+      s.handle = null;
+      continue;
+    }
+    sent = true;
+    if (s.anchor && !s.done) {
+      const base = await page.evaluate(([x, z, up = 0]) => window.reel.screen(x, window.reel.ground(x, z) + up, z), s.anchor);
+      if (!base) console.log('  finger anchor off the view:', JSON.stringify(s.anchor));
+      else s.path = s.path.map((p) => [base[0] + p[0], base[1] + p[1]]);
+    }
+    const at = along(s.path, ease((t - s.from) / (s.to - s.from)));
+    if (s.handle) await s.handle.move(at[0], at[1]);
+    else if (!s.done) s.handle = await page.touchscreen.touchStart(at[0], at[1]);
+    s.done = true;
+    if (s.pulse != null && !s.pulsed && t >= s.from + s.pulse) {
+      s.pulsed = true;
+      await page.evaluate(([x, y, tt]) => window.reel.pulse(x, y, tt), [at[0], at[1], t]);
+    }
+    shown.push(at);
+  }
+  // (the picture is drawn once every finger has moved: never between the two fingers of a pinch)
+  await page.evaluate(
+    (list, wait) => {
+      window.reel.fingers(list);
+      return wait ? window.__clock.settle() : null;
+    },
+    shown,
+    sent,
+  );
+}
+
 async function film(browser, port, short) {
   const page = await openCard(browser, port, short);
   const frames = join(WORK, 'frames', short.file);
@@ -199,9 +262,18 @@ async function film(browser, port, short) {
   const total = Math.round((short.seconds + END) * FPS);
   const t0 = Date.now();
   const acts = plan(short.actions || []);
+  const strokes = (short.fingers || []).map((s) => ({ ...s }));
+  // (only some pictures are wanted: the film is played through, the others are not drawn)
+  const stills = STILLS.map((s) => Math.round(s * FPS));
+  if (stills.length) mkdirSync(join(WORK, 'stills'), { recursive: true });
   for (let i = 0; i < total; i++) {
     const t = i / FPS;
+    if (stills.length) {
+      if (i > Math.max(...stills)) break;
+      await page.evaluate((on) => window.reel.draw(on), stills.includes(i));
+    }
     while (acts.length && acts[0].t <= t + 1e-6) await act(page, acts.shift(), t);
+    if (strokes.length) await touch(page, strokes, t);
     await page.evaluate(
       (t, dt, film, captions) => {
         window.reel.end(t >= film);
@@ -216,12 +288,28 @@ async function film(browser, port, short) {
       short.seconds,
       short.captions || [],
     );
+    if (stills.length) {
+      if (!stills.includes(i)) continue;
+      const still = join(WORK, 'stills', `${short.file}-${t.toFixed(2)}.jpg`);
+      await page.screenshot({ path: still, type: 'jpeg', quality: 90 });
+      // (with where the camera is by then: what a film about the camera is checked on)
+      const cam = await page.evaluate(() => {
+        const { controls, camera } = window.card._engine;
+        const deg = (a) => Math.round((a * 180) / Math.PI);
+        return `turned ${deg(controls.getAzimuthalAngle())}°, tilted ${deg(controls.getPolarAngle())}°, zoom ${camera.zoom.toFixed(2)}`;
+      });
+      console.log('  wrote', still, `(${cam})`);
+      continue;
+    }
     await page.screenshot({ path: join(frames, `f${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
     if (i % FPS === 0) console.log(`  ${short.file}: ${i}/${total} (${Math.round((Date.now() - t0) / 1000)} s)`);
   }
   await page.close();
+  if (stills.length) return;
   mkdirSync(OUT, { recursive: true });
   const mp4 = join(OUT, `${short.file}.mp4`);
+  // (written under another name until it is whole: a film cut short still plays, and would pass for done)
+  const part = join(OUT, `${short.file}.part.mp4`);
   const ff = spawnSync(
     'ffmpeg',
     [
@@ -242,11 +330,12 @@ async function film(browser, port, short) {
       'yuv420p',
       '-movflags',
       '+faststart',
-      mp4,
+      part,
     ],
     { stdio: 'inherit' },
   );
   if (ff.status !== 0) throw new Error(`ffmpeg failed for ${short.file}`);
+  renameSync(part, mp4);
   console.log('  wrote', mp4);
 }
 

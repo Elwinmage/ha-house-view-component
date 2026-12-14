@@ -19,6 +19,7 @@ export const DEFAULTS = {
   show_airing: true,
   tap_action: 'zoom',
   movable_camera: true,
+  touch_gestures: 'orbit',
   height: 'fill',
   min_height: 320,
   fps_cap: 30,
@@ -134,6 +135,7 @@ export function editorSchema(t, homes = []) {
         selector: { select: { mode: 'dropdown', options: choices('tap_action', ['zoom', 'toggle_lights', 'none']) } },
       },
       { name: 'movable_camera', selector: { boolean: {} } },
+      { name: 'touch_gestures', selector: { select: { mode: 'dropdown', options: choices('touch_gestures', ['orbit', 'map']) } } },
       {
         name: 'height',
         selector: { select: { mode: 'dropdown', custom_value: true, options: choices('height', ['fill', 'aspect']) } },
