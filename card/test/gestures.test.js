@@ -3,11 +3,13 @@ import * as THREE from 'three';
 
 import {
   FOLLOW_MOST,
+  GLIDE_RATE,
   TILT_SLACK,
   TWIST_SLACK,
   afterSlack,
   bearing,
   centreShift,
+  glideShare,
   levelShift,
   spread,
   tilted,
@@ -237,5 +239,33 @@ describe('a camera tilted around its target', () => {
     expect(again[0]).toBeCloseTo(0);
     expect(again[2]).toBeGreaterThan(0);
     expect(tilted([1, 2, 3], [1, 2, 3], 0.5, 0, max)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('the glide of the camera to a stop', () => {
+  it('is the one of the controls at the pace it is told for', () => {
+    expect(glideShare(0.1, 1 / GLIDE_RATE)).toBeCloseTo(0.1, 12);
+    expect(glideShare(0.25, 1 / GLIDE_RATE)).toBeCloseTo(0.25, 12);
+  });
+
+  it('leaves as much of a move after as long, whatever the display draws', () => {
+    /** What is left of a move after `seconds`, drawn at `fps` frames a second. */
+    const left = (fps, seconds) => {
+      let rest = 1;
+      for (let i = 0; i < Math.round(fps * seconds); i++) rest *= 1 - glideShare(0.1, 1 / fps);
+      return rest;
+    };
+    expect(left(30, 0.8)).toBeCloseTo(Math.pow(0.9, 24), 12);
+    for (const fps of [2.5, 18.75, 60, 150]) expect(left(fps, 0.8)).toBeCloseTo(left(30, 0.8), 9);
+    expect(left(30, 2)).toBeLessThan(0.002); // (two seconds end a glide)
+    // counted in frames, as the controls do, a display at 3.5 frames a second would still be half way after two
+    expect(Math.pow(0.9, 7)).toBeGreaterThan(0.45);
+  });
+
+  it('makes more of the move in a longer frame, never all of it, and no more than a second of it', () => {
+    expect(glideShare(0.1, 1 / 60)).toBeLessThan(0.1);
+    expect(glideShare(0.1, 0.3)).toBeGreaterThan(0.6);
+    expect(glideShare(0.1, 1)).toBeLessThan(1);
+    expect(glideShare(0.1, 60)).toBe(glideShare(0.1, 1));
   });
 });

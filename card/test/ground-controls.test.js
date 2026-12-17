@@ -158,4 +158,38 @@ describe('the camera controls of the view', () => {
     expect(onScreen(cam, ground)[0]).toBeCloseTo(W / 2 - (4 / 40) * W, 3);
     expect(controls.target.y).toBeCloseTo(1);
   });
+  it('glide to a stop in the same time whatever the pace of the display', () => {
+    /** The camera `seconds` after a turn was let go, on a display that draws `fps` frames a second. */
+    const after = (fps, seconds, glide = 0.1) => {
+      const { cam, controls, el } = view();
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.1;
+      controls.glide = glide;
+      el.listeners.pointerdown(mouse(300, 300));
+      el.listeners.pointermove(mouse(360, 300));
+      el.listeners.pointermove(mouse(420, 310));
+      el.listeners.pointerup(mouse(420, 310));
+      for (let i = 0; i < Math.round(fps * seconds); i++) controls.update(1 / fps);
+      return cam.position.clone();
+    };
+    const start = view().cam.position;
+    const usual = after(30, 2);
+    expect(usual.distanceTo(start)).toBeGreaterThan(5); // (the view did turn)
+    for (const fps of [4, 15, 60]) expect(after(fps, 2).distanceTo(usual)).toBeLessThan(0.02);
+    // half a second after, the glide is as far on a slow display as on the usual one
+    expect(after(4, 0.5).distanceTo(after(30, 0.5))).toBeLessThan(0.02);
+    // (counted in frames, as three.js does, the slow display would still be far from there)
+    expect(after(4, 0.5, null).distanceTo(after(30, 0.5, null))).toBeGreaterThan(1);
+  });
+
+  it('keep the damping of three.js while no time is given for the frame', () => {
+    const { controls } = view();
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.1;
+    controls.glide = 0.1;
+    controls.update();
+    expect(controls.dampingFactor).toBe(0.1);
+    controls.update(0.2);
+    expect(controls.dampingFactor).toBeGreaterThan(0.4);
+  });
 });

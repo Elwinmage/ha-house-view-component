@@ -410,6 +410,8 @@ Pour l'une comme pour l'autre, le bouton 🎯 à côté de la liste des côtés 
 
 **Bâche posée** : *＋ Bâche posée* ajoute une couverture sans enrouleur — une **bâche à bulles** ou une **bâche d'hiver**, de la couleur de son choix — posée sur tout le bassin ou retirée, en fondu. N'importe quelle entité ouvert / fermé la pose (actif = posée, *Inverser* retourne la lecture). Liée à l'intégration [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), qui dit par caméra quelle couverture est sur l'eau, la vue dessine la bonne sur un bassin fermé de deux façons : donnez son capteur *Type de couverture* (ou son binary sensor *Bâche déployée*) au volet roulant et à la bâche ; le volet ne se ferme que quand la caméra voit le volet, la bâche que quand elle voit son type.
 
+**Détection de la couverture** : si l'intégration [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component) est installée, la fenêtre d'une piscine ou d'un spa propose ses appareils (un par caméra qui regarde un bassin). Choisir celui du bassin suffit : son état (couvert ou non) et son type (volet, bâche à bulles, bâche d'hiver) pilotent le volet roulant et la bâche posée qui n'ont pas d'entité à eux. Un volet (ou une couverture sans type) ferme le volet roulant ; une bâche à bulles ou d'hiver pose la bâche, dessinée avec l'aspect et la couleur de ce type ; sans volet roulant dessiné, un volet vu par la caméra est posé à plat, avec ses lames. Une couverture qui a sa propre entité (un volet motorisé et sa position, par exemple) la garde. Ce que voit la caméra est rappelé sous la liste.
+
 ![Une piscine dessinée](../images/25-piscines-editeur.jpg)
 
 > La piscine éventuellement dessinée dans Sweet Home 3D est gardée telle quelle.

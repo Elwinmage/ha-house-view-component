@@ -708,3 +708,74 @@ describe('sections of the catalog', async () => {
     setCatalog();
   });
 });
+
+describe('the plants as they are drawn', async () => {
+  const THREE = await import('three');
+  const { setCatalog, createVegetation, PROXY_LAYER } = await import('../src/engine/catalog.js');
+  const build = (placements) => {
+    setCatalog({ trees: TREES }, 'fr');
+    return createVegetation(placements, []);
+  };
+  const shown = (veg) => {
+    const out = [];
+    veg.group.traverse((m) => m.isMesh && m.visible && m.parent.visible && out.push(m));
+    return out;
+  };
+
+  it('are a few instanced meshes, one for each kind of part, that hold every part that shows, where it is', () => {
+    const veg = build([
+      { species: 'oak', at: [5, 0], scale: 1 },
+      { species: 'oak', at: [-3, 4], scale: 1.2 },
+      { species: 'oak', at: [0, -6], scale: 0.9 },
+      { species: 'water-lily', at: [2, 3], scale: 1 },
+    ]);
+    expect(veg.group.children).toHaveLength(4); // (one group a plant: the editor goes by them)
+    veg.group.children[1].position.y = 2.5; // (placed on the ground after it was made, as the engine does)
+    veg.apply(200);
+    const parts = shown(veg);
+    const batches = veg.drawn.children;
+    expect(batches.every((b) => b.isInstancedMesh)).toBe(true);
+    expect(batches.length).toBeLessThan(parts.length);
+    expect(batches.reduce((n, b) => n + b.count, 0)).toBe(parts.length);
+    // the parts themselves are kept out of sight and out of reach of the rays
+    for (const p of parts) expect(p.layers.isEnabled(PROXY_LAYER) && !p.layers.isEnabled(0)).toBe(true);
+    for (const b of batches) expect(b.layers.isEnabled(0)).toBe(true);
+    // each part is drawn where it stands
+    const at = new THREE.Matrix4();
+    for (const p of parts) {
+      const b = batches.find((x) => x.geometry === p.geometry && x.material === p.material);
+      const found = Array.from({ length: b.count }, (_, i) => {
+        b.getMatrixAt(i, at);
+        return [...at.elements];
+      }).some((e) => e.every((v, k) => Math.abs(v - p.matrixWorld.elements[k]) < 1e-6));
+      expect(found).toBe(true);
+    }
+  });
+
+  it('follow the seasons: what the winter takes is not drawn, and comes back in summer', () => {
+    const veg = build([
+      { species: 'oak', at: [5, 0], scale: 1 },
+      { species: 'water-lily', at: [2, 3], scale: 1 },
+    ]);
+    veg.apply(15);
+    const winter = veg.drawn.children.reduce((n, b) => n + b.count, 0);
+    expect(winter).toBe(shown(veg).length);
+    const lily = veg.group.children[1].children[1];
+    const batch = veg.drawn.children.find((b) => b.geometry === lily.geometry);
+    expect(batch.count).toBe(0);
+    expect(batch.visible).toBe(false);
+    veg.apply(200);
+    expect(batch.count).toBe(1);
+    expect(batch.visible).toBe(true);
+    expect(veg.drawn.children.reduce((n, b) => n + b.count, 0)).toBeGreaterThan(winter);
+  });
+
+  it('take in the plants added afterwards', () => {
+    const veg = build([{ species: 'oak', at: [5, 0], scale: 1 }]);
+    veg.apply(200);
+    const before = veg.drawn.children.reduce((n, b) => n + b.count, 0);
+    veg.addStress(5, { x0: -1, x1: 1, z0: -1, z1: 1 });
+    expect(veg.drawn.children.reduce((n, b) => n + b.count, 0)).toBe(shown(veg).length);
+    expect(shown(veg).length).toBeGreaterThan(before);
+  });
+});

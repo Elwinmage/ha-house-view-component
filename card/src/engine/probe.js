@@ -48,6 +48,7 @@ export class Probe {
     this.clock = clock;
     this._names = []; // parts of the frame being drawn, and their times: used again at every frame
     this._times = [];
+    this._tickAt = -Infinity;
     this.reset();
   }
 
@@ -59,6 +60,9 @@ export class Probe {
     this.plain = { cpu: stat(), calls: 0, triangles: 0 }; // `render` of the frames that left the shadows as they were
     this.shadow = { cpu: stat(), gpu: stat(), calls: 0, triangles: 0 }; // and of those that drew them again
     this.timers = new Map(); // name -> stat (ms)
+    this.ticks = stat(); // ms between two frames the browser offers, drawn or not
+    this.tickGaps = new Float32Array(RING);
+    this.bench = null; // what a frame costs the graphics processor, when it was asked (HouseEngine.gpuBench)
     this.builds = { all: stat(), last: [] };
     this._build = null;
     this._first = null; // the rebuild whose first frame is awaited
@@ -72,6 +76,19 @@ export class Probe {
   }
 
   // ---------------------------------------------------------------- frames
+
+  /**
+   * The browser offers a frame at `now` (the time requestAnimationFrame gives), whether the view draws it or leaves
+   * it to keep to its cap. How often it does tells the screen (its shortest wait is one refresh) and whether the
+   * device keeps up with it: a browser that cannot draw at every refresh offers a frame every other one, or fewer.
+   */
+  tick(now) {
+    const gap = now - this._tickAt;
+    this._tickAt = now;
+    if (!(gap > 0 && gap < PAUSE)) return;
+    add(this.ticks, gap);
+    this.tickGaps[(this.ticks.n - 1) % RING] = gap;
+  }
 
   /** A frame starts, `gap` ms after the previous one, where `wanted` ms were expected (the cap of the card). */
   begin(gap, wanted) {
@@ -131,6 +148,11 @@ export class Probe {
     kind.triangles = triangles;
   }
 
+  /** The view was held on purpose (a bench): the wait before its next frame tells nothing of how it runs. */
+  held() {
+    this._skipGap = true;
+  }
+
   /** The graphics processor spent `ms` on a frame (gpu-timer.js): `moving` and `shadows` as end() was told. */
   gpu(ms, moving, shadows) {
     add(shadows ? this.shadow.gpu : (moving ? this.move : this.rest).gpu, ms);
@@ -140,9 +162,19 @@ export class Probe {
 
   /** `name` took the time since `t0` (from now()): a push of Home Assistant, a click, an update of the card... */
   since(name, t0) {
+    this.split(name, t0);
+  }
+
+  /**
+   * The same, and the time now is given back: the next step of the same event starts there. A step is named after
+   * its event, a dot between them ('hass.live' is a step of 'hass'): the report shows the steps under their event.
+   */
+  split(name, t0) {
+    const t = this.clock();
     let s = this.timers.get(name);
     if (!s) this.timers.set(name, (s = stat()));
-    add(s, this.clock() - t0);
+    add(s, t - t0);
+    return t;
   }
 
   // ---------------------------------------------------------------- rebuilds of the world
@@ -192,6 +224,9 @@ export class Probe {
     const both = plain.cpu.n > 0 && shadow.cpu.n > 0;
     return {
       elapsed,
+      // (the shortest wait is the refresh of the screen: one in twenty is shorter, a clock that wavers set aside)
+      ticks: { n: this.ticks.n, mean: mean(this.ticks), least: percentile(this.tickGaps, this.ticks.n, 0.05) },
+      bench: this.bench,
       rest: regime(this.rest),
       move: regime(this.move),
       draw: { calls: plain.calls, triangles: plain.triangles, render: mean(plain.cpu) },
@@ -211,7 +246,9 @@ export class Probe {
         max: this.builds.all.max,
         last: this.builds.last.map((b) => ({ ...b, stages: b.stages.map((s) => [...s]) })),
       },
-      timers: Object.fromEntries([...this.timers].map(([name, s]) => [name, { n: s.n, perSec: perSec(s.n), mean: mean(s), max: s.max }])),
+      timers: Object.fromEntries(
+        [...this.timers].map(([name, s]) => [name, { n: s.n, perSec: perSec(s.n), sum: s.sum, mean: mean(s), max: s.max }]),
+      ),
     };
   }
 }
@@ -220,11 +257,14 @@ export class Probe {
 export const NO_PROBE = Object.freeze({
   on: false,
   now: () => 0,
+  tick() {},
   begin() {},
   mark() {},
   end() {},
+  held() {},
   gpu() {},
   since() {},
+  split: () => 0,
   buildStart() {},
   stage() {},
   buildEnd() {},
@@ -244,7 +284,7 @@ export function sceneCensus(root) {
   const stack = [root];
   while (stack.length) {
     const o = stack.pop();
-    if (!o.visible) continue;
+    if (!o.visible || (o.layers && !(o.layers.mask & 1))) continue; // (hidden, or out of the view's layer)
     c.objects++;
     if (o.isLight) {
       lights.all++;
@@ -279,6 +319,8 @@ const pct = (v) => `${(v * 100).toFixed(1)} %`;
 const secs = (v) => `${(v / 1000).toFixed(1)} s`;
 const row = (label, text) => `${label.padEnd(9)} ${text}`;
 const SMALL = 0.005; // ms: the parts of the loop below it are summed as "others"
+const PEAK = 1; // ms: a part of the loop that never took as much in one frame has no peak worth telling
+const PEAKS = 5; // parts told with their peak, at most
 
 function regimeRows(label, r) {
   if (!r.frames) return [row(label, 'no frame')];
@@ -297,6 +339,41 @@ function regimeRows(label, r) {
   const parts = shown.map((p) => `${p.name} ${ms(p.mean)}`);
   if (others >= SMALL) parts.push(`others ${ms(others)}`);
   if (parts.length) rows.push(row('  parts', parts.join(' · ')));
+  // the longest each part ever took in one frame: what a mean hides, and what makes a frame come late
+  const peaks = r.parts.filter((p) => p.max >= PEAK).sort((a, b) => b.max - a.max);
+  if (peaks.length)
+    rows.push(
+      row(
+        '  peaks',
+        peaks
+          .slice(0, PEAKS)
+          .map((p) => `${p.name} ${ms(p.max)}`)
+          .join(' · '),
+      ),
+    );
+  return rows;
+}
+
+/**
+ * The events between the frames, one a row, and under each the steps it is made of (named `event.step`), the dearest
+ * first: what each costs in one event, so that the steps of an event add up to it.
+ */
+function eventRows(timers) {
+  const rows = [];
+  const all = Object.entries(timers);
+  for (const [name, t] of all) {
+    if (name.includes('.')) continue;
+    rows.push(row(rows.length ? '' : 'events', `${name} ${t.perSec.toFixed(1)}/s (${t.n}) · ${ms(t.mean)} ms (max ${ms(t.max)})`));
+    const steps = all
+      .filter(([step]) => step.startsWith(`${name}.`))
+      .map(([step, s]) => ({ name: step.slice(name.length + 1), mean: s.sum / t.n, max: s.max }))
+      .sort((a, b) => b.mean - a.mean);
+    const shown = steps.filter((s) => s.mean >= SMALL || s.max >= PEAK);
+    const others = steps.filter((s) => !shown.includes(s)).reduce((sum, s) => sum + s.mean, 0);
+    const told = shown.map((s) => `${s.name} ${ms(s.mean)}${s.max >= PEAK ? ` (max ${ms(s.max)})` : ''}`);
+    if (others >= SMALL) told.push(`others ${ms(others)}`);
+    if (told.length) rows.push(row('', `  ${told.join(' · ')}`));
+  }
   return rows;
 }
 
@@ -313,12 +390,23 @@ export function formatReport(p) {
       row(
         'view',
         `${v.width}×${v.height} px · ×${v.ratio.toFixed(2)} (screen ×${v.screen.toFixed(2)}, at most ×${v.top.toFixed(2)}) · quality ${v.quality}` +
-          ` · fps_cap ${v.fpsCap || 'none'}${v.antialias ? ' · antialias' : ''} · shadows ${v.shadowMap}²${v.soft ? ' soft' : ''}`,
+          ` · fps_cap ${v.fpsCap || 'none'}${v.antialias ? ' · antialias' : ''}${v.lite ? ' · simple light' : ''} · shadows ${v.shadowMap}²${v.soft ? ' soft' : ''}`,
       ),
     );
   }
   if (p.gl) rows.push(row('gpu', `${p.gl.name || 'unknown'} · gpu timer ${p.gl.timer ? 'yes' : 'no'}`));
-  rows.push(row('measured', secs(p.elapsed)), '');
+  rows.push(row('measured', secs(p.elapsed)));
+  const k = p.ticks;
+  if (k && k.n) {
+    rows.push(
+      row(
+        'browser',
+        `offers a frame every ${ms(k.mean)} ms` +
+          (k.least > 0 ? ` · at its fastest every ${ms(k.least)} ms (${Math.round(1000 / k.least)} Hz)` : ''),
+      ),
+    );
+  }
+  rows.push('');
   rows.push(...regimeRows('rest', p.rest), ...regimeRows('move', p.move));
   rows.push(row('drawn', `${p.draw.calls} calls · ${big(p.draw.triangles)} triangles · render ${ms(p.draw.render)} ms`));
   const sh = p.shadows;
@@ -332,6 +420,19 @@ export function formatReport(p) {
         : 'never drawn again',
     ),
   );
+  const g = p.bench;
+  if (g) {
+    // (drawn and waited for, the browser held until the graphics processor is done: told where no timer tells it)
+    rows.push(
+      row(
+        'gpu bench',
+        `a frame ${ms(g.full)} ms · with a quarter of its pixels ${ms(g.quarter)}` +
+          (g.unshadowed === null || g.unshadowed === undefined ? ' · no sun' : ` · without shadows ${ms(g.unshadowed)}`) +
+          `${g.matte === undefined ? '' : ` · in a simple light ${ms(g.matte)}`} · in plain colours ${ms(g.flat)} · both ${ms(g.both)}` +
+          ` (${g.width}×${g.height} px, mean of ${g.rounds})`,
+      ),
+    );
+  }
   const s = p.scene;
   if (s) {
     const l = s.lights;
@@ -361,14 +462,6 @@ export function formatReport(p) {
         `${stages.length ? `: ${stages.map(([name, t]) => `${name} ${ms(t)}`).join(' · ')}` : ''}`,
     );
   }
-  const timers = Object.entries(p.timers);
-  if (timers.length) {
-    rows.push(
-      row(
-        'events',
-        timers.map(([name, t]) => `${name} ${t.perSec.toFixed(1)}/s (${t.n}) · ${ms(t.mean)} ms (max ${ms(t.max)})`).join(' | '),
-      ),
-    );
-  }
+  rows.push(...eventRows(p.timers));
   return rows.join('\n');
 }

@@ -1,6 +1,7 @@
 // Alerts of the Window Airing integration (https://github.com/Elwinmage/ha-window-airing) shown on the windows of the
 // plan: a window left open for too long, or open while it rains. Each room it watches has a sensor marked `wa_room`
 // that carries what a card needs. Pure functions, no HA / DOM / three knowledge.
+import { markedOf } from './state-index.js';
 
 /** Kinds of alert, the most pressing first: when both hold for a window, the first one is shown. */
 export const AIRING_KINDS = ['rain', 'airing'];
@@ -15,8 +16,10 @@ const GONE = new Set(['unavailable', 'unknown']);
 
 /** Room sensors of Window Airing among `states` (hass.states), by entity id. */
 export function airingRooms(states) {
-  return Object.values(states || {})
-    .filter((st) => st && st.attributes && st.attributes.wa_room === true && !GONE.has(st.state))
+  // (found by their mark without reading every state of the home at every push: state-index.js)
+  return markedOf(states, 'wa_room')
+    .map((id) => states[id])
+    .filter((st) => !GONE.has(st.state))
     .sort((a, b) => a.entity_id.localeCompare(b.entity_id));
 }
 

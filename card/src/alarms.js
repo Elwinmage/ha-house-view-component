@@ -1,5 +1,6 @@
 // Central alarm badge: the alarms raised in Home Assistant, found by their kind, plus the entities added by hand,
 // minus the ones left out.
+import { idsWhere } from './state-index.js';
 
 /** Kinds of binary sensors that are alarms when on (a door left open or a presence is not). */
 export const ALARM_CLASSES = new Set(['problem', 'safety', 'smoke', 'gas', 'carbon_monoxide', 'moisture', 'heat', 'cold', 'tamper']);
@@ -14,6 +15,14 @@ export function isAlarmKind(st) {
   if (domain === 'alarm_control_panel') return true;
   return domain === 'binary_sensor' && ALARM_CLASSES.has(st.attributes && st.attributes.device_class);
 }
+
+/**
+ * The entities of `states` that are alarms by their kind (as isAlarmKind tells), found without reading every state
+ * of the home each time (state-index.js): the alarms are asked for at every push and at every update of the card.
+ */
+const alarmKind = (domain, deviceClass) =>
+  domain === 'alarm_control_panel' || (domain === 'binary_sensor' && ALARM_CLASSES.has(deviceClass));
+const alarmKinds = (states) => idsWhere(states, 'alarm', alarmKind);
 
 /** True when the alarm of `st` is raised. */
 export function isRaised(st) {
@@ -34,7 +43,7 @@ export function alarmList(states, cfg, skip = null, forced = null) {
   const c = { auto: true, extra: [], ignored: [], ...(cfg || {}) };
   const ignored = new Set(c.ignored);
   const ids = new Set(c.extra.filter((id) => states[id]));
-  if (c.auto) for (const [id, st] of Object.entries(states)) if (isAlarmKind(st) && !(skip && skip.has(id))) ids.add(id);
+  if (c.auto) for (const id of alarmKinds(states)) if (!(skip && skip.has(id))) ids.add(id);
   const sure = new Set((forced || []).filter((id) => states[id]));
   for (const id of sure) ids.add(id);
   const raised = [];

@@ -8,10 +8,11 @@
  * - `move`: the same while the camera moves (null: never lowered), a start: it goes down while the frames are slow.
  *   Automatic starts from the still picture, so that a display that keeps up shows no difference; the low quality
  *   always moves with fewer pixels;
- * - `shadow`: side of the shadow map; `soft`: blurred shadow edges; `antialias`: smoothed edges of the picture.
+ * - `shadow`: side of the shadow map; `soft`: blurred shadow edges; `antialias`: smoothed edges of the picture;
+ * - `lite`: the materials lit as matte surfaces, without reflections (lite.js).
  */
 export const QUALITY = {
-  low: { antialias: false, ratio: 1, move: 0.75, shadow: 1024, soft: false },
+  low: { antialias: false, ratio: 1, move: 0.75, shadow: 1024, soft: false, lite: true },
   auto: { antialias: true, ratio: 2, move: 2, shadow: 2048, soft: true },
   high: { antialias: true, ratio: 2, move: null, shadow: 2048, soft: true },
 };
@@ -119,6 +120,47 @@ export class MotionScale {
   }
 }
 
+/** The picture may creep by this share of a pixel between two frames and still count as standing still. */
+export const STILL = 0.1;
+
+/**
+ * Did the camera move since it was last seen to? The controls let it glide to a stop (their damping): the glide
+ * never quite ends, its last steps far smaller than a pixel, and a camera compared to the last bit would count as
+ * moving for hundreds of frames after the pointer was let go. It has moved when the picture went farther than STILL
+ * pixels from where it was when it last counted as moved — a creep adds up, and is seen in the end.
+ * @param {{pos: object, quat: object, zoom: number}} seen  the camera as it was when it last moved
+ * @param {object} cam     the camera (position, quaternion, zoom)
+ * @param {number} pixel   metres of the world a pixel of the view shows
+ * @param {number} span    pixels from the middle of the view to its corner (a turn moves the corner most)
+ */
+export function cameraMoved(seen, cam, pixel, span) {
+  const dx = cam.position.x - seen.pos.x;
+  const dy = cam.position.y - seen.pos.y;
+  const dz = cam.position.z - seen.pos.z;
+  const far = STILL * pixel;
+  if (dx * dx + dy * dy + dz * dz > far * far) return true;
+  if (Math.abs(cam.zoom - seen.zoom) * span > STILL * seen.zoom) return true;
+  // (the angle between two orientations: 1 - |q.q'| is its square over 8)
+  const q = seen.quat;
+  const c = cam.quaternion;
+  const turn = STILL / span;
+  return 1 - Math.abs(q.x * c.x + q.y * c.y + q.z * c.z + q.w * c.w) > (turn * turn) / 8;
+}
+
+/**
+ * The cap of the frames (option `fps_cap`): when the frame the browser offers at `now` is drawn. `next` is when the
+ * next one is due (0 at the start), `every` the ms between two frames the cap allows (0: no cap). Returns the next
+ * due time when this one is drawn, null when it is left. The frames are kept at the pace of the cap on average, not
+ * spaced by a whole period each: a browser that offers a frame every 29 ms (a display that cannot keep up with its
+ * screen) or every 13.3 ms (a 75 Hz screen) then draws 30 a second, where waiting for 33.3 ms in full would draw one
+ * offer in two (17 a second) or one in three (25 a second). Late, the view starts again from now (never a burst).
+ */
+export function capStep(now, next, every) {
+  if (!every) return 0;
+  if (now < next - 1) return null; // (a millisecond early is in time: the clock of the frames wavers)
+  return now - next > every ? now + every : next + every;
+}
+
 /**
  * A number that changes when what casts a shadow changes: an object moved, turned, was resized, shown or hidden, added
  * or removed, or its shape was edited in place. Read after a frame is drawn (the world matrices are then up to date);
@@ -139,7 +181,9 @@ export function castersSign(root) {
         (e[12] * 1.13 + e[13] * 2.27 + e[14] * 3.41 + e[0] * 5.3 + e[5] * 7.1 + e[10] * 11.9 + e[1] * 13.7 + e[2] * 17.3 + e[6] * 19.1) *
           (1 + (n % 31)) +
         o.geometry.id * 0.37 +
-        (pos ? pos.version * 0.73 : 0);
+        (pos ? pos.version * 0.73 : 0) +
+        // (the plants are drawn as instances: where they stand and how many show is in their matrices)
+        (o.isInstancedMesh ? o.instanceMatrix.version * 0.91 + o.count * 0.29 : 0);
     }
     const kids = o.children;
     for (let i = 0; i < kids.length; i++) stack.push(kids[i]);

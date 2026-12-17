@@ -8,6 +8,9 @@ import {
   ROBOT_DOMAINS,
   LAMP_DOMAINS,
   COVER_DOMAINS,
+  detectDevices,
+  detectEntitiesOf,
+  detectedCover,
   newPool,
   newLamp,
   newCover,
@@ -515,7 +518,8 @@ function renderPoolEditor(card, p) {
     )}
     <div class="hint">${t('pool_robot_hint')}</div>
     ${renderLamps(card, p, commit)} ${renderFalls(card, p, commit)} ${renderAerators(card, p, commit)}
-    ${p.kind === 'pond' ? nothing : renderCover(card, p, commit)} ${p.kind === 'pond' ? nothing : renderSheet(card, p, commit)}
+    ${p.kind === 'pond' ? nothing : renderDetect(card, p, commit)} ${p.kind === 'pond' ? nothing : renderCover(card, p, commit)}
+    ${p.kind === 'pond' ? nothing : renderSheet(card, p, commit)}
     <button
       class="danger"
       @click=${() => {
@@ -843,6 +847,40 @@ function renderAerators(card, p, commit) {
 }
 
 /**
+ * The device of the Pool Cover Detection integration (`pool_cover`) that watches the basin, offered only when the
+ * integration is installed: its camera says whether a cover is on the water and which one, and the roller cover and
+ * the laid sheet with no entity of their own follow it (detectCovers in pools.js). What it sees now is shown under it.
+ */
+function renderDetect(card, p, commit) {
+  const t = card._t;
+  const devices = detectDevices(card._hass);
+  if (!devices.length && !p.detect) return nothing;
+  const gone = !!p.detect && !devices.some((d) => d.id === p.detect);
+  const seen = p.detect && card._hass ? detectedCover(card._hass.states, detectEntitiesOf(card._hass, p.detect)) : null;
+  const what = !seen
+    ? t('pool_detect_unknown')
+    : !seen.on
+      ? t('pool_detect_open')
+      : t(`pool_detect_${['bubble', 'winter', 'shutter'].includes(seen.type) ? seen.type : 'other'}`);
+  return html`<div class="sub">${t('pool_detect')}</div>
+    <select
+      @change=${(e) => {
+        p.detect = e.target.value || undefined;
+        commit();
+      }}
+    >
+      <option value="" ?selected=${!p.detect}>${t('pool_detect_none')}</option>
+      ${devices.map((d) => html`<option value=${d.id} ?selected=${p.detect === d.id}>${d.name}</option>`)}
+      ${gone ? html`<option value=${p.detect} selected>${t('pool_detect_gone')}</option>` : nothing}
+    </select>
+    ${p.detect ? html`<div class="hint">${t('pool_detect_now')} <b>${what}</b></div>` : nothing}
+    <div class="hint">${t('pool_detect_hint')}</div>`;
+}
+
+/** A line under a cover with no entity of its own, on a basin linked to a pool_cover device: it follows the camera. */
+const followsDetect = (card, p, c) => (p.detect && !c.entity ? html`<div class="hint">${card._t('pool_detect_follows')}</div>` : nothing);
+
+/**
  * Roller cover: a sheet of slats that unrolls over the water from one side of the outline. A `cover` entity gives
  * its position, any other entity only says open or closed (`on` taken as closed, which *Swap* turns around). A
  * click on the sheet in the view opens or closes it.
@@ -858,7 +896,7 @@ function renderCover(card, p, commit) {
   return html`<div class="sub" style=${card._poolPart === 'cover' ? 'outline:2px solid var(--primary-color)' : ''}>${t('pool_cover')}</div>
     ${
       c
-        ? html`${card._entityInput(c.entity || '', (v) => set({ entity: v }), COVER_DOMAINS, '')}
+        ? html`${card._entityInput(c.entity || '', (v) => set({ entity: v }), COVER_DOMAINS, '')} ${followsDetect(card, p, c)}
             ${sideSelect(card, p, 'cover', sides, c.side, (v) => set({ side: v }))}
             <div class="row">
               <label class="bnum"
@@ -1029,7 +1067,7 @@ function renderSheet(card, p, commit) {
   return html`<div class="sub">${t('pool_sheet')}</div>
     ${
       c
-        ? html`${card._entityInput(c.entity || '', (v) => set({ entity: v }), COVER_DOMAINS, '')}
+        ? html`${card._entityInput(c.entity || '', (v) => set({ entity: v }), COVER_DOMAINS, '')} ${followsDetect(card, p, c)}
             <div class="row">
               <label
                 >${t('pool_sheet_kind')}

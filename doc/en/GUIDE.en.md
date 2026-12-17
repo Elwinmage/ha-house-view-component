@@ -410,6 +410,8 @@ For both of them, the 🎯 button beside the list of sides lights them up on the
 
 **Laid sheet**: *＋ Laid sheet* adds a cover with no roller — a **bubble cover** or a **winter cover**, in a colour of one's own — that is laid over the whole basin or taken off, fading in and out. Any open / closed entity lays it (on = laid, *Swap* turns the reading around). Linked to the [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component) integration, which tells from a camera which cover lies on the water, the view draws the right one on a pool closed two ways: give its *Cover type* sensor (or its *Cover deployed* binary sensor) to both the roller cover and the sheet; the roller closes only when the camera sees the shutter, the sheet only when it sees its own kind.
 
+**Cover detection**: when the [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component) integration is installed, the window of a pool or a spa offers its devices (one per camera watching a basin). Choosing the basin's one is enough: its state (covered or not) and its type (shutter, bubble cover, winter cover) drive the roller cover and the laid sheet that have no entity of their own. A shutter (or a cover with no type) closes the roller cover; a bubble or winter cover lays the sheet, drawn with the look and colour of that kind; with no roller cover drawn, a shutter seen by the camera is laid flat, with its slats. A cover that has an entity of its own (a motorised shutter and its position, for instance) keeps it. What the camera sees is shown under the list.
+
 ![A drawn pool](../images/25-piscines-editeur.jpg)
 
 > A pool drawn in Sweet Home 3D, if any, is kept as it is.

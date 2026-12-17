@@ -1,7 +1,8 @@
 // The corner of the view that tells how the display keeps up (option `show_fps`): frames per second and resolution
 // and, once it is tapped, everything the probe of the engine measured (engine/probe.js) — where the time of a frame
 // goes, what the scene holds, what the rebuilds cost, how often Home Assistant pushes its states — as a text that can
-// be copied into a report. Nothing of the home is in that text: counts and times only. It is written in English
+// be copied into a report. A button measures what a frame costs the graphics processor, for the devices whose browser
+// cannot time it (the small ones). Nothing of the home is in that text: counts and times only. It is written in English
 // whatever the language of the card, so that a report reads the same from everywhere. Plain functions of the card
 // instance, like ui-general.js.
 import { html, nothing } from 'lit';
@@ -72,6 +73,27 @@ function hold(card) {
   card.requestUpdate();
 }
 
+/**
+ * Measure what a frame costs the graphics processor (HouseEngine.gpuBench): the page is held meanwhile, so the
+ * button is drawn as pressed first. The result is a row of the report.
+ */
+function bench(card) {
+  if (!card._engine || card._perfBusy) return;
+  card._perfBusy = true;
+  card.requestUpdate();
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      try {
+        if (card._engine) card._engine.gpuBench();
+      } finally {
+        card._perfBusy = false;
+        write(card);
+        card.requestUpdate();
+      }
+    }, 30),
+  );
+}
+
 /** A new measure starts: what was measured so far is forgotten. */
 function reset(card) {
   if (card._engine) card._engine.probe.reset();
@@ -130,6 +152,8 @@ export function renderPerf(card) {
                 <ha-icon icon=${card._perfCopied ? 'mdi:check' : 'mdi:content-copy'}></ha-icon></button
               ><button aria-pressed=${card._perfHold ? 'true' : 'false'} @click=${() => hold(card)}>
                 <ha-icon icon=${card._perfHold ? 'mdi:play' : 'mdi:pause'}></ha-icon></button
+              ><button title=${t('perf_bench')} aria-pressed=${card._perfBusy ? 'true' : 'false'} @click=${() => bench(card)}>
+                <ha-icon icon="mdi:speedometer"></ha-icon></button
               ><button title=${t('reset')} @click=${() => reset(card)}><ha-icon icon="mdi:restart"></ha-icon></button>`
           : nothing
       }

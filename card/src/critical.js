@@ -1,7 +1,9 @@
 // Critical alarms: the few that are worth the red banner in the middle of the view, the others staying on the badge
 // of the toolbar. A fire, a gas or a leak, a fridge left open or warming up, too much CO2 in a room, a window open
 // while it rains, someone seen by a camera while nobody is home, the alarm of the house going off. Pure: the states
-// are given, nothing here touches the DOM or Home Assistant.
+// are given, nothing here touches the DOM or Home Assistant. The entities of a kind are found without reading every
+// state of the home each time (state-index.js): these alarms are asked for at every push and at every update.
+import { idsOf } from './state-index.js';
 
 /** Kinds of binary sensors whose alarm is critical. */
 export const CRITICAL_CLASSES = new Set(['smoke', 'gas', 'carbon_monoxide', 'moisture', 'heat', 'cold', 'safety']);
@@ -32,9 +34,8 @@ export function co2Threshold(config) {
 export function co2Alarms(states, threshold) {
   if (!threshold) return [];
   const out = [];
-  for (const [id, st] of Object.entries(states || {})) {
-    if (!id.startsWith('sensor.') || !st.attributes || st.attributes.device_class !== 'carbon_dioxide') continue;
-    const v = numberOf(st);
+  for (const id of idsOf(states, 'sensor', 'carbon_dioxide')) {
+    const v = numberOf(states[id]);
     if (v !== null && v >= threshold) out.push(id);
   }
   return out.sort();
@@ -44,10 +45,7 @@ export function co2Alarms(states, threshold) {
 export function rainWindowAlarms(states, raining) {
   if (!raining) return [];
   const out = [];
-  for (const [id, st] of Object.entries(states || {})) {
-    if (!id.startsWith('binary_sensor.') || !st.attributes || !WINDOW_CLASSES.has(st.attributes.device_class)) continue;
-    if (st.state === 'on') out.push(id);
-  }
+  for (const kind of WINDOW_CLASSES) for (const id of idsOf(states, 'binary_sensor', kind)) if (states[id].state === 'on') out.push(id);
   return out.sort();
 }
 
@@ -56,9 +54,8 @@ export function rainWindowAlarms(states, raining) {
  * Null when it cannot tell (nobody followed, no panel armed): then no camera raises an alarm for an intruder.
  */
 export function homeEmpty(states) {
-  const all = Object.entries(states || {});
-  if (all.some(([id, st]) => id.startsWith('alarm_control_panel.') && ARMED_AWAY.has(st.state))) return true;
-  const people = all.filter(([id]) => id.startsWith('person.')).map(([, st]) => String(st.state));
+  if (idsOf(states, 'alarm_control_panel').some((id) => ARMED_AWAY.has(states[id].state))) return true;
+  const people = idsOf(states, 'person').map((id) => String(states[id].state));
   const known = people.filter((s) => s !== 'unknown' && s !== 'unavailable');
   if (!known.length) return null;
   return known.every((s) => AWAY.has(s) || (s !== 'home' && s !== 'on'));

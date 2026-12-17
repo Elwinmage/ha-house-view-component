@@ -5,7 +5,7 @@
 import { Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import { centreShift, levelShift, zoomShift } from './gestures.js';
+import { centreShift, glideShare, levelShift, zoomShift } from './gestures.js';
 
 const _right = new Vector3();
 const _up = new Vector3();
@@ -22,9 +22,17 @@ export class GroundControls extends OrbitControls {
      * Set by the engine: under the pointer of the wheel, between the two fingers of a pinch.
      */
     this.anchor = null;
+    /**
+     * The share of what is left of a move that is made in a frame at 30 frames a second (see glideShare), or null
+     * for the damping of the controls as three.js counts it, in frames. Needs the time of each frame (update).
+     */
+    this.glide = null;
   }
 
+  /** @param {number|null} deltaTime  seconds since the previous frame (null: not known) */
   update(deltaTime = null) {
+    // (the glide lasts the same time on a slow display as on a fast one)
+    if (this.glide !== null && deltaTime > 0) this.dampingFactor = glideShare(this.glide, deltaTime);
     const cam = this.object;
     const y0 = this.target.y;
     const z0 = cam.zoom;

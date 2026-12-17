@@ -1157,6 +1157,19 @@ export default {
   pool_sheet_color: 'Kolor',
   pool_sheet_hint:
     'Przykrycie bez zwijacza, kładzione na wodę albo zdejmowane. Każda encja otwarte / zamknięte je kładzie (aktywne = położona). Powiązana z integracją Pool Cover Detection (jej sensorem Cover type albo binary sensorem), pojawia się tylko, gdy kamera widzi ten rodzaj przykrycia: basen zamykany roletą i plandeką bąbelkową pokazuje właściwe. Pokrywa rolowana, powiązana z tą samą encją, zamyka się wtedy tylko dla rolety.',
+  pool_detect: 'Wykrywanie przykrycia (Pool Cover Detection)',
+  pool_detect_none: 'Brak',
+  pool_detect_gone: 'Nie znaleziono urządzenia',
+  pool_detect_now: 'Kamera widzi:',
+  pool_detect_unknown: 'na razie nic pewnego',
+  pool_detect_open: 'odkryty basen',
+  pool_detect_bubble: 'plandekę bąbelkową',
+  pool_detect_winter: 'plandekę zimową',
+  pool_detect_shutter: 'roletę',
+  pool_detect_other: 'przykrycie bez typu',
+  pool_detect_hint:
+    'Urządzenie integracji Pool Cover Detection (kamera obserwująca basen) mówi, czy jest przykryty i czym. Roleta zwijana i położona plandeka bez własnej encji podążają za nim: roleta (lub przykrycie bez typu) zamyka roletę, plandeka bąbelkowa lub zimowa kładzie plandekę o wyglądzie tego typu. Bez narysowanej rolety roleta widziana przez kamerę jest kładziona płasko, z lamelami.',
+  pool_detect_follows: 'Bez encji: podąża za wykrywaniem przykrycia.',
   vac_clean: 'Sprzątaj',
   vac_dock: 'Stacja',
   vac_start: 'Start',
@@ -1264,6 +1277,7 @@ export default {
   save_retry: 'Spróbuj ponownie',
   copy: 'Kopiuj',
   copied: 'Skopiowano',
+  perf_bench: 'Zmierz procesor graficzny (widok zatrzyma się na chwilę)',
   flip: 'Odwróć stronę',
   section: 'Przekrój poprzeczny ⟂',
   section_legend:

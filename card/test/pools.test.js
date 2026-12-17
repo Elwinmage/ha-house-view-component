@@ -48,6 +48,12 @@ import {
   aeratorRunning,
   aeratorSwitched,
   freezes,
+  DETECT_COLORS,
+  detectCovers,
+  detectDevices,
+  detectEntitiesOf,
+  detectedCover,
+  sheetColor,
 } from '../src/pools.js';
 import { FROZEN, buildPools, offsetOutline } from '../src/engine/pools-3d.js';
 import { MIN_ACTIVITY, pondFish } from '../src/fish.js';
@@ -864,5 +870,99 @@ describe('ice on a basin', () => {
     p.tick(0.1, 3);
     expect(a.hole.visible).toBe(false);
     expect(a.bubbles.visible).toBe(true);
+  });
+});
+
+describe('a basin linked to a device of the pool_cover integration', () => {
+  const reg = (entity_id, device_id, translation_key, platform = 'pool_cover') => ({ entity_id, device_id, translation_key, platform });
+  const hass = (states = {}) => ({
+    entities: {
+      'binary_sensor.piscine_couverture': reg('binary_sensor.piscine_couverture', 'dev1', 'cover_deployed'),
+      'sensor.piscine_type': reg('sensor.piscine_type', 'dev1', 'cover_type'),
+      'sensor.piscine_score': reg('sensor.piscine_score', 'dev1', 'score'),
+      'binary_sensor.spa_cover': reg('binary_sensor.spa_cover', 'dev2', undefined),
+      'sensor.spa_kind': reg('sensor.spa_kind', 'dev2', undefined),
+      'light.salon': reg('light.salon', 'dev9', undefined, 'hue'),
+    },
+    devices: { dev1: { name: 'Piscine' }, dev2: { name: 'Caméra spa', name_by_user: 'Spa' }, dev9: { name: 'Salon' } },
+    states,
+  });
+
+  it('offers the devices of the integration, by name, and nothing when it is not installed', () => {
+    expect(detectDevices(hass())).toEqual([
+      { id: 'dev1', name: 'Piscine' },
+      { id: 'dev2', name: 'Spa' },
+    ]);
+    expect(detectDevices({ entities: { 'light.a': reg('light.a', 'd', undefined, 'hue') }, devices: {} })).toEqual([]);
+    expect(detectDevices({})).toEqual([]);
+    expect(detectDevices(null)).toEqual([]);
+  });
+
+  it('finds the binary sensor and the Cover type sensor of a device, by their key or else by what they are', () => {
+    expect(detectEntitiesOf(hass(), 'dev1')).toEqual({ deployed: 'binary_sensor.piscine_couverture', type: 'sensor.piscine_type' });
+    const h = hass({ 'sensor.spa_kind': { state: 'unknown', attributes: { options: ['shutter', 'bubble', 'winter', 'other'] } } });
+    expect(detectEntitiesOf(h, 'dev2')).toEqual({ deployed: 'binary_sensor.spa_cover', type: 'sensor.spa_kind' });
+    expect(detectEntitiesOf(hass(), 'dev2')).toEqual({ deployed: 'binary_sensor.spa_cover', type: null }); // (options not known)
+    expect(detectEntitiesOf(hass(), 'gone')).toEqual({ deployed: null, type: null });
+    expect(detectEntitiesOf(hass(), '')).toEqual({ deployed: null, type: null });
+  });
+
+  it('reads what the camera sees: a cover on the water or not, and which one', () => {
+    const ids = { deployed: 'binary_sensor.c', type: 'sensor.t' };
+    const seen = (on, type, attr) =>
+      detectedCover({ 'binary_sensor.c': { state: on, attributes: attr ? { cover_type: attr } : {} }, 'sensor.t': { state: type } }, ids);
+    expect(seen('on', 'bubble')).toEqual({ on: true, type: 'bubble' });
+    expect(seen('off', 'unknown')).toEqual({ on: false, type: null });
+    expect(seen('on', 'unknown', 'winter')).toEqual({ on: true, type: 'winter' }); // (the attribute, as the sensor lags)
+    expect(seen('on', 'unavailable', 'Shutter')).toEqual({ on: true, type: 'shutter' });
+    expect(seen('unavailable', 'bubble')).toBeNull();
+    expect(seen('unknown', 'bubble')).toBeNull();
+    expect(detectedCover({}, ids)).toBeNull();
+    expect(detectedCover({ 'binary_sensor.c': { state: 'on' } }, { deployed: 'binary_sensor.c', type: null })).toEqual({
+      on: true,
+      type: null,
+    });
+    expect(detectedCover(null, ids)).toBeNull();
+  });
+
+  it('closes the roller for a shutter and lays the sheet for a bubble or winter cover, as that kind', () => {
+    const p = { kind: 'pool', detect: 'dev1', cover: { entity: '' }, sheet: { entity: '', kind: 'bubble' } };
+    expect(detectCovers(p, { on: true, type: 'shutter' })).toEqual({ cover: { closed: 1, moving: false }, sheet: { closed: 0 } });
+    expect(detectCovers(p, { on: true, type: 'other' })).toEqual({ cover: { closed: 1, moving: false }, sheet: { closed: 0 } });
+    expect(detectCovers(p, { on: true, type: null })).toEqual({ cover: { closed: 1, moving: false }, sheet: { closed: 0 } });
+    expect(detectCovers(p, { on: true, type: 'winter' })).toEqual({
+      cover: { closed: 0, moving: false },
+      sheet: { closed: 1, kind: 'winter' },
+    });
+    expect(detectCovers(p, { on: true, type: 'bubble' })).toEqual({
+      cover: { closed: 0, moving: false },
+      sheet: { closed: 1, kind: 'bubble' },
+    });
+    expect(detectCovers(p, { on: false, type: null })).toEqual({ cover: { closed: 0, moving: false }, sheet: { closed: 0 } });
+  });
+
+  it('lays a shutter as a sheet of slats on a basin with no roller, and a sheet on a basin with none set up', () => {
+    const spa = { kind: 'spa', detect: 'dev2' };
+    expect(detectCovers(spa, { on: true, type: 'shutter' })).toEqual({ sheet: { closed: 1, kind: 'shutter' } });
+    expect(detectCovers(spa, { on: true, type: 'bubble' })).toEqual({ sheet: { closed: 1, kind: 'bubble' } });
+    expect(detectCovers(spa, { on: false, type: null })).toEqual({ sheet: { closed: 0 } });
+  });
+
+  it('leaves alone the covers that have an entity of their own, a pond, and a basin not linked', () => {
+    const p = { kind: 'pool', detect: 'dev1', cover: { entity: 'cover.volet' }, sheet: { entity: 'switch.bache', kind: 'bubble' } };
+    expect(detectCovers(p, { on: true, type: 'shutter' })).toEqual({});
+    expect(detectCovers({ ...p, sheet: undefined }, { on: true, type: 'shutter' })).toEqual({ sheet: { closed: 0 } });
+    expect(detectCovers({ kind: 'pond', detect: 'dev1' }, { on: true, type: 'bubble' })).toEqual({});
+    expect(detectCovers({ kind: 'pool', cover: { entity: '' } }, { on: true, type: 'shutter' })).toEqual({});
+    expect(detectCovers({ kind: 'pool', detect: 'dev1', cover: { entity: '' } }, null)).toEqual({});
+  });
+
+  it('draws each kind of sheet in its own colour', () => {
+    expect(sheetColor({ sheet: { kind: 'bubble', color: '#123456' } }, 'bubble')).toBe('#123456');
+    expect(sheetColor({ sheet: { kind: 'bubble', color: '#123456' } }, 'winter')).toBe(DETECT_COLORS.winter);
+    expect(sheetColor({ sheet: { color: '#123456' } }, 'bubble')).toBe('#123456');
+    expect(sheetColor({ sheet: { kind: 'bubble', color: '#123456', colors: { winter: '#00ff00' } } }, 'winter')).toBe('#00ff00');
+    expect(sheetColor({}, 'shutter')).toBe(DETECT_COLORS.shutter);
+    expect(sheetColor(null, 'strange')).toBe(DETECT_COLORS.bubble);
   });
 });

@@ -152,6 +152,9 @@ import {
   aeratorsOf,
   aeratorRunning,
   aeratorSwitched,
+  detectCovers,
+  detectEntitiesOf,
+  detectedCover,
 } from './pools.js';
 import { pushFrost } from './frost-watch.js';
 import { flowerColor, flowering, matchEntry, searchSpecies } from './catalog-lib.js';
@@ -179,6 +182,7 @@ import { ensureBle, renderBleEditor, stopBle } from './ui-ble.js';
 import { peopleOf, peopleWatched, petsOf, pushPeople, renderPeopleEditor, renderPeopleLabels, renderPetsEditor } from './ui-people.js';
 import { placeFeatures } from './ui-features.js';
 import { hassAt } from './replay.js';
+import { StateIndex, idsOf } from './state-index.js';
 import { renderReplayBar, stopReplay, toggleReplay } from './ui-replay.js';
 import { energyAvailable, energyWatched, renderEnergy, renderEnergyEditor, toggleEnergy } from './ui-energy.js';
 import { findPerson, renderFind, renderFindPulse, renderFindsEditor, toggleFind } from './ui-find.js';
@@ -302,6 +306,31 @@ const fmtDoy = (doy, lang) =>
   new Date(Date.UTC(2026, 0, doy)).toLocaleDateString(lang || 'en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const DAY_STEP = 0.1; // hours added at every tick of the day run: an hour every 2 s, a day in 48 s
 
+/**
+ * What a push of Home Assistant is passed on to, in order, each under the name its time is told by while the view
+ * is measured (engine/probe.js).
+ */
+const PUSHES = [
+  ['hass.live', (card) => card._pushLive()],
+  ['hass.irrigation', (card) => card._pushIrrigation()],
+  ['hass.openings', (card) => card._pushOpenings()],
+  ['hass.gates', (card) => card._pushGates()],
+  ['hass.pools', (card) => card._pushPools()],
+  ['hass.solar', pushSolar],
+  ['hass.appliances', pushAppliances],
+  ['hass.vehicles', pushVehicles],
+  ['hass.objects', pushObjects],
+  [
+    'hass.cameras',
+    (card) => {
+      scheduleCameraTick(card);
+      pushCameraRigs(card);
+    },
+  ],
+  ['hass.people', pushPeople],
+  ['hass.vacuums', (card) => card._syncVacs()],
+];
+
 class HouseViewCard extends LitElement {
   static properties = {
     _status: { state: true }, // 'loading' | 'ready' | 'empty' | 'error'
@@ -312,7 +341,6 @@ class HouseViewCard extends LitElement {
     _view: { state: true },
     _sim: { state: true },
     _msg: { state: true },
-    _tip: { state: true },
     _movable: { state: true },
     _rev: { state: true }, // bumped by the editors to refresh the panel
     _section: { state: true }, // unfolded section of the editor (one at a time)
@@ -339,6 +367,7 @@ class HouseViewCard extends LitElement {
 
   constructor() {
     super();
+    this._kinds = new StateIndex(); // (the entities of Home Assistant by kind, from a push to the next)
     this._status = 'loading';
     this._panel = null;
     this._views = [];
@@ -432,6 +461,7 @@ class HouseViewCard extends LitElement {
       this._hass = h;
       return;
     }
+    // (while the view is measured, a push is timed step by step: `hass`, and `hass.<step>` under it in the report)
     const probe = this._probe;
     const t0 = probe.now();
     this._realHass = h;
@@ -442,34 +472,32 @@ class HouseViewCard extends LitElement {
     if (this._replay && this._replay.timeline) h = hassAt(h, this._replay.timeline, this._replay.t);
     // a guest: only some kinds of things can be switched (ui-guest.js)
     h = guestHass(this, h);
+    let t = probe.split('hass.given', t0);
     const first = !this._hass;
     this._hass = h;
+    // the lists of the entities by kind are kept from a push to the next while no entity comes or leaves
+    this._kinds.follow(h.states);
+    t = probe.split('hass.kinds', t);
     if (first) this._init();
     else {
-      this._pushLive();
-      this._pushIrrigation();
-      this._pushOpenings();
-      this._pushGates();
-      this._pushPools();
-      pushSolar(this);
-      pushAppliances(this);
-      pushVehicles(this);
-      pushObjects(this);
-      scheduleCameraTick(this);
-      pushCameraRigs(this);
-      pushPeople(this);
-      this._syncVacs();
+      for (const [step, push] of PUSHES) {
+        push(this);
+        t = probe.split(step, t);
+      }
     }
     // placed sensors and the vacuum show live states: re-render only when one of them changed
     const ed = this._data && this._data.edits;
     const watched = this._watchedIds();
+    t = probe.split('hass.watched', t);
     // raised alarms: the badge and its list follow them
     const alarms = ed && this._config.show_alarms !== false ? alarmsOf(this).raised.map((st) => `${st.entity_id}:${st.last_changed}`) : [];
+    t = probe.split('hass.alarms', t);
     const sig = `${watched.map((id) => h.states[id] && h.states[id].last_updated).join('|')}#${alarms.join('|')}`;
     if (sig !== this._watchSig) {
       this._watchSig = sig;
       this.requestUpdate();
     }
+    probe.split('hass.sign', t);
     probe.since('hass', t0); // (what a push of Home Assistant costs, and how often it comes)
   }
 
@@ -655,6 +683,7 @@ class HouseViewCard extends LitElement {
   }
 
   updated() {
+    this._drawTip(); // (hidden under a panel that opened, back when it closed)
     const cv = this.renderRoot.querySelector('#section');
     if (cv && this._editors && this._editors.section) drawSection(cv, this._editors.section);
     // the points of what is being edited in the open section are dragged right away in the view
@@ -1074,11 +1103,14 @@ class HouseViewCard extends LitElement {
     if (this._preview) this._applyPreview();
   }
 
-  /** Links of the doors and windows found on their own (cached: the registry and the areas seldom change). */
+  /**
+   * Links of the doors and windows found on their own (cached: the registry and the areas seldom change, and
+   * entities seldom come, leave or change kind — state-index.js).
+   */
   _openingAuto() {
     const eng = this._engine;
     const hass = this._hass;
-    const src = [hass.entities, this._areas, eng.world.sd, Object.keys(hass.states).length];
+    const src = [hass.entities, this._areas, eng.world.sd, this._kinds.follow(hass.states)];
     if (!this._opAuto || this._opAuto.src.some((v, i) => v !== src[i])) {
       const auto = autoOpeningLinks(
         eng.world.sd.openings,
@@ -1115,12 +1147,14 @@ class HouseViewCard extends LitElement {
         lights[p.id] = poolLight(lamps, (entity, lamp) =>
           mine && mine.lamps.has(lamp) ? { on: true, brightness: 1 } : entity ? entityLight(states[entity]) : null,
         );
-      const cover = p.cover && p.cover.entity ? coverClosed(p.cover, states[p.cover.entity], 'shutter') : null;
+      // what the camera of a linked pool_cover device sees: the covers with no entity of their own follow it
+      const seen = p.detect ? detectCovers(p, detectedCover(states, detectEntitiesOf(this._hass, p.detect))) : {};
+      const cover = p.cover && p.cover.entity ? coverClosed(p.cover, states[p.cover.entity], 'shutter') : seen.cover;
       if (mine && mine.cover !== null) covers[p.id] = { closed: mine.cover, moving: true };
       else if (cover) covers[p.id] = cover;
       // the sheet laid over the water (bubble or winter cover)
-      const sheet = p.sheet && p.sheet.entity ? coverClosed(p.sheet, states[p.sheet.entity], p.sheet.kind) : null;
-      if (mine && mine.sheet) covers[p.id] = { ...covers[p.id], sheet: { closed: 1 } };
+      const sheet = p.sheet && p.sheet.entity ? coverClosed(p.sheet, states[p.sheet.entity], p.sheet.kind) : seen.sheet;
+      if (mine && mine.sheet) covers[p.id] = { ...covers[p.id], sheet: { closed: 1, kind: (p.sheet && p.sheet.kind) || 'bubble' } };
       else if (sheet) covers[p.id] = { ...covers[p.id], sheet };
       const pouring = fallsOf(p);
       if (pouring.length) falls[p.id] = Object.fromEntries(pouring.map((f) => [f.id, fallRunning(f, f.entity ? states[f.entity] : null)]));
@@ -1625,7 +1659,7 @@ class HouseViewCard extends LitElement {
     if (this._engine.focus === roomId) return;
     this._engine.focusRoom(roomId);
     this._focus = roomId;
-    this._tip = null;
+    this._setTip(null);
   }
 
   /** A person found by a tap on its name over its figure. */
@@ -1836,7 +1870,7 @@ class HouseViewCard extends LitElement {
     const set = (this._data && this._data.edits.vacuums) || [];
     const listed = set.map((v) => v.entity).filter(Boolean);
     const conf = this._demo ? null : this._config.vacuum_entity;
-    const ids = conf ? [conf, ...listed] : [...listed, ...Object.keys(h.states).filter((e) => e.startsWith('vacuum.'))];
+    const ids = conf ? [conf, ...listed] : [...listed, ...idsOf(h.states, 'vacuum')];
     const hidden = new Set(set.filter((v) => v.hidden).map((v) => v.entity));
     return [...new Set(ids)].filter((id) => h.states[id] && !hidden.has(id));
   }
@@ -1932,7 +1966,7 @@ class HouseViewCard extends LitElement {
     }
     this._vacSel = new Set();
     this._vacMsg = '';
-    this._tip = null;
+    this._setTip(null);
     this._vacuumSync();
   }
 
@@ -2240,13 +2274,10 @@ class HouseViewCard extends LitElement {
   }
 
   _hover(info, ev) {
-    if (!info || this._vacMode) {
-      this._tip = null;
-      return;
-    }
+    if (!info || this._vacMode) return this._setTip(null);
     const rect = this.renderRoot.querySelector('.wrap').getBoundingClientRect();
     const on = info.lights.filter((l) => l.on).length;
-    this._tip = {
+    this._setTip({
       x: ev.clientX - rect.left + 14,
       y: ev.clientY - rect.top + 14,
       name: info.room.name,
@@ -2258,7 +2289,38 @@ class HouseViewCard extends LitElement {
           : this._config.tap_action !== 'none' && this._areas && this._areas[info.room.id]
             ? 'tip_toggle'
             : null,
-    };
+    });
+  }
+
+  /**
+   * The tooltip of the room under the pointer (null: none). It is written straight into its element: the pointer
+   * crosses rooms several times a second, and drawing the whole card again each time costs far more than a tooltip.
+   */
+  _setTip(tip) {
+    this._tip = tip;
+    this._drawTip();
+  }
+
+  _drawTip() {
+    const el = this.renderRoot && this.renderRoot.querySelector('.tip');
+    if (!el) return;
+    const tip = this._panel ? null : this._tip; // (no tooltip under the panel of the editor)
+    el.style.display = tip ? '' : 'none';
+    if (!tip || tip === this._tipDrawn) return;
+    this._tipDrawn = tip;
+    el.style.left = `${tip.x}px`;
+    el.style.top = `${tip.y}px`;
+    const name = document.createElement('b');
+    name.textContent = tip.name;
+    const lines = [name];
+    if (tip.temp) lines.push(tip.temp);
+    if (tip.lights) lines.push(`${tip.lights} ${this._t('lights_on')}`);
+    if (tip.tap) {
+      const hint = document.createElement('i');
+      hint.textContent = this._t(tip.tap);
+      lines.push(hint);
+    }
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
   }
 
   // ------------------------------------------------------------ edit lock
@@ -4673,16 +4735,7 @@ class HouseViewCard extends LitElement {
           ${this._menuShown(ready) ? tb('mdi:dots-vertical', t('menu'), this._menuOpen, () => this._toggleMenu()) : nothing}
         </div>
         ${this._menuOpen ? this._renderMenu(ready) : nothing}
-        ${
-          this._tip && !this._panel
-            ? html`<div class="tip" style=${`left:${this._tip.x}px;top:${this._tip.y}px`}>
-                <b>${this._tip.name}</b>
-                ${this._tip.temp ? html`<br />${this._tip.temp}` : nothing}
-                ${this._tip.lights ? html`<br />${this._tip.lights} ${t('lights_on')}` : nothing}
-                ${this._tip.tap ? html`<br /><i>${t(this._tip.tap)}</i>` : nothing}
-              </div>`
-            : nothing
-        }
+        <div class="tip" style="display: none"></div>
         ${this._year ? html`<div class="year-chip">📅 ${fmtDoy(this._year.doy, this._hass.language)}</div>` : nothing}
         ${this._status === 'loading' ? html`<div class="overlay">${t('loading')}</div>` : nothing}
         ${this._status === 'error' ? html`<div class="overlay err">${this._error}</div>` : nothing}

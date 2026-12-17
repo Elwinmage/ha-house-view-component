@@ -54,9 +54,11 @@ import { SeaSound } from './engine/sea-sound.js';
 import { poolValid, islandsOf, poolRoomsOf, roomFocus, aeratorsOf } from './pools.js';
 import { pondFish, fishActivity } from './fish.js';
 import { isWaterPlant } from './catalog-lib.js';
-import { QUALITY, MotionScale, RestScale, castersSign, qualityOf } from './engine/pace.js';
+import { QUALITY, MotionScale, RestScale, cameraMoved, capStep, castersSign, qualityOf } from './engine/pace.js';
 import { NO_PROBE, Probe, sceneCensus } from './engine/probe.js';
 import { GpuTimer } from './engine/gpu-timer.js';
+import { liteRenderers } from './engine/lite.js';
+import { BACK, BOTH, FRONT, anyHit, rayIndex } from './engine/ray-index.js';
 
 const VIEW_H = 30; // world height visible at zoom 1
 const SHADOW_EVERY = 1000; // ms: the shadows are drawn again at least this often (safety net of _watchShadows)
@@ -110,6 +112,9 @@ function pointInPoly(x, z, poly) {
   return inside;
 }
 
+const OCC_EVERY = 150; // ms: what the house hides is asked again at most this often while the camera moves
+const OCC_BUDGET = 1; // ms of a frame given to asking it again (one label at least)
+
 export class HouseEngine {
   /**
    * @param {HTMLElement} container
@@ -123,6 +128,7 @@ export class HouseEngine {
     const q = QUALITY[qualityOf(this.opts.quality)];
     this.quality = q;
     this.renderer = new THREE.WebGLRenderer({ antialias: q.antialias, powerPreference: 'high-performance' });
+    if (q.lite) liteRenderers.add(this.renderer); // (the simple light of the low quality, lite.js)
     // the still picture follows what the display can draw (option adaptive_resolution), except in high quality
     this.restScale = new RestScale(this._restRatio(), this.opts.adaptive !== false && q.move !== null);
     this.pace = new MotionScale(this.restScale.ratio, q.move);
@@ -151,6 +157,7 @@ export class HouseEngine {
     this.controls = new GroundControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.1;
+    this.controls.glide = 0.1; // (the same glide at the usual 30 frames a second, and as long a one at any other pace)
     this.controls.maxPolarAngle = Math.PI / 2 - 0.02;
     this.controls.minZoom = 0.2;
     this.controls.maxZoom = 9;
@@ -342,6 +349,115 @@ export class HouseEngine {
   }
 
   /**
+   * The programs of the graphics processor the scene will need when the sun rises or sets, made now. A material is
+   * drawn with other programs by day (the sun lights it and casts shadows) than by night: those of the other half of
+   * the day were made the first time the sun crossed the horizon (or a preview of noon was asked), and a small device
+   * stopped for seconds then (3.4 s on a Raspberry Pi 4). They are asked for here, while the home loads: by day those
+   * of the night (where the browser can make them aside, KHR_parallel_shader_compile, they are made meanwhile); by
+   * night those of the day and of the shadow map, drawn once on one pixel. The programs already made (the
+   * same kinds of materials, from a load to the next) are found again at no cost.
+   */
+  _warmPrograms() {
+    const r = this.renderer;
+    if (!r.compile || this.lost) return;
+    const sun = this.env.sun;
+    const was = [sun.visible, sun.castShadow];
+    const up = was[0] && was[1];
+    try {
+      sun.visible = !up;
+      sun.castShadow = !up;
+      if (up) {
+        // by day, the programs of the night, made with the lights as they are now (compile(), not compileAsync(): its
+        // wait for the programs would go on after a rebuild, over materials let go, and throw)
+        r.compile(this.scene, this.camera);
+      } else {
+        // by night, those of the day and those that draw the shadow map (compile() leaves these out): a real frame
+        // with the sun up, on one pixel of the view, which the next frame draws over
+        const size = r.getSize(new THREE.Vector2());
+        r.setScissorTest(true);
+        r.setViewport(0, 0, 1, 1);
+        r.setScissor(0, 0, 1, 1);
+        r.shadowMap.needsUpdate = true;
+        try {
+          r.render(this.scene, this.camera);
+        } finally {
+          r.setScissorTest(false);
+          r.setViewport(0, 0, size.x, size.y);
+          r.setScissor(0, 0, size.x, size.y);
+        }
+      }
+    } catch {
+      // (a context lost meanwhile: the programs will be made when needed, as before)
+    } finally {
+      [sun.visible, sun.castShadow] = was;
+      r.shadowMap.needsUpdate = true; // (the shadow map of the light as it is)
+    }
+  }
+
+  /**
+   * What a frame costs the graphics processor, measured the blunt way: the frame is drawn and one of its pixels is
+   * read back, which holds the browser until the graphics processor is done with it (finish() does not: browsers
+   * make it a mere flush), a few times over. No timer is needed, and the small devices have none — the ones where
+   * it matters most. The same frame is then drawn with a quarter of its pixels; without the shadows; in a simple
+   * light (one plain matte material, lit and shadowed: no reflections, no texture); in plain colours (no light, no
+   * shadow, no texture); in plain colours with a quarter of its pixels. What each saves tells what weighs: the
+   * pixels, the shadows, the lighting of the materials, or the shapes themselves. The view stands still meanwhile (a moment on a computer, seconds on a small
+   * device). Kept by the probe for its report; null while nothing is measured.
+   */
+  gpuBench(rounds = 3) {
+    if (!this.probe.on || !this.world || this.lost) return null;
+    const r = this.renderer;
+    const gl = r.getContext();
+    const size = r.getSize(new THREE.Vector2());
+    const plain = new THREE.MeshBasicMaterial({ color: 0x8a9099 });
+    const matte = new THREE.MeshLambertMaterial({ color: 0x8a9099 });
+    const sun = this.env.sun;
+    const casts = sun.castShadow;
+    const pixel = new Uint8Array(4);
+    const drawn = () => {
+      r.render(this.scene, this.camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    };
+    const timed = (share, material = null, shadows = true) => {
+      this.scene.overrideMaterial = material;
+      sun.castShadow = casts && shadows;
+      r.setViewport(0, 0, size.x * share, size.y * share);
+      r.setScissor(0, 0, size.x * share, size.y * share);
+      r.setScissorTest(share < 1);
+      drawn(); // (the first one compiles what it needs: not counted)
+      const t0 = performance.now();
+      for (let i = 0; i < rounds; i++) drawn();
+      return (performance.now() - t0) / rounds;
+    };
+    let out = null;
+    try {
+      const el = r.domElement;
+      out = {
+        full: timed(1),
+        quarter: timed(0.5),
+        unshadowed: casts ? timed(1, null, false) : null,
+        matte: timed(1, matte),
+        flat: timed(1, plain),
+        both: timed(0.5, plain),
+      };
+      Object.assign(out, { width: el.width, height: el.height, rounds });
+    } finally {
+      this.scene.overrideMaterial = null;
+      sun.castShadow = casts;
+      r.setScissorTest(false);
+      r.setViewport(0, 0, size.x, size.y);
+      r.setScissor(0, 0, size.x, size.y);
+      plain.dispose();
+      matte.dispose();
+      r.render(this.scene, this.camera); // (the picture of the view again)
+      this._last = performance.now();
+      this.probe.held();
+    }
+    this.probe.bench = out;
+    return out;
+  }
+
+  /**
    * What the probe measured (its snapshot), with what the scene holds and what draws it: `view`, `gl`, `scene`.
    * Null while nothing is measured.
    */
@@ -361,6 +477,7 @@ export class HouseEngine {
         quality: qualityOf(this.opts.quality),
         fpsCap: this.opts.fpsCap || 0,
         antialias: this.quality.antialias,
+        lite: !!this.quality.lite,
         shadowMap: this.env.sun.shadow.mapSize.x,
         soft: this.quality.soft,
       },
@@ -873,7 +990,8 @@ export class HouseEngine {
       tree.y = water === null ? w.groundAt(g.position.x, g.position.z) : water + 0.008; // (clear of the ripples)
       g.position.y = tree.y;
     });
-    root.add(w.veg.group);
+    root.add(w.veg.group, w.veg.drawn);
+    w.veg.sync(); // (what is drawn of the plants: one instanced mesh for each kind of part, catalog.js)
     probe.stage('trees');
 
     if (this.treeMode === 'delete' || this.treeMode === 'move') {
@@ -1063,6 +1181,8 @@ export class HouseEngine {
     this._shadowSign = null; // new world, and a new shadow map (env.setSite)
     this.renderer.shadowMap.needsUpdate = true;
     probe.stage('apply');
+    this._warmPrograms();
+    probe.stage('programs');
     if (this.onLoaded) this.onLoaded();
     probe.stage('loaded');
     probe.buildEnd();
@@ -1510,17 +1630,66 @@ export class HouseEngine {
     if (normal && normal[0] * dir.x + normal[1] * dir.z > -0.05) return null; // back of the wall
     const scr = this.project(pos[0], pos[1], pos[2]);
     if (!scr) return null;
-    const sig = `${c.matrixWorld.elements.map((v) => v.toFixed(3)).join(',')}|${c.zoom.toFixed(3)}|${this._visSig()}`;
-    // at most ~7 refreshes per second while the camera moves (raycasts against the walls are not free)
-    const now = performance.now();
-    if (!this._occ || (sig !== this._occSig && now - (this._occT || 0) > 150)) {
-      this._occSig = sig;
-      this._occT = now;
-      this._occ = new Map();
-    }
     const k = `${id}|${pos.map((v) => v.toFixed(2)).join(',')}`;
-    if (!this._occ.has(k)) this._occ.set(k, this._occluded(pos, levelId));
-    return this._occ.get(k) ? null : scr;
+    return this._hiddenAt(k, () => this._occluded(pos, levelId)) ? null : scr;
+  }
+
+  /**
+   * Is the label `k` hidden by the house (`test` tells it, with raycasts against the walls: not free, and dozens of
+   * labels are placed after every frame). The answers are kept for the view they were given in; when the view
+   * changes (at most ~7 times a second while the camera moves) a new answer is due for each. One never asked yet is
+   * given at once; the others are given again by _refreshHidden() before the next frames, the oldest first, within a
+   * budget of time: on a small processor a turn of the camera no longer costs all the labels at once in one frame,
+   * a label showing what the house hid a few frames before meanwhile. Outside a frame they are all given at once.
+   */
+  _hiddenAt(k, test) {
+    const now = performance.now();
+    const vis = this._visSig();
+    // another world, a level or the roof shown or hidden: nothing kept holds
+    if (!this._occ || vis !== this._occVis) {
+      this._occ = new Map();
+      this._occVis = vis;
+      this._occGen = 0;
+      this._occSig = this._viewSig();
+      this._occT = now;
+    } else if (now - this._occT > OCC_EVERY) {
+      const sig = this._viewSig();
+      if (sig !== this._occSig) {
+        this._occGen++;
+        this._occSig = sig;
+        this._occT = now;
+      }
+    }
+    let e = this._occ.get(k);
+    if (!e) this._occ.set(k, (e = { gen: this._occGen, hidden: test() }));
+    else if (e.gen !== this._occGen && !this._inFrame) {
+      e.gen = this._occGen;
+      e.hidden = test();
+    }
+    e.test = test;
+    e.seen = this._occGen;
+    return e.hidden;
+  }
+
+  /** Give again, within `budget` ms (one at least), the answers of _hiddenAt() kept from an older view; forget the unused. */
+  _refreshHidden(budget = OCC_BUDGET) {
+    const occ = this._occ;
+    if (!occ) return;
+    const gen = this._occGen;
+    const stale = [];
+    for (const [k, e] of occ) {
+      if (e.seen < gen - 2)
+        occ.delete(k); // (a label gone, or moved: its key changed)
+      else if (e.gen !== gen) stale.push(e);
+    }
+    if (!stale.length) return;
+    stale.sort((a, b) => a.gen - b.gen);
+    const end = performance.now() + budget;
+    for (let i = 0; i < stale.length; i++) {
+      if (i && performance.now() > end) break;
+      stale[i].gen = gen;
+      stale[i].hidden = stale[i].test();
+    }
   }
 
   /**
@@ -1544,19 +1713,21 @@ export class HouseEngine {
     }
     const scr = this.project(rect.c[0], rect.c[1], rect.c[2]);
     if (!scr) return null;
-    const sig = `${c.matrixWorld.elements.map((v) => v.toFixed(3)).join(',')}|${c.zoom.toFixed(3)}|${this._visSig()}`;
-    const now = performance.now();
-    if (!this._occ || (sig !== this._occSig && now - (this._occT || 0) > 150)) {
-      this._occSig = sig;
-      this._occT = now;
-      this._occ = new Map();
-    }
     const k = `${id}|rect|${rect.c.map((v) => v.toFixed(2)).join(',')}|${rect.w.toFixed(2)}x${rect.h.toFixed(2)}`;
-    if (!this._occ.has(k)) {
-      const seen = rectSamples(rect).filter((p) => !this._occluded(p, levelId, true)).length;
-      this._occ.set(k, seen < 3);
-    }
-    return this._occ.get(k) ? null : scr;
+    const hidden = this._hiddenAt(k, () => rectSamples(rect).filter((p) => !this._occluded(p, levelId, true)).length < 3);
+    return hidden ? null : scr;
+  }
+
+  /**
+   * What tells one view from another for what the house hides: where the camera stands and what is shown. Written
+   * once for all the labels placed after a frame (they are dozens, at every frame), and each time elsewhere.
+   */
+  _viewSig() {
+    if (this._inFrame && this._sigNow) return this._sigNow;
+    const c = this.camera;
+    const sig = `${c.matrixWorld.elements.map((v) => v.toFixed(3)).join(',')}|${c.zoom.toFixed(3)}|${this._visSig()}`;
+    if (this._inFrame) this._sigNow = sig;
+    return sig;
   }
 
   _visSig() {
@@ -1585,8 +1756,47 @@ export class HouseEngine {
       ...w.floors.filter((f) => vis(f.level)).map((f) => f.mesh),
       ...(w.roof && this.visibility.roof ? [w.roof] : []),
     ];
-    const hit = ray.intersectObjects(occ, true).find((h) => h.distance < dist - 0.12);
-    return !!hit;
+    // (the triangles of each mesh by blocks, kept: ray-index.js)
+    const { origin: o, direction: d } = ray.ray;
+    const from = [o.x, o.y, o.z];
+    const way = [d.x, d.y, d.z];
+    const far = dist - 0.12;
+    for (const root of occ) {
+      let hit = false;
+      root.traverse((m) => {
+        if (hit || !m.isMesh) return;
+        if (m.isInstancedMesh || m.isSkinnedMesh || m.morphTargetInfluences) {
+          hit = ray.intersectObject(m, false).some((h) => h.distance < far); // (three.js knows these)
+          return;
+        }
+        const ix = this._rayIndexOf(m);
+        hit = ix ? anyHit(ix.ix, from, way, far, ix.side) : ray.intersectObject(m, false).some((h) => h.distance < far);
+      });
+      if (hit) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The triangles of a mesh in world space, by blocks (ray-index.js), kept while its geometry and its place stay
+   * what they were. Null where three.js is better left to answer: no plain positions, or a raycast of its own.
+   */
+  _rayIndexOf(mesh) {
+    const keep = this._rayIx || (this._rayIx = new WeakMap());
+    const g = mesh.geometry;
+    const pos = g && g.attributes && g.attributes.position;
+    if (!pos || pos.isInterleavedBufferAttribute || pos.itemSize !== 3 || mesh.raycast !== THREE.Mesh.prototype.raycast) return null;
+    mesh.updateWorldMatrix(true, false);
+    const e = mesh.matrixWorld.elements;
+    let k = keep.get(mesh);
+    if (k && k.geometry === g && k.version === pos.version && k.matrix.every((v, i) => v === e[i])) return k;
+    const mat = Array.isArray(mesh.material) ? null : mesh.material;
+    const side = !mat || mat.side === THREE.DoubleSide ? BOTH : mat.side === THREE.BackSide ? BACK : FRONT;
+    const r = g.drawRange;
+    const ix = rayIndex(pos.array, g.index ? g.index.array : null, e, r.start / 3, r.count / 3);
+    k = { geometry: g, version: pos.version, matrix: [...e], side, ix };
+    keep.set(mesh, k);
+    return k;
   }
 
   // ------------------------------------------------------------ display options
@@ -2939,8 +3149,11 @@ export class HouseEngine {
   _frame(now) {
     if (!this.running || this.disposed) return;
     requestAnimationFrame(this._frame);
+    this.probe.tick(now); // (every frame the browser offers, drawn or left to keep to the cap)
     const minDt = this.opts.fpsCap ? 1000 / this.opts.fpsCap : 0;
-    if (now - this._last < minDt - 1) return;
+    const next = capStep(now, this._next || 0, minDt); // (the cap, kept on average: pace.js)
+    if (next === null) return;
+    this._next = next;
     const sinceMs = now - this._last;
     const realDt = Math.min(sinceMs / 1000, 1.5); // the robot keeps its real speed on a slow display
     const dt = Math.min(sinceMs / 1000, 0.1);
@@ -2996,7 +3209,7 @@ export class HouseEngine {
     this._animateRobot(realDt, now / 1000);
     if (this._slots) for (const s of this._slots.values()) this._animateRobot.call(s, realDt, now / 1000);
     probe.mark('robots');
-    this.controls.update();
+    this.controls.update(realDt);
     // a lighter picture while the camera moves, the full one as soon as it rests (pace.js)
     const moved = this._cameraMoved();
     const moving = moved || now < this.pace.until;
@@ -3019,16 +3232,31 @@ export class HouseEngine {
     probe.mark('render');
     this._watchShadows(now);
     probe.mark('shadow watch');
-    if (this.onFrame) this.onFrame();
+    // (the labels are placed with the camera of this frame: it is told apart once for them all, _viewSig; what the
+    // house hides is worked out again for a few of them, within a budget, _refreshHidden)
+    this._sigNow = null;
+    this._refreshHidden();
+    probe.mark('labels hidden');
+    this._inFrame = true;
+    try {
+      if (this.onFrame) this.onFrame();
+    } finally {
+      this._inFrame = false;
+    }
     probe.mark('overlays');
     if (probe.on) probe.end(moving, shadows, this.renderer.info.render.calls, this.renderer.info.render.triangles);
   }
 
-  /** Did the camera move since the previous frame (dragged, zoomed, still gliding, or led to a view)? */
+  /**
+   * Did the camera move since the previous frame (dragged, zoomed, still gliding, or led to a view)? A glide that
+   * no longer moves the picture by a tenth of a pixel is over (pace.js).
+   */
   _cameraMoved() {
     const c = this.camera;
     const k = this._cam;
-    const moved = !k.pos.equals(c.position) || !k.quat.equals(c.quaternion) || k.zoom !== c.zoom;
+    const el = this.renderer.domElement;
+    const height = el.clientHeight || 1;
+    const moved = cameraMoved(k, c, (c.top - c.bottom) / c.zoom / height, Math.hypot(el.clientWidth, height) / 2);
     if (moved) {
       k.pos.copy(c.position);
       k.quat.copy(c.quaternion);

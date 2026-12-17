@@ -1,6 +1,7 @@
 // Vegetation and furniture: a few built-in procedural species and pieces, and the entries of the house catalog
 // (trees, objects: data only, drawn here; see ../catalog-lib.js and doc/format.md of house-catalog).
 import * as THREE from 'three';
+import { liteCompile } from './lite.js';
 import { climateFor, seasonBlend as climateBlend } from '../climate.js';
 import { decodeModel } from './sh3d-models.js';
 import { setPathCatalog } from '../path-art.js';
@@ -500,7 +501,8 @@ function waterGeometry(tree, id) {
  * clump, without touching the geometry. `thin` is the uniform ({ value }) shared with whoever sets the season.
  */
 function thinMaterial(material, thin) {
-  material.onBeforeCompile = (shader) => {
+  material.onBeforeCompile = (shader, renderer) => {
+    liteCompile(material, shader, renderer); // (the simple light of the low quality, lite.js)
     shader.uniforms.uThin = thin;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 aCentre;\nuniform float uThin;')
@@ -596,9 +598,28 @@ function speciesGeometry(sp, opts = {}) {
  * large number of instances stays cheap. `surfaces` receives one entry per leaf
  * material so the environment can blend it toward snow.
  */
+/**
+ * The layer of the meshes of the plants that are only kept for what they say (createVegetation): neither drawn nor
+ * hit by the rays of the view, both of which look at layer 0 only.
+ */
+export const PROXY_LAYER = 31;
+
 export function createVegetation(placements, surfaces) {
   const group = new THREE.Group();
   group.name = 'vegetation';
+  // The meshes of each plant are kept as they always were (the seasons, the editor and the code that changes them
+  // read and set them), but out of sight (PROXY_LAYER): what is drawn is one instanced mesh for each kind of part of
+  // each kind of plant (its trunk, its foliage, its flowers...), the plants of a garden then costing a few draw
+  // calls instead of three or four each. sync() writes where each part is and whether it shows.
+  const drawn = new THREE.Group();
+  drawn.name = 'vegetation-drawn';
+  const batches = new Map(); // geometry + material + depth material -> { parts: [mesh], mesh: InstancedMesh }
+  const enlist = (mesh) => {
+    mesh.layers.set(PROXY_LAYER);
+    const k = `${mesh.geometry.uuid}|${mesh.material.uuid}|${mesh.customDepthMaterial ? mesh.customDepthMaterial.uuid : ''}`;
+    if (!batches.has(k)) batches.set(k, { parts: [], mesh: null });
+    batches.get(k).parts.push(mesh);
+  };
   const cache = new Map(); // species(+length, +colour of its blossom) -> shared resources
   const instances = [];
   const leafMats = new Map();
@@ -675,6 +696,7 @@ export function createVegetation(placements, surfaces) {
         g.add(mesh);
       }
     }
+    for (const mesh of g.children) enlist(mesh);
     const s = p.scale ?? (p.species === 'hedge' ? 1 : 0.9 + rand() * 0.25);
     g.scale.setScalar(s);
     g.position.set(p.at[0], 0, p.at[1]);
@@ -697,9 +719,51 @@ export function createVegetation(placements, surfaces) {
     mat.opacity = on ? GHOST_OPACITY : 1;
   };
 
+  const place = new THREE.Matrix4();
+  const back = new THREE.Matrix4();
+
   const api = {
     group,
+    /** What is drawn of the plants (instanced meshes, see enlist): to be added to the scene beside `group`. */
+    drawn,
     instances,
+    /**
+     * Write into the instanced meshes where each part of each plant is and whether it shows: after the plants were
+     * placed or moved, and after the season changed them (apply() does it).
+     */
+    sync() {
+      group.updateMatrixWorld(true);
+      drawn.updateMatrixWorld(true);
+      back.copy(drawn.matrixWorld).invert();
+      for (const b of batches.values()) {
+        if (!b.mesh || b.mesh.instanceMatrix.count < b.parts.length) {
+          if (b.mesh) {
+            drawn.remove(b.mesh);
+            b.mesh.dispose();
+          }
+          const p = b.parts[0];
+          b.mesh = new THREE.InstancedMesh(p.geometry, p.material, b.parts.length);
+          b.mesh.customDepthMaterial = p.customDepthMaterial;
+          b.mesh.receiveShadow = p.receiveShadow;
+          b.mesh.frustumCulled = false; // (the plants are all over the plot: one sphere around them would hold it all)
+          drawn.add(b.mesh);
+        }
+        let n = 0;
+        let first = null;
+        for (const p of b.parts) {
+          if (!p.visible || !p.parent || !p.parent.visible) continue;
+          first ||= p;
+          b.mesh.setMatrixAt(n++, place.multiplyMatrices(back, p.matrixWorld));
+        }
+        b.mesh.count = n;
+        b.mesh.visible = n > 0;
+        if (first) {
+          b.mesh.castShadow = first.castShadow;
+          b.mesh.renderOrder = first.renderOrder;
+        }
+        b.mesh.instanceMatrix.needsUpdate = true;
+      }
+    },
     /** The plants are being edited (setPreview): those of the water are drawn at their best, whatever the season. */
     preview: false,
     /**
@@ -724,7 +788,7 @@ export function createVegetation(placements, surfaces) {
         add({ species: kinds[Math.floor(r() * kinds.length)], at: [x, z] }, r);
         added++;
       }
-      api.apply(api.lastDoy ?? 200);
+      api.apply(api.lastDoy ?? 200); // (and sync)
     },
     /** Update leaf colors and leaf volume for a day of the year. */
     apply(doy) {
@@ -810,6 +874,7 @@ export function createVegetation(placements, surfaces) {
           inst.leaves.visible = sc > 0.03;
         }
       }
+      api.sync();
     },
   };
   return api;

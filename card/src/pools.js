@@ -384,6 +384,118 @@ export function coverClosed(cfg, st, kind = 'shutter') {
   return { closed: Math.min(Math.max(closed, 0), 1), moving };
 }
 
+// ---------------------------------------------------------------- the pool_cover integration, linked as a device
+
+/**
+ * A basin may be linked to a device of the Pool Cover Detection integration (`pool_cover`, a camera that watches
+ * the water): `p.detect` is its device id. The device says whether a cover is on the water (its binary sensor) and
+ * which one (its *Cover type* sensor: shutter, bubble, winter, other). The roller cover and the laid sheet of the
+ * basin that have no entity of their own then follow it: a shutter (or a cover it cannot name) closes the roller,
+ * a bubble or winter cover lays the sheet, drawn as that kind. A shutter seen on a basin that has no roller drawn
+ * is laid as a sheet of slats.
+ */
+export const DETECT_PLATFORM = 'pool_cover';
+
+/** Kinds of cover the pool_cover integration names, and the default colour each is drawn in as a laid sheet. */
+export const DETECT_COLORS = { shutter: '#dfe4e8', bubble: SHEET_COLORS.bubble, winter: SHEET_COLORS.winter };
+
+const detectIndex = new WeakMap(); // hass.entities -> Map(device id -> [registry entries of pool_cover])
+
+/** The pool_cover entities of the registry, by device (kept as long as the registry is the same object). */
+function detectEntities(entities) {
+  if (!entities) return new Map();
+  let byDevice = detectIndex.get(entities);
+  if (!byDevice) {
+    byDevice = new Map();
+    for (const e of Object.values(entities)) {
+      if (!e || e.platform !== DETECT_PLATFORM || !e.device_id) continue;
+      if (!byDevice.has(e.device_id)) byDevice.set(e.device_id, []);
+      byDevice.get(e.device_id).push(e);
+    }
+    detectIndex.set(entities, byDevice);
+  }
+  return byDevice;
+}
+
+/**
+ * The devices of the pool_cover integration, one per watched camera: [{ id, name }], sorted by name. Empty when the
+ * integration is not installed (the editor then offers nothing).
+ */
+export function detectDevices(hass) {
+  const devices = (hass && hass.devices) || {};
+  return [...detectEntities(hass && hass.entities).keys()]
+    .map((id) => {
+      const d = devices[id] || {};
+      return { id, name: d.name_by_user || d.name || id };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * The entities of a pool_cover device: { deployed (its binary sensor), type (its *Cover type* sensor) }, each null
+ * when it is not found. Found by their translation key, or else by their domain (one binary sensor; the sensor whose
+ * options name the kinds of cover).
+ */
+export function detectEntitiesOf(hass, deviceId) {
+  const list = (deviceId && detectEntities(hass && hass.entities).get(deviceId)) || [];
+  const states = (hass && hass.states) || {};
+  const by = (key) => list.find((e) => e.translation_key === key);
+  const deployed = by('cover_deployed') || list.find((e) => e.entity_id.startsWith('binary_sensor.'));
+  const type =
+    by('cover_type') ||
+    list.find((e) => {
+      const st = states[e.entity_id];
+      const options = st && st.attributes && st.attributes.options;
+      return e.entity_id.startsWith('sensor.') && Array.isArray(options) && options.includes('bubble');
+    });
+  return { deployed: deployed ? deployed.entity_id : null, type: type ? type.entity_id : null };
+}
+
+const NOT_KNOWN = ['unknown', 'unavailable', 'none', ''];
+
+/**
+ * What the camera of a pool_cover device sees: { on (a cover is on the water), type ('shutter', 'bubble', 'winter'
+ * or 'other'; null when it is not named) }, or null when nothing can be told (no device, its binary sensor
+ * unavailable or undecided).
+ */
+export function detectedCover(states, ids) {
+  const st = ids && ids.deployed && states ? states[ids.deployed] : null;
+  if (!st) return null;
+  const s = String(st.state).trim().toLowerCase();
+  if (s !== 'on' && s !== 'off') return null;
+  const typed = ids.type && states[ids.type] ? String(states[ids.type].state).trim().toLowerCase() : '';
+  const attr = st.attributes && st.attributes.cover_type ? String(st.attributes.cover_type).toLowerCase() : '';
+  const type = !NOT_KNOWN.includes(typed) ? typed : attr || null;
+  return { on: s === 'on', type };
+}
+
+/**
+ * The covers of basin `p` that follow what the camera sees (`seen`, from detectedCover): { cover: { closed } for the
+ * roller cover, sheet: { closed, kind } for the laid sheet }, each left out when it does not follow the detection
+ * (it has an entity of its own, or the basin has none of it). The sheet tells its kind only when it is laid, so that
+ * it fades out looking as it was.
+ */
+export function detectCovers(p, seen) {
+  if (!p || !p.detect || !seen || p.kind === 'pond') return {};
+  const shutter = !seen.type || seen.type === 'shutter' || !DETECT_COLORS[seen.type];
+  const out = {};
+  const roller = p.cover && !p.cover.entity;
+  if (roller) out.cover = { closed: seen.on && shutter ? 1 : 0, moving: false };
+  if (!(p.sheet && p.sheet.entity)) {
+    const kind = shutter ? (p.cover ? null : 'shutter') : seen.type;
+    out.sheet = seen.on && kind ? { closed: 1, kind } : { closed: 0 };
+  }
+  return out;
+}
+
+/** Colour of the laid sheet of basin `p` when it is drawn as `kind`: its own colour for its kind, else the default. */
+export function sheetColor(p, kind) {
+  const c = (p && p.sheet) || {};
+  if (c.colors && c.colors[kind]) return c.colors[kind];
+  if (c.color && (c.kind || 'bubble') === kind) return c.color;
+  return DETECT_COLORS[kind] || SHEET_COLORS.bubble;
+}
+
 // ---------------------------------------------------------------- frame of a side of the outline
 
 /**

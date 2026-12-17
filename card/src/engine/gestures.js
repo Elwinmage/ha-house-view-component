@@ -120,3 +120,18 @@ export function together(acc, i, d) {
   acc[1] = Math.max(-TOGETHER_KEPT, Math.min(TOGETHER_KEPT, b - m));
   return m;
 }
+
+/** Frames a second the glide of the camera is told for (the usual cap of the card). */
+export const GLIDE_RATE = 30;
+/** A frame longer than this many seconds counts for this many (the view was hidden, the page was held). */
+const GLIDE_LONGEST = 1;
+
+/**
+ * The glide of the camera to a stop, whatever the display draws. The controls leave part of a move for the frames to
+ * come, `share` of what is left being made at each frame: counted in frames, a glide of two seconds at 30 frames a
+ * second lasts twenty on a small device that draws 3. This is the share to make in a frame that took `dt` seconds,
+ * so that as much is left after as long: `share` itself for a frame at GLIDE_RATE frames a second.
+ */
+export function glideShare(share, dt) {
+  return 1 - Math.pow(1 - share, Math.min(dt, GLIDE_LONGEST) * GLIDE_RATE);
+}

@@ -127,6 +127,18 @@ describe('the cost of the frames', () => {
     expect(s.shadows.gpu).toEqual({ mean: 20, max: 20 });
   });
 
+  it('leaves out the wait after the view was held on purpose', () => {
+    const { p, frame } = probe();
+    frame(33, { render: 2 });
+    p.held();
+    frame(900, { render: 2 }); // (a bench held the page)
+    frame(33, { render: 2 });
+    const s = p.snapshot().rest;
+    expect(s.frames).toBe(3);
+    expect(s.gap.max).toBe(33);
+    expect(s.gap.late).toBe(0);
+  });
+
   it('starts again from nothing', () => {
     const { p, frame, tick } = probe();
     frame(33, { render: 2 });
@@ -151,8 +163,63 @@ describe('what happens between the frames', () => {
     }
     tick(1996);
     const { hass } = p.snapshot().timers;
-    expect(hass).toMatchObject({ n: 2, mean: 2, max: 3 });
+    expect(hass).toMatchObject({ n: 2, sum: 4, mean: 2, max: 3 });
     expect(hass.perSec).toBeCloseTo(1);
+  });
+
+  it('is timed step by step, each step starting where the previous one ended', () => {
+    const { p, tick } = probe();
+    for (const [live, alarms] of [
+      [2, 1],
+      [4, 0],
+    ]) {
+      const t0 = p.now();
+      tick(live);
+      let t = p.split('hass.live', t0);
+      expect(t).toBe(p.now());
+      tick(alarms);
+      t = p.split('hass.alarms', t);
+      tick(0.5);
+      p.since('hass', t0);
+    }
+    const { timers } = p.snapshot();
+    expect(timers.hass).toMatchObject({ n: 2, sum: 8, max: 4.5 });
+    expect(timers['hass.live']).toMatchObject({ n: 2, sum: 6, max: 4 });
+    expect(timers['hass.alarms']).toMatchObject({ n: 2, sum: 1, max: 1 });
+  });
+});
+
+describe('the frames the browser offers', () => {
+  it('tell the refresh of the screen, and whether the device keeps up with it', () => {
+    const { p } = probe();
+    // a 75 Hz screen, and a device that takes two refreshes to draw most of its frames
+    let now = 5000;
+    p.tick(now); // (the first one: nothing to compare it with)
+    for (let i = 0; i < 60; i++) {
+      now += (i % 10 === 0 ? 1000 : 2000) / 75;
+      p.tick(now);
+    }
+    const { ticks } = p.snapshot();
+    expect(ticks.n).toBe(60);
+    expect(ticks.least).toBeCloseTo(13.33, 1);
+    expect(ticks.mean).toBeCloseTo(25.33, 1);
+    const rows = formatReport(p.snapshot()).split('\n');
+    expect(rows).toContain('browser   offers a frame every 25.3 ms · at its fastest every 13.3 ms (75 Hz)');
+    expect(rows[rows.indexOf('') - 1]).toMatch(/^browser/); // (the last of the first lines, before the frames)
+  });
+
+  it('leave out the time the view was not shown, and start again with a new measure', () => {
+    const { p } = probe();
+    p.tick(0);
+    p.tick(16);
+    p.tick(4000); // (the tab was hidden)
+    p.tick(4016);
+    expect(p.snapshot().ticks).toMatchObject({ n: 2, mean: 16 });
+    p.reset();
+    expect(p.snapshot().ticks.n).toBe(0);
+    expect(formatReport(p.snapshot())).not.toContain('browser');
+    p.tick(4033);
+    expect(p.snapshot().ticks.n).toBe(1);
   });
 });
 
@@ -229,6 +296,7 @@ describe('measuring nothing', () => {
     NO_PROBE.stage('levels');
     NO_PROBE.buildEnd();
     NO_PROBE.since('hass', NO_PROBE.now());
+    expect(NO_PROBE.split('hass.live', NO_PROBE.now())).toBe(0);
     NO_PROBE.reset();
     expect(NO_PROBE.on).toBe(false);
     expect(NO_PROBE.now()).toBe(0);
@@ -310,6 +378,7 @@ describe('the report', () => {
         quality: 'auto',
         fpsCap: 30,
         antialias: true,
+        lite: true,
         shadowMap: 2048,
         soft: true,
       },
@@ -320,7 +389,7 @@ describe('the report', () => {
     const rows = text.split('\n');
     expect(rows[0]).toBe('House View 1.6.0');
     expect(text).toContain(
-      '1240×620 px · ×1.50 (screen ×2.00, at most ×2.00) · quality auto · fps_cap 30 · antialias · shadows 2048² soft',
+      '1240×620 px · ×1.50 (screen ×2.00, at most ×2.00) · quality auto · fps_cap 30 · antialias · simple light · shadows 2048² soft',
     );
     expect(text).toContain('ANGLE (Some GPU) · gpu timer yes');
     expect(rows.find((r) => r.startsWith('rest'))).toContain('31 frames · 30.0 fps · every 33.3 ms');
@@ -334,6 +403,71 @@ describe('the report', () => {
     expect(text).toContain('rebuilds  1 · mean 120 ms · max 120 ms');
     expect(rows.find((r) => r.includes('commit'))).toMatch(/^ {2}\+\d+\.\d s commit 120 ms \+ first frame 210 ms: levels 120$/);
     expect(rows.find((r) => r.startsWith('events'))).toMatch(/hass \d+\.\d\/s \(1\) · 0\.40 ms \(max 0\.40\)/);
+  });
+
+  it('tells the longest a part ever took in a frame, the longest first', () => {
+    const { p, frame } = probe();
+    for (let i = 0; i < 20; i++) frame(33, { env: 0.3, labels: 0.2, render: 2, zones: 0.1 });
+    frame(33, { env: 0.3, labels: 9, render: 14, zones: 0.9 });
+    frame(33, { env: 1.5, labels: 0.2, render: 2, zones: 0.1 }, { moving: true });
+    const rows = formatReport(p.snapshot()).split('\n');
+    const peaks = rows.filter((r) => r.startsWith('  peaks'));
+    // (a part that never took a millisecond has no peak to tell: `zones` at rest, all but `render` and `env` in the move)
+    expect(peaks).toEqual(['  peaks   render 14.0 · labels 9.00', '  peaks   render 2.00 · env 1.50']);
+    expect(rows.indexOf(peaks[0])).toBe(rows.findIndex((r) => r.startsWith('  parts')) + 1);
+  });
+
+  it('keeps to the five highest peaks, and tells none where every frame went well', () => {
+    const { p, frame } = probe();
+    frame(33, { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7 });
+    frame(33, { render: 0.9 }, { moving: true });
+    const rows = formatReport(p.snapshot()).split('\n');
+    expect(rows.filter((r) => r.startsWith('  peaks'))).toEqual(['  peaks   g 7.00 · f 6.00 · e 5.00 · d 4.00 · c 3.00']);
+  });
+
+  it('tells each event on a row of its own, its steps under it', () => {
+    const { p, tick } = probe();
+    for (let i = 0; i < 4; i++) {
+      const t0 = p.now();
+      tick(i ? 0.5 : 2.5);
+      let t = p.split('hass.live', t0);
+      tick(0.25);
+      t = p.split('hass.alarms', t);
+      tick(0.004);
+      t = p.split('hass.gates', t);
+      tick(0.004);
+      t = p.split('hass.pools', t);
+      p.since('hass', t0);
+      tick(250);
+    }
+    const t0 = p.now();
+    tick(6);
+    p.since('update', t0);
+    const rows = formatReport(p.snapshot()).split('\n');
+    const at = rows.findIndex((r) => r.startsWith('events'));
+    expect(rows.slice(at)).toEqual([
+      'events    hass 4.0/s (4) · 1.26 ms (max 2.76)',
+      // what a step costs in one event (they add up to it), its longest when it is worth telling, the smallest summed
+      '            live 1.00 (max 2.50) · alarms 0.25 · others 0.01',
+      '          update 1.0/s (1) · 6.00 ms (max 6.00)',
+    ]);
+  });
+
+  it('tells what a frame costs the graphics processor, once it was measured the blunt way', () => {
+    const { p } = probe();
+    expect(formatReport(p.snapshot())).not.toContain('gpu bench');
+    p.bench = { full: 251.2, quarter: 92, unshadowed: 120, matte: 80.5, flat: 61.04, both: 20.5, width: 1158, height: 507, rounds: 3 };
+    let rows = formatReport(p.snapshot()).split('\n');
+    expect(rows).toContain(
+      'gpu bench a frame 251 ms · with a quarter of its pixels 92.0 · without shadows 120 · in a simple light 80.5 · in plain colours 61.0' +
+        ' · both 20.5 (1158×507 px, mean of 3)',
+    );
+    // (at night the sun casts no shadow: there is none to leave out)
+    p.bench = { ...p.bench, unshadowed: null };
+    rows = formatReport(p.snapshot()).split('\n');
+    expect(rows.find((r) => r.startsWith('gpu bench'))).toContain('92.0 · no sun · in a simple light');
+    p.reset();
+    expect(p.snapshot().bench).toBeNull();
   });
 
   it('stays short when nothing happened', () => {

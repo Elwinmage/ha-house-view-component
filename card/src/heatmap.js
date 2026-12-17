@@ -1,6 +1,7 @@
 // Maps of the rooms coloured by what their sensors measure: the temperature, the humidity, the CO₂. Each room takes
 // the sensor its Home Assistant area names for that measure (the temperature and humidity sensors an area can be
 // given), else the first sensor of that kind found in the area. Pure: no three.js, no DOM, unit-tested.
+import { idsOf } from './state-index.js';
 
 /**
  * The measures a map can show, in the order the button goes through them. `stops`: the colour of the floor at
@@ -92,10 +93,8 @@ export function areaSensors(hass, metric, areaOf) {
   const out = {};
   if (!m || !hass) return out;
   if (m.area_key) for (const a of Object.values(hass.areas || {})) if (a && a[m.area_key]) out[a.area_id] = a[m.area_key];
-  const ids = Object.keys(hass.states || {}).sort();
-  for (const id of ids) {
-    const st = hass.states[id];
-    if (!id.startsWith('sensor.') || !st || !st.attributes || st.attributes.device_class !== m.device_class) continue;
+  // (the sensors of that kind, found without reading every state of the home at every push: state-index.js)
+  for (const id of [...idsOf(hass.states, 'sensor', m.device_class)].sort()) {
     const area = areaOf(id);
     if (area && !out[area]) out[area] = id;
   }

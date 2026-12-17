@@ -1,5 +1,6 @@
 // Pure helpers that turn Home Assistant state into the live data the engine understands.
 // No DOM, no three.js: unit-tested in test/.
+import { idsOf } from './state-index.js';
 import { bearingDeg, windKmh, windStrength } from './wind.js';
 
 const norm = (s) =>
@@ -179,12 +180,13 @@ const toHex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2,
  */
 export function roomLights(hass, roomToArea, lightEntities = null, exclude = null) {
   const byArea = {};
-  for (const [id, st] of Object.entries(hass.states || {})) {
-    if (!id.startsWith('light.')) continue;
+  const states = hass.states || {};
+  // (the lights, found without reading every state of the home at every push: state-index.js)
+  for (const id of idsOf(states, 'light')) {
     if (lightEntities && !lightEntities.includes(id)) continue;
     if (exclude && exclude.has(id)) continue; // placed on the plan: drives its own light source
     const area = areaOfEntity(hass, id);
-    if (area) (byArea[area] ||= []).push(st);
+    if (area) (byArea[area] ||= []).push(states[id]);
   }
   const out = {};
   for (const [roomId, area] of Object.entries(roomToArea)) {

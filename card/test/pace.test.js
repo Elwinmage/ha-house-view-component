@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MotionScale, QUALITY, RestScale, castersSign, qualityOf } from '../src/engine/pace.js';
+import { MotionScale, QUALITY, RestScale, STILL, cameraMoved, capStep, castersSign, qualityOf } from '../src/engine/pace.js';
 
 describe('quality of the picture', () => {
   it('falls back to automatic for an unknown name', () => {
@@ -291,5 +291,104 @@ describe('resolution of the still picture', () => {
     expect(a.ratio).toBe(1);
     a.setTop(3);
     expect(a.ratio).toBe(3);
+  });
+});
+
+describe('a camera that stands still', () => {
+  const PIXEL = 0.02; // metres of the world a pixel shows
+  const SPAN = 800; // pixels from the middle of the view to its corner
+  /** A camera turned by `angle` radians about the vertical, as three.js describes it. */
+  const cam = (x = 0, y = 0, z = 0, angle = 0, zoom = 1) => ({
+    position: { x, y, z },
+    quaternion: { x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) },
+    zoom,
+  });
+  const seen = (c) => ({ pos: { ...c.position }, quat: { ...c.quaternion }, zoom: c.zoom });
+  const moved = (from, to) => cameraMoved(seen(from), to, PIXEL, SPAN);
+
+  it('has not moved when nothing changed', () => {
+    expect(moved(cam(3, 12, -7, 0.6, 2), cam(3, 12, -7, 0.6, 2))).toBe(false);
+  });
+
+  it('has moved when the picture slid by more than a tenth of a pixel, whatever the way', () => {
+    const far = STILL * PIXEL;
+    expect(moved(cam(), cam(far * 1.1))).toBe(true);
+    expect(moved(cam(), cam(0, -far * 1.1))).toBe(true);
+    expect(moved(cam(), cam(0, 0, far * 1.1))).toBe(true);
+    expect(moved(cam(), cam(far * 0.7, far * 0.7, far * 0.7))).toBe(true); // (1.2 times as far, askew)
+    expect(moved(cam(), cam(far * 0.9))).toBe(false);
+    expect(moved(cam(), cam(far * 0.5, far * 0.5, far * 0.5))).toBe(false);
+  });
+
+  it('has moved when a zoom pushed the corner of the view by more than a tenth of a pixel', () => {
+    const step = STILL / SPAN; // (share of the zoom that moves the corner by a tenth of a pixel)
+    expect(moved(cam(0, 0, 0, 0, 2), cam(0, 0, 0, 0, 2 * (1 + step * 1.1)))).toBe(true);
+    expect(moved(cam(0, 0, 0, 0, 2), cam(0, 0, 0, 0, 2 * (1 - step * 1.1)))).toBe(true);
+    expect(moved(cam(0, 0, 0, 0, 2), cam(0, 0, 0, 0, 2 * (1 + step * 0.9)))).toBe(false);
+  });
+
+  it('has moved when a turn pushed the corner of the view by more than a tenth of a pixel', () => {
+    const turn = STILL / SPAN;
+    expect(moved(cam(0, 0, 0, 0.6), cam(0, 0, 0, 0.6 + turn * 1.1))).toBe(true);
+    expect(moved(cam(0, 0, 0, 0.6), cam(0, 0, 0, 0.6 - turn * 1.1))).toBe(true);
+    expect(moved(cam(0, 0, 0, 0.6), cam(0, 0, 0, 0.6 + turn * 0.9))).toBe(false);
+  });
+
+  it('takes a quaternion and its opposite for the same orientation', () => {
+    const a = cam(0, 0, 0, 0.6);
+    const b = cam(0, 0, 0, 0.6);
+    for (const k of ['x', 'y', 'z', 'w']) b.quaternion[k] = -b.quaternion[k];
+    expect(moved(a, b)).toBe(false);
+  });
+
+  it('has moved at the first frame, when it was never seen', () => {
+    expect(cameraMoved({ pos: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 }, zoom: 0 }, cam(), PIXEL, SPAN)).toBe(true);
+  });
+
+  it('sees in the end a glide too slow to be seen frame by frame', () => {
+    // the controls let the camera creep by a hundredth of a pixel a frame: no frame alone counts, their sum does
+    const from = seen(cam());
+    let frames = 0;
+    for (let x = 0; !cameraMoved(from, cam(x), PIXEL, SPAN); x += 0.01 * PIXEL) frames++;
+    expect(frames).toBeGreaterThan(9);
+    expect(frames).toBeLessThan(13);
+  });
+});
+
+describe('the cap of the frames', () => {
+  /** The frames drawn in `seconds` when the browser offers one every `offer` ms, with a cap of `fps`. */
+  const drawn = (offer, fps, seconds = 10) => {
+    let next = 0;
+    let n = 0;
+    for (let now = offer; now <= seconds * 1000; now += offer) {
+      const due = capStep(now, next, fps ? 1000 / fps : 0);
+      if (due === null) continue;
+      next = due;
+      n++;
+    }
+    return n / seconds;
+  };
+
+  it('draws as many frames a second as the cap allows, whatever the pace of the browser', () => {
+    expect(drawn(1000 / 60, 30)).toBeCloseTo(30, 0);
+    expect(drawn(1000 / 75, 30)).toBeCloseTo(30, 0); // (waiting 33.3 ms in full: 25)
+    expect(drawn(29, 30)).toBeCloseTo(30, 0); // (a display that cannot keep up: 17)
+    expect(drawn(1000 / 144, 30)).toBeCloseTo(30, 0);
+    expect(drawn(1000 / 60, 20)).toBeCloseTo(20, 0);
+  });
+
+  it('draws every frame offered when they come slower than the cap, or with no cap', () => {
+    expect(drawn(50, 30)).toBeCloseTo(20, 0);
+    expect(drawn(300, 30)).toBeCloseTo(3.33, 1);
+    expect(drawn(1000 / 60, 0)).toBeCloseTo(60, 0);
+    expect(capStep(5, 1000, 0)).toBe(0);
+  });
+
+  it('takes a frame a millisecond early as in time, and starts again from now after a wait (no burst)', () => {
+    expect(capStep(99.2, 100, 33.3)).toBeCloseTo(133.3);
+    expect(capStep(98.5, 100, 33.3)).toBeNull();
+    const next = capStep(5000, 100, 1000 / 30);
+    expect(next).toBeCloseTo(5033.3, 1);
+    expect(capStep(5016, next, 1000 / 30)).toBeNull();
   });
 });

@@ -16,6 +16,7 @@ import {
   fallsOf,
   aeratorsOf,
   freezes,
+  sheetColor,
 } from '../pools.js';
 import { buildPondFish } from './fish-3d.js';
 
@@ -361,7 +362,8 @@ const sheetTextures = new Map();
 /**
  * Tiling picture of a laid sheet, one per kind and colour (shared; none outside a browser). The outline is in
  * metres, so one tile covers one metre. A bubble cover: rows of round bubbles, each lit on one side, and the seams
- * of the strips it is welded from. A winter cover: a woven fabric with its straps.
+ * of the strips it is welded from. A winter cover: a woven fabric with its straps. A shutter, laid flat (a basin
+ * linked to a camera that saw one, with no roller drawn): its slats.
  */
 function sheetTexture(kind, color) {
   if (typeof document === 'undefined') return null;
@@ -374,7 +376,15 @@ function sheetTexture(kind, color) {
     if (!g) return null;
     g.fillStyle = color;
     g.fillRect(0, 0, N, N);
-    if (kind === 'winter') {
+    if (kind === 'shutter') {
+      // slats of about 12 cm, each with the light caught by its top and the groove to the next one
+      for (let y = 0; y < N; y += N / 8) {
+        g.fillStyle = shade(color, 0.25).getStyle();
+        g.fillRect(0, y + 1, N, 3);
+        g.fillStyle = shade(color, -0.4).getStyle();
+        g.fillRect(0, y + N / 8 - 2, N, 2);
+      }
+    } else if (kind === 'winter') {
       g.fillStyle = shade(color, -0.12).getStyle();
       for (let i = 0; i < N; i += 4) g.fillRect(0, i, N, 2); // the weave
       g.fillStyle = shade(color, -0.35).getStyle();
@@ -407,27 +417,34 @@ function sheetTexture(kind, color) {
 
 /**
  * Sheet laid over the water by hand — a bubble or winter cover: no roller, it is put on or taken off, so it fades
- * in and out over the whole basin. `cfg`: see newSheet in pools.js.
+ * in and out over the whole basin. Basin `p` (its `sheet`: see newSheet in pools.js). A basin linked to a pool_cover
+ * device has one even with no sheet set up: it is drawn as the kind of cover the camera sees (styleSheet).
  */
-function buildSheet(poly, cfg, surface, islands) {
-  const kind = cfg.kind === 'winter' ? 'winter' : 'bubble';
-  const color = cfg.color || (kind === 'winter' ? '#3f5a4c' : '#2f6fc9');
-  const map = sheetTexture(kind, color);
-  const mat = new THREE.MeshStandardMaterial({
-    color: map ? '#ffffff' : color,
-    map,
-    roughness: kind === 'winter' ? 0.9 : 0.35,
-    metalness: kind === 'winter' ? 0 : 0.05,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  const mesh = new THREE.Mesh(flatShape(poly, surface + 0.02, islands), mat);
+function buildSheet(p, surface, islands) {
+  const cfg = p.sheet || {};
+  const mat = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  const mesh = new THREE.Mesh(flatShape(p.poly, surface + 0.02, islands), mat);
   mesh.renderOrder = 6;
   mesh.name = 'pool-sheet';
   mesh.visible = false;
   mesh.receiveShadow = true;
-  return { cfg, mesh, mat, cur: 0, to: 0 };
+  const S = { cfg, pool: p, mesh, mat, cur: 0, to: 0, kind: null };
+  styleSheet(S, cfg.kind === 'winter' ? 'winter' : 'bubble');
+  return S;
+}
+
+/** Draw the laid sheet `S` as a cover of `kind` ('bubble', 'winter' or 'shutter'), in the colour of that kind. */
+function styleSheet(S, kind) {
+  if (S.kind === kind) return;
+  S.kind = kind;
+  const color = sheetColor(S.pool, kind);
+  const map = sheetTexture(kind, color);
+  const had = !!S.mat.map;
+  S.mat.map = map;
+  S.mat.color.set(map ? '#ffffff' : color);
+  S.mat.roughness = kind === 'winter' ? 0.9 : kind === 'shutter' ? 0.5 : 0.35;
+  S.mat.metalness = kind === 'bubble' ? 0.05 : 0;
+  if (had !== !!map) S.mat.needsUpdate = true;
 }
 
 /** A laid sheet shown at `cur` (0..1). */
@@ -819,8 +836,9 @@ export function buildPools(list) {
       applyCover(cover);
       g.add(cover.group);
     }
-    // sheet laid over the water (bubble or winter cover), shown when its entity says it is on
-    const sheet = p.sheet && !pond ? buildSheet(p.poly, p.sheet, surface, islands) : null;
+    // sheet laid over the water (bubble or winter cover), shown when its entity says it is on, or when the camera
+    // of a linked pool_cover device sees one
+    const sheet = (p.sheet || p.detect) && !pond ? buildSheet(p, surface, islands) : null;
     if (sheet) g.add(sheet.mesh);
     group.add(g);
     items.push({
@@ -941,7 +959,8 @@ export function buildPools(list) {
     },
     /**
      * Covers of each pool: `map` = { poolId: { closed, moving, sheet } } (see coverClosed in pools.js); `closed`
-     * is the roller cover, `sheet` = { closed } the sheet laid over the water, each one optional. With `snap`, a
+     * is the roller cover, `sheet` = { closed, kind } the sheet laid over the water (`kind`: the cover it is drawn
+     * as, when a camera tells it; see detectCovers), each one optional. With `snap`, a
      * cover jumps to its place instead of travelling (when the world has just been built).
      */
     setCovers(map, snap = false) {
@@ -956,6 +975,7 @@ export function buildPools(list) {
           }
         }
         if (it.sheet && s.sheet) {
+          if (s.sheet.kind) styleSheet(it.sheet, s.sheet.kind);
           it.sheet.to = s.sheet.closed;
           if (snap) {
             it.sheet.cur = s.sheet.closed;

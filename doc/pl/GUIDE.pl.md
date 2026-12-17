@@ -410,6 +410,8 @@ Dla obu przycisk 🎯 obok listy boków podświetla je na ziemi: używany bok je
 
 **Położona plandeka**: *＋ Laid sheet* dodaje przykrycie bez zwijacza — **plandekę bąbelkową** albo **plandekę zimową**, w wybranym kolorze — kładzioną na cały basen albo zdejmowaną, z płynnym przejściem. Każda encja otwarte / zamknięte ją kładzie (aktywne = położona, *Swap* odwraca odczyt). Powiązana z integracją [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), która z kamery rozpoznaje, które przykrycie leży na wodzie, widok rysuje właściwe na basenie zamykanym na dwa sposoby: podaj jej sensor *Cover type* (albo binary sensor *Cover deployed*) zarówno rolecie, jak i plandece; roleta zamyka się tylko, gdy kamera widzi roletę, plandeka tylko przy swoim rodzaju.
 
+**Wykrywanie przykrycia**: gdy zainstalowana jest integracja [Pool Cover Detection](https://github.com/Elwinmage/ha-pool-cover-component), okno basenu lub spa proponuje jej urządzenia (jedno na kamerę obserwującą basen). Wystarczy wybrać urządzenie basenu: jego stan (przykryty lub nie) i typ (roleta, plandeka bąbelkowa, plandeka zimowa) sterują roletą zwijaną i położoną plandeką, które nie mają własnej encji. Roleta (lub przykrycie bez typu) zamyka roletę; plandeka bąbelkowa lub zimowa kładzie plandekę o wyglądzie i kolorze tego typu; bez narysowanej rolety roleta widziana przez kamerę jest kładziona płasko, z lamelami. Przykrycie z własną encją (np. roleta z napędem i jej pozycja) ją zachowuje. To, co widzi kamera, jest pokazane pod listą.
+
 ![Narysowany basen](../images/25-piscines-editeur.jpg)
 
 > Basen narysowany w Sweet Home 3D, jeśli jest, zostaje bez zmian.
