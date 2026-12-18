@@ -147,6 +147,18 @@ No [canal do YouTube](https://www.youtube.com/@elwinmage) do projeto.
 
 ### Shorts
 
+- [Home Assistant House View: Energy flow](https://www.youtube.com/shorts/4Lmap5vgWs8)
+- [Home Assistant House View: Voice use](https://www.youtube.com/shorts/bejGvmq7CKM)
+- [Home Assistant House View: Critical banner](https://www.youtube.com/shorts/O7RYBMY3g8U)
+- [Home Assistant House View:  Room maps](https://www.youtube.com/shorts/xumneXO8ZZ0)
+- [Home Assistant House View: Room panel](https://www.youtube.com/shorts/EZQSv4c7x0Y)
+- [Home Assistant House View: Where is?](https://www.youtube.com/shorts/4GQaLW9p01Y)
+- [Home Assistant House View: Back in time](https://www.youtube.com/shorts/ec1kRcgl6RU)
+- [Home Assistant House View: Intruder detection](https://www.youtube.com/shorts/v9p3JL_8vlI)
+- [Home Assistant House View: Where is the phone?](https://www.youtube.com/shorts/Y7Fmq6ynjaM)
+- [Home Assistant House View:  Fridge alarm](https://www.youtube.com/shorts/hkv19iJ3t1A)
+- [Home Assistant House View: Camera models](https://www.youtube.com/shorts/p06Qk77l2FY)
+- [Home Assistant House View: Wall tablet](https://www.youtube.com/shorts/PvH64La2Uo0)
 - [Home Assistant House View:  Edit led](https://www.youtube.com/shorts/p1SS5W2rYAI)
 - [Home Assistant House View:   Cameras](https://www.youtube.com/shorts/9nPvnpZQe4Y)
 - [Home Assistant House View: Edit Trees](https://www.youtube.com/shorts/RKRhE_D8ZFU)
