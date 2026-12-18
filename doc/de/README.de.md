@@ -236,6 +236,13 @@ auto_reload: false                    # true = die Seite lädt sich von selbst n
 year_seconds: 10                      # 📅 : spielt die Jahreszeiten eines ganzen Jahres in so vielen Sekunden ab (5 bis 60)
 toolbar_buttons: [preview]            # Werkzeuge, die in der Leiste bleiben (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, edit, setup); die anderen sind im Menü ⋮
 hide_menu: false                      # true: kein Menü ⋮ für Benutzer, die keine Administratoren sind (Wandbildschirm)
+adaptive_resolution: true             # das ruhende Bild folgt der gemessenen Bildrate (nicht bei hoher Qualität)
+max_pixel_ratio: 0.75                 # Obergrenze der Auflösung (Pixel pro Bildschirmpixel), z. B. Wandtablet
+show_fps: false                       # Bildrate, Auflösung und Browser-Kennung in einer Ecke der Ansicht
+allow_edit: true                      # false: weder Editor ✎ noch Einrichtung ⚙, auch nicht für Administratoren (nur Ansicht)
+hidden_tools: [demo]                  # aus Leiste und Menü ⋮ entfernte Werkzeuge (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, demo, edit, setup)
+browsers:                             # Optionen pro Browser: Kennung (oder Muster mit *) → Optionen; Browser mit ?browser_id=… in der Adresse oder im Karteneditor benennen
+  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 guest_mode: false                     # true: immer im Gastmodus (Tablet im Gästezimmer)
 guest_allow: [lights, covers, climate, media, scenes]  # was ein Gast schalten darf (auch switches, vacuum)
 kiosk_idle: 0                         # Wandtablet: nach so vielen Sekunden ohne Berührung zurück zur Ansicht der Karte (0: nie)

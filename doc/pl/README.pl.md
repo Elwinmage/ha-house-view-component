@@ -236,6 +236,13 @@ auto_reload: false                    # true = strona przeładowuje się sama po
 year_seconds: 10                      # 📅 : odtwarza pory roku całego roku w tylu sekundach (od 5 do 60)
 toolbar_buttons: [preview]            # narzędzia zostawione na pasku (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, edit, setup); pozostałe są w menu ⋮
 hide_menu: false                      # true: brak menu ⋮ dla użytkowników niebędących administratorami (ekran ścienny)
+adaptive_resolution: true             # nieruchomy obraz podąża za zmierzoną płynnością (poza wysoką jakością)
+max_pixel_ratio: 0.75                 # limit rozdzielczości (pikseli na piksel ekranu), np. tablet ścienny
+show_fps: false                       # płynność, rozdzielczość i identyfikator przeglądarki w rogu widoku
+allow_edit: true                      # false: ani edytora ✎, ani konfiguracji ⚙, nawet dla administratorów (tylko widok)
+hidden_tools: [demo]                  # narzędzia usunięte z paska i menu ⋮ (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, demo, edit, setup)
+browsers:                             # opcje dla przeglądarki: identyfikator (lub wzorzec z *) → opcje; nazwij przeglądarkę przez ?browser_id=… w adresie lub w edytorze karty
+  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 guest_mode: false                     # true: zawsze w trybie gościa (tablet w pokoju gościnnym)
 guest_allow: [lights, covers, climate, media, scenes]  # czym gość może sterować (także switches, vacuum)
 kiosk_idle: 0                         # tablet ścienny: powrót do widoku karty po tylu sekundach bez dotyku (0: nigdy)

@@ -236,6 +236,13 @@ auto_reload: false                    # true = a página recarrega sozinha quand
 year_seconds: 10                      # 📅 : percorre as estações de um ano inteiro neste número de segundos (5 a 60)
 toolbar_buttons: [preview]            # ferramentas que ficam na barra (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, edit, setup); as outras estão no menu ⋮
 hide_menu: false                      # true: sem menu ⋮ para os utilizadores que não são administradores (ecrã de parede)
+adaptive_resolution: true             # a imagem parada segue a fluidez medida (exceto em qualidade alta)
+max_pixel_ratio: 0.75                 # limite de resolução (píxeis por píxel do ecrã), p. ex. tablet de parede
+show_fps: false                       # fluidez, resolução e identificador do navegador num canto da vista
+allow_edit: true                      # false: nem editor ✎ nem configuração ⚙, mesmo para administradores (só vista)
+hidden_tools: [demo]                  # ferramentas retiradas da barra e do menu ⋮ (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, demo, edit, setup)
+browsers:                             # opções por navegador: identificador (ou padrão com *) → opções; nomear um navegador com ?browser_id=… no endereço ou no editor do cartão
+  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 guest_mode: false                     # true: sempre em modo convidado (tablet do quarto de hóspedes)
 guest_allow: [lights, covers, climate, media, scenes]  # o que um convidado pode comandar (também switches, vacuum)
 kiosk_idle: 0                         # tablet de parede: voltar à vista do cartão após estes segundos sem toque (0: nunca)

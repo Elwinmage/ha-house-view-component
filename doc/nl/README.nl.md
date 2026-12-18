@@ -236,6 +236,13 @@ auto_reload: false                    # true = de pagina herlaadt vanzelf wannee
 year_seconds: 10                      # 📅-knop: speelt de seizoenen van een heel jaar af in zoveel seconden (5 tot 60)
 toolbar_buttons: [preview]            # in de werkbalk gehouden hulpmiddelen (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, edit, setup); de andere staan in het ⋮-menu
 hide_menu: false                      # true: geen ⋮-menu voor gebruikers die geen beheerder zijn (wandscherm)
+adaptive_resolution: true             # het stilstaande beeld volgt de gemeten vloeiendheid (niet bij hoge kwaliteit)
+max_pixel_ratio: 0.75                 # bovengrens van de resolutie (pixels per schermpixel), bijv. wandtablet
+show_fps: false                       # vloeiendheid, resolutie en browser-id in een hoek van de weergave
+allow_edit: true                      # false: geen editor ✎ en geen instellingen ⚙, ook niet voor beheerders (alleen weergave)
+hidden_tools: [demo]                  # uit de werkbalk en het ⋮-menu gehaalde hulpmiddelen (find, voice, energy, replay, summary, network, guest, preview, year, camera, sim, demo, edit, setup)
+browsers:                             # opties per browser: id (of patroon met *) → opties; een browser benoemen met ?browser_id=… in het adres of in de kaarteditor
+  "tablette-*": { allow_edit: false, max_pixel_ratio: 0.75, hidden_tools: [year, demo] }
 guest_mode: false                     # true: altijd in gastmodus (tablet in de logeerkamer)
 guest_allow: [lights, covers, climate, media, scenes]  # wat een gast mag bedienen (ook switches, vacuum)
 kiosk_idle: 0                         # wandtablet: terug naar de weergave van de kaart na zoveel seconden zonder aanraking (0: nooit)

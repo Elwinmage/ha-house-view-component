@@ -237,6 +237,13 @@ With the [Window Airing](https://github.com/Elwinmage/ha-window-airing) integrat
 
 A tap on the button of the robot opens the room selection: choose the rooms on the plan, then *Clean* (also *Start*, *Pause*, *Dock*). While it cleans, a 3D robot moves, the room being cleaned is coloured with its percentage, the rooms still to do are tinted, a finished room sparkles, and a ring around the button gives the overall progress. On an error, the room and the robot blink in red. In the settings of the robot, *View the rooms are picked from* takes the map to a view of your choice — from above, say — while they are being chosen, and brings it back afterwards.
 
+> **Before cleaning by room**: the card sends the robot the Home Assistant **areas** of the rooms chosen (`vacuum.clean_area` action). Three links must therefore be in place, otherwise the robot refuses the order, cleans nothing or cleans the wrong room:
+> 1. the rooms are **declared in the integration of the robot** (named rooms of its map, made in the app of the maker then read by the integration);
+> 2. each of these rooms is **linked to a Home Assistant area** in the settings of the vacuum entity (*Settings → Devices & services*, entity of the robot, mapping of its rooms to areas);
+> 3. each room of the plan is **linked to that same area** (§ 6.5).
+>
+> A room of the plan with no area cannot be chosen (*This room is not linked to any HA area*); a room linked to an area the robot does not know is refused by the integration, whose message is shown under the buttons.
+
 ![The robot cleaning](../images/15-aspirateur.jpg)
 
 <p align="center"><img src="../images/anim-aspirateur.webp" alt="Robot vacuum" width="440"></p>
@@ -568,11 +575,24 @@ When the car is **away** (its tracker has left the *home* zone), the model gives
 
 ![The car reports a problem and its tank is low](../images/demo-voiture-alerte.jpg)
 
-### 6.18 Followed objects
+### 6.18 Furniture and objects
+
+Besides the furniture of the plan, the objects of the [house catalog](https://github.com/Elwinmage/house-catalog) (seats, tables, beds, storage, kitchen units, appliances, bathroom, decoration, garden furniture) are put wherever you like, on a floor or outside on the ground.
+
+- **Add an object**: choose it in the list of pictures (the search field takes the names in every language, *chair*, *cooker*…), then click on a floor or on the ground where it goes.
+- **Move it**: while the section is open, drag it in the view; a tap on it unfolds it in the panel. **Copy** puts down another one of the same (a row of chairs).
+- **Size and rotation**: each side in cm (*Size of the catalog* goes back to its own), the rotation in degrees.
+- **Materials**: the parts of one colour of the object form a material (the wood of the legs, the fabric of the seat…); each one takes a colour of your own and/or a texture of the `materials` section of the catalog (woods, fabrics, leathers, stones, metals…). A colour tints the texture: a velvet can be had in any colour. ↺ goes back to the catalog.
+- **Linked entity** (optional): a tap on the object then opens the window of the entity, or switches it; while it is on, the object lights up in the colour of its light (a lamp, a television…).
+- An object whose entry has left the catalog is drawn as a grey box, and says so in its window.
+
+The objects of the catalog also stand for the pieces of furniture of a Sweet Home 3D plan whose name holds one of their keywords, when the plan draws them as boxes (§ 6.12).
+
+### 6.19 Followed objects
 
 The **objects** people carry, marked in the room they are in. *Find the followed objects* adds each `person.*` of Home Assistant with the room sensor of its phone, and each device **Bermuda** follows (`sensor.<device>_area`: phone, watch, tag…), guessing what it is from its name. For each: **Person or tracker** (optional; when away, the object is not shown), **Sensor of the room** (its state is the name or id of an area, or of a room of the plan; without it, the `area` attribute of the entity is read), **Object** (phone, keys, watch, tag, wallet, bag — its drawing and its icon), a **colour**, and **Make it ring** (see below). The line of each object says where the view puts it right now.
 
-### 6.19 Things to find again
+### 6.20 Things to find again
 
 What the search can find and make ring: a tag on the keys, a remote, a phone. **Entity**: its tracker, or any entity of the area it is in; its room is that of the area, else of the area its attributes say (Bermuda, ESPresense).
 
@@ -582,45 +602,45 @@ What the search can find and make ring: a tag on the keys, a remote, a phone. **
 - **A notify service**: the message is sent to it.
 - **A script, a button, a siren…**: a script is run with the message in its variable `message`, a button is pressed, anything else is switched on.
 
-### 6.20 Flow of energy
+### 6.21 Flow of energy
 
 The power sensors of the diagram (W or kW): the sun, the grid (+ bought, − sold), the battery (+ given back, − charging), the house, and the charge of the battery. Those of the energy dashboard of Home Assistant are taken by themselves; a sensor chosen here replaces its own. The house is worked out from the others when no sensor says it. Tick the boxes when a meter counts the other way round, and **Shown when the view opens** to have it on without the ⚡ button.
 
-### 6.21 Cameras: their model and their field of view
+### 6.22 Cameras: their model and their field of view
 
 ![Cameras: their model and their field of view](../images/demo-camera-champ.jpg)
 
 In the window of a camera (✎ → *Cameras*): **Model** chooses its model in the catalog — a bullet, a dome, a turret, a doorbell, a pan-tilt, a fisheye, or a Reolink RLC-810A, RLC-510A, RLC-520A, Video Doorbell… — and *Find the model from its device* reads the model Home Assistant knows. The model draws the camera on its wall and gives its **angle of view** and its **reach**; both can be set by hand. **Turned by** turns it from straight out of its wall, **Tilted down** lowers its eye. *Draw its field of view* lays it in front of the camera: pale blue, red and breathing while something is seen. Besides **Person seen** and **Car seen**, *Other detections* takes a truck, a motorbike, a bicycle, a dog, a cat, a bird, an animal, a parcel (the names of Frigate and of Reolink are found by themselves); the pin over the camera says what was seen. Outside the editor, the field of view is only drawn while the camera sees something: the rest of the time, the camera alone is shown.
 
-### 6.22 Fridges and freezers
+### 6.23 Fridges and freezers
 
 Placed from the catalog like any object (✎ → *Objects*: fridge, American fridge, upright freezer, chest freezers in three sizes, wine cooler), a fridge has a **Fridge or freezer watch**: its **door sensor** opens its door (or lifts its lid) in the view, and an **alarm** goes off when the door stays open longer than the delay, or when its **temperature** goes over the threshold (the one of the catalog by default: 8 °C for a fridge, −15 °C for a freezer). In alarm it flashes red, a pin says why (a tap opens the sensor), and the alarm counts in the badge, its room flashes and the banner shows. The appliances (✎ → *Appliances*) also take a **tumble dryer** and an **oven**, and a halo on the floor shows from afar a machine at work.
 
-### 6.23 Pets
+### 6.24 Pets
 
 The cat, the dog: *Add a pet*, its **name**, its **kind** (cat, dog, other animal) and its **colour**. The pet is marked where a camera last saw it, in the middle of what it looks at on the ground, with how long ago: for a cat, the cat detector of the camera (Frigate: `cat`), else its animal detector (Reolink: `animal`); the same for a dog. **Cameras that may see it** limits the search to some cameras (the cat of the neighbours walks by the gate…). The time is when the detector stopped seeing it, or now while it still does.
 
-### 6.24 Cameras: position of the Frigate detections
+### 6.25 Cameras: position of the Frigate detections
 
 In the window of a camera, *Position on the plan (Frigate)*: the **name of the camera in Frigate** (the name of the entity by default), the **size of the detect picture** when the integration does not find it, and **Calibrate**: the picture of the camera opens, click **4 points on the ground** well spread out (the corners of a terrace, a slab, the foot of a gate…), then the **same 4 points on the plan**. The detections then fall at their place, even with a tilted wide-angle camera. *Clear the calibration* goes back to the guess from the aim.
 
-### 6.25 Presence radars
+### 6.26 Presence radars
 
 An mmWave radar that follows several targets (HLK-LD2450, Aqara FP2, Everything Presence…): *Add a radar*, set it on its wall like a camera — facing the room — and choose the **X** sensor of its first target; the others (Y, targets 2 and 3) are found by their names. Distances in mm or cm are understood; *Swap left and right* fixes a radar mounted upside down. Every target is a small dot moving in the room; `show_radar: false` hides them.
 
-### 6.26 Camera on a screen
+### 6.27 Camera on a screen
 
 A TV, a screen or a tablet placed from the catalog (✎ → *Objects*) can show the **picture of a camera**: *Camera on the screen*, the camera, and when to show it — all the time, or **when a sensor triggers** (the doorbell, a motion detector) and for how many seconds. The picture is refreshed every two seconds, a red dot blinks in the corner.
 
-### 6.27 Presence simulation
+### 6.28 Presence simulation
 
 The integration creates a **Presence simulation** switch. On, and as long as **nobody is home** (every person of Home Assistant away, or the alarm armed away or on vacation — or all the time if chosen), it puts every minute the **chosen lights and shutters** back in the state they had **7 days ago** (1 to 28), read from the history, shifted at random by a few minutes, differently every day. These are lights, switches, fans, booleans and covers; nothing is touched when it is already as wanted. The *Presence simulation* section of the editor chooses them (*Add those of the plan* takes the lights and shutters placed), turns the switch on or off, and *See the day played again* starts back in time on the day that will be played. As the integration plays it, the card need not be open; the switch can also be turned on by an automation.
 
-### 6.28 Price of electricity
+### 6.29 Price of electricity
 
 In ✎ → *Flow of energy*: the **price sensor** (€/kWh; its prices to come are read from its attributes when it has them: Nordpool, Octopus, EPEX Spot, Tibber…), the **Tempo colours** of today and tomorrow (RTE Tempo integration: blue, white, red), and the **off-peak hours**: a sensor on during them, or times such as `22:00-06:00, 12:00-14:00`.
 
-### 6.29 Bluetooth
+### 6.30 Bluetooth
 
 The *Bluetooth* section lists every scanner with its state: **working**, **silent** (nothing heard for 5 minutes), **off** — the default setting of a Shelly in Home Assistant: *Turn on (passive)* sets it without going through its options, passive is enough —, set but **not running**, firmware too old, or **Gen1** (no Bluetooth). It also tells where it stands: placed (where one of the entities of its device is placed), in the middle of the room of its area, or not placed; 📍 places it by hand. *Signal at 1 m* and *Wall attenuation* tune the conversion of the signal into a distance: if things seem too far from the scanners, lower the attenuation.
 
@@ -703,6 +723,12 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `year_seconds` | Length of "Simulate a year" (5 to 60 s) | 10 |
 | `toolbar_buttons` | Tools kept in the toolbar (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `edit`, `setup`) | none |
 | `hide_menu` | Hide the ⋮ menu from non-administrators | no |
+| `adaptive_resolution` | Measure the frame rate and lower the resolution of the still picture when the display cannot keep up (not with `quality: high`) | yes |
+| `max_pixel_ratio` | Cap of the resolution, in pixels per screen pixel (e.g. `0.75` on a wall tablet) | screen |
+| `show_fps` | Frame rate, resolution and browser id in a corner of the view | no |
+| `allow_edit` | `false`: no editor ✎ nor setup ⚙, even for administrators: the view can only be used | yes |
+| `hidden_tools` | Tools taken out of the toolbar and of the ⋮ menu (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | none |
+| `browsers` | Options per browser: an id, or a pattern with `*`, mapped to the options it changes. A browser is named once with `?browser_id=<name>` in the address of the dashboard, or in the editor of the card (which also shows which entries apply); without a name, the browser_mod id or a made-up one is used | none |
 | `guest_mode` | Always in guest mode, with no way out (tablet of the guest room) | no |
 | `guest_allow` | What a guest may switch: `lights`, `covers`, `climate`, `media`, `switches`, `scenes`, `vacuum` | `lights`, `covers`, `climate`, `media`, `scenes` |
 | `light_entities` | Restrict the lights taken into account | all |

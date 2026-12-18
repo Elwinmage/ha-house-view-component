@@ -237,6 +237,13 @@ Avec l'intégration [Window Airing](https://github.com/Elwinmage/ha-window-airin
 
 Un clic sur le bouton du robot ouvre la sélection des pièces : choisissez-les sur le plan puis *Nettoyer* (ainsi que *Démarrer*, *Pause*, *Base*). Pendant le nettoyage, un robot 3D se déplace, la pièce en cours est colorée avec son pourcentage, les pièces à venir sont teintées, une pièce terminée scintille, et une jauge autour du bouton donne l'avancement global. En cas d'erreur, la pièce et le robot clignotent en rouge. Dans les réglages du robot, *Vue pour choisir les pièces* amène la carte à une vue donnée — de dessus, par exemple — le temps de la sélection, puis la ramène d'où elle venait.
 
+> **Avant de nettoyer par pièce** : la carte envoie au robot les **areas** Home Assistant des pièces choisies (action `vacuum.clean_area`). Trois liens doivent donc être en place, sinon le robot refuse l'ordre, ne nettoie rien ou nettoie la mauvaise pièce :
+> 1. les pièces sont **déclarées dans l'intégration du robot** (pièces nommées de sa carte, créées dans l'application du fabricant puis lues par l'intégration) ;
+> 2. chacune de ces pièces est **liée à une area Home Assistant** dans les réglages de l'entité aspirateur (*Paramètres → Appareils et services*, entité du robot, correspondance de ses pièces avec les areas) ;
+> 3. chaque pièce du plan est **liée à cette même area** (§ 6.5).
+>
+> Une pièce du plan sans area ne peut pas être choisie (*Cette pièce n'est liée à aucune area HA*) ; une pièce liée à une area que le robot ne connaît pas est refusée par l'intégration, dont le message s'affiche sous les boutons.
+
 ![Le robot en plein nettoyage](../images/15-aspirateur.jpg)
 
 <p align="center"><img src="../images/anim-aspirateur.webp" alt="Robot aspirateur" width="440"></p>
@@ -568,11 +575,24 @@ Voiture **sortie** (son traceur a quitté la zone *home*), le modèle laisse pla
 
 ![La voiture signale une anomalie et son réservoir est bas](../images/demo-voiture-alerte.jpg)
 
-### 6.18 Objets suivis
+### 6.18 Meubles et objets
+
+En plus des meubles du plan, les objets du [catalogue de la maison](https://github.com/Elwinmage/house-catalog) (sièges, tables, lits, rangements, meubles de cuisine, électroménager, salle de bain, décoration, salon de jardin) se posent où vous voulez, sur un sol ou dehors sur le terrain.
+
+- **Ajouter un objet** : choisissez-le dans la liste d’images (la recherche prend les noms dans toutes les langues, *chaise*, *cuisinière*…), puis cliquez sur un sol ou sur le terrain à son emplacement.
+- **Le déplacer** : section ouverte, glissez-le dans la vue ; un appui le déplie dans le panneau. **Copier** en pose un autre identique (une rangée de chaises).
+- **Taille et rotation** : chaque côté en cm (*Taille du catalogue* revient à la sienne), la rotation en degrés.
+- **Matières** : les parties d’une même couleur de l’objet forment une matière (le bois des pieds, le tissu de l’assise…) ; chacune prend une couleur de votre choix et/ou une texture de la section `materials` du catalogue (bois, tissus, cuirs, pierres, métaux…). Une couleur teinte la texture : un velours se décline dans toutes les couleurs. ↺ revient au catalogue.
+- **Entité liée** (facultatif) : un appui sur l’objet ouvre alors la fenêtre de l’entité, ou la bascule ; quand elle est allumée, l’objet s’illumine de la couleur de sa lumière (lampe, télévision…).
+- Un objet dont l’entrée a quitté le catalogue est dessiné comme une boîte grise, et sa fenêtre le signale.
+
+Les objets du catalogue remplacent aussi les meubles d’un plan Sweet Home 3D dont le nom contient un de leurs mots-clés, quand le plan les dessine comme des boîtes (§ 6.12).
+
+### 6.19 Objets suivis
 
 Les **objets** que l'on porte, marqués dans la pièce où ils se trouvent. *Trouver les objets suivis* ajoute chaque `person.*` de Home Assistant avec le capteur de pièce de son téléphone, et chaque appareil que suit **Bermuda** (`sensor.<appareil>_area` : téléphone, montre, balise…), en devinant ce qu'il est d'après son nom. Pour chacun : **Personne ou traceur** (facultatif ; absent, l'objet n'est pas montré), **Capteur de la pièce** (son état est le nom ou l'identifiant d'une zone, ou d'une pièce du plan ; sans lui, c'est l'attribut `area` de l'entité qui est lu), **Objet** (téléphone, clés, montre, balise, portefeuille, sac — son dessin et son icône), une **couleur**, et **Faire sonner** (voir plus bas). La ligne de chaque objet dit où la vue le place en ce moment.
 
-### 6.19 Objets à retrouver
+### 6.20 Objets à retrouver
 
 Ce que la recherche peut trouver et faire sonner : une balise sur les clés, une télécommande, un téléphone. **Entité** : son traceur, ou n'importe quelle entité de la zone où il se trouve ; sa pièce est celle de la zone, sinon celle de la zone que donnent ses attributs (Bermuda, ESPresense).
 
@@ -582,45 +602,45 @@ Ce que la recherche peut trouver et faire sonner : une balise sur les clés, une
 - **Un service de notification** : le message lui est envoyé.
 - **Un script, un bouton, une sirène…** : un script est lancé avec le message dans sa variable `message`, un bouton est pressé, le reste est allumé.
 
-### 6.20 Flux d'énergie
+### 6.21 Flux d'énergie
 
 Les capteurs de puissance du schéma (W ou kW) : le soleil, le réseau (+ achat, − revente), la batterie (+ décharge, − charge), la maison, et la charge de la batterie. Ceux du tableau de bord Énergie de Home Assistant sont pris d'eux-mêmes ; un capteur choisi ici remplace le sien. La maison est calculée à partir des autres quand aucun capteur ne la donne. Cochez les cases quand un compteur compte à l'envers, et **Affiché à l'ouverture de la vue** pour l'avoir sans le bouton ⚡.
 
-### 6.21 Caméras : leur modèle et leur champ de vision
+### 6.22 Caméras : leur modèle et leur champ de vision
 
 ![Caméras : leur modèle et leur champ de vision](../images/demo-camera-champ.jpg)
 
 Dans la fenêtre d'une caméra (✎ → *Caméras*) : **Modèle** choisit son modèle dans le catalogue — tube, dôme, tourelle, sonnette, motorisée, fisheye, ou une Reolink RLC-810A, RLC-510A, RLC-520A, Video Doorbell… — et *Trouver le modèle d'après l'appareil* lit le modèle que connaît Home Assistant. Le modèle dessine la caméra sur son mur et donne son **angle de vision** et sa **portée** ; les deux se règlent aussi à la main. **Orientation** la tourne depuis l'axe de son mur, **Inclinaison vers le bas** baisse son regard. *Dessiner son champ de vision* le pose devant la caméra : bleu pâle, rouge et pulsant tant que quelque chose est vu. En plus de **Personne vue** et **Voiture vue**, *Autres détections* prend un camion, une moto, un vélo, un chien, un chat, un oiseau, un animal, un colis (les noms de Frigate et de Reolink sont trouvés d'eux-mêmes) ; le picot au-dessus de la caméra dit ce qui a été vu. Hors de l'éditeur, le champ de vision n'est dessiné que lorsque la caméra voit quelque chose : le reste du temps, seule la caméra apparaît.
 
-### 6.22 Réfrigérateurs et congélateurs
+### 6.23 Réfrigérateurs et congélateurs
 
 Posé depuis le catalogue comme tout objet (✎ → *Objets* : réfrigérateur, réfrigérateur américain, congélateur armoire, congélateurs coffre en trois tailles, cave à vin), un réfrigérateur a une **Surveillance du froid** : son **capteur de porte** ouvre sa porte (ou lève son couvercle) dans la vue, et une **alarme** se déclenche quand la porte reste ouverte plus longtemps que le délai, ou quand sa **température** dépasse le seuil (celui du catalogue par défaut : 8 °C pour un réfrigérateur, −15 °C pour un congélateur). En alarme, il clignote en rouge, un picot dit pourquoi (un appui ouvre le capteur), et l'alarme compte dans la pastille, sa pièce clignote et le bandeau s'affiche. Les appareils (✎ → *Appareils*) prennent aussi un **sèche-linge** et un **four**, et un halo au sol montre de loin une machine au travail.
 
-### 6.23 Animaux
+### 6.24 Animaux
 
 Le chat, le chien : *Ajouter un animal*, son **nom**, son **espèce** (chat, chien, autre animal) et sa **couleur**. L'animal est marqué là où une caméra l'a vu en dernier, au milieu de ce qu'elle regarde au sol, avec depuis combien de temps : pour un chat, le détecteur de chats de la caméra (Frigate : `cat`), sinon son détecteur d'animaux (Reolink : `animal`) ; pour un chien, de même. **Caméras qui peuvent le voir** limite la recherche à certaines caméras (le chat du voisin passe devant le portail…). L'heure est celle où le détecteur s'est arrêté de le voir, ou maintenant s'il le voit encore.
 
-### 6.24 Caméras : position des détections Frigate
+### 6.25 Caméras : position des détections Frigate
 
 Dans la fenêtre d'une caméra, *Position sur le plan (Frigate)* : le **nom de la caméra dans Frigate** (pris du nom de l'entité par défaut), la **taille de l'image de détection** quand l'intégration ne la trouve pas, et **Calibrer** : l'image de la caméra s'ouvre, cliquez **4 points au sol** bien répartis (les coins d'une terrasse, d'une dalle, le pied d'un portail…), puis les **4 mêmes points sur le plan**. Les détections tombent alors à leur place, même avec une caméra grand angle inclinée. *Effacer la calibration* revient à l'estimation par l'orientation.
 
-### 6.25 Radars de présence
+### 6.26 Radars de présence
 
 Un radar mmWave qui suit plusieurs cibles (HLK-LD2450, Aqara FP2, Everything Presence…) : *Ajouter un radar*, posez-le sur son mur comme une caméra — tourné vers la pièce — et choisissez le capteur **X** de sa première cible ; les autres (Y, cibles 2 et 3) sont trouvés par leur nom. Les distances en mm ou en cm sont reconnues ; *Inverser gauche et droite* corrige un radar monté à l'envers. Chaque cible est un petit point qui bouge dans la pièce ; `show_radar: false` les masque.
 
-### 6.26 Caméra sur un écran
+### 6.27 Caméra sur un écran
 
 Une télévision, un écran ou une tablette posés depuis le catalogue (✎ → *Objets*) peuvent afficher l'**image d'une caméra** : *Caméra à l'écran*, la caméra, et quand l'afficher — tout le temps, ou **quand un capteur se déclenche** (la sonnette, un détecteur de mouvement) et pendant combien de secondes. L'image est rafraîchie toutes les deux secondes, un point rouge clignote dans le coin.
 
-### 6.27 Simulation de présence
+### 6.28 Simulation de présence
 
 L'intégration crée un interrupteur **Simulation de présence**. Allumé, et tant que **personne n'est là** (toutes les personnes de Home Assistant absentes, ou l'alarme armée en absence ou en vacances — ou tout le temps si on le choisit), il remet chaque minute les **lumières et volets choisis** dans l'état qu'ils avaient **il y a 7 jours** (de 1 à 28), lu dans l'historique, avec un décalage au hasard de quelques minutes, différent chaque jour. Ce sont les lumières, interrupteurs, ventilateurs, booléens et volets ; rien n'est touché quand l'état est déjà le bon. La section *Simulation de présence* de l'éditeur les choisit (*Ajouter ceux du plan* prend les lumières et volets placés), allume ou éteint l'interrupteur, et *Voir la journée rejouée* lance le retour dans le temps sur la journée qui sera rejouée. Comme c'est l'intégration qui joue, la carte n'a pas besoin d'être ouverte ; l'interrupteur peut aussi être allumé par une automatisation.
 
-### 6.28 Prix de l'électricité
+### 6.29 Prix de l'électricité
 
 Dans ✎ → *Flux d'énergie* : le **capteur de prix** (€/kWh ; ses prix à venir sont lus dans ses attributs quand il en a : Nordpool, Octopus, EPEX Spot, Tibber…), les **couleurs Tempo** du jour et du lendemain (intégration RTE Tempo : bleu, blanc, rouge), et les **heures creuses** : un capteur allumé pendant celles-ci, ou des horaires comme `22:00-06:00, 12:00-14:00`.
 
-### 6.29 Bluetooth
+### 6.30 Bluetooth
 
 La section *Bluetooth* liste chaque scanner avec son état : **actif**, **muet** (rien entendu depuis 5 minutes), **désactivé** — c'est le réglage par défaut d'un Shelly dans Home Assistant : *Activer (passif)* le règle sans passer par ses options, le mode passif suffit —, réglé mais **ne tourne pas**, firmware trop ancien, ou **Gen1** (pas de Bluetooth). Elle dit aussi où il se trouve : placé (là où l'une des entités de son appareil est placée), au milieu de la pièce de sa zone, ou pas placé ; 📍 le place à la main. *Signal à 1 m* et *Atténuation des murs* ajustent la conversion du signal en distance : si les objets semblent trop loin des scanners, baissez l'atténuation.
 
@@ -703,6 +723,12 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `year_seconds` | Durée de « Simuler une année » (5 à 60 s) | 10 |
 | `toolbar_buttons` | Outils gardés dans la barre (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `edit`, `setup`) | aucun |
 | `hide_menu` | Masquer le menu ⋮ aux non-administrateurs | non |
+| `adaptive_resolution` | Mesure la fluidité et baisse la résolution de l'image à l'arrêt quand l'écran ne suit pas (sauf avec `quality: high`) | oui |
+| `max_pixel_ratio` | Plafond de résolution, en pixels par pixel d'écran (ex. `0.75` sur une tablette murale) | écran |
+| `show_fps` | Fluidité, résolution et identifiant du navigateur dans un coin de la vue | non |
+| `allow_edit` | `false` : ni éditeur ✎ ni configuration ⚙, même pour les administrateurs : on ne peut qu'utiliser la vue | oui |
+| `hidden_tools` | Outils retirés de la barre et du menu ⋮ (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | aucun |
+| `browsers` | Options par navigateur : un identifiant, ou un motif avec `*`, associé aux options qu'il change. Un navigateur se nomme une fois avec `?browser_id=<nom>` dans l'adresse du tableau de bord, ou dans l'éditeur de la carte (qui montre aussi les entrées appliquées) ; sans nom, l'identifiant browser_mod ou un identifiant généré est utilisé | aucun |
 | `guest_mode` | Toujours en mode invité, sans moyen d'en sortir (tablette de la chambre d'amis) | non |
 | `guest_allow` | Ce qu'un invité peut commander : `lights`, `covers`, `climate`, `media`, `switches`, `scenes`, `vacuum` | `lights`, `covers`, `climate`, `media`, `scenes` |
 | `light_entities` | Restreindre les lumières prises en compte | toutes |

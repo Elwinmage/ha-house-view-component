@@ -237,6 +237,13 @@ Z integracją [Window Airing](https://github.com/Elwinmage/ha-window-airing) **o
 
 Dotknięcie przycisku robota otwiera wybór pomieszczeń: wybierz je na planie, potem *Clean* (także *Start*, *Pause*, *Dock*). Podczas sprzątania porusza się robot 3D, bieżące pomieszczenie jest kolorowane wraz z procentem, pomieszczenia oczekujące są lekko zabarwione, skończone pomieszczenie migocze, a pierścień wokół przycisku pokazuje ogólny postęp. Przy błędzie pomieszczenie i robot migają na czerwono. W ustawieniach robota *View the rooms are picked from* przenosi mapę na wybrany widok — na przykład z góry — na czas wyboru, a potem wraca tam, gdzie była.
 
+> **Przed sprzątaniem według pomieszczeń**: karta wysyła robotowi **obszary** Home Assistant wybranych pomieszczeń (akcja `vacuum.clean_area`). Muszą więc istnieć trzy powiązania, inaczej robot odrzuci polecenie, nic nie posprząta albo posprząta złe pomieszczenie:
+> 1. pomieszczenia są **zadeklarowane w integracji robota** (nazwane pomieszczenia jego mapy, utworzone w aplikacji producenta i odczytane przez integrację);
+> 2. każde z tych pomieszczeń jest **powiązane z obszarem Home Assistant** w ustawieniach encji odkurzacza (*Ustawienia → Urządzenia i usługi*, encja robota, przypisanie jego pomieszczeń do obszarów);
+> 3. każde pomieszczenie planu jest **powiązane z tym samym obszarem** (§ 6.5).
+>
+> Pomieszczenia planu bez obszaru nie można wybrać; pomieszczenie powiązane z obszarem, którego robot nie zna, zostaje odrzucone przez integrację, a jej komunikat pojawia się pod przyciskami.
+
 ![Robot w trakcie sprzątania](../images/15-aspirateur.jpg)
 
 <p align="center"><img src="../images/anim-aspirateur.webp" alt="Robot odkurzający" width="440"></p>
@@ -554,11 +561,24 @@ Gdy samochód jest **poza domem** (jego tracker opuścił strefę *home*), model
 
 ![Samochód zgłasza awarię, a w jego baku jest mało](../images/demo-voiture-alerte.jpg)
 
-### 6.17 Śledzone przedmioty
+### 6.17 Meble i przedmioty
+
+Oprócz mebli z planu przedmioty z [katalogu domu](https://github.com/Elwinmage/house-catalog) (siedziska, stoły, łóżka, przechowywanie, meble kuchenne, AGD, łazienka, dekoracje, meble ogrodowe) stawia się gdziekolwiek, na podłodze lub na zewnątrz na terenie.
+
+- **Dodaj przedmiot**: wybierz go z listy obrazków (wyszukiwanie zna nazwy we wszystkich językach, *krzesło*, *kuchenka*…), potem kliknij podłogę lub teren w jego miejscu.
+- **Przesuń go**: przy otwartej sekcji przeciągnij go w widoku; dotknięcie rozwija go w panelu. **Kopiuj** stawia drugi taki sam (rząd krzeseł).
+- **Rozmiar i obrót**: każdy bok w cm (*Rozmiar z katalogu* przywraca jego własny), obrót w stopniach.
+- **Materiały**: części jednego koloru tworzą materiał (drewno nóg, tkanina siedziska…); każdy dostaje własny kolor i/lub teksturę z sekcji `materials` katalogu (drewno, tkaniny, skóry, kamienie, metale…). Kolor barwi teksturę: welur w dowolnym kolorze. ↺ wraca do katalogu.
+- **Powiązana encja** (opcjonalnie): dotknięcie przedmiotu otwiera wtedy okno encji lub ją przełącza; gdy jest włączona, przedmiot świeci kolorem jej światła (lampa, telewizor…).
+- Przedmiot, którego wpisu nie ma już w katalogu, jest rysowany jako szare pudełko, a jego okno o tym mówi.
+
+Przedmioty katalogu zastępują też meble planu Sweet Home 3D, których nazwa zawiera jedno z ich słów kluczowych, gdy plan rysuje je jako pudełka (§ 6.12).
+
+### 6.18 Śledzone przedmioty
 
 **Przedmioty** noszone przy sobie, oznaczone w pomieszczeniu, w którym się znajdują. *Znajdź śledzone przedmioty* dodaje każdą `person.*` z Home Assistant z czujnikiem pomieszczenia jej telefonu oraz każde urządzenie śledzone przez **Bermuda** (`sensor.<urządzenie>_area`: telefon, zegarek, lokalizator…), zgadując z nazwy, czym jest. Dla każdego: **Osoba lub lokalizator** (opcjonalnie; poza domem przedmiot nie jest pokazywany), **Czujnik pomieszczenia** (jego stan to nazwa lub id obszaru albo pomieszczenia planu; bez niego czytany jest atrybut `area` encji), **Przedmiot** (telefon, klucze, zegarek, lokalizator, portfel, torba — rysunek i ikona), **kolor** i **Zadzwoń** (patrz niżej). Wiersz każdego przedmiotu mówi, gdzie widok go teraz umieszcza.
 
-### 6.18 Rzeczy do odnalezienia
+### 6.19 Rzeczy do odnalezienia
 
 To, co wyszukiwanie może znaleźć i wywołać dźwiękiem: znacznik przy kluczach, pilot, telefon. **Encja**: jej lokalizator lub dowolna encja obszaru, w którym jest; jej pomieszczenie to obszar, a w razie braku obszar z atrybutów (Bermuda, ESPresense).
 
@@ -568,45 +588,45 @@ To, co wyszukiwanie może znaleźć i wywołać dźwiękiem: znacznik przy klucz
 - **Usługa powiadomień**: wiadomość trafia do niej.
 - **Skrypt, przycisk, syrena…**: skrypt dostaje wiadomość w zmiennej `message`, przycisk jest naciskany, resztę się włącza.
 
-### 6.19 Przepływ energii
+### 6.20 Przepływ energii
 
 Czujniki mocy schematu (W lub kW): słońce, sieć (+ pobór, − oddawanie), bateria (+ rozładowanie, − ładowanie), dom i naładowanie baterii. Te z panelu Energia są brane same; czujnik wybrany tutaj zastępuje swój. Dom jest liczony z pozostałych, gdy żaden czujnik go nie podaje.
 
-### 6.20 Kamery: model i pole widzenia
+### 6.21 Kamery: model i pole widzenia
 
 ![Kamery: model i pole widzenia](../images/demo-camera-champ.jpg)
 
 W oknie kamery (✎ → *Kamery*): **Model** wybiera jej model w katalogu — tubowa, kopułkowa, turret, wideodzwonek, obrotowa, rybie oko lub Reolink RLC-810A, RLC-510A, RLC-520A, Video Doorbell… — a *Znajdź model na podstawie urządzenia* czyta model znany Home Assistant. Model rysuje kamerę na ścianie i podaje **kąt widzenia** i **zasięg**; oba można ustawić ręcznie. **Obrót** ją obraca, **Pochylenie w dół** obniża spojrzenie. *Rysuj pole widzenia* kładzie je przed kamerą: bladoniebieskie, czerwone i pulsujące, gdy coś widzi. Poza **Osobą** i **Samochodem** *Inne wykrycia* obejmują ciężarówkę, motocykl, rower, psa, kota, ptaka, zwierzę, paczkę. Poza edytorem pole widzenia jest rysowane tylko wtedy, gdy kamera coś widzi: w pozostałym czasie widać tylko kamerę.
 
-### 6.21 Lodówki i zamrażarki
+### 6.22 Lodówki i zamrażarki
 
 Umieszczona z katalogu jak każdy obiekt (✎ → *Obiekty*: lodówka, lodówka side by side, zamrażarka szufladowa, zamrażarki skrzyniowe w trzech rozmiarach, chłodziarka do wina), lodówka ma **nadzór**: jej **czujnik drzwi** otwiera w widoku drzwi (lub unosi pokrywę), a **alarm** włącza się, gdy drzwi pozostają otwarte dłużej niż opóźnienie lub gdy **temperatura** przekracza próg (domyślnie z katalogu: 8 °C lodówka, −15 °C zamrażarka). W alarmie miga na czerwono, ikona mówi dlaczego, a alarm liczy się w plakietce. Urządzenia (✎ → *Urządzenia*) obejmują też **suszarkę** i **piekarnik**, a poświata na podłodze pokazuje pracującą maszynę.
 
-### 6.22 Zwierzęta
+### 6.23 Zwierzęta
 
 Kot, pies: *Dodaj zwierzę*, jego **nazwa**, **gatunek** (kot, pies, inne zwierzę) i **kolor**. Zwierzę jest oznaczone tam, gdzie kamera widziała je ostatnio, na środku tego, na co patrzy na ziemi, z informacją, jak dawno: dla kota detektor kotów kamery (Frigate: `cat`), w przeciwnym razie jej detektor zwierząt (Reolink: `animal`); dla psa tak samo. **Kamery, które mogą je widzieć** ogranicza wyszukiwanie do niektórych kamer (kot sąsiada przechodzi przy bramie…). Czas to moment, w którym detektor przestał je widzieć, albo teraz, jeśli wciąż je widzi.
 
-### 6.23 Kamery: pozycja wykryć Frigate
+### 6.24 Kamery: pozycja wykryć Frigate
 
 W oknie kamery, *Pozycja na planie (Frigate)*: **nazwa kamery we Frigate** (domyślnie nazwa encji), **rozmiar obrazu detekcji**, gdy integracja go nie znajdzie, oraz **Kalibruj**: otwiera się obraz kamery, kliknij **4 dobrze rozłożone punkty na ziemi** (rogi tarasu, płyty, podstawa bramy…), a potem **te same 4 punkty na planie**. Wykrycia trafiają wtedy na swoje miejsce, nawet przy nachylonej kamerze szerokokątnej. *Usuń kalibrację* wraca do szacowania z kierunku.
 
-### 6.24 Radary obecności
+### 6.25 Radary obecności
 
 Radar mmWave śledzący kilka celów (HLK-LD2450, Aqara FP2, Everything Presence…): *Dodaj radar*, umieść go na ścianie jak kamerę — skierowany do pokoju — i wybierz czujnik **X** jego pierwszego celu; pozostałe (Y, cele 2 i 3) zostaną znalezione po nazwach. Odległości w mm lub cm są rozpoznawane; *Zamień lewo i prawo* poprawia radar zamontowany odwrotnie. Każdy cel to mała kropka poruszająca się w pokoju; `show_radar: false` je ukrywa.
 
-### 6.25 Kamera na ekranie
+### 6.26 Kamera na ekranie
 
 Telewizor, ekran lub tablet postawiony z katalogu (✎ → *Obiekty*) może pokazywać **obraz kamery**: *Kamera na ekranie*, kamera i kiedy ją pokazywać — cały czas albo **gdy czujnik się uruchomi** (dzwonek, czujnik ruchu) i przez ile sekund. Obraz jest odświeżany co dwie sekundy, w rogu miga czerwona kropka.
 
-### 6.26 Symulacja obecności
+### 6.27 Symulacja obecności
 
 Integracja tworzy przełącznik **Symulacja obecności**. Włączony, i dopóki **nikogo nie ma** (wszystkie osoby Home Assistant poza domem lub alarm uzbrojony w trybie nieobecności lub urlopu — albo zawsze, jeśli wybrano), co minutę przywraca **wybrane światła i rolety** do stanu sprzed **7 dni** (od 1 do 28), odczytanego z historii, z losowym przesunięciem o kilka minut, innym każdego dnia. Są to światła, przełączniki, wentylatory, booleany i rolety; nic nie jest zmieniane, jeśli stan już się zgadza. Sekcja *Symulacja obecności* edytora je wybiera (*Dodaj te z planu* bierze umieszczone światła i rolety), włącza lub wyłącza przełącznik, a *Zobacz odtwarzany dzień* uruchamia powrót w czasie na dniu, który będzie odtwarzany. Ponieważ odtwarza to integracja, karta nie musi być otwarta; przełącznik może też włączyć automatyzacja.
 
-### 6.27 Cena prądu
+### 6.28 Cena prądu
 
 W ✎ → *Przepływ energii*: **czujnik ceny** (€/kWh; jego nadchodzące ceny są odczytywane z atrybutów, gdy je ma: Nordpool, Octopus, EPEX Spot, Tibber…), **kolory Tempo** na dziś i jutro (integracja RTE Tempo: niebieski, biały, czerwony) oraz **godziny pozaszczytowe**: czujnik włączony w ich trakcie lub godziny takie jak `22:00-06:00, 12:00-14:00`.
 
-### 6.28 Bluetooth
+### 6.29 Bluetooth
 
 Sekcja *Bluetooth* wymienia każdy skaner z jego stanem: **aktywny**, **milczy** (nic nie słyszał od 5 minut), **wyłączony** — domyślne ustawienie Shelly w Home Assistant: *Włącz (pasywny)* ustawia go bez wchodzenia w jego opcje, tryb pasywny wystarcza —, ustawiony, ale **nie działa**, firmware zbyt stary lub **Gen1** (brak Bluetooth). Mówi też, gdzie stoi: umieszczony (tam, gdzie jedna z encji jego urządzenia), na środku pokoju jego obszaru lub nieumieszczony; 📍 umieszcza go ręcznie. *Sygnał przy 1 m* i *Tłumienie ścian* dostrajają przeliczanie sygnału na odległość: jeśli przedmioty wydają się zbyt daleko od skanerów, obniż tłumienie.
 
@@ -689,6 +709,12 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `year_seconds` | Czas trwania „Simulate a year” (5 do 60 s) | 10 |
 | `toolbar_buttons` | Narzędzia pozostające na pasku (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `edit`, `setup`) | brak |
 | `hide_menu` | Ukrycie menu ⋮ przed osobami niebędącymi administratorami | nie |
+| `adaptive_resolution` | Mierzy płynność i obniża rozdzielczość nieruchomego obrazu, gdy ekran nie nadąża (poza `quality: high`) | tak |
+| `max_pixel_ratio` | Limit rozdzielczości w pikselach na piksel ekranu (np. `0.75` na tablecie ściennym) | ekran |
+| `show_fps` | Płynność, rozdzielczość i identyfikator przeglądarki w rogu widoku | nie |
+| `allow_edit` | `false`: ani edytora ✎, ani konfiguracji ⚙, nawet dla administratorów: z widoku można tylko korzystać | tak |
+| `hidden_tools` | Narzędzia usunięte z paska i menu ⋮ (`find`, `voice`, `energy`, `replay`, `summary`, `network`, `guest`, `preview`, `year`, `camera`, `sim`, `demo`, `edit`, `setup`) | brak |
+| `browsers` | Opcje dla przeglądarki: identyfikator lub wzorzec z `*`, przypisany do zmienianych opcji. Przeglądarkę nazywa się raz przez `?browser_id=<nazwa>` w adresie pulpitu lub w edytorze karty (który pokazuje też zastosowane wpisy); bez nazwy używany jest identyfikator browser_mod lub wygenerowany | brak |
 | `guest_mode` | Zawsze w trybie gościa, bez wyjścia (tablet w pokoju gościnnym) | nie |
 | `guest_allow` | Czym gość może sterować: `lights`, `covers`, `climate`, `media`, `switches`, `scenes`, `vacuum` | `lights`, `covers`, `climate`, `media`, `scenes` |
 | `light_entities` | Ograniczenie uwzględnianych świateł | wszystkie |
