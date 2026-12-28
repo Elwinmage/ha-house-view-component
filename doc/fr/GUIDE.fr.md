@@ -338,6 +338,8 @@ Un objet de « Où est… ? » dont l'entité est un **téléphone** de Private 
 
 La vue se décore toute seule à la bonne période :
 
+<p align="center"><img src="../images/anim-fetes.webp" alt="Fêtes" width="660"></p>
+
 - **Noël** (du 1ᵉʳ décembre au 6 janvier) : guirlandes le long des toits, des clôtures et des conifères du jardin, allumées à la tombée de la nuit, sapin et cadeaux près de l'entrée, couronnes sur les portes ; un bonhomme de neige apparaît quand il neige ou qu'il gèle.
 - **Halloween** (du 15 octobre au 1ᵉʳ novembre) : citrouilles à l'entrée, toiles d'araignée aux ouvertures ; la nuit, brume, chauves-souris, et un fantôme qui passe de temps en temps devant une fenêtre.
 - **Pâques** (de 7 jours avant au lundi) : des lapins sortent de leur terrier, courent dans le jardin et cachent des œufs en chocolat au pied des arbres, des murs et des clôtures. **Touchez un œuf pour le trouver** : le compteur en haut de la vue suit la chasse, propre à chaque navigateur ; ↻ recommence quand ils sont tous trouvés.

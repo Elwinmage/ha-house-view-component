@@ -338,6 +338,8 @@ Ein Ding aus „Wo ist…?“, dessen Entität ein **Telefon** von Private BLE D
 
 Die Ansicht schmückt sich zur passenden Zeit von selbst:
 
+<p align="center"><img src="../images/anim-fetes.webp" alt="Feste" width="660"></p>
+
 - **Weihnachten** (1. Dezember bis 6. Januar): Lichterketten an Dächern, Zäunen und den Nadelbäumen im Garten, die in der Dämmerung angehen, Baum und Geschenke am Eingang, Kränze an den Türen; bei Schnee oder Frost erscheint ein Schneemann.
 - **Halloween** (15. Oktober bis 1. November): Kürbisse am Eingang, Spinnweben; nachts Nebel, Fledermäuse und ab und zu ein Gespenst vor einem Fenster.
 - **Ostern** (7 Tage vorher bis Montag): Hasen kommen aus ihrem Bau, laufen durch den Garten und verstecken Schokoladeneier an Bäumen, Mauern und Zäunen. **Tippen Sie ein Ei an, um es zu finden**: Der Zähler oben folgt der Suche, je Browser für sich; ↻ beginnt neu, wenn alle gefunden sind.

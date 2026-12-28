@@ -97,6 +97,9 @@ Tutto ciò che segue è disegnato dal vivo secondo lo stato delle vostre entità
 <tr>
 <td colspan="2"><img src="../images/anim-garage.webp" alt="Porte del garage" width="100%"><br><b>Porte del garage</b><br>I sei modi di aprirsi: sezionale, basculante, avvolgibile, a battente, scorrevole, a libro (accelerato).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="../images/anim-fetes.webp" alt="Feste" width="100%"><br><b>Feste</b><br>Halloween, Natale, Pasqua con la caccia alle uova, i fuochi d'artificio della festa nazionale: la casa si decora nel periodo giusto.</td>
+</tr>
 </table>
 
 ### Tutto ciò che sa fare

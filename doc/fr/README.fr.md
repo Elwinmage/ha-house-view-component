@@ -97,6 +97,9 @@ Tout ce qui suit est dessiné en direct d'après l'état de vos entités ; ces i
 <tr>
 <td colspan="2"><img src="../images/anim-garage.webp" alt="Portes de garage" width="100%"><br><b>Portes de garage</b><br>Les six façons de s'ouvrir : sectionnelle, basculante, enroulable, battante, coulissante, pliante (en accéléré).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="../images/anim-fetes.webp" alt="Fêtes" width="100%"><br><b>Fêtes</b><br>Halloween, Noël, Pâques et sa chasse aux œufs, le feu d'artifice de la fête nationale : la maison se décore à la bonne période.</td>
+</tr>
 </table>
 
 ### Tout ce qu'elle sait faire

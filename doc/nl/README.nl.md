@@ -97,6 +97,9 @@ Alles hieronder wordt live getekend op basis van de toestand van je entiteiten; 
 <tr>
 <td colspan="2"><img src="../images/anim-garage.webp" alt="Garagedeuren" width="100%"><br><b>Garagedeuren</b><br>De zes manieren van openen: sectionaal, kantel, rol, openslaand, schuif, vouw (versneld).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="../images/anim-fetes.webp" alt="Feesten" width="100%"><br><b>Feesten</b><br>Halloween, Kerstmis, Pasen met het eieren zoeken, het vuurwerk op de nationale feestdag: het huis versiert zich in de juiste periode.</td>
+</tr>
 </table>
 
 ### Alles wat hij kan

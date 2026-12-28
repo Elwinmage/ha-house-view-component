@@ -338,6 +338,8 @@ Przedmiot z „Gdzie jest…?”, którego encją jest **telefon** z Private BLE
 
 Widok sam się dekoruje we właściwym czasie:
 
+<p align="center"><img src="../images/anim-fetes.webp" alt="Święta" width="660"></p>
+
 - **Boże Narodzenie** (od 1 grudnia do 6 stycznia): lampki na dachach, ogrodzeniach i iglakach w ogrodzie, zapalane o zmierzchu, choinka i prezenty przy wejściu, wieńce na drzwiach; gdy pada śnieg lub jest mróz, pojawia się bałwan.
 - **Halloween** (od 15 października do 1 listopada): dynie przy wejściu i pajęczyny; nocą mgła, nietoperze i duch przemykający czasem przed oknem.
 - **Wielkanoc** (od 7 dni przed do poniedziałku): króliki wychodzą z nory, biegają po ogrodzie i chowają czekoladowe jajka przy drzewach, murach i ogrodzeniach. **Dotknij jajka, aby je znaleźć**: licznik u góry śledzi poszukiwania, osobno w każdej przeglądarce; ↻ zaczyna od nowa, gdy znaleziono wszystkie.

@@ -97,6 +97,9 @@ Tudo o que se segue é desenhado em direto a partir do estado das suas entidades
 <tr>
 <td colspan="2"><img src="../images/anim-garage.webp" alt="Portas de garagem" width="100%"><br><b>Portas de garagem</b><br>As seis formas de abrir: seccionada, basculante, de enrolar, de batente, de correr, de fole (acelerado).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="../images/anim-fetes.webp" alt="Festas" width="100%"><br><b>Festas</b><br>Halloween, Natal, Páscoa e a sua caça aos ovos, os fogos de artifício do dia nacional: a casa decora-se na época certa.</td>
+</tr>
 </table>
 
 ### Tudo o que sabe fazer

@@ -97,6 +97,9 @@ Wszystko poniżej jest rysowane na żywo według stanu Twoich encji; te obrazy p
 <tr>
 <td colspan="2"><img src="../images/anim-garage.webp" alt="Bramy garażowe" width="100%"><br><b>Bramy garażowe</b><br>Sześć sposobów otwierania: segmentowa, uchylna, rolowana, skrzydłowa, przesuwna, składana (w przyspieszeniu).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="../images/anim-fetes.webp" alt="Święta" width="100%"><br><b>Święta</b><br>Halloween, Boże Narodzenie, Wielkanoc z szukaniem jajek, fajerwerki w święto narodowe: dom dekoruje się we właściwym czasie.</td>
+</tr>
 </table>
 
 ### Wszystko, co potrafi

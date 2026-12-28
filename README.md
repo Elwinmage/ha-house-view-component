@@ -97,6 +97,9 @@ Everything below is drawn live from the state of your entities; these pictures c
 <tr>
 <td colspan="2"><img src="doc/images/anim-garage.webp" alt="Garage doors" width="100%"><br><b>Garage doors</b><br>The six ways they open: sectional, up-and-over, roller, side-hinged, sliding, folding (faster than real).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="doc/images/anim-fetes.webp" alt="Feasts" width="100%"><br><b>Feasts</b><br>Halloween, Christmas, Easter and its egg hunt, the fireworks of the national day: the home dresses up at the right time of the year.</td>
+</tr>
 </table>
 
 ### Everything it does

@@ -97,6 +97,9 @@ Todo lo que sigue se dibuja en directo a partir del estado de sus entidades; est
 <tr>
 <td colspan="2"><img src="../images/anim-garage.webp" alt="Puertas de garaje" width="100%"><br><b>Puertas de garaje</b><br>Las seis formas de abrirse: seccional, basculante, enrollable, batiente, corredera, plegable (acelerado).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="../images/anim-fetes.webp" alt="Fiestas" width="100%"><br><b>Fiestas</b><br>Halloween, Navidad, Pascua y su búsqueda de huevos, los fuegos artificiales de la fiesta nacional: la casa se decora en su época.</td>
+</tr>
 </table>
 
 ### Todo lo que sabe hacer

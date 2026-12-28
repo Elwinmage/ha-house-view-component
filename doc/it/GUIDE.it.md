@@ -338,6 +338,8 @@ Un oggetto di «Dov’è…?» la cui entità è un **telefono** di Private BLE 
 
 La vista si decora da sola nel periodo giusto:
 
+<p align="center"><img src="../images/anim-fetes.webp" alt="Feste" width="660"></p>
+
 - **Natale** (dal 1° dicembre al 6 gennaio): luminarie lungo i tetti, le recinzioni e le conifere del giardino, accese al crepuscolo, albero e regali vicino all'ingresso, ghirlande sulle porte; un pupazzo di neve compare quando nevica o gela.
 - **Halloween** (dal 15 ottobre al 1° novembre): zucche all'ingresso e ragnatele; di notte nebbia, pipistrelli e un fantasma che passa ogni tanto davanti a una finestra.
 - **Pasqua** (da 7 giorni prima al lunedì): dei conigli escono dalla tana, corrono in giardino e nascondono uova di cioccolato ai piedi di alberi, muri e recinzioni. **Toccate un uovo per trovarlo**: il contatore in alto segue la caccia, propria di ogni browser; ↻ ricomincia quando sono tutte trovate.

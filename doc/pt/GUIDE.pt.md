@@ -338,6 +338,8 @@ Um objeto de «Onde está…?» cuja entidade é um **telemóvel** do Private BL
 
 A vista decora-se sozinha na época certa:
 
+<p align="center"><img src="../images/anim-fetes.webp" alt="Festas" width="660"></p>
+
 - **Natal** (de 1 de dezembro a 6 de janeiro): luzes ao longo dos telhados, das vedações e das coníferas do jardim, acesas ao anoitecer, árvore e presentes junto à entrada, coroas nas portas; um boneco de neve aparece quando neva ou gela.
 - **Halloween** (de 15 de outubro a 1 de novembro): abóboras à entrada e teias de aranha; à noite, névoa, morcegos e um fantasma que passa de vez em quando diante de uma janela.
 - **Páscoa** (de 7 dias antes até segunda-feira): coelhos saem da toca, correm pelo jardim e escondem ovos de chocolate junto às árvores, aos muros e às vedações. **Toque num ovo para o encontrar**: o contador no topo segue a caça, própria de cada navegador; ↻ recomeça quando estão todos encontrados.

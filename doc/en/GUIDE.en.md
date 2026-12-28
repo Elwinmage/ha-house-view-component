@@ -338,6 +338,8 @@ An equipment of “Where is…?” whose entity is a **phone** of Private BLE De
 
 The view decorates itself at the right time of the year:
 
+<p align="center"><img src="../images/anim-fetes.webp" alt="Feasts" width="660"></p>
+
 - **Christmas** (1 December to 6 January): string lights along the roofs, the fences and the conifers of the garden, lit at dusk, a tree and presents by the door, wreaths on the doors; a snowman appears when it snows or freezes.
 - **Halloween** (15 October to 1 November): pumpkins by the door, spider webs on the openings; at night, mist, bats, and a ghost passing now and then in front of a window.
 - **Easter** (from 7 days before to the Monday): rabbits come out of their burrow, run across the garden and hide chocolate eggs at the foot of the trees, the walls and the fences. **Tap an egg to find it**: the counter at the top of the view follows the hunt, each browser its own; ↻ starts again once they are all found.

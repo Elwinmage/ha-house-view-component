@@ -97,6 +97,9 @@ Alles Folgende wird live aus dem Zustand Ihrer Entitäten gezeichnet; die Bilder
 <tr>
 <td colspan="2"><img src="../images/anim-garage.webp" alt="Garagentore" width="100%"><br><b>Garagentore</b><br>Die sechs Öffnungsarten: Sektionaltor, Schwingtor, Rolltor, Flügeltor, Schiebetor, Falttor (im Zeitraffer).</td>
 </tr>
+<tr>
+<td colspan="2"><img src="../images/anim-fetes.webp" alt="Feste" width="100%"><br><b>Feste</b><br>Halloween, Weihnachten, Ostern mit Eiersuche, das Feuerwerk am Nationalfeiertag: Das Haus schmückt sich zur passenden Zeit.</td>
+</tr>
 </table>
 
 ### Alles, was sie kann

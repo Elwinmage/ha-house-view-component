@@ -338,6 +338,8 @@ Un objeto de «¿Dónde está…?» cuya entidad es un **teléfono** de Private 
 
 La vista se decora sola en su época:
 
+<p align="center"><img src="../images/anim-fetes.webp" alt="Fiestas" width="660"></p>
+
 - **Navidad** (del 1 de diciembre al 6 de enero): guirnaldas en los tejados, las vallas y las coníferas del jardín, encendidas al anochecer, árbol y regalos junto a la entrada, coronas en las puertas; un muñeco de nieve aparece cuando nieva o hiela.
 - **Halloween** (del 15 de octubre al 1 de noviembre): calabazas en la entrada y telarañas; de noche, niebla, murciélagos y un fantasma que pasa de vez en cuando ante una ventana.
 - **Pascua** (desde 7 días antes hasta el lunes): unos conejos salen de su madriguera, corren por el jardín y esconden huevos de chocolate junto a los árboles, los muros y las vallas. **Toque un huevo para encontrarlo**: el contador de arriba sigue la búsqueda, propia de cada navegador; ↻ vuelve a empezar cuando están todos.
