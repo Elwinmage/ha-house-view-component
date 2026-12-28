@@ -1,4 +1,5 @@
 [tool.ruff]
+# stays on 3.13 although the CI runs on 3.14: for py314 ruff writes `except A, B:`, a syntax error on older Home Assistant
 target-version = "py313"
 line-length = 120
 # copies written by the sync_client.py of their repositories, checked there: the catalog client

@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       # yt-dlp lists the whole channel without a key; without it the script reads the public feeds of the channel
       # (the fifteen latest videos of each kind). With the secret YOUTUBE_API_KEY, the YouTube Data API is asked first.
