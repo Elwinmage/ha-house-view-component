@@ -109,5 +109,35 @@
         "name": "Actualizar ahora"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Lanzar una fiesta",
+      "description": "Lanza fuegos artificiales, o pone un rato las decoraciones de una fiesta, en las tarjetas abiertas.",
+      "fields": {
+        "event": {
+          "name": "Evento",
+          "description": "Qué lanzar."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Cuánto dura, en segundos."
+        },
+        "config_entry_id": {
+          "name": "Vivienda",
+          "description": "La vivienda en la que se lanza. Vacío: todas."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Fuegos artificiales",
+        "christmas": "Navidad",
+        "halloween": "Halloween",
+        "easter": "Pascua"
+      }
+    }
   }
 }

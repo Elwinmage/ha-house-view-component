@@ -109,5 +109,35 @@
         "name": "Mettre à jour maintenant"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Lancer une fête",
+      "description": "Lance un feu d'artifice, ou installe un moment les décors d'une fête, sur les cartes ouvertes.",
+      "fields": {
+        "event": {
+          "name": "Événement",
+          "description": "Ce qu'il faut lancer."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Combien de temps, en secondes."
+        },
+        "config_entry_id": {
+          "name": "Logement",
+          "description": "Le logement concerné. Vide : tous."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Feu d'artifice",
+        "christmas": "Noël",
+        "halloween": "Halloween",
+        "easter": "Pâques"
+      }
+    }
   }
 }

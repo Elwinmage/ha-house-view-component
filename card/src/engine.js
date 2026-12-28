@@ -58,6 +58,8 @@ import { QUALITY, MotionScale, RestScale, cameraMoved, capStep, castersSign, qua
 import { NO_PROBE, Probe, sceneCensus } from './engine/probe.js';
 import { GpuTimer } from './engine/gpu-timer.js';
 import { liteRenderers } from './engine/lite.js';
+import { buildFestive } from './engine/festive-3d.js';
+import { Bangs, Fireworks } from './engine/fireworks.js';
 import { BACK, BOTH, FRONT, anyHit, rayIndex } from './engine/ray-index.js';
 
 const VIEW_H = 30; // world height visible at zoom 1
@@ -65,6 +67,7 @@ const SHADOW_EVERY = 1000; // ms: the shadows are drawn again at least this ofte
 const SHADOW_MIN = 100; // ms: and at most this often while something keeps moving (a robot at work, a gate, the sun)
 const HOLD_MS = 500; // ms a press is held still before it counts as a long press (as the Lovelace cards do)
 const HOLD_SLOP = 6; // px a press may wander and still be held (a finger never stands perfectly still)
+const EGG_REACH = 16; // px around an egg of the hunt a tap still finds it in
 const HOT_EVERY = 100; // ms between two hit tests of the doors and windows under the pointer (hover cursor)
 
 function radialTexture() {
@@ -193,6 +196,11 @@ export class HouseEngine {
       plot: { x0: -8, z0: -8, x1: 24, z1: 16 },
     });
     this.env.sun.shadow.mapSize.set(q.shadow, q.shadow);
+    this._feast = null; // the feasts of the moment and what was chosen for them (setFestive)
+    this._decor = null; // their decorations, as built on the world (festive-3d.js)
+    this._eggs = { laid: new Set(), gone: new Set() }; // the eggs hidden and found: kept when the view is built again
+    this.fireworks = null; // made at the first show
+    this._bangs = null;
     this.spillTex = radialTexture();
     this.black = new THREE.Color(0, 0, 0);
     this.world = null;
@@ -1039,11 +1047,16 @@ export class HouseEngine {
     // (a car on the drive belongs to no level: it always shows)
     if (world.vehicles) for (const it of world.vehicles.items) it.group.visible = !it.v.level || vis.levels[it.v.level] !== false;
     // (an object put outside, like a car, belongs to no level)
-    if (world.objects) for (const it of world.objects.items) it.group.visible = !it.o.level || vis.levels[it.o.level] !== false;
+    // (and one made for a feast is only up while the feast is on, or while the objects are being put in place)
+    const feast = this._feast;
+    const up = (f) => !f || (!!feast && (feast.all || feast.feasts.includes(f)));
+    if (world.objects)
+      for (const it of world.objects.items) it.group.visible = up(it.festive) && (!it.o.level || vis.levels[it.o.level] !== false);
     world.lightSystem.updateVisibility(vis.levels);
     const ov = world.lightSystem.volumes.get('outdoor');
     if (world.terrain && ov) ov.mesh.visible = false; // flat outdoor light volume does not follow a sloped ground
     const groundId = world.sd.levels[0].id;
+    if (this._decor) this._decor.onRoof.visible = vis.roof;
     for (const s of world.spills) s.mesh.visible = vis.levels[groundId] !== false && s.mesh.material.opacity > 0.002;
   }
 
@@ -1159,6 +1172,7 @@ export class HouseEngine {
     this.sceneData = data.scene;
     this.terrainData = data.terrain || null;
     this.terrainCfg = terr;
+    this._decor = null; // (gone with the old world, put up again below)
     this.world = this._buildWorld(sd, terr, edits, keptLights);
     for (const e of this.world.surfaces) this.env.registerSurface(e);
     this.env.applyState();
@@ -1178,6 +1192,8 @@ export class HouseEngine {
       this.focus = null;
       this.goToView(0, true);
     }
+    this._dressUp();
+    probe.stage('feasts');
     this._shadowSign = null; // new world, and a new shadow map (env.setSite)
     this.renderer.shadowMap.needsUpdate = true;
     probe.stage('apply');
@@ -1304,6 +1320,176 @@ export class HouseEngine {
       }
     }
     this._refreshLights();
+  }
+
+  // ------------------------------------------------------------ feasts
+
+  /**
+   * The feasts the view is dressed up for (festive.js). spec: { feasts (a list, empty: none), settings
+   * (normalizeFestive), seed (the year), lights (null: from dusk, else on or off), paused (an alarm is up: nothing
+   * moves), gone (Set of the eggs already found) }.
+   */
+  setFestive(spec) {
+    const sign = spec ? JSON.stringify([spec.feasts, spec.seed, spec.feasts.map((f) => spec.settings[f])]) : '';
+    if (spec && this._feast && this._feast.seed !== spec.seed) this._eggs.laid.clear(); // (another year: other places)
+    if (spec) {
+      this._eggs.gone.clear();
+      for (const i of spec.gone || []) this._eggs.gone.add(i);
+    }
+    const same = this._feastSign === sign;
+    this._feast = spec;
+    this._feastSign = sign;
+    if (!same) this._dressUp();
+    // the objects of the catalog made for a feast come and go with it
+    const shown = spec ? `${spec.feasts}|${!!spec.all}` : '';
+    if (shown !== this._feastShown && this.world) this._applyVisibility();
+    this._feastShown = shown;
+  }
+
+  /** The decorations put on the world as it is now (built again with it, or when a feast comes, goes or changes). */
+  _dressUp() {
+    if (this._decor) this._decor.dispose();
+    this._decor = null;
+    const f = this._feast;
+    if (!this.world || !f || !f.feasts.length) return;
+    if (!f.feasts.includes('easter')) this._eggs.laid.clear();
+    try {
+      this._decor = buildFestive(this.world, this.edits, f.feasts, {
+        settings: f.settings,
+        seed: f.seed,
+        memory: this._eggs,
+        lite: !!this.quality.lite,
+        eye: this._firstEye(),
+      });
+      this.world.root.add(this._decor.group);
+      this._decor.onRoof.visible = this.visibility.roof;
+    } catch (err) {
+      console.warn('house-view-card: the decorations could not be put up', err); // the home itself is shown all the same
+    }
+  }
+
+  /** From the home toward the camera of its first view, on the plan: [x, z], null for a view from above. */
+  _firstEye() {
+    const v = this.views[0];
+    if (!v || !v.pos || !v.target) return null;
+    const eye = [v.pos[0] - v.target[0], v.pos[2] - v.target[2]];
+    return Math.hypot(...eye) > 1 ? eye : null;
+  }
+
+  /** Fireworks over the home for `seconds`, in these colours; `sound`: with their bangs. */
+  playFireworks(seconds, colors, sound = false) {
+    if (this.disposed || !this.world) return;
+    if (!this.fireworks) {
+      this.fireworks = new Fireworks({ lite: !!this.quality.lite });
+      this.scene.add(this.fireworks.group);
+      this.fireworks.onBang = (k) => this._bangs && this._bangs.bang(k);
+    }
+    if (sound) {
+      this._bangs ||= new Bangs();
+      this._bangs.start(this.renderer.domElement);
+    } else if (this._bangs) {
+      this._bangs.dispose();
+      this._bangs = null;
+    }
+    this.fireworks.setWater(this._mirrors());
+    this.fireworks.play(seconds, colors);
+  }
+
+  stopFireworks() {
+    if (this.fireworks) this.fireworks.stop();
+  }
+
+  /** The open water of the home, that mirrors the fireworks: its surfaces, and the middle of each. */
+  _mirrors() {
+    const w = this.world;
+    const flat = (poly, holes, y) => {
+      const path = (p, P) => new P(p.map(([x, z]) => new THREE.Vector2(x, -z)));
+      const shape = path(poly, THREE.Shape);
+      shape.holes = holes.map((h) => path(h, THREE.Path));
+      const [x, z] = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]);
+      return { shape: new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0), at: [x, y, z] };
+    };
+    const out = w.pools.items
+      .filter((p) => !((w.pools.coverAt(p.id) || 0) > 0.5 || (w.pools.sheetAt(p.id) || 0) > 0.5 || w.pools.frozen(p.id)))
+      .map((p) => flat(p.poly, p.islands, p.surface + 0.02));
+    const { pool, poolDy } = w.sd.site;
+    if (pool) {
+      const { x0, z0, x1, z1 } = pool;
+      const y = w.groundAt((x0 + x1) / 2, (z0 + z1) / 2) + (poolDy || 0) - 0.1;
+      out.push(flat([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], [], y)); // prettier-ignore
+    }
+    return out;
+  }
+
+  /** The egg of the hunt under the pointer: its number, or null. */
+  pickEgg(ev) {
+    const eggs = this._decor && this._decor.eggs;
+    if (!eggs || !this._feast.settings.easter.hunt) return null;
+    const box = this.renderer.domElement.getBoundingClientRect();
+    const scale = box.height / this._viewH;
+    let best = null;
+    let near = Math.max(EGG_REACH, 0.2 * scale);
+    for (const { i, pos } of eggs.list()) {
+      const p = this.project(...pos);
+      if (!p) continue;
+      const d = Math.hypot(p[0] - (ev.clientX - box.left), p[1] - (ev.clientY - box.top));
+      if (d < near && !this._occluded(pos)) {
+        near = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /** An egg found: it goes in a handful of sparks. */
+  takeEgg(i) {
+    const eggs = this._decor && this._decor.eggs;
+    if (!eggs) return;
+    const egg = eggs.list().find((e) => e.i === i);
+    this._eggs.gone.add(i);
+    eggs.draw();
+    if (!egg) return;
+    if (!this.fireworks) this.playFireworks(0, null);
+    this.fireworks.pop(egg.pos, [eggs.colorOf(i), '#ffffff', '#ffd24d'], Math.min(3, Math.max(0.6, this._viewH * 0.05)));
+  }
+
+  /** How many eggs are hidden in all, 0 without a hunt. */
+  get eggCount() {
+    return this._decor && this._decor.eggs ? this._decor.eggs.count : 0;
+  }
+
+  /** Height of the world the picture shows (m). */
+  get _viewH() {
+    return (this.camera.top - this.camera.bottom) / this.camera.zoom;
+  }
+
+  /** The decorations and the fireworks, one frame later. */
+  _tickFestive(dt, t) {
+    const { env, camera } = this;
+    const pixels = this.renderer.domElement.height;
+    if (this._decor) {
+      const f = this._feast;
+      const eye = camera.getWorldDirection(new THREE.Vector3()).negate();
+      this._decor.tick(t, dt, {
+        night: env.night,
+        px: pixels / this._viewH,
+        snowCover: env.snowCover,
+        temp: env.state.temp,
+        paused: !!f.paused,
+        lights: f.lights ?? null,
+        eye,
+        shown: (level) => !level || this.visibility.levels[level] !== false,
+      });
+    }
+    if (this.fireworks) {
+      const { center } = this.world.sd.site;
+      env.party = this.fireworks.tick(dt, camera, {
+        groundY: this.world.groundAt(center[0], center[2]),
+        viewH: this._viewH,
+        pixels,
+        day: 1 - env.night,
+      });
+    }
   }
 
   // ------------------------------------------------------------ views
@@ -3086,6 +3272,7 @@ export class HouseEngine {
           (this.opts.onApplianceClick && this.pickAppliance(ev)) ||
           (this.opts.onVehicleClick && this.pickVehicle(ev)) ||
           this._objectHot(ev) ||
+          (this.opts.onEggClick && this.pickEgg(ev) !== null) ||
           (this.opts.onSolarClick && this.pickSolarPanel(ev)) ||
           (this.opts.onPoolLampClick && this.pickPoolLamp(ev)) ||
           (this.opts.onPoolCoverClick && this.pickPoolCover(ev)) ||
@@ -3106,6 +3293,8 @@ export class HouseEngine {
     if (!this._down || !this.world) return;
     if (Math.hypot(ev.clientX - this._down[0], ev.clientY - this._down[1]) > 4) return;
     if (this.picker) return this.picker(ev, this);
+    const egg = this.opts.onEggClick ? this.pickEgg(ev) : null;
+    if (egg !== null) return this.opts.onEggClick(egg, ev);
     const zone = this.opts.onZoneClick ? this.pickZone(ev) : null;
     if (zone) return this.opts.onZoneClick(zone, ev);
     // a lamp of a pool, the sheet of a roller cover, or where an aerator bubbles: clicked, each one switches what
@@ -3201,6 +3390,8 @@ export class HouseEngine {
     probe.mark('people');
     if (this.world.network && this.world.network.animated) this.world.network.tick(now / 1000);
     probe.mark('network');
+    if (this._decor || (this.fireworks && this.fireworks.group.visible)) this._tickFestive(dt, now / 1000);
+    probe.mark('feasts');
     if (this._orbit) this._orbitStep(realDt);
     if (this.world.vehicles.count) this.world.vehicles.tick(now / 1000);
     probe.mark('vehicles');
@@ -3314,6 +3505,10 @@ export class HouseEngine {
     this._holdCancel();
     this._held = false;
     if (this.seaSound) this.seaSound.dispose();
+    if (this._bangs) this._bangs.dispose();
+    if (this.fireworks) this.fireworks.dispose();
+    this.fireworks = null;
+    this._decor = null;
     this.disposed = true;
     this.running = false;
     this._ro.disconnect();

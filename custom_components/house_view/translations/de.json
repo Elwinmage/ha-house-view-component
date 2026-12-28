@@ -109,5 +109,35 @@
         "name": "Jetzt aktualisieren"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Ein Fest starten",
+      "description": "Startet ein Feuerwerk oder zeigt eine Zeit lang den Schmuck eines Festes auf den geöffneten Karten.",
+      "fields": {
+        "event": {
+          "name": "Ereignis",
+          "description": "Was gestartet wird."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Wie lange es dauert, in Sekunden."
+        },
+        "config_entry_id": {
+          "name": "Wohnort",
+          "description": "Der betroffene Wohnort. Leer: alle."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Feuerwerk",
+        "christmas": "Weihnachten",
+        "halloween": "Halloween",
+        "easter": "Ostern"
+      }
+    }
   }
 }

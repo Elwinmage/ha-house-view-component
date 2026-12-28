@@ -188,6 +188,16 @@ import { energyAvailable, energyWatched, renderEnergy, renderEnergyEditor, toggl
 import { findPerson, renderFind, renderFindPulse, renderFindsEditor, toggleFind } from './ui-find.js';
 import { renderVoice, toggleVoice } from './ui-voice.js';
 import { renderSummary, toggleSummary } from './ui-summary.js';
+import {
+  eggFound,
+  feastPreview,
+  pushFestive,
+  renderEggHunt,
+  renderFeastChips,
+  renderFestiveEditor,
+  unwatchFestive,
+  watchFestive,
+} from './ui-festive.js';
 import { pushNetwork, renderNetwork, toggleNetwork } from './ui-network.js';
 import { renderLayerChip, renderLayerLegend, roomMeasures } from './ui-heatmap.js';
 import { renderPerf, tickPerf } from './ui-perf.js';
@@ -237,6 +247,7 @@ const SECTION_ICONS = {
   radars: 'mdi:radar',
   ble: 'mdi:bluetooth',
   simulation: 'mdi:home-switch-outline',
+  festive: 'mdi:party-popper',
   finds: 'mdi:map-marker-question',
   energy: 'mdi:transmission-tower',
   appliances: 'mdi:washing-machine',
@@ -329,6 +340,7 @@ const PUSHES = [
   ],
   ['hass.people', pushPeople],
   ['hass.vacuums', (card) => card._syncVacs()],
+  ['hass.feasts', pushFestive],
 ];
 
 class HouseViewCard extends LitElement {
@@ -560,7 +572,10 @@ class HouseViewCard extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     linkCardBack(this);
-    this._tick = setInterval(() => this._pushTime(), TICK_MS);
+    this._tick = setInterval(() => {
+      this._pushTime();
+      pushFestive(this); // (a feast begins or ends, a show is due)
+    }, TICK_MS);
     this._io = new IntersectionObserver((e) => {
       this._inView = e[0].isIntersecting;
       this._updateRunning();
@@ -584,6 +599,7 @@ class HouseViewCard extends LitElement {
   _resume() {
     this._watchCatalog();
     this._watchBuild();
+    watchFestive(this);
     if (this._demo) this._runDemo();
     if (this._sim.play) this._togglePlay(true);
     this._pushTime(true);
@@ -664,6 +680,7 @@ class HouseViewCard extends LitElement {
     if (this._io) this._io.disconnect();
     this._unwatchCatalog();
     this._unwatchBuild();
+    unwatchFestive(this);
     clearTimeout(this._ledTimer);
     document.removeEventListener('visibilitychange', this._vis);
     window.removeEventListener('resize', this._fit);
@@ -701,6 +718,8 @@ class HouseViewCard extends LitElement {
     pushNetwork(this);
     // the people at home, in the room they are in
     pushPeople(this);
+    // the decorations of the feasts, and what the alarms and the panels change to them
+    pushFestive(this);
     // the plants of the water are drawn at their best while the view is edited, whatever the season
     if (this._engine) this._engine.setPlantPreview(this._editing);
   }
@@ -885,6 +904,7 @@ class HouseViewCard extends LitElement {
       onApplianceClick: (hit) => openAppliance(this, hit),
       onVehicleClick: (hit) => openVehicle(this, hit),
       onObjectClick: (hit) => tapObject(this, hit),
+      onEggClick: (i) => eggFound(this, i),
       objectTappable: (hit) => !!objectAction(this, hit.object),
       onPoolLampClick: (pool, lamp) => this._poolLampClick(pool, lamp),
       onPoolAeratorClick: (pool, aerator) => this._poolAeratorClick(pool, aerator),
@@ -912,6 +932,7 @@ class HouseViewCard extends LitElement {
     this._updateRunning();
     this._watchCatalog();
     this._watchBuild();
+    watchFestive(this);
     await Promise.all([this._loadCatalog(), this._reload()]);
     this._aquariums = await loadAquariums(this);
     this._aquariumsLoaded = true;
@@ -1097,6 +1118,7 @@ class HouseViewCard extends LitElement {
     pushAppliances(this);
     pushVehicles(this);
     pushObjects(this);
+    pushFestive(this);
     scheduleCameraTick(this);
     this._syncVacs();
     for (const v of this._vacs.values()) v.refresh();
@@ -1744,6 +1766,7 @@ class HouseViewCard extends LitElement {
       const patch = {};
       if (kind === 'season') patch.doy = seasonDay(key, this._climate);
       if (kind === 'hour') patch.hour = PREVIEW.hour[key];
+      if (kind === 'feast') Object.assign(patch, feastPreview(this, key));
       if (kind === 'weather')
         Object.assign(patch, {
           weather: key,
@@ -1792,6 +1815,7 @@ class HouseViewCard extends LitElement {
     const p = this._preview || {};
     if (p.at != null) return p.at;
     if (p.hour) return PREVIEW.hour[p.hour];
+    if (p.feast) return feastPreview(this, p.feast).hour;
     const env = this._engine && this._engine.env;
     return (env && env.state.hour) || 0;
   }
@@ -1801,6 +1825,7 @@ class HouseViewCard extends LitElement {
     if (this._simMode) return this._sim.doy;
     const p = this._preview || {};
     if (p.doy != null) return p.doy;
+    if (p.feast) return feastPreview(this, p.feast).doy;
     if (p.season) return seasonDay(p.season, this._climate);
     const env = this._engine && this._engine.env;
     return (env && env.state.doy) || 1;
@@ -1822,6 +1847,11 @@ class HouseViewCard extends LitElement {
     const b = this._beforePreview || {};
     const live = { doy: b.doy, hour: b.hour, weather: b.weather };
     if (p.season) live.doy = seasonDay(p.season, this._climate);
+    if (p.feast) {
+      // the day of the feast, at the hour it is best seen; a cold one at Christmas (the snowman comes with the frost)
+      Object.assign(live, feastPreview(this, p.feast));
+      if (p.feast === 'christmas' && !p.weather) live.temp = -2;
+    }
     if (this._year) live.doy = this._year.doy;
     if (p.doy != null) live.doy = p.doy; // a date chosen outright wins over the season of a chip
     if (p.hour) live.hour = PREVIEW.hour[p.hour];
@@ -4414,6 +4444,7 @@ class HouseViewCard extends LitElement {
     ${this._sec('finds', `${t('finds')} (${(this._data.edits.finds || []).length})`, () => renderFindsEditor(this))}
     ${this._sec('energy', t('energy'), () => renderEnergyEditor(this))}
     ${this._sec('simulation', t('sim_title'), () => renderSimulationEditor(this))}
+    ${this._sec('festive', t('feasts'), () => renderFestiveEditor(this))}
     ${this._sec('appliances', `${t('appliances')} (${appliancesOf(this).length})`, () => renderAppliancesEditor(this))}
     ${this._sec('vehicles', `${t('vehicles')} (${vehiclesOf(this).length})`, () => renderVehiclesEditor(this))}
     ${this._sec('objects', `${t('objects')} (${objectsOf(this).length})`, () => renderObjectsEditor(this))}
@@ -4512,6 +4543,7 @@ class HouseViewCard extends LitElement {
       <div class="chips">${PREVIEW.weather.map((k) => chip('weather', k, t(`weather_${k}`)))}</div>
       <label>${t('preview_hour')}</label>
       <div class="chips">${Object.keys(PREVIEW.hour).map((k) => chip('hour', k, t(`hour_${k}`)))}</div>
+      ${renderFeastChips(this, chip)}
       <label>${t('simulation')}</label>
       <div class="row">
         <input
@@ -4760,7 +4792,7 @@ class HouseViewCard extends LitElement {
         ${renderReplayBar(this)} ${renderFind(this)} ${renderVoice(this)} ${renderSummary(this)} ${renderNetwork(this)}
         ${renderEnergy(this)} ${renderKioskVeil(this)} ${this._renderPanel()} ${this._renderWindows()} ${this._renderVacuum()}
         ${this._renderSaveError()} ${this._renderLock()} ${ready ? renderAlarmList(this) : nothing} ${renderAlarmBanner(this)}
-        ${renderGuestNotice(this)} ${renderCalibration(this)} ${renderAquariumDialog(this)} ${renderLinkDialog(this)}
+        ${renderEggHunt(this)} ${renderGuestNotice(this)} ${renderCalibration(this)} ${renderAquariumDialog(this)} ${renderLinkDialog(this)}
         ${renderCameraDialog(this)} ${renderApplianceDialog(this)} ${renderVehicleDialog(this)}
         ${
           this._focus && ready && !this._vacMode
@@ -4776,6 +4808,7 @@ class HouseViewCard extends LitElement {
             ? html`<button class="back preview" @click=${() => this._endPreview()}>
                 ${t('preview')} :
                 ${[
+                  this._preview.feast && t(`feast_${this._preview.feast}`),
                   this._preview.season && t(`season_${this._preview.season}`),
                   this._preview.weather && t(`weather_${this._preview.weather}`),
                   this._preview.hour && t(`hour_${this._preview.hour}`),

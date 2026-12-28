@@ -109,5 +109,35 @@
         "name": "Atualizar agora"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Lançar uma festa",
+      "description": "Lança fogos de artifício, ou mostra por algum tempo as decorações de uma festa, nos cartões abertos.",
+      "fields": {
+        "event": {
+          "name": "Evento",
+          "description": "O que lançar."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Quanto tempo dura, em segundos."
+        },
+        "config_entry_id": {
+          "name": "Habitação",
+          "description": "A habitação em causa. Vazio: todas."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Fogos de artifício",
+        "christmas": "Natal",
+        "halloween": "Halloween",
+        "easter": "Páscoa"
+      }
+    }
   }
 }

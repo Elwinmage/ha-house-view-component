@@ -127,6 +127,7 @@ Alles Folgende wird live aus dem Zustand Ihrer Entitäten gezeichnet; die Bilder
 - **Per Bluetooth geortete Dinge**: ein Telefon oder ein Schlüsselanhänger auf dem Plan nach dem platziert, was Shellys, ESPHome-Proxys und der Adapter von Home Assistant hören, mit einem Unsicherheitsfleck; der Editor zeigt den Bluetooth-Zustand jedes Shelly (standardmäßig aus) und schaltet ihn mit einem Klick ein.
 - **Präsenzradare, Anwesenheitssimulation, Gastmodus**: die Ziele der mmWave-Radare (LD2450…) bewegen sich im Raum; bei Abwesenheit wiederholen Lichter und Rollläden, was sie eine Woche zuvor taten; und ein Gastmodus, der nur Erlaubtes schalten lässt, mit dem Editor-Passwort zum Verlassen.
 - **Der Strompreis**: der aktuelle Preis (Nordpool, Octopus, EPEX Spot, Tibber…), die Tempo-Farben von heute und morgen, Nebenzeiten und wann ein Großgerät zu starten ist; und das Bild einer Kamera auf einem Bildschirm des Plans — die Türklingel auf dem Wohnzimmerfernseher.
+- **Feste, die sich selbst einladen**: Lichterketten, Baum und Schneemann zu Weihnachten, Kürbisse, Fledermäuse und ein Gespenst zu Halloween, Hasen, die Eier zum Suchen verstecken, zu Ostern, Feuerwerk am Nationalfeiertag und zu Neujahr – oder wenn eine Automation es verlangt (`house_view.play_event`).
 - **Kameras, die irgendwohin schauen**: das Modell des Katalogs wird anhand des Geräts gefunden (Reolink …), an seiner Wand gezeichnet mit seinem Sichtfeld, das rot wird mit einem Symbol des Erkannten: Person, Auto, Lkw, Hund, Katze, Paket …
 - **Kühl- und Gefriergeräte**: aus dem Katalog platziert (auch Gefriertruhen), öffnen ihre Tür oder ihren Deckel mit ihrem Sensor; eine offen gebliebene Tür oder eine zu hohe Temperatur lässt sie rot blinken, mit einem Symbol, und zählt im Alarm-Badge. Ein Wäschetrockner und ein Backofen kommen zu den Geräten, und ein Halo am Boden zeigt von Weitem eine arbeitende Maschine.
 - **Wandtablets**: nach einer Weile zurück zur Ansicht der Karte, ein Bildschirmschoner, der langsam um das Haus kreist, nachts abgedunkelt.
@@ -232,6 +233,7 @@ show_people: true                     # verfolgte Gegenstände (Handys, Schlüss
 show_frigate: true                    # von Frigate gesehene Personen und Tiere an ihrer Stelle auf dem Plan
 show_radar: true                      # Ziele der im Editor platzierten Präsenzradare
 show_ble: true                        # wiederzufindende Dinge, von den Bluetooth-Scannern geortet
+show_festive: true                    # Festtagsschmuck: Weihnachten, Halloween, Ostern, Feuerwerk
 vacuum_entity: vacuum.robot           # optional: standardmäßig der erste gefundene vacuum.*
 vacuum_poll: 15                       # Sekunden zwischen zwei Positionsabfragen (Roborock: Cloud-Aktion, min. 5)
 vacuum_show_floor: false              # true = während der Reinigung das Geschoss des Roboters von oben zeigen

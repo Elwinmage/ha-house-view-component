@@ -127,6 +127,7 @@ Alles hieronder wordt live getekend op basis van de toestand van je entiteiten; 
 - **Via Bluetooth gelokaliseerde dingen**: een telefoon of sleutelhanger op de plattegrond geplaatst volgens wat de Shellys, de ESPHome-proxy’s en de adapter van Home Assistant horen, met een vlek van onzekerheid; de editor toont de Bluetooth-status van elke Shelly (standaard uit) en zet die met één klik aan.
 - **Aanwezigheidsradars, aanwezigheidssimulatie, gastmodus**: de doelen van mmWave-radars (LD2450…) die in de kamer bewegen; tijdens een afwezigheid doen lampen en rolluiken opnieuw wat ze een week eerder deden; en een gastmodus die alleen laat bedienen wat mag, met het wachtwoord van de editor om eruit te gaan.
 - **De stroomprijs**: de huidige prijs (Nordpool, Octopus, EPEX Spot, Tibber…), de Tempo-kleuren van vandaag en morgen, daluren en wanneer een groot apparaat te starten; en het beeld van een camera op een scherm van de plattegrond — de deurbel op de tv in de woonkamer.
+- **Feesten die zichzelf uitnodigen**: lichtsnoeren, een boom en een sneeuwpop met Kerstmis, pompoenen, vleermuizen en een spook met Halloween, konijnen die eieren verstoppen om te zoeken met Pasen, vuurwerk op de nationale feestdag en met Nieuwjaar – of wanneer een automatisering erom vraagt (`house_view.play_event`).
 - **Camera's die ergens naar kijken**: het model uit de catalogus wordt gevonden via het apparaat (Reolink…), op zijn muur getekend met zijn gezichtsveld, dat rood wordt met een pictogram van wat gezien is: een persoon, een auto, een vrachtwagen, een hond, een kat, een pakket…
 - **Koelkasten en vriezers**: geplaatst uit de catalogus (vrieskisten ook), hun deur of deksel opent met de sensor, en een deur die open blijft of een te hoge temperatuur laat ze rood knipperen, met een pictogram, en telt in de alarmbadge. Een droger en een oven komen bij de apparaten, en een halo op de vloer toont van ver een machine aan het werk.
 - **Wandtablets**: na een tijdje terug naar de weergave van de kaart, een schermbeveiliging die langzaam om het huis draait, ’s nachts gedimd.
@@ -232,6 +233,7 @@ show_people: true                     # gevolgde voorwerpen (telefoons, sleutels
 show_frigate: true                    # personen en dieren gezien door Frigate, op hun plek op de plattegrond
 show_radar: true                      # doelen van de aanwezigheidsradars die in de editor geplaatst zijn
 show_ble: true                        # terug te vinden dingen, gelokaliseerd door de Bluetooth-scanners
+show_festive: true                    # feestversiering: Kerstmis, Halloween, Pasen, vuurwerk
 vacuum_entity: vacuum.robot           # optioneel: standaard de eerste gevonden vacuum.*
 vacuum_poll: 15                       # seconden tussen twee positiemetingen (Roborock: cloudactie, min. 5)
 vacuum_show_floor: false              # true = tijdens het schoonmaken de vloer van de robot van bovenaf tonen

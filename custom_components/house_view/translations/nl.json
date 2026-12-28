@@ -109,5 +109,35 @@
         "name": "Nu bijwerken"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Een feest starten",
+      "description": "Start vuurwerk, of toont een tijdje de versiering van een feest, op de geopende kaarten.",
+      "fields": {
+        "event": {
+          "name": "Gebeurtenis",
+          "description": "Wat er gestart wordt."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Hoe lang het duurt, in seconden."
+        },
+        "config_entry_id": {
+          "name": "Woning",
+          "description": "De woning waarvoor het geldt. Leeg: allemaal."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Vuurwerk",
+        "christmas": "Kerstmis",
+        "halloween": "Halloween",
+        "easter": "Pasen"
+      }
+    }
   }
 }

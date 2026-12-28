@@ -1,0 +1,189 @@
+{
+  "name": {
+    "en": "Reindeer of light",
+    "fr": "Renne lumineux",
+    "de": "Leuchtrentier",
+    "es": "Reno luminoso",
+    "it": "Renna luminosa",
+    "pl": "Świecący renifer",
+    "pt": "Rena luminosa",
+    "nl": "Lichtgevend rendier"
+  },
+  "category": "decoration",
+  "icon": "mdi:star-four-points",
+  "keywords": [
+    "reindeer",
+    "renne",
+    "rentier",
+    "reno",
+    "light",
+    "christmas",
+    "noel"
+  ],
+  "festive": "christmas",
+  "parts": [
+    {
+      "shape": "sphere",
+      "width": 0.34,
+      "height": 0.36,
+      "depth": 0.85,
+      "z": -0.178,
+      "elevation": 0.68,
+      "color": "#ffe3b0",
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.14,
+      "height": 0.5,
+      "depth": 0.16,
+      "z": 0.242,
+      "elevation": 0.88,
+      "color": "#ffe3b0",
+      "pitch": 28,
+      "glow": "lamp"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.18,
+      "height": 0.18,
+      "depth": 0.34,
+      "z": 0.442,
+      "elevation": 1.3,
+      "color": "#ffe3b0",
+      "glow": "lamp"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.07,
+      "height": 0.07,
+      "depth": 0.07,
+      "z": 0.623,
+      "elevation": 1.35,
+      "color": "#ff3b30",
+      "glow": "lamp"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.09,
+      "height": 0.12,
+      "depth": 0.08,
+      "z": -0.618,
+      "elevation": 0.92,
+      "color": "#ffe3b0",
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.8,
+      "depth": 0.06,
+      "x": -0.11,
+      "z": -0.458,
+      "color": "#ffe3b0",
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.8,
+      "depth": 0.06,
+      "x": -0.11,
+      "z": 0.102,
+      "color": "#ffe3b0",
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.8,
+      "depth": 0.06,
+      "x": 0.11,
+      "z": -0.458,
+      "color": "#ffe3b0",
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.06,
+      "height": 0.8,
+      "depth": 0.06,
+      "x": 0.11,
+      "z": 0.102,
+      "color": "#ffe3b0",
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.035,
+      "height": 0.42,
+      "depth": 0.035,
+      "x": -0.12,
+      "z": 0.342,
+      "elevation": 1.42,
+      "color": "#ffe3b0",
+      "roll": 22,
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.24,
+      "depth": 0.03,
+      "x": -0.13,
+      "z": 0.422,
+      "elevation": 1.55,
+      "color": "#ffe3b0",
+      "pitch": 45,
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.22,
+      "depth": 0.03,
+      "x": -0.25,
+      "z": 0.342,
+      "elevation": 1.62,
+      "color": "#ffe3b0",
+      "roll": 62,
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.035,
+      "height": 0.42,
+      "depth": 0.035,
+      "x": 0.12,
+      "z": 0.342,
+      "elevation": 1.42,
+      "color": "#ffe3b0",
+      "roll": -22,
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.24,
+      "depth": 0.03,
+      "x": 0.13,
+      "z": 0.422,
+      "elevation": 1.55,
+      "color": "#ffe3b0",
+      "pitch": 45,
+      "glow": "lamp"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.03,
+      "height": 0.22,
+      "depth": 0.03,
+      "x": 0.25,
+      "z": 0.342,
+      "elevation": 1.62,
+      "color": "#ffe3b0",
+      "roll": -62,
+      "glow": "lamp"
+    }
+  ]
+}

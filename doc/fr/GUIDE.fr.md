@@ -334,6 +334,23 @@ Le flux d'énergie (⚡) montre aussi le **prix du moment** et s'il est bon marc
 
 Un objet de « Où est… ? » dont l'entité est un **téléphone** de Private BLE Device (sa clé IRK), l'**iBeacon** de l'application Companion ou un **appareil Bluetooth** (tag, capteur) est placé sur le plan d'après la force avec laquelle les scanners l'entendent : les **Shelly** Gen2 et plus, les **proxys ESPHome**, l'adaptateur de Home Assistant. Chaque scanner se trouve là où son appareil est placé — un Shelly derrière l'interrupteur d'une lumière ou le moteur d'un volet est déjà à sa place. Avec trois scanners ou plus à l'étage, l'objet a une position ; la **tache** autour montre jusqu'où il peut être (le signal Bluetooth est bruité : compter 2 à 3 m) ; avec un ou deux, c'est surtout la pièce. « Où est… ? » emmène là. `show_ble: false` le désactive.
 
+### 5.24 Les fêtes
+
+La vue se décore toute seule à la bonne période :
+
+- **Noël** (du 1ᵉʳ décembre au 6 janvier) : guirlandes le long des toits, des clôtures et des conifères du jardin, allumées à la tombée de la nuit, sapin et cadeaux près de l'entrée, couronnes sur les portes ; un bonhomme de neige apparaît quand il neige ou qu'il gèle.
+- **Halloween** (du 15 octobre au 1ᵉʳ novembre) : citrouilles à l'entrée, toiles d'araignée aux ouvertures ; la nuit, brume, chauves-souris, et un fantôme qui passe de temps en temps devant une fenêtre.
+- **Pâques** (de 7 jours avant au lundi) : des lapins sortent de leur terrier, courent dans le jardin et cachent des œufs en chocolat au pied des arbres, des murs et des clôtures. **Touchez un œuf pour le trouver** : le compteur en haut de la vue suit la chasse, propre à chaque navigateur ; ↻ recommence quand ils sont tous trouvés.
+- **Feu d'artifice** : à la nuit tombée le jour de la **fête nationale** (d'après le pays de Home Assistant, aux couleurs du drapeau), à minuit au **Nouvel An**, et aux dates que vous ajoutez. Les fusées éclairent la maison et se reflètent dans la piscine et l'étang.
+
+| Noël | Halloween |
+|---|---|
+| ![Noël](../images/demo-fete-noel.jpg) | ![Halloween](../images/demo-fete-halloween.jpg) |
+| **Pâques** | **Feu d'artifice** |
+| ![Pâques](../images/demo-fete-paques.jpg) | ![Feu d'artifice](../images/demo-fete-feu-artifice.jpg) |
+
+*Aperçu* (menu ⋮) montre une fête à tout moment. Une alarme sur le bandeau au centre de la vue suspend les animations et le feu d'artifice. `show_festive: false` retire tout d'un tableau de bord.
+
 ## 6. L'éditeur
 
 Réservé aux administrateurs : menu **⋮ → Éditeur**. L'éditeur est un **menu de sections**. Une section s'ouvre dans sa propre fenêtre, par-dessus le menu ; un élément d'une liste (une ligne d'arrosage, une zone, une entité…) s'ouvre par-dessus la section. La flèche **←** revient à la fenêtre du dessous. Tout est enregistré automatiquement ; **Échap** annule le tracé en cours. Les points de ce qui est en cours d'édition apparaissent en pastilles sur la vue : **faites-en glisser un pour le déplacer**. **Ctrl+Z** annule la dernière modification, quelle que soit la section, et **Ctrl+Y** la rétablit (pendant un tracé, Ctrl+Z retire d'abord le dernier point) ; sur une tablette, les flèches **↶ ↷** en haut de chaque fenêtre font la même chose.
@@ -644,6 +661,23 @@ Dans ✎ → *Flux d'énergie* : le **capteur de prix** (€/kWh ; ses prix à v
 
 La section *Bluetooth* liste chaque scanner avec son état : **actif**, **muet** (rien entendu depuis 5 minutes), **désactivé** — c'est le réglage par défaut d'un Shelly dans Home Assistant : *Activer (passif)* le règle sans passer par ses options, le mode passif suffit —, réglé mais **ne tourne pas**, firmware trop ancien, ou **Gen1** (pas de Bluetooth). Elle dit aussi où il se trouve : placé (là où l'une des entités de son appareil est placée), au milieu de la pièce de sa zone, ou pas placé ; 📍 le place à la main. *Signal à 1 m* et *Atténuation des murs* ajustent la conversion du signal en distance : si les objets semblent trop loin des scanners, baissez l'atténuation.
 
+### 6.31 Fêtes
+
+La section *Fêtes* active ou retire chaque fête et règle ses dates et ses décors ; 👁 *Voir* la montre aussitôt. Les places sont trouvées d'après le plan, près de la porte que montre la première vue : 📍 *Placer* pose le sapin ou le bonhomme de neige ailleurs. *Guirlandes pilotées par* les lie à une lumière ou une prise : elles suivent alors vos vraies guirlandes.
+
+![La section Fêtes](../images/demo-fete-editeur.jpg)
+
+Vos propres décors se posent depuis ✎ → *Meubles et objets* (sapin, cadeaux, bonhomme de neige, renne lumineux, citrouille, panier d'œufs) : ils n'apparaissent que pendant leur fête, et tout le temps tant que cette section est ouverte.
+
+Une automatisation peut lancer une fête quand elle veut — un anniversaire, un but — sur les cartes ouvertes : `event` vaut `fireworks`, `christmas`, `halloween` ou `easter`, `duration` est en secondes, `config_entry_id` limite à un logement.
+
+```yaml
+action: house_view.play_event
+data:
+  event: fireworks
+  duration: 60
+```
+
 ## 7. La configuration (⚙)
 
 ![La configuration](../images/33-configuration.jpg)
@@ -710,6 +744,7 @@ Elles se règlent dans l'éditeur visuel de la carte (mode édition du tableau d
 | `show_frigate` | Personnes et animaux vus par Frigate, à leur place sur le plan (caméras calibrées) | oui |
 | `show_radar` | Cibles des radars de présence | oui |
 | `show_ble` | Objets à retrouver localisés par les scanners Bluetooth (Shelly, proxys) | oui |
+| `show_festive` | Décors des fêtes : Noël, Halloween, Pâques, feux d'artifice | oui |
 | `kiosk_idle`, `kiosk_orbit` | Tablette murale : retour à la vue après tant de secondes sans contact (0 : jamais) ; puis tourner autour de la maison | 0, non |
 | `night_dim`, `night_from`, `night_to` | Assombrir la vue la nuit (%), du coucher au lever du soleil ou entre les deux heures | 0 |
 | `tap_action` | Clic sur une pièce : `zoom`, `toggle_lights`, `none` | `zoom` |

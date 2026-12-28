@@ -1,0 +1,160 @@
+{
+  "name": {
+    "en": "Snowman",
+    "fr": "Bonhomme de neige",
+    "de": "Schneemann",
+    "es": "Muñeco de nieve",
+    "it": "Pupazzo di neve",
+    "pl": "Bałwan",
+    "pt": "Boneco de neve",
+    "nl": "Sneeuwpop"
+  },
+  "category": "decoration",
+  "icon": "mdi:snowman",
+  "keywords": [
+    "snowman",
+    "neige",
+    "schnee",
+    "nieve",
+    "christmas",
+    "noel"
+  ],
+  "festive": "christmas",
+  "parts": [
+    {
+      "shape": "sphere",
+      "width": 0.86,
+      "height": 0.76,
+      "depth": 0.86,
+      "color": "#f7faff"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.62,
+      "height": 0.6,
+      "depth": 0.62,
+      "elevation": 0.62,
+      "color": "#f7faff"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.44,
+      "height": 0.42,
+      "depth": 0.44,
+      "elevation": 1.12,
+      "color": "#f7faff"
+    },
+    {
+      "shape": "cone",
+      "width": 0.07,
+      "height": 0.24,
+      "depth": 0.07,
+      "z": 0.31,
+      "elevation": 1.2,
+      "color": "#f07c22",
+      "pitch": 90
+    },
+    {
+      "shape": "sphere",
+      "width": 0.05,
+      "height": 0.05,
+      "depth": 0.05,
+      "x": -0.08,
+      "z": 0.2,
+      "elevation": 1.37,
+      "color": "#1b1b1b"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.05,
+      "height": 0.05,
+      "depth": 0.05,
+      "x": 0.08,
+      "z": 0.2,
+      "elevation": 1.37,
+      "color": "#1b1b1b"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.055,
+      "height": 0.055,
+      "depth": 0.055,
+      "z": 0.3,
+      "elevation": 0.8,
+      "color": "#1b1b1b"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.055,
+      "height": 0.055,
+      "depth": 0.055,
+      "z": 0.3,
+      "elevation": 0.92,
+      "color": "#1b1b1b"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.055,
+      "height": 0.055,
+      "depth": 0.055,
+      "z": 0.3,
+      "elevation": 1.02,
+      "color": "#1b1b1b"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.46,
+      "height": 0.09,
+      "depth": 0.46,
+      "elevation": 1.09,
+      "color": "#c62828"
+    },
+    {
+      "shape": "box",
+      "width": 0.09,
+      "height": 0.3,
+      "depth": 0.05,
+      "x": 0.13,
+      "z": 0.27,
+      "elevation": 0.82,
+      "color": "#c62828",
+      "roll": -8
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.52,
+      "height": 0.03,
+      "depth": 0.52,
+      "elevation": 1.5,
+      "color": "#20242c"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.34,
+      "height": 0.25,
+      "depth": 0.34,
+      "elevation": 1.52,
+      "color": "#20242c"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.035,
+      "height": 0.55,
+      "depth": 0.035,
+      "x": -0.48,
+      "elevation": 0.78,
+      "color": "#5a4030",
+      "roll": 60
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.035,
+      "height": 0.55,
+      "depth": 0.035,
+      "x": 0.48,
+      "elevation": 0.78,
+      "color": "#5a4030",
+      "roll": -60
+    }
+  ]
+}

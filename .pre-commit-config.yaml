@@ -48,6 +48,8 @@ repos:
         name: pytest (100 % coverage)
         entry: pytest
         language: python
-        additional_dependencies: ["pytest-homeassistant-custom-component", "pytest-cov"]
+        # habluetooth: 10.0 dropped a function the Home Assistant test plugin patches before every test; the cap can go
+        # once the plugin follows
+        additional_dependencies: ["pytest-homeassistant-custom-component", "pytest-cov", "habluetooth<10"]
         files: ^(custom_components|tests|scripts|pyproject\.toml)
         pass_filenames: false

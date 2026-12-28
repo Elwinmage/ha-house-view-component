@@ -1,0 +1,7 @@
+{
+  "services": {
+    "play_event": {
+      "service": "mdi:party-popper"
+    }
+  }
+}

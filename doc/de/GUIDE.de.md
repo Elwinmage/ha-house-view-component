@@ -334,6 +334,23 @@ Der Energiefluss (⚡) zeigt auch den **aktuellen Preis** und ob er günstig, mi
 
 Ein Ding aus „Wo ist…?“, dessen Entität ein **Telefon** von Private BLE Device (sein IRK-Schlüssel), das **iBeacon** der Companion-App oder ein **Bluetooth-Gerät** (Anhänger, Sensor) ist, wird danach auf dem Plan platziert, wie laut die Scanner es hören: die **Shellys** ab Gen2, die **ESPHome-Proxys**, der Adapter von Home Assistant. Jeder Scanner steht dort, wo sein Gerät platziert ist — ein Shelly hinter dem Lichtschalter oder am Rollladenmotor steht schon an seinem Platz. Mit drei oder mehr Scannern auf der Etage hat das Ding eine Position; der **Fleck** darum zeigt, wie weit es sein kann (das Bluetooth-Signal ist verrauscht: 2 bis 3 m rechnen); mit einem oder zwei ist es vor allem der Raum. „Wo ist…?“ führt dorthin. `show_ble: false` schaltet es ab.
 
+### 5.24 Die Feste
+
+Die Ansicht schmückt sich zur passenden Zeit von selbst:
+
+- **Weihnachten** (1. Dezember bis 6. Januar): Lichterketten an Dächern, Zäunen und den Nadelbäumen im Garten, die in der Dämmerung angehen, Baum und Geschenke am Eingang, Kränze an den Türen; bei Schnee oder Frost erscheint ein Schneemann.
+- **Halloween** (15. Oktober bis 1. November): Kürbisse am Eingang, Spinnweben; nachts Nebel, Fledermäuse und ab und zu ein Gespenst vor einem Fenster.
+- **Ostern** (7 Tage vorher bis Montag): Hasen kommen aus ihrem Bau, laufen durch den Garten und verstecken Schokoladeneier an Bäumen, Mauern und Zäunen. **Tippen Sie ein Ei an, um es zu finden**: Der Zähler oben folgt der Suche, je Browser für sich; ↻ beginnt neu, wenn alle gefunden sind.
+- **Feuerwerk**: bei Einbruch der Nacht am **Nationalfeiertag** (nach dem Land von Home Assistant, in den Farben der Flagge), um Mitternacht zu **Neujahr** und an den Tagen, die Sie hinzufügen. Es beleuchtet das Haus und spiegelt sich in Pool und Teich.
+
+| Weihnachten | Halloween |
+|---|---|
+| ![Weihnachten](../images/demo-fete-noel.jpg) | ![Halloween](../images/demo-fete-halloween.jpg) |
+| **Ostern** | **Feuerwerk** |
+| ![Ostern](../images/demo-fete-paques.jpg) | ![Feuerwerk](../images/demo-fete-feu-artifice.jpg) |
+
+Die Vorschau (Menü ⋮) zeigt ein Fest jederzeit. Ein Alarm in der Mitte der Ansicht hält die Animationen an. `show_festive: false` entfernt alles von einem Dashboard.
+
 ## 6. Der Editor
 
 Nur für Administratoren: **Menü ⋮ → Editor**. Der Editor ist ein **Menü aus Abschnitten**. Ein Abschnitt öffnet sich in einem eigenen Fenster über dem Menü; ein Element einer Liste (eine Tropfleitung, eine Zone, eine Entität…) öffnet sich über dem Abschnitt. Der Pfeil **←** führt zum Fenster darunter zurück. Alles wird von selbst gespeichert; **Esc** bricht das laufende Zeichnen ab. Die Punkte dessen, was gerade bearbeitet wird, erscheinen als Punkte in der Ansicht: **Ziehen Sie einen, um ihn zu verschieben**. **Strg+Z** macht die letzte Änderung rückgängig, gleich in welchem Abschnitt, und **Strg+Y** stellt sie wieder her (beim Zeichnen nimmt Strg+Z zuerst den letzten Punkt zurück); auf einem Tablet tun die Pfeile **↶ ↷** oben in jedem Fenster dasselbe.
@@ -630,6 +647,23 @@ In ✎ → *Energiefluss*: der **Preissensor** (€/kWh; seine kommenden Preise 
 
 Der Abschnitt *Bluetooth* listet jeden Scanner mit seinem Zustand: **aktiv**, **stumm** (seit 5 Minuten nichts gehört), **aus** — die Standardeinstellung eines Shelly in Home Assistant: *Einschalten (passiv)* stellt es ein, ohne über seine Optionen zu gehen, passiv genügt —, eingestellt, aber **läuft nicht**, Firmware zu alt oder **Gen1** (kein Bluetooth). Er zeigt auch, wo er steht: platziert (wo eine Entität seines Geräts platziert ist), in der Mitte des Raums seines Bereichs oder nicht platziert; 📍 platziert ihn von Hand. *Signal bei 1 m* und *Wanddämpfung* stimmen die Umrechnung des Signals in eine Entfernung ab: wirken die Dinge zu weit von den Scannern, die Dämpfung senken.
 
+### 6.30 Feste
+
+Der Abschnitt *Feste* schaltet jedes Fest ein oder aus und stellt Zeitraum und Schmuck ein; 👁 *Zeigen* zeigt es sofort. Die Plätze werden aus dem Plan ermittelt, an der Tür, die die erste Ansicht zeigt: 📍 *Platzieren* stellt Baum oder Schneemann woandershin. *Lichterketten folgen* verknüpft sie mit einem echten Licht oder einer Steckdose.
+
+![Der Abschnitt Feste](../images/demo-fete-editeur.jpg)
+
+Eigener Schmuck kommt aus ✎ → *Möbel und Gegenstände* (Baum, Geschenke, Schneemann, Leuchtrentier, Kürbis, Osterkorb): Er erscheint nur während seines Festes, und immer, solange dieser Abschnitt offen ist.
+
+Eine Automation kann jederzeit ein Fest auf den geöffneten Karten starten: `event` ist `fireworks`, `christmas`, `halloween` oder `easter`, `duration` in Sekunden, `config_entry_id` beschränkt es auf einen Wohnort.
+
+```yaml
+action: house_view.play_event
+data:
+  event: fireworks
+  duration: 60
+```
+
 ## 7. Die Einrichtung (⚙)
 
 ![Die Einrichtung](../images/33-configuration.jpg)
@@ -696,6 +730,7 @@ Sie werden im visuellen Editor der Karte eingestellt (Dashboard im Bearbeitungsm
 | `show_frigate` | Von Frigate gesehene Personen und Tiere an ihrer Stelle auf dem Plan (kalibrierte Kameras) | ja |
 | `show_radar` | Ziele der Präsenzradare | ja |
 | `show_ble` | Wiederzufindende Dinge, von den Bluetooth-Scannern geortet (Shellys, Proxys) | ja |
+| `show_festive` | Festtagsschmuck: Weihnachten, Halloween, Ostern, Feuerwerk | ja |
 | `kiosk_idle`, `kiosk_orbit` | Wandtablet: nach so vielen Sekunden ohne Berührung zurück (0: nie); dann um das Haus kreisen | 0, nein |
 | `night_dim`, `night_from`, `night_to` | Nachts abdunkeln (%), von Sonnenuntergang bis -aufgang oder zwischen den zwei Zeiten | 0 |
 | `tap_action` | Tippen auf einen Raum: `zoom`, `toggle_lights`, `none` | `zoom` |

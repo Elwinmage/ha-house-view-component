@@ -127,6 +127,7 @@ Wszystko poniżej jest rysowane na żywo według stanu Twoich encji; te obrazy p
 - **Przedmioty zlokalizowane przez Bluetooth**: telefon lub brelok umieszczony na planie według tego, co słyszą Shelly, proxy ESPHome i adapter Home Assistant, z plamą niepewności; edytor pokazuje stan Bluetooth każdego Shelly (domyślnie wyłączony) i włącza go jednym kliknięciem.
 - **Radary obecności, symulacja obecności, tryb gościa**: cele radarów mmWave (LD2450…) poruszające się w pokoju; podczas nieobecności światła i rolety powtarzają to, co robiły tydzień wcześniej; i tryb gościa, który pozwala sterować tylko tym, co dozwolone, z hasłem edytora do wyjścia.
 - **Cena prądu**: aktualna cena (Nordpool, Octopus, EPEX Spot, Tibber…), kolory Tempo na dziś i jutro, godziny pozaszczytowe i kiedy uruchomić duże urządzenie; oraz obraz kamery na ekranie planu — dzwonek na telewizorze w salonie.
+- **Święta, które przychodzą same**: lampki, choinka i bałwan na Boże Narodzenie, dynie, nietoperze i duch na Halloween, króliki chowające jajka do znalezienia na Wielkanoc, fajerwerki w święto narodowe i Nowy Rok – albo gdy poprosi o nie automatyzacja (`house_view.play_event`).
 - **Kamery, które gdzieś patrzą**: model z katalogu jest znajdowany na podstawie urządzenia (Reolink…), rysowany na ścianie z polem widzenia, które robi się czerwone z ikoną tego, co wykryto: osoba, samochód, ciężarówka, pies, kot, paczka…
 - **Lodówki i zamrażarki**: umieszczone z katalogu (także zamrażarki skrzyniowe), otwierają drzwi lub pokrywę z czujnikiem, a drzwi pozostawione otwarte lub zbyt wysoka temperatura sprawiają, że migają na czerwono, z ikoną, i liczą się w plakietce alarmów. Suszarka i piekarnik dołączają do urządzeń, a poświata na podłodze pokazuje z daleka pracującą maszynę.
 - **Tablety ścienne**: po chwili powrót do widoku karty, wygaszacz, który powoli krąży wokół domu, widok przyciemniony w nocy.
@@ -232,6 +233,7 @@ show_people: true                     # śledzone przedmioty (telefony, klucze�
 show_frigate: true                    # osoby i zwierzęta widziane przez Frigate, na swoim miejscu na planie
 show_radar: true                      # cele radarów obecności umieszczonych w edytorze
 show_ble: true                        # przedmioty do odnalezienia zlokalizowane przez skanery Bluetooth
+show_festive: true                    # dekoracje świąteczne: Boże Narodzenie, Halloween, Wielkanoc, fajerwerki
 vacuum_entity: vacuum.robot           # opcjonalnie: domyślnie pierwszy znaleziony vacuum.*
 vacuum_poll: 15                       # sekundy między dwoma odczytami pozycji (Roborock: akcja w chmurze, min. 5)
 vacuum_show_floor: false              # true = podczas sprzątania pokazuje kondygnację robota z góry

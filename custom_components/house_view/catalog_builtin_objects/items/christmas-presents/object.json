@@ -1,0 +1,149 @@
+{
+  "name": {
+    "en": "Christmas presents",
+    "fr": "Cadeaux de Noël",
+    "de": "Weihnachtsgeschenke",
+    "es": "Regalos de Navidad",
+    "it": "Regali di Natale",
+    "pl": "Prezenty świąteczne",
+    "pt": "Presentes de Natal",
+    "nl": "Kerstcadeaus"
+  },
+  "category": "decoration",
+  "icon": "mdi:gift",
+  "keywords": [
+    "christmas",
+    "gift",
+    "present",
+    "cadeau",
+    "noel",
+    "geschenk",
+    "regalo"
+  ],
+  "festive": "christmas",
+  "parts": [
+    {
+      "shape": "box",
+      "width": 0.42,
+      "height": 0.34,
+      "depth": 0.36,
+      "x": -0.223,
+      "z": 0.043,
+      "color": "#c62828",
+      "yaw": 12
+    },
+    {
+      "shape": "box",
+      "width": 0.43,
+      "height": 0.35,
+      "depth": 0.05,
+      "x": -0.223,
+      "z": 0.043,
+      "color": "#f5d76e",
+      "yaw": 12
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.35,
+      "depth": 0.37,
+      "x": -0.223,
+      "z": 0.043,
+      "color": "#f5d76e",
+      "yaw": 12
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.07,
+      "depth": 0.08,
+      "x": -0.223,
+      "z": 0.043,
+      "elevation": 0.34,
+      "color": "#f5d76e",
+      "yaw": 12
+    },
+    {
+      "shape": "box",
+      "width": 0.34,
+      "height": 0.22,
+      "depth": 0.3,
+      "x": 0.257,
+      "z": 0.163,
+      "color": "#2e7d32",
+      "yaw": -18
+    },
+    {
+      "shape": "box",
+      "width": 0.35,
+      "height": 0.23,
+      "depth": 0.05,
+      "x": 0.257,
+      "z": 0.163,
+      "color": "#ffffff",
+      "yaw": -18
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.23,
+      "depth": 0.31,
+      "x": 0.257,
+      "z": 0.163,
+      "color": "#ffffff",
+      "yaw": -18
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.07,
+      "depth": 0.08,
+      "x": 0.257,
+      "z": 0.163,
+      "elevation": 0.22,
+      "color": "#ffffff",
+      "yaw": -18
+    },
+    {
+      "shape": "box",
+      "width": 0.3,
+      "height": 0.42,
+      "depth": 0.26,
+      "x": 0.237,
+      "z": -0.177,
+      "color": "#1f5fa8",
+      "yaw": 25
+    },
+    {
+      "shape": "box",
+      "width": 0.31,
+      "height": 0.43,
+      "depth": 0.05,
+      "x": 0.237,
+      "z": -0.177,
+      "color": "#ffffff",
+      "yaw": 25
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.43,
+      "depth": 0.27,
+      "x": 0.237,
+      "z": -0.177,
+      "color": "#ffffff",
+      "yaw": 25
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.07,
+      "depth": 0.08,
+      "x": 0.237,
+      "z": -0.177,
+      "elevation": 0.42,
+      "color": "#ffffff",
+      "yaw": 25
+    }
+  ]
+}

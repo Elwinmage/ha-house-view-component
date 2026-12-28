@@ -31,6 +31,7 @@ describe('card option editor', () => {
         'show_frigate',
         'show_radar',
         'show_ble',
+        'show_festive',
         'room_power_domains',
         'show_airing',
         'tap_action',

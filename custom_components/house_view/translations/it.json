@@ -109,5 +109,35 @@
         "name": "Aggiorna ora"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Avviare una festa",
+      "description": "Avvia i fuochi d'artificio, o mostra per un po' le decorazioni di una festa, sulle schede aperte.",
+      "fields": {
+        "event": {
+          "name": "Evento",
+          "description": "Che cosa avviare."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Quanto dura, in secondi."
+        },
+        "config_entry_id": {
+          "name": "Abitazione",
+          "description": "L'abitazione interessata. Vuoto: tutte."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Fuochi d'artificio",
+        "christmas": "Natale",
+        "halloween": "Halloween",
+        "easter": "Pasqua"
+      }
+    }
   }
 }

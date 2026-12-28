@@ -109,6 +109,7 @@ def test_ortho_and_new_edit_lists():
             "room_entities": {},
             "openings": {},
             "levels": {},
+            "festive": {},
             "sea": {"on": True},
         }
     )
@@ -121,6 +122,7 @@ def test_ortho_and_new_edit_lists():
         "room_entities",
         "openings",
         "levels",
+        "festive",
         "sea",
     ):
         with pytest.raises(ValueError):

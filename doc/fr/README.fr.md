@@ -127,6 +127,7 @@ Tout ce qui suit est dessiné en direct d'après l'état de vos entités ; ces i
 - **Les objets localisés par Bluetooth** : un téléphone ou un porte-clés placé sur le plan d'après ce qu'entendent les Shelly, les proxys ESPHome et l'adaptateur de Home Assistant, avec une tache d'incertitude ; l'éditeur montre l'état Bluetooth de chaque Shelly (désactivé par défaut) et l'active d'un clic.
 - **Radars de présence, simulation de présence, mode invité** : les cibles des radars mmWave (LD2450…) qui bougent dans la pièce ; pendant une absence, les lumières et les volets qui refont ce qu'ils ont fait une semaine plus tôt ; et un mode invité qui ne laisse commander que ce qui est permis, le mot de passe de l'éditeur pour en sortir.
 - **Le prix de l'électricité** : le prix du moment (Nordpool, Octopus, EPEX Spot, Tibber…), les couleurs Tempo du jour et du lendemain, les heures creuses, et l'heure à laquelle lancer un gros appareil ; et l'image d'une caméra sur un écran du plan — la sonnette sur la télé du salon.
+- **Des fêtes qui s'invitent** : guirlandes, sapin et bonhomme de neige à Noël, citrouilles, chauves-souris et fantôme à Halloween, des lapins qui cachent des œufs à trouver à Pâques, un feu d'artifice pour la fête nationale et le Nouvel An — ou quand une automatisation le demande (`house_view.play_event`).
 - **Des caméras qui regardent quelque part** : le modèle du catalogue est trouvé d'après l'appareil (Reolink…), dessiné sur son mur avec son champ de vision, qui passe au rouge avec un picot de ce qui a été vu : une personne, une voiture, un camion, un chien, un chat, un colis…
 - **Réfrigérateurs et congélateurs** : posés depuis le catalogue (congélateurs coffre compris), leur porte ou leur couvercle s'ouvre avec son capteur, et une porte restée ouverte ou une température trop haute les fait passer au rouge en clignotant, avec un picot, et compte dans la pastille des alarmes. Un sèche-linge et un four rejoignent les appareils, et un halo au sol montre de loin une machine au travail.
 - **Tablettes murales** : retour à la vue de la carte au bout d'un moment, un économiseur d'écran qui tourne lentement autour de la maison, la vue assombrie la nuit.
@@ -232,6 +233,7 @@ show_people: true                     # objets suivis (téléphones, clés…) e
 show_frigate: true                    # personnes et animaux vus par Frigate, à leur place sur le plan
 show_radar: true                      # cibles des radars de présence placés dans l'éditeur
 show_ble: true                        # objets à retrouver localisés par les scanners Bluetooth
+show_festive: true                    # décors des fêtes : Noël, Halloween, Pâques, feux d'artifice
 vacuum_entity: vacuum.robot           # optionnel : par défaut le premier vacuum.* trouvé
 vacuum_poll: 15                       # secondes entre deux lectures de position (Roborock : action cloud, min 5)
 vacuum_show_floor: false              # true = pendant un nettoyage, montre l'étage du robot vu de dessus

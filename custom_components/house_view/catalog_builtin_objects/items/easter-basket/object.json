@@ -1,0 +1,213 @@
+{
+  "name": {
+    "en": "Basket of Easter eggs",
+    "fr": "Panier d’œufs de Pâques",
+    "de": "Osterkorb",
+    "es": "Cesta de huevos de Pascua",
+    "it": "Cestino di uova di Pasqua",
+    "pl": "Koszyk z pisankami",
+    "pt": "Cesto de ovos da Páscoa",
+    "nl": "Mandje met paaseieren"
+  },
+  "category": "decoration",
+  "icon": "mdi:basket",
+  "keywords": [
+    "easter",
+    "egg",
+    "oeuf",
+    "paques",
+    "ostern",
+    "pascua",
+    "pasqua",
+    "basket"
+  ],
+  "festive": "easter",
+  "parts": [
+    {
+      "shape": "cylinder",
+      "width": 0.4,
+      "height": 0.03,
+      "depth": 0.4,
+      "color": "#a9743f"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.46,
+      "height": 0.2,
+      "depth": 0.46,
+      "elevation": 0.02,
+      "color": "#c08a50"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.5,
+      "height": 0.03,
+      "depth": 0.5,
+      "elevation": 0.2,
+      "color": "#a9743f"
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.42,
+      "height": 0.02,
+      "depth": 0.42,
+      "elevation": 0.225,
+      "color": "#7dbb4a"
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": 0.227,
+      "elevation": 0.217,
+      "color": "#a9743f",
+      "roll": 10.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": 0.199,
+      "elevation": 0.305,
+      "color": "#a9743f",
+      "roll": 30.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": 0.148,
+      "elevation": 0.377,
+      "color": "#a9743f",
+      "roll": 50.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": 0.079,
+      "elevation": 0.424,
+      "color": "#a9743f",
+      "roll": 70.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "elevation": 0.44,
+      "color": "#a9743f",
+      "roll": 90.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": -0.079,
+      "elevation": 0.424,
+      "color": "#a9743f",
+      "roll": 110.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": -0.148,
+      "elevation": 0.377,
+      "color": "#a9743f",
+      "roll": 130.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": -0.199,
+      "elevation": 0.305,
+      "color": "#a9743f",
+      "roll": 150.0
+    },
+    {
+      "shape": "box",
+      "width": 0.05,
+      "height": 0.1,
+      "depth": 0.03,
+      "x": -0.227,
+      "elevation": 0.217,
+      "color": "#a9743f",
+      "roll": 170.0
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.15,
+      "depth": 0.12,
+      "x": 0.13,
+      "elevation": 0.2,
+      "color": "#ff6f91"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.15,
+      "depth": 0.12,
+      "x": 0.065,
+      "z": 0.113,
+      "elevation": 0.2,
+      "color": "#ffb03b"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.15,
+      "depth": 0.12,
+      "x": -0.065,
+      "z": 0.113,
+      "elevation": 0.2,
+      "color": "#7ed957"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.15,
+      "depth": 0.12,
+      "x": -0.13,
+      "elevation": 0.2,
+      "color": "#4db8ff"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.15,
+      "depth": 0.12,
+      "x": -0.065,
+      "z": -0.113,
+      "elevation": 0.2,
+      "color": "#b388ff"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.15,
+      "depth": 0.12,
+      "x": 0.065,
+      "z": -0.113,
+      "elevation": 0.2,
+      "color": "#ffd93b"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.12,
+      "height": 0.15,
+      "depth": 0.12,
+      "elevation": 0.25,
+      "color": "#8a5130"
+    }
+  ]
+}

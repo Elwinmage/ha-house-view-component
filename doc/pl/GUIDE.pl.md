@@ -334,6 +334,23 @@ Przepływ energii (⚡) pokazuje też **aktualną cenę** i czy jest tania, śre
 
 Przedmiot z „Gdzie jest…?”, którego encją jest **telefon** z Private BLE Device (jego klucz IRK), **iBeacon** aplikacji Companion lub **urządzenie Bluetooth** (brelok, czujnik), jest umieszczany na planie według tego, jak głośno słyszą go skanery: **Shelly** Gen2 i nowsze, **proxy ESPHome**, adapter Home Assistant. Każdy skaner stoi tam, gdzie umieszczono jego urządzenie — Shelly za włącznikiem światła lub przy silniku rolety jest już na miejscu. Z trzema lub więcej skanerami na piętrze przedmiot ma pozycję; **plama** wokół pokazuje, jak daleko może być (sygnał Bluetooth jest zaszumiony: licz 2–3 m); z jednym lub dwoma to głównie pokój. „Gdzie jest…?” prowadzi tam. `show_ble: false` to wyłącza.
 
+### 5.24 Święta
+
+Widok sam się dekoruje we właściwym czasie:
+
+- **Boże Narodzenie** (od 1 grudnia do 6 stycznia): lampki na dachach, ogrodzeniach i iglakach w ogrodzie, zapalane o zmierzchu, choinka i prezenty przy wejściu, wieńce na drzwiach; gdy pada śnieg lub jest mróz, pojawia się bałwan.
+- **Halloween** (od 15 października do 1 listopada): dynie przy wejściu i pajęczyny; nocą mgła, nietoperze i duch przemykający czasem przed oknem.
+- **Wielkanoc** (od 7 dni przed do poniedziałku): króliki wychodzą z nory, biegają po ogrodzie i chowają czekoladowe jajka przy drzewach, murach i ogrodzeniach. **Dotknij jajka, aby je znaleźć**: licznik u góry śledzi poszukiwania, osobno w każdej przeglądarce; ↻ zaczyna od nowa, gdy znaleziono wszystkie.
+- **Fajerwerki**: po zmroku w **święto narodowe** (według kraju z Home Assistant, w barwach flagi), o północy w **Nowy Rok** i w dodanych przez Ciebie dniach. Oświetlają dom i odbijają się w basenie i stawie.
+
+| Boże Narodzenie | Halloween |
+|---|---|
+| ![Boże Narodzenie](../images/demo-fete-noel.jpg) | ![Halloween](../images/demo-fete-halloween.jpg) |
+| **Wielkanoc** | **Fajerwerki** |
+| ![Wielkanoc](../images/demo-fete-paques.jpg) | ![Fajerwerki](../images/demo-fete-feu-artifice.jpg) |
+
+Podgląd (menu ⋮) pokazuje święto w dowolnej chwili. Alarm na środku widoku wstrzymuje animacje. `show_festive: false` usuwa wszystko z pulpitu.
+
 ## 6. Edytor
 
 Tylko dla administratorów: **menu ⋮ → Editor**. Edytor to **menu sekcji**. Sekcja otwiera się we własnym oknie, nad menu; element listy (linia kroplująca, strefa, encja…) otwiera się nad sekcją. Strzałka **←** wraca do okna pod spodem. Wszystko zapisuje się samo; **Esc** anuluje bieżące rysowanie. Punkty tego, co jest właśnie edytowane, pojawiają się w widoku jako kropki: **przeciągnij jeden, aby go przesunąć**. **Ctrl+Z** cofa ostatnią zmianę, w dowolnej sekcji, a **Ctrl+Y** ją ponawia (podczas rysowania Ctrl+Z najpierw zabiera ostatni punkt); na tablecie to samo robią strzałki **↶ ↷** u góry każdego okna.
@@ -630,6 +647,23 @@ W ✎ → *Przepływ energii*: **czujnik ceny** (€/kWh; jego nadchodzące ceny
 
 Sekcja *Bluetooth* wymienia każdy skaner z jego stanem: **aktywny**, **milczy** (nic nie słyszał od 5 minut), **wyłączony** — domyślne ustawienie Shelly w Home Assistant: *Włącz (pasywny)* ustawia go bez wchodzenia w jego opcje, tryb pasywny wystarcza —, ustawiony, ale **nie działa**, firmware zbyt stary lub **Gen1** (brak Bluetooth). Mówi też, gdzie stoi: umieszczony (tam, gdzie jedna z encji jego urządzenia), na środku pokoju jego obszaru lub nieumieszczony; 📍 umieszcza go ręcznie. *Sygnał przy 1 m* i *Tłumienie ścian* dostrajają przeliczanie sygnału na odległość: jeśli przedmioty wydają się zbyt daleko od skanerów, obniż tłumienie.
 
+### 6.30 Święta
+
+Sekcja *Święta* włącza lub wyłącza każde święto oraz ustawia jego daty i dekoracje; 👁 *Pokaż* pokazuje je od razu. Miejsca są wyznaczane z planu, przy drzwiach widocznych w pierwszym widoku: 📍 *Umieść* stawia choinkę lub bałwana gdzie indziej. *Lampki podążają za* łączy je z prawdziwym światłem lub gniazdkiem.
+
+![Sekcja Święta](../images/demo-fete-editeur.jpg)
+
+Własne dekoracje ustawia się w ✎ → *Meble i przedmioty* (choinka, prezenty, bałwan, świecący renifer, dynia, koszyk z pisankami): widać je tylko w czasie ich święta oraz zawsze, gdy ta sekcja jest otwarta.
+
+Automatyzacja może w dowolnej chwili uruchomić święto na otwartych kartach: `event` to `fireworks`, `christmas`, `halloween` lub `easter`, `duration` w sekundach, `config_entry_id` ogranicza do jednego domu.
+
+```yaml
+action: house_view.play_event
+data:
+  event: fireworks
+  duration: 60
+```
+
 ## 7. Konfiguracja (⚙)
 
 ![Konfiguracja](../images/33-configuration.jpg)
@@ -696,6 +730,7 @@ Ustawia się je w edytorze wizualnym karty (pulpit w trybie edycji → *Edytuj* 
 | `show_frigate` | Osoby i zwierzęta widziane przez Frigate, na swoim miejscu na planie (skalibrowane kamery) | tak |
 | `show_radar` | Cele radarów obecności | tak |
 | `show_ble` | Przedmioty do odnalezienia zlokalizowane przez skanery Bluetooth (Shelly, proxy) | tak |
+| `show_festive` | Dekoracje świąteczne: Boże Narodzenie, Halloween, Wielkanoc, fajerwerki | tak |
 | `kiosk_idle`, `kiosk_orbit` | Tablet ścienny: powrót po tylu sekundach bez dotyku (0: nigdy); potem krążenie wokół domu | 0, nie |
 | `night_dim`, `night_from`, `night_to` | Przyciemnianie w nocy (%), od zachodu do wschodu słońca lub między dwiema godzinami | 0 |
 | `tap_action` | Dotknięcie pomieszczenia: `zoom`, `toggle_lights`, `none` | `zoom` |

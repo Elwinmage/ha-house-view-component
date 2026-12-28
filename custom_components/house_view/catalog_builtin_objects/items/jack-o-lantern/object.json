@@ -1,0 +1,158 @@
+{
+  "name": {
+    "en": "Jack-o'-lantern",
+    "fr": "Citrouille d’Halloween",
+    "de": "Halloween-Kürbis",
+    "es": "Calabaza de Halloween",
+    "it": "Zucca di Halloween",
+    "pl": "Dynia na Halloween",
+    "pt": "Abóbora de Halloween",
+    "nl": "Halloweenpompoen"
+  },
+  "category": "decoration",
+  "icon": "mdi:halloween",
+  "keywords": [
+    "halloween",
+    "pumpkin",
+    "citrouille",
+    "kurbis",
+    "calabaza",
+    "zucca"
+  ],
+  "festive": "halloween",
+  "parts": [
+    {
+      "shape": "sphere",
+      "width": 0.5,
+      "height": 0.4,
+      "depth": 0.3,
+      "z": -0.005,
+      "color": "#e8761c"
+    },
+    {
+      "shape": "sphere",
+      "width": 0.5,
+      "height": 0.4,
+      "depth": 0.3,
+      "z": -0.005,
+      "color": "#dd6c16",
+      "yaw": 30
+    },
+    {
+      "shape": "sphere",
+      "width": 0.5,
+      "height": 0.4,
+      "depth": 0.3,
+      "z": -0.005,
+      "color": "#e8761c",
+      "yaw": 60
+    },
+    {
+      "shape": "sphere",
+      "width": 0.5,
+      "height": 0.4,
+      "depth": 0.3,
+      "z": -0.005,
+      "color": "#dd6c16",
+      "yaw": 90
+    },
+    {
+      "shape": "sphere",
+      "width": 0.5,
+      "height": 0.4,
+      "depth": 0.3,
+      "z": -0.005,
+      "color": "#e8761c",
+      "yaw": 120
+    },
+    {
+      "shape": "sphere",
+      "width": 0.5,
+      "height": 0.4,
+      "depth": 0.3,
+      "z": -0.005,
+      "color": "#dd6c16",
+      "yaw": 150
+    },
+    {
+      "shape": "cylinder",
+      "width": 0.05,
+      "height": 0.12,
+      "depth": 0.05,
+      "z": -0.005,
+      "elevation": 0.38,
+      "color": "#5d6b2c",
+      "roll": 12
+    },
+    {
+      "shape": "box",
+      "width": 0.075,
+      "height": 0.07,
+      "depth": 0.03,
+      "x": -0.09,
+      "z": 0.21,
+      "elevation": 0.22,
+      "color": "#ffb43a",
+      "yaw": -18.0,
+      "glow": "lamp"
+    },
+    {
+      "shape": "box",
+      "width": 0.075,
+      "height": 0.07,
+      "depth": 0.03,
+      "x": 0.09,
+      "z": 0.21,
+      "elevation": 0.22,
+      "color": "#ffb43a",
+      "yaw": 18.0,
+      "glow": "lamp"
+    },
+    {
+      "shape": "box",
+      "width": 0.03,
+      "height": 0.035,
+      "depth": 0.03,
+      "z": 0.24,
+      "elevation": 0.185,
+      "color": "#ffb43a",
+      "glow": "lamp"
+    },
+    {
+      "shape": "box",
+      "width": 0.1,
+      "height": 0.045,
+      "depth": 0.03,
+      "z": 0.23,
+      "elevation": 0.105,
+      "color": "#ffb43a",
+      "glow": "lamp"
+    },
+    {
+      "shape": "box",
+      "width": 0.08,
+      "height": 0.045,
+      "depth": 0.03,
+      "x": -0.085,
+      "z": 0.205,
+      "elevation": 0.12,
+      "color": "#ffb43a",
+      "yaw": -22.1,
+      "roll": 17.0,
+      "glow": "lamp"
+    },
+    {
+      "shape": "box",
+      "width": 0.08,
+      "height": 0.045,
+      "depth": 0.03,
+      "x": 0.085,
+      "z": 0.205,
+      "elevation": 0.12,
+      "color": "#ffb43a",
+      "yaw": 22.1,
+      "roll": -17.0,
+      "glow": "lamp"
+    }
+  ]
+}

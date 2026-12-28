@@ -95,6 +95,8 @@ export class Environment {
     this.rainFall = 0; // fall phase of the rain (see RAIN_VERT)
     this.rainSpeed = 1;
     this.flash = 0;
+    this.party = null; // the light of the fireworks on the scene: { k (0..1), color }, see fireworks.js
+    this._hemiColor = new THREE.Color();
     this.nextFlash = 3;
     this.glow = 1;
     this.night = 1;
@@ -317,6 +319,7 @@ export class Environment {
     this.sky = sky;
 
     this.hemi.color.copy(sky).lerp(new THREE.Color('#ffffff'), 0.35);
+    this._hemiColor.copy(this.hemi.color);
     this.hemi.groundColor.set('#5b5a48');
     this._hemiBase = 0.34 + 0.62 * day * (1 - 0.15 * cloud);
     this.moon.intensity = 0.7 * (1 - day);
@@ -367,6 +370,13 @@ export class Environment {
       flashBoost = this.flash * (Math.random() > 0.3 ? 1 : 0.4);
     }
     this.hemi.intensity = this._hemiBase + flashBoost * 2.2;
+    // a shell of the fireworks opens: the scene takes its colour for a moment
+    const party = this.party ? this.party.k * (0.25 + 0.75 * this.night) : 0;
+    this.hemi.color.copy(this._hemiColor);
+    if (party > 0) {
+      this.hemi.color.lerp(this.party.color, 0.7 * party);
+      this.hemi.intensity += party * 0.9;
+    }
 
     // particles
     this.rainFall += dt * this.rainSpeed;

@@ -109,5 +109,35 @@
         "name": "Aktualizuj teraz"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Uruchom święto",
+      "description": "Uruchamia fajerwerki lub na chwilę pokazuje dekoracje święta na otwartych kartach.",
+      "fields": {
+        "event": {
+          "name": "Wydarzenie",
+          "description": "Co uruchomić."
+        },
+        "duration": {
+          "name": "Czas trwania",
+          "description": "Jak długo trwa, w sekundach."
+        },
+        "config_entry_id": {
+          "name": "Dom",
+          "description": "Dom, którego dotyczy. Puste: wszystkie."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Fajerwerki",
+        "christmas": "Boże Narodzenie",
+        "halloween": "Halloween",
+        "easter": "Wielkanoc"
+      }
+    }
   }
 }

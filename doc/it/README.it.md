@@ -127,6 +127,7 @@ Tutto ciò che segue è disegnato dal vivo secondo lo stato delle vostre entità
 - **Oggetti localizzati via Bluetooth**: un telefono o un portachiavi posizionato sulla pianta in base a ciò che sentono gli Shelly, i proxy ESPHome e l’adattatore di Home Assistant, con una macchia di incertezza; l’editor mostra lo stato Bluetooth di ogni Shelly (disattivato per impostazione predefinita) e lo attiva con un clic.
 - **Radar di presenza, simulazione di presenza, modalità ospite**: i bersagli dei radar mmWave (LD2450…) che si muovono nella stanza; durante un’assenza, luci e tapparelle rifanno ciò che hanno fatto una settimana prima; e una modalità ospite che lascia comandare solo ciò che è permesso, con la password dell’editor per uscirne.
 - **Il prezzo dell’elettricità**: il prezzo attuale (Nordpool, Octopus, EPEX Spot, Tibber…), i colori Tempo di oggi e domani, le fasce fuori punta e quando avviare un grande elettrodomestico; e l’immagine di una telecamera su uno schermo della pianta — il campanello sulla TV del soggiorno.
+- **Feste che si invitano da sole**: luminarie, albero e pupazzo di neve a Natale, zucche, pipistrelli e un fantasma a Halloween, conigli che nascondono uova da trovare a Pasqua, fuochi d'artificio per la festa nazionale e Capodanno, o quando lo chiede un'automazione (`house_view.play_event`).
 - **Telecamere che guardano da qualche parte**: il modello del catalogo è trovato dal dispositivo (Reolink…), disegnato sul suo muro con il suo campo visivo, che diventa rosso con un segno di ciò che è stato visto: una persona, un'auto, un camion, un cane, un gatto, un pacco…
 - **Frigoriferi e congelatori**: posizionati dal catalogo (anche i congelatori a pozzetto), la porta o il coperchio si apre con il suo sensore, e una porta rimasta aperta o una temperatura troppo alta li fa lampeggiare in rosso, con un segno, e conta nel badge degli allarmi. Un'asciugatrice e un forno si aggiungono agli apparecchi, e un alone sul pavimento mostra da lontano una macchina al lavoro.
 - **Tablet a parete**: ritorno alla vista della scheda dopo un po', un salvaschermo che gira lentamente intorno alla casa, la vista scurita di notte.
@@ -232,6 +233,7 @@ show_people: true                     # oggetti seguiti (telefoni, chiavi…) e 
 show_frigate: true                    # persone e animali visti da Frigate, al loro posto sulla pianta
 show_radar: true                      # bersagli dei radar di presenza posizionati nell’editor
 show_ble: true                        # oggetti da ritrovare localizzati dagli scanner Bluetooth
+show_festive: true                    # decorazioni delle feste: Natale, Halloween, Pasqua, fuochi d'artificio
 vacuum_entity: vacuum.robot           # facoltativo: per impostazione predefinita il primo vacuum.* trovato
 vacuum_poll: 15                       # secondi tra due letture della posizione (Roborock: azione cloud, min. 5)
 vacuum_show_floor: false              # true = durante una pulizia mostra il piano del robot visto dall'alto

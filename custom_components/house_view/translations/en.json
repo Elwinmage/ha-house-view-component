@@ -109,5 +109,35 @@
         "name": "Update now"
       }
     }
+  },
+  "services": {
+    "play_event": {
+      "name": "Play a feast",
+      "description": "Starts fireworks, or puts up the decorations of a feast for a while, on the cards that are open.",
+      "fields": {
+        "event": {
+          "name": "Event",
+          "description": "What to play."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long it lasts, in seconds."
+        },
+        "config_entry_id": {
+          "name": "Home",
+          "description": "The home it is played on. Empty: all of them."
+        }
+      }
+    }
+  },
+  "selector": {
+    "festive_event": {
+      "options": {
+        "fireworks": "Fireworks",
+        "christmas": "Christmas",
+        "halloween": "Halloween",
+        "easter": "Easter"
+      }
+    }
   }
 }

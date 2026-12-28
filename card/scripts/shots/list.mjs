@@ -289,4 +289,62 @@ export const SHOTS = [
     },
     clip: () => window.shots.wholeCard(),
   },
+  {
+    // the feasts: the demo home at Christmas, at Halloween, at Easter and on the evening of the national day
+    file: 'demo-fete-noel.jpg',
+    settle: 3000,
+    setup: async () => {
+      await window.shots.feast('christmas', { snow: 0.9 });
+      window.shots.lookAt(6, 2.6, 11, 2);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    file: 'demo-fete-halloween.jpg',
+    settle: 3000,
+    setup: async () => {
+      await window.shots.feast('halloween');
+      window.shots.lookAt(5, 2, 12, 3);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    file: 'demo-fete-paques.jpg',
+    settle: 1500,
+    setup: async () => {
+      await window.shots.feast('easter', { ahead: 40 });
+      window.shots.lookAtRabbit(3.4);
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    file: 'demo-fete-feu-artifice.jpg',
+    settle: 500,
+    setup: async () => {
+      await window.shots.feast('fireworks');
+      window.shots.lookAt(8, 3, 16, 1.1);
+      // several shells in the air at once, then the picture is held still
+      const eng = window.card._engine;
+      eng.playFireworks(16);
+      let i = 0;
+      const step = () => eng._tickFestive(1 / 30, i++ / 30);
+      while (i < 390 || eng.fireworks.flash.k < 0.8) step();
+      for (let k = 0; k < 14; k++) step();
+      eng._tickFestive = () => {};
+    },
+    clip: () => window.shots.wholeCard(),
+  },
+  {
+    file: 'demo-fete-editeur.jpg',
+    settle: 1500,
+    setup: () => {
+      const card = window.card;
+      delete card._engine._tickFestive;
+      card._engine.stopFireworks();
+      if (card._panel !== 'edit') card._togglePanel('edit');
+      card._onSection('festive', true);
+      card.requestUpdate();
+    },
+    clip: () => window.shots.editorPanel(),
+  },
 ];

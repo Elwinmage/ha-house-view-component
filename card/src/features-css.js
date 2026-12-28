@@ -899,4 +899,48 @@ export const featureStyles = css`
   .ble-row small {
     opacity: 0.75;
   }
+  .egg-hunt {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 16px;
+    background: rgba(20, 24, 30, 0.8);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .egg-hunt ha-icon {
+    --mdc-icon-size: 18px;
+    color: #ffb03b;
+  }
+  .egg-hunt.won {
+    background: rgba(46, 125, 50, 0.92);
+  }
+  .egg-hunt button {
+    display: flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    cursor: pointer;
+  }
+  .egg-hunt button ha-icon {
+    color: inherit;
+  }
+  .row.feast {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .row.feast ha-icon {
+    --mdc-icon-size: 18px;
+  }
 `;

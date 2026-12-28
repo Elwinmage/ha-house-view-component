@@ -257,6 +257,7 @@ export function buildPlacedObjects(list, catalog = {}, groundAt = null) {
       group: g,
       meshes,
       missing: !entry,
+      festive: (entry && entry.festive) || '', // only up while that feast is (festive.js)
       screens: role('screen'),
       leds: role('led'),
       lamps: role('lamp'),

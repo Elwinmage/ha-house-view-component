@@ -70,6 +70,10 @@ export function emptyEdits() {
     // the flow of energy drawn over the view: { show, solar, grid, battery, home } — power sensors that override
     // those of the energy dashboard (see energy.js)
     energy: {},
+    // the presence simulation: { entities, days, jitter, when } (simulation.js, read by the integration too)
+    simulation: {},
+    // the feasts the view dresses up for: { christmas, halloween, easter, fireworks } (festive.js)
+    festive: {},
     room_views: {}, // room id -> camera view used when the room is tapped ({ pos, target, zoom, levels, roof })
     pool: { dy: 0 }, // vertical offset of the pool (basin, water, coping) from the ground
     // false: the roof the card invents over the top storey when the plan carries none is left out altogether
@@ -120,6 +124,8 @@ export function normalizeEdits(raw) {
   if (Array.isArray(raw.people)) e.people = raw.people.filter((p) => p && typeof p === 'object' && p.id);
   if (Array.isArray(raw.finds)) e.finds = raw.finds.filter((f) => f && typeof f === 'object' && f.id);
   if (raw.energy && typeof raw.energy === 'object' && !Array.isArray(raw.energy)) e.energy = raw.energy;
+  if (raw.simulation && typeof raw.simulation === 'object' && !Array.isArray(raw.simulation)) e.simulation = raw.simulation;
+  if (raw.festive && typeof raw.festive === 'object' && !Array.isArray(raw.festive)) e.festive = raw.festive;
   if (raw.alarms && typeof raw.alarms === 'object') {
     const a = raw.alarms;
     e.alarms = {

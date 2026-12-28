@@ -1,0 +1,25 @@
+play_event:
+  fields:
+    event:
+      required: true
+      default: fireworks
+      selector:
+        select:
+          translation_key: festive_event
+          options:
+            - fireworks
+            - christmas
+            - halloween
+            - easter
+    duration:
+      default: 60
+      selector:
+        number:
+          min: 5
+          max: 3600
+          unit_of_measurement: s
+          mode: box
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: house_view

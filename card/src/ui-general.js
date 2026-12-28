@@ -1014,12 +1014,14 @@ function pushAlarmFx(card, list) {
  * room and one that hides the banner (the alarm stays counted on the badge). The next one not yet seen follows.
  */
 export function renderAlarmBanner(card) {
+  card._critical = false; // (read by the decorations of the feasts, which keep still while the banner is up)
   if (card._config.show_alarms === false || card._config.show_alarm_banner === false || !card._data || card._status !== 'ready')
     return nothing;
   const raised = criticalOf(card, alarmsOf(card).raised);
   card._alarmAck = keptAcks(raised, card._alarmAck);
   const list = bannerAlarms(raised, card._alarmAck);
   if (!list.length) return nothing;
+  card._critical = true;
   const t = card._t;
   const st = list[0];
   const room = roomOfAlarm(st, card._roomAlarms);

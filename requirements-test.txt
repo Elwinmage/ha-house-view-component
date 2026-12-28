@@ -1,4 +1,6 @@
 pytest-homeassistant-custom-component
+# 10.0 dropped a function the plugin above patches before every test; the cap can go once the plugin follows
+habluetooth<10
 pytest-cov
 ruff==0.15.14
 pre-commit

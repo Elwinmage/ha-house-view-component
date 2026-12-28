@@ -340,6 +340,40 @@ window.shots = {
     card._togglePlay(false);
     card._setSim({ hour, play: false });
   },
+  /** Look at a point of the plan from where the camera of the first view stands. */
+  lookAt(x, y, z, zoom) {
+    const eng = window.card._engine;
+    eng.goToView(0, true);
+    const from = eng.camera.position.clone().sub(eng.controls.target);
+    eng.controls.target.set(x, y, z);
+    eng.camera.position.copy(eng.controls.target).add(from);
+    eng.camera.zoom = zoom;
+    eng.camera.updateProjectionMatrix();
+    eng.controls.update();
+  },
+  /** The demo home dressed up for a feast, the day held still; `ahead`: seconds of its animation played at once. */
+  async feast(name, { snow = 0, ahead = 0 } = {}) {
+    const card = window.card;
+    window.shots.viewAt(12);
+    // (the leak of the demo keeps the decorations still, as a real one would)
+    card._config = { ...card._config, show_alarm_banner: false };
+    card._setPreview('feast', name);
+    card._togglePlay(false);
+    card._setSim({ play: false, snowCover: snow });
+    card.requestUpdate();
+    await new Promise((r) => setTimeout(r, 1500));
+    for (let i = 0; i < ahead * 30; i++) card._engine._tickFestive(1 / 30, i / 30);
+  },
+  /** Close to a rabbit that is out of its burrow. */
+  lookAtRabbit(zoom) {
+    const mesh = window.card._engine._decor.group.getObjectByName('rabbits');
+    const m = mesh.matrixWorld.clone();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m);
+      const e = m.elements;
+      if (Math.hypot(e[4], e[5], e[6]) > 1) return window.shots.lookAt(e[12], e[13], e[14], zoom);
+    }
+  },
   /** The view alone, at an hour of the day of the demo, with every panel and window closed. */
   viewAt(hour) {
     const card = window.card;

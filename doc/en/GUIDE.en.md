@@ -334,6 +334,23 @@ The flow of energy (⚡) also shows the **price now** and whether it is cheap, a
 
 An equipment of “Where is…?” whose entity is a **phone** of Private BLE Device (its IRK key), the **iBeacon** of the Companion app or a **Bluetooth device** (tag, sensor) is placed on the plan from how loud the scanners hear it: the **Shellys** Gen2 and later, the **ESPHome proxies**, the adapter of Home Assistant. Each scanner stands where its device is placed — a Shelly behind the switch of a light or the motor of a shutter is already in place. With three scanners or more on the floor the thing has a position; the **patch** around it shows how far it may be (the Bluetooth signal is noisy: count 2 to 3 m); with one or two it is mostly the room. “Where is…?” leads there. `show_ble: false` turns it off.
 
+### 5.24 The feasts
+
+The view decorates itself at the right time of the year:
+
+- **Christmas** (1 December to 6 January): string lights along the roofs, the fences and the conifers of the garden, lit at dusk, a tree and presents by the door, wreaths on the doors; a snowman appears when it snows or freezes.
+- **Halloween** (15 October to 1 November): pumpkins by the door, spider webs on the openings; at night, mist, bats, and a ghost passing now and then in front of a window.
+- **Easter** (from 7 days before to the Monday): rabbits come out of their burrow, run across the garden and hide chocolate eggs at the foot of the trees, the walls and the fences. **Tap an egg to find it**: the counter at the top of the view follows the hunt, each browser its own; ↻ starts again once they are all found.
+- **Fireworks**: at nightfall on the **national day** (from the country of Home Assistant, in the colours of its flag), at midnight for the **New Year**, and on the dates you add. The shells light the house up and are mirrored in the pool and the pond.
+
+| Christmas | Halloween |
+|---|---|
+| ![Christmas](../images/demo-fete-noel.jpg) | ![Halloween](../images/demo-fete-halloween.jpg) |
+| **Easter** | **Fireworks** |
+| ![Easter](../images/demo-fete-paques.jpg) | ![Fireworks](../images/demo-fete-feu-artifice.jpg) |
+
+*Preview* (⋮ menu) shows a feast at any time. An alarm on the banner in the middle of the view suspends the animations and the fireworks. `show_festive: false` takes everything off a dashboard.
+
 ## 6. The editor
 
 For administrators only: **⋮ menu → Editor**. The editor is a **menu of sections**. A section opens in its own window, over the menu; an item of a list (a drip line, a zone, an entity…) opens over the section. The **←** arrow goes back to the window below. Everything is saved on its own; **Esc** cancels the drawing in progress. The points of what is being edited show as dots in the view: **drag one to move it**. **Ctrl+Z** undoes the last change, whatever the section, and **Ctrl+Y** does it again (while a shape is being drawn, Ctrl+Z first takes back the last point); on a tablet, the **↶ ↷** arrows at the top of each window do the same.
@@ -644,6 +661,23 @@ In ✎ → *Flow of energy*: the **price sensor** (€/kWh; its prices to come a
 
 The *Bluetooth* section lists every scanner with its state: **working**, **silent** (nothing heard for 5 minutes), **off** — the default setting of a Shelly in Home Assistant: *Turn on (passive)* sets it without going through its options, passive is enough —, set but **not running**, firmware too old, or **Gen1** (no Bluetooth). It also tells where it stands: placed (where one of the entities of its device is placed), in the middle of the room of its area, or not placed; 📍 places it by hand. *Signal at 1 m* and *Wall attenuation* tune the conversion of the signal into a distance: if things seem too far from the scanners, lower the attenuation.
 
+### 6.31 Feasts
+
+The *Feasts* section turns each feast on or off and sets its dates and decorations; 👁 *See it* shows it at once. The places are found from the plan, by the door the first view shows: 📍 *Place* puts the tree or the snowman elsewhere. *String lights follow* links them to a light or a plug: they then follow your real string lights.
+
+![The Feasts section](../images/demo-fete-editeur.jpg)
+
+Decorations of your own are placed from ✎ → *Furniture and objects* (tree, presents, snowman, reindeer of light, pumpkin, basket of eggs): they only show during their feast, and all the time while that section is open.
+
+An automation can start a feast whenever it wants — a birthday, a goal — on the cards that are open: `event` is `fireworks`, `christmas`, `halloween` or `easter`, `duration` is in seconds, `config_entry_id` keeps it to one home.
+
+```yaml
+action: house_view.play_event
+data:
+  event: fireworks
+  duration: 60
+```
+
 ## 7. The setup (⚙)
 
 ![The setup](../images/33-configuration.jpg)
@@ -710,6 +744,7 @@ They are set in the visual editor of the card (dashboard in edit mode → *Edit*
 | `show_frigate` | People and animals seen by Frigate, at their place on the plan (calibrated cameras) | yes |
 | `show_radar` | Targets of the presence radars | yes |
 | `show_ble` | Equipment to find again located by the Bluetooth scanners (Shellys, proxies) | yes |
+| `show_festive` | Decorations of the feasts: Christmas, Halloween, Easter, fireworks | yes |
 | `kiosk_idle`, `kiosk_orbit` | Wall tablet: back to the view after so many seconds without a touch (0: never); then turn around the house | 0, no |
 | `night_dim`, `night_from`, `night_to` | Dim the view at night (%), at night from sunset to sunrise or between the two times | 0 |
 | `tap_action` | Tap on a room: `zoom`, `toggle_lights`, `none` | `zoom` |
